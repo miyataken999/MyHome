@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyHome（マイフォーム）× n8n Visual IDE &amp; Colab連携 スターター</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #0b0f19;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", sans-serif;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .glass-panel {
+      background: rgba(17, 24, 39, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .hidden-el {
+      display: none !important;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0d1117; }
+    ::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+  <!-- Top Header -->
+  <header class="h-12 bg-gray-900 border-b border-gray-800 px-3 md:px-4 flex items-center justify-between gap-2 shrink-0 z-30">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+      <span class="font-bold text-xs md:text-sm text-cyan-300 truncate">🏠 MyHome × n8n Visual IDE</span>
+      <span class="hidden sm:inline-block text-[10px] px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-700 text-emerald-300">公開クリーン版（鍵直書きゼロ）</span>
+    </div>
+
+    <div class="flex items-center gap-1.5 overflow-x-auto">
+      <button onclick="switchMainTab('home')" id="nav-home" class="px-2.5 py-1 rounded text-xs font-bold bg-cyan-700 text-white cursor-pointer whitespace-nowrap">🏠 マイフォーム</button>
+      <button onclick="switchMainTab('n8n')" id="nav-n8n" class="px-2.5 py-1 rounded text-xs font-bold bg-gray-800 hover:bg-gray-700 text-gray-200 cursor-pointer whitespace-nowrap">🧩 n8n IDE</button>
+      <button onclick="switchMainTab('webhook')" id="nav-webhook" class="px-2.5 py-1 rounded text-xs font-bold bg-gray-800 hover:bg-gray-700 text-gray-200 cursor-pointer whitespace-nowrap">🚀 Webhook &amp; Colab</button>
+      <button onclick="switchMainTab('preview')" id="nav-preview" class="px-2.5 py-1 rounded text-xs font-bold bg-gray-800 hover:bg-gray-700 text-gray-200 cursor-pointer whitespace-nowrap">👁️ HTML Preview</button>
+      <button onclick="openSettingsModal()" class="px-2.5 py-1 rounded text-xs font-bold bg-gray-800 hover:bg-gray-700 text-amber-300 border border-amber-700/60 cursor-pointer whitespace-nowrap">⚙️ 連携設定</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <div class="flex-1 min-h-0 overflow-hidden relative">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: 🏠 マイフォーム玄関（ブログ連動 ＆ EQ Gate体験）               -->
+    <!-- ===================================================================== -->
+    <section id="tab-home" class="h-full overflow-y-auto p-4 md:p-6">
+      <div class="max-w-5xl mx-auto space-y-6">
+        <!-- Hero -->
+        <div class="rounded-2xl p-6 bg-gradient-to-br from-slate-900 via-indigo-950/60 to-slate-900 border border-cyan-800/50 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-700">
+              追加サーバー不要・ブラウザとGoogle環境だけで育つ業務基盤
+            </span>
+            <button onclick="downloadNotebookLmMd()" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold cursor-pointer">
+              📚 NotebookLM用 .md ダウンロード
+            </button>
+          </div>
+          <h1 class="text-xl md:text-2xl font-bold text-white mb-2">
+            ブラックボックスにしない「見える化」自動化へようこそ。
+          </h1>
+          <p class="text-sm text-gray-300 leading-relaxed mb-4">
+            いつものGoogleスプレッドシート（GSS）やGASはそのままに、自動化の設計図をブラウザ上のフロー図＆JSONで確認・編集できます。
+            重い処理やPython（Google Colab連携）は裏側へスマートに分担し、誰でも安心して引き継げる仕組みを1枚のHTMLにまとめました。
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchMainTab('n8n')" class="px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs cursor-pointer shadow">
+              🧩 n8n ビジュアルエディターを開く →
+            </button>
+            <button onclick="loadPresetWorkflow('colab'); switchMainTab('n8n');" class="px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-amber-300 border border-amber-700/60 font-bold text-xs cursor-pointer">
+              🐍 Colab MCP 連携雛形を見てみる
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Pillars -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="glass-panel rounded-xl p-4">
+            <div class="text-lg font-bold text-cyan-300 mb-1">1. ブラックボックス解消</div>
+            <p class="text-xs text-gray-300 leading-relaxed">
+              フロー図（Canvas）と設定データ（JSON）をリアルタイム同期。どこで何が動いているか一目で分かり、引き継ぎもスムーズです。
+            </p>
+          </div>
+          <div class="glass-panel rounded-xl p-4">
+            <div class="text-lg font-bold text-emerald-300 mb-1">2. 外付け安全設計</div>
+            <p class="text-xs text-gray-300 leading-relaxed">
+              既存のスプレッドシートやシステムを壊さず、1機能＝1プラグインの小さなパーツから順番に安全に追加できます。
+            </p>
+          </div>
+          <div class="glass-panel rounded-xl p-4">
+            <div class="text-lg font-bold text-amber-300 mb-1">3. 秘密情報の完全隔離</div>
+            <p class="text-xs text-gray-300 leading-relaxed">
+              APIキーや認証情報はコードへ一切直書きせず、ブラウザのローカル設定（localStorage）やGASスクリプトプロパティで管理します。
+            </p>
+          </div>
+        </div>
+
+        <!-- EQ Gate Live Demo -->
+        <div class="glass-panel rounded-2xl p-5 border border-orange-500/40">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h2 class="text-base font-bold text-orange-300">🛡️ AIが優しく受け止める「EQ Gate（誠実性ゲート）」ライブ体験</h2>
+            <span class="text-[11px] text-gray-400">技術知識（IQ）より、お互いを尊重する誠実な対話（EQ）を大切にします</span>
+          </div>
+          <p class="text-xs text-gray-300 mb-3">
+            丸投げや偵察目的のご依頼は穏やかにお見送りし、「この手作業を1つ楽にしたい」というご相談を歓迎するゲートを体験できます。
+          </p>
+
+          <div class="flex flex-wrap gap-2 mb-3">
+            <button onclick="testEqGatePreset('なんかいい感じのシステム適当にタダで作っといて')" class="px-3 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 border border-rose-700 text-rose-200 text-xs font-bold cursor-pointer">
+              ❌ NG例①：丸投げの相談
+            </button>
+            <button onclick="testEqGatePreset('うちの会社の営業実績として使いたいから中身だけ教えて')" class="px-3 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 border border-rose-700 text-rose-200 text-xs font-bold cursor-pointer">
+              ❌ NG例②：偵察・実績転用
+            </button>
+            <button onclick="testEqGatePreset('毎日メールで届く注文データをスプレッドシートに転記して整理する手作業を減らしたいです')" class="px-3 py-1.5 rounded-lg bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-700 text-emerald-200 text-xs font-bold cursor-pointer">
+              ⭕ OK例：誠実なご相談
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="eq-input" type="text" placeholder="ご相談内容を入力して判定を試せます..." class="flex-1 bg-black/80 border border-gray-700 rounded-lg px-3 py-2 text-xs text-gray-100 focus:border-orange-400 focus:outline-none" />
+            <button onclick="evaluateEqGate()" class="px-4 py-2 rounded-lg bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs cursor-pointer shrink-0">
+              🛡️ EQ Gate で確認
+            </button>
+          </div>
+
+          <div id="eq-result" class="hidden-el mt-3 p-3.5 rounded-xl text-xs leading-relaxed"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: 🧩 n8n Visual IDE（フロー / JSON / 分割表示 + API連携）     -->
+    <!-- ===================================================================== -->
+    <section id="tab-n8n" class="h-full flex flex-col hidden-el">
+      <!-- Toolbar -->
+      <div class="bg-gray-950 border-b border-gray-800 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0 text-xs">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="font-bold text-orange-300">🧩 フロー:</span>
+          <input id="wf-name-input" type="text" value="[PLUGIN] 00_サブワークフロー雛形" onchange="syncWfNameFromInput()" class="bg-black border border-gray-700 rounded px-2 py-1 text-xs text-cyan-200 w-52 focus:border-cyan-400 focus:outline-none" />
+          <div class="flex rounded overflow-hidden border border-gray-700">
+            <button onclick="setN8nViewMode('flow')" id="mode-flow" class="px-2 py-1 bg-gray-800 text-gray-300 hover:text-white cursor-pointer">🖼️ フロー</button>
+            <button onclick="setN8nViewMode('json')" id="mode-json" class="px-2 py-1 bg-gray-800 text-gray-300 hover:text-white cursor-pointer">📝 JSON</button>
+            <button onclick="setN8nViewMode('split')" id="mode-split" class="px-2 py-1 bg-cyan-700 text-white font-bold cursor-pointer">◫ 分割</button>
+          </div>
+          <button onclick="fitCanvasToNodes()" class="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 text-cyan-300 cursor-pointer" title="全体表示">🎯 全体</button>
+          <button onclick="zoomCanvas(1.15)" class="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 text-gray-200 cursor-pointer">＋</button>
+          <button onclick="zoomCanvas(0.87)" class="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 text-gray-200 cursor-pointer">－</button>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <select id="preset-select" onchange="if(this.value) loadPresetWorkflow(this.value)" class="bg-black border border-gray-700 rounded px-2 py-1 text-xs text-amber-300">
+            <option value="">📦 雛形読込...</option>
+            <option value="subworkflow">00_サブワークフロー雛形</option>
+            <option value="colab">01_Colab MCP連携ブリッジ</option>
+            <option value="gss_webhook">02_GSS Webhook通知フロー</option>
+          </select>
+          <label class="px-2.5 py-1 rounded bg-gray-800 hover:bg-gray-700 text-gray-200 cursor-pointer font-bold">
+            📂 JSON読込
+            <input type="file" accept=".json,application/json" onchange="uploadJsonFile(event)" class="hidden" />
+          </label>
+          <button onclick="downloadCurrentWorkflowJson()" class="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white font-bold cursor-pointer">⬇ .json保存</button>
+          <button onclick="saveWorkflowToN8nApi()" class="px-2.5 py-1 rounded bg-orange-700 hover:bg-orange-600 text-white font-bold cursor-pointer">☁️ n8nへ保存</button>
+          <button onclick="openCurrentWorkflowInRealN8n()" class="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 text-orange-300 border border-orange-800 cursor-pointer" title="実n8n画面で開く">↗ 実n8n</button>
+        </div>
+      </div>
+
+      <!-- Workspace Body -->
+      <div class="flex-1 min-h-0 flex overflow-hidden">
+        <!-- Left Sidebar: n8n API Workflows & Node Palette -->
+        <aside class="w-60 bg-gray-950 border-r border-gray-800 flex flex-col shrink-0 overflow-hidden">
+          <!-- n8n API List -->
+          <div class="border-b border-gray-800 flex flex-col max-h-56">
+            <div class="px-2.5 py-1.5 bg-gray-900 flex items-center justify-between text-[11px] font-bold text-orange-300">
+              <span>⚡ n8n 一覧 (API)</span>
+              <button onclick="fetchN8nWorkflowList()" class="px-1.5 py-0.5 rounded bg-orange-950 hover:bg-orange-900 border border-orange-700 text-[10px] cursor-pointer">↻ 取得</button>
+            </div>
+            <div id="n8n-api-list" class="overflow-y-auto p-1.5 space-y-1 text-[11px] text-gray-400">
+              <div class="p-1.5 text-[10px] text-gray-500">⚙️ 連携設定で Base URL と API Key を入れると一覧を取得できます。</div>
+            </div>
+          </div>
+
+          <!-- Node Palette (Click or Drag & Drop) -->
+          <div class="px-2.5 py-1.5 bg-gray-900 border-b border-gray-800 text-[11px] font-bold text-cyan-300 flex items-center justify-between">
+            <span>📦 ノード追加 (D&amp;D可)</span>
+          </div>
+          <div id="node-palette" class="flex-1 overflow-y-auto p-2 space-y-1.5 text-xs"></div>
+        </aside>
+
+        <!-- Center: Canvas & JSON Split -->
+        <div class="flex-1 min-w-0 flex flex-col lg:flex-row overflow-hidden bg-[#090d16]">
+          <!-- Canvas Host -->
+          <div id="canvas-pane" class="flex-1 relative min-h-[240px] overflow-hidden"
+               ondragover="event.preventDefault();"
+               ondrop="handleCanvasDrop(event)">
+            <canvas id="n8n-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+            <div class="absolute bottom-2 left-2 px-2.5 py-1 rounded bg-black/75 border border-gray-800 text-[10px] text-gray-400 pointer-events-none">
+              ドラッグで移動 / ホイールで拡大縮小 / ノードクリックで右に編集パネル
+            </div>
+          </div>
+
+          <!-- JSON Direct Editor Pane -->
+          <div id="json-pane" class="w-full lg:w-[420px] border-t lg:border-t-0 lg:border-l border-gray-800 flex flex-col bg-[#0d1117]">
+            <div class="h-8 px-3 bg-gray-900 border-b border-gray-800 flex items-center justify-between text-[11px] shrink-0">
+              <span id="json-status-badge" class="font-bold text-emerald-400">● JSON 正常</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="formatWorkflowJson()" class="px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-200 cursor-pointer">✨ 整形</button>
+                <button onclick="copyWorkflowJson()" class="px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-cyan-300 cursor-pointer">📋 コピー</button>
+              </div>
+            </div>
+            <textarea id="n8n-json-textarea" oninput="onJsonTextareaInput()" spellcheck="false"
+                      class="flex-1 w-full bg-[#090d16] text-emerald-300 p-3 mono text-xs focus:outline-none resize-none leading-relaxed"></textarea>
+          </div>
+        </div>
+
+        <!-- Right Inspector Sidebar (Selected Node) -->
+        <aside id="node-inspector" class="w-64 bg-gray-950 border-l border-gray-800 hidden-el flex-col shrink-0 overflow-hidden">
+          <div class="h-9 px-3 bg-gray-900 border-b border-gray-800 flex items-center justify-between text-xs font-bold text-cyan-300 shrink-0">
+            <span>🎯 ノード設定</span>
+            <button onclick="closeNodeInspector()" class="text-gray-400 hover:text-white cursor-pointer">✕</button>
+          </div>
+          <div class="flex-1 overflow-y-auto p-3 space-y-3 text-xs">
+            <div>
+              <label class="block text-[10px] text-gray-400 mb-1">ノード名</label>
+              <input id="ins-node-name" type="text" class="w-full bg-black border border-gray-700 rounded px-2 py-1 text-cyan-200" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-gray-400 mb-1">ノード種別 (type)</label>
+              <input id="ins-node-type" type="text" readonly class="w-full bg-gray-900 border border-gray-800 rounded px-2 py-1 text-gray-400 mono text-[11px]" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-gray-400 mb-1">Parameters (JSON)</label>
+              <textarea id="ins-node-params" rows="10" class="w-full bg-black border border-gray-700 rounded p-2 text-emerald-300 mono text-[11px] resize-y"></textarea>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="applyNodeInspector()" class="flex-1 py-1.5 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-bold cursor-pointer">✓ 反映</button>
+              <button onclick="deleteSelectedNode()" class="px-2.5 py-1.5 rounded bg-rose-800 hover:bg-rose-700 text-white font-bold cursor-pointer">削除</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: 🚀 Webhook & Colab MCP テストスタジオ                         -->
+    <!-- ===================================================================== -->
+    <section id="tab-webhook" class="h-full overflow-y-auto p-4 md:p-6 hidden-el">
+      <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Webhook Tester -->
+        <div class="glass-panel rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-gray-800 pb-2">
+            <h2 class="text-sm font-bold text-orange-300">⚡ n8n Webhook テスト送信</h2>
+            <button onclick="extractWebhooksFromWorkflow()" class="text-[11px] px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-cyan-300 cursor-pointer">🧩 フローから抽出</button>
+          </div>
+          <div id="extracted-webhooks" class="space-y-1 text-xs"></div>
+          <div>
+            <label class="block text-[11px] text-gray-400 mb-1">送信先 Webhook URL</label>
+            <input id="wh-test-url" type="text" placeholder="https://your-n8n.example.com/webhook/..." class="w-full bg-black border border-gray-700 rounded px-2.5 py-1.5 text-xs text-orange-300 mono" />
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <button onclick="toggleWebhookEnv('prod')" class="px-2.5 py-1 rounded bg-emerald-900/70 border border-emerald-700 text-emerald-200 cursor-pointer">/webhook/ (本番)</button>
+            <button onclick="toggleWebhookEnv('test')" class="px-2.5 py-1 rounded bg-amber-900/70 border border-amber-700 text-amber-200 cursor-pointer">/webhook-test/ (テスト)</button>
+          </div>
+          <div>
+            <label class="block text-[11px] text-gray-400 mb-1">送信 Payload (JSON)</label>
+            <textarea id="wh-test-payload" rows="4" class="w-full bg-black border border-gray-700 rounded p-2 text-xs text-cyan-200 mono">{"source":"myhome-ide","action":"ping","hop_count":1}</textarea>
+          </div>
+          <button onclick="sendWebhookTest()" class="w-full py-2 rounded-lg bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-bold text-xs cursor-pointer">
+            🚀 Webhook を実送信
+          </button>
+          <pre id="wh-test-output" class="p-2.5 rounded bg-black border border-gray-800 text-emerald-300 mono text-[11px] max-h-44 overflow-auto whitespace-pre-wrap">// レスポンスがここに表示されます</pre>
+        </div>
+
+        <!-- Colab MCP Bridge -->
+        <div class="glass-panel rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-gray-800 pb-2">
+            <h2 class="text-sm font-bold text-cyan-300">🐍 Google Colab MCP 連携テスト</h2>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-950 border border-cyan-800 text-cyan-200">JSON-RPC 2.0</span>
+          </div>
+          <p class="text-xs text-gray-300 leading-relaxed">
+            Colab API MCP エンドポイント（<code class="text-amber-300">https://colaboratory.googleapis.com/mcp</code>）または昨日のColab連携Webhookに向けたリクエストを組み立てて確認・送信できます。
+          </p>
+          <div>
+            <label class="block text-[11px] text-gray-400 mb-1">エンドポイント URL</label>
+            <input id="colab-mcp-url" type="text" value="https://colaboratory.googleapis.com/mcp" class="w-full bg-black border border-gray-700 rounded px-2.5 py-1.5 text-xs text-cyan-200 mono" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-gray-400 mb-1">JSON-RPC 2.0 ペイロード</label>
+            <textarea id="colab-mcp-payload" rows="5" class="w-full bg-black border border-gray-700 rounded p-2 text-xs text-emerald-300 mono">{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/list",
+  "params": {}
+}</textarea>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="sendColabMcpRequest()" class="flex-1 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs cursor-pointer">▶ リクエスト送信</button>
+            <button onclick="loadPresetWorkflow('colab'); switchMainTab('n8n');" class="px-3 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-amber-300 font-bold text-xs cursor-pointer">🧩 n8nフローへ</button>
+          </div>
+          <pre id="colab-mcp-output" class="p-2.5 rounded bg-black border border-gray-800 text-cyan-200 mono text-[11px] max-h-44 overflow-auto whitespace-pre-wrap">// Colab MCP の応答または curl コマンド確認用</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: 👁️ HTML / JSON→HTML Preview                                  -->
+    <!-- ===================================================================== -->
+    <section id="tab-preview" class="h-full flex flex-col hidden-el">
+      <div class="h-10 bg-gray-950 border-b border-gray-800 px-3 flex items-center justify-between text-xs shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-cyan-300">🌐 JSON → HTML 自動プレビュー</span>
+          <button onclick="renderJsonToHtmlPreview()" class="px-2.5 py-1 rounded bg-cyan-700 hover:bg-cyan-600 text-white font-bold cursor-pointer">↻ 最新フローを描画</button>
+        </div>
+        <button onclick="downloadPreviewHtml()" class="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white font-bold cursor-pointer">⬇ .html として保存</button>
+      </div>
+      <iframe id="preview-iframe" sandbox="allow-scripts" class="flex-1 w-full bg-white border-0"></iframe>
+    </section>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ⚙️ 連携設定モーダル (localStorage隔離・コード直書きゼロ)               -->
+  <!-- ===================================================================== -->
+  <div id="settings-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden-el items-center justify-center z-50 p-4">
+    <div class="glass-panel w-full max-w-md rounded-xl p-5 border border-cyan-700/70 shadow-2xl space-y-3 text-xs">
+      <div class="flex items-center justify-between border-b border-gray-800 pb-2">
+        <h3 class="text-sm font-bold text-cyan-300">⚙️ 連携設定（お使いのブラウザ内にのみ保存）</h3>
+        <button onclick="closeSettingsModal()" class="text-gray-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-2.5">
+        <div>
+          <label class="block text-gray-400 mb-1">n8n Base URL</label>
+          <input id="cfg-n8n-url" type="text" placeholder="https://your-n8n-instance.example.com" class="w-full bg-black border border-gray-700 rounded px-2.5 py-1.5 text-orange-300 mono" />
+        </div>
+        <div>
+          <label class="block text-gray-400 mb-1">n8n API Key (X-N8N-API-KEY)</label>
+          <input id="cfg-n8n-key" type="password" placeholder="n8n_api_..." class="w-full bg-black border border-gray-700 rounded px-2.5 py-1.5 text-orange-300 mono" />
+        </div>
+        <div>
+          <label class="block text-gray-400 mb-1">Gemini API Key（右下チャット用・任意）</label>
+          <input id="cfg-gemini-key" type="password" placeholder="AIzaSy..." class="w-full bg-black border border-gray-700 rounded px-2.5 py-1.5 text-pink-300 mono" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-gray-800">
+        <button onclick="saveSettingsModal()" class="px-4 py-1.5 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-bold cursor-pointer">💾 保存</button>
+        <button onclick="closeSettingsModal()" class="px-3 py-1.5 rounded bg-gray-800 text-gray-300 cursor-pointer">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ✨ 右下固定 GenAI ポップアップチャット                                -->
+  <!-- ===================================================================== -->
+  <button id="chat-fab" onclick="togglePopupChat()" class="fixed right-5 bottom-5 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-cyan-600 via-indigo-600 to-purple-600 text-white font-bold text-xs shadow-xl border border-cyan-400/50 cursor-pointer hover:scale-105 transition">
+    <span>✨ Gemi相談チャット</span>
+  </button>
+
+  <div id="chat-window" class="fixed right-5 bottom-16 w-96 max-w-[calc(100vw-40px)] h-[480px] max-h-[calc(100vh-90px)] z-40 bg-gray-950 border border-cyan-600/60 rounded-2xl shadow-2xl hidden-el flex-col overflow-hidden text-xs">
+    <div class="h-10 bg-gradient-to-r from-cyan-950 to-indigo-950 border-b border-gray-800 px-3 flex items-center justify-between shrink-0">
+      <span class="font-bold text-cyan-200">✨ Gemi 設計＆ブログ相談チャット</span>
+      <button onclick="togglePopupChat(false)" class="text-gray-300 hover:text-white cursor-pointer">✕</button>
+    </div>
+    <div id="chat-messages" class="flex-1 p-3 overflow-y-auto space-y-2 bg-[#090d16]">
+      <div class="p-2.5 rounded-lg bg-indigo-950/60 border border-indigo-800/60 text-cyan-100 leading-relaxed">
+        こんにちは！n8n フローの設計や、ブログ記事に載せる事例の相談など、何でも聞いてくださいね。（⚙️ 連携設定で Gemini API Key を入れると AI 応答が使えます）
+      </div>
+    </div>
+    <div class="p-2.5 bg-gray-900 border-t border-gray-800 flex gap-1.5 shrink-0">
+      <textarea id="chat-input" rows="2" placeholder="質問を入力 (Enterで送信)..."
+                onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendPopupChat();}"
+                class="flex-1 bg-black border border-gray-700 rounded-lg p-2 text-xs text-gray-100 resize-none focus:border-cyan-400 focus:outline-none"></textarea>
+      <button onclick="sendPopupChat()" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold cursor-pointer">送信</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 状態管理 ＆ プリセット定義（秘密情報は一切含めないクリーン設計）
+    // =========================================================================
+    const PRESET_WORKFLOWS = {
+      subworkflow: {
+        name: "[PLUGIN] 00_サブワークフロー雛形",
+        active: false,
+        nodes: [
+          { id: "n1", name: "1. 入口 (Sub-workflow Trigger)", type: "n8n-nodes-base.executeWorkflowTrigger", position: [-360, 120], parameters: { inputSource: "passthrough" } },
+          { id: "n2", name: "2. メイン処理 (hop_count<4)", type: "n8n-nodes-base.code", position: [-80, 120], parameters: { jsCode: "const item = $input.first().json || {};\nconst hop = Number(item.hop_count || 1);\nif (hop >= 4) return [{ json: { ok: false, blocked: true } }];\nreturn [{ json: { ok: true, hop_count: hop + 1, data: item } }];" } },
+          { id: "n3", name: "3. 統一出口 (親へ返却)", type: "n8n-nodes-base.code", position: [200, 120], parameters: { jsCode: "return [{ json: { ok: true, result: $input.first().json, ts: new Date().toISOString() } }];" } }
+        ],
+        connections: {
+          "1. 入口 (Sub-workflow Trigger)": { main: [[{ node: "2. メイン処理 (hop_count<4)", type: "main", index: 0 }]] },
+          "2. メイン処理 (hop_count<4)": { main: [[{ node: "3. 統一出口 (親へ返却)", type: "main", index: 0 }]] }
+        }
+      },
+      colab: {
+        name: "[PLUGIN] 01_Colab_MCP連携ブリッジ",
+        active: false,
+        nodes: [
+          { id: "c1", name: "1. Webhook 受付", type: "n8n-nodes-base.webhook", position: [-380, 140], parameters: { httpMethod: "POST", path: "myhome-colab-bridge", responseMode: "lastNode" } },
+          { id: "c2", name: "2. MCP JSON-RPC 整形", type: "n8n-nodes-base.code", position: [-100, 140], parameters: { jsCode: "const b = $input.first().json.body || {};\nreturn [{ json: { jsonrpc: '2.0', id: Date.now(), method: b.mcp_method || 'tools/list', params: b.mcp_params || {} } }];" } },
+          { id: "c3", name: "3. Colab MCP 呼び出し", type: "n8n-nodes-base.httpRequest", position: [190, 140], parameters: { method: "POST", url: "https://colaboratory.googleapis.com/mcp" } }
+        ],
+        connections: {
+          "1. Webhook 受付": { main: [[{ node: "2. MCP JSON-RPC 整形", type: "main", index: 0 }]] },
+          "2. MCP JSON-RPC 整形": { main: [[{ node: "3. Colab MCP 呼び出し", type: "main", index: 0 }]] }
+        }
+      },
+      gss_webhook: {
+        name: "[PLUGIN] 02_GSS_Webhook通知フロー",
+        active: false,
+        nodes: [
+          { id: "g1", name: "1. GSS からの受信", type: "n8n-nodes-base.webhook", position: [-340, 140], parameters: { httpMethod: "POST", path: "myhome-gss-event", responseMode: "lastNode" } },
+          { id: "g2", name: "2. データ整理 (Code)", type: "n8n-nodes-base.code", position: [-60, 140], parameters: { jsCode: "const row = $input.first().json.body || {};\nreturn [{ json: { ok: true, sheet: row.sheetName || 'Sheet1', receivedAt: new Date().toISOString() } }];" } },
+          { id: "g3", name: "3. 完了レスポンス", type: "n8n-nodes-base.respondToWebhook", position: [220, 140], parameters: { respondWith: "json" } }
+        ],
+        connections: {
+          "1. GSS からの受信": { main: [[{ node: "2. データ整理 (Code)", type: "main", index: 0 }]] },
+          "2. データ整理 (Code)": { main: [[{ node: "3. 完了レスポンス", type: "main", index: 0 }]] }
+        }
+      }
+    };
+
+    const NODE_PALETTE_ITEMS = [
+      { label: "⚡ Webhook", type: "n8n-nodes-base.webhook", params: { httpMethod: "POST", path: "myhome-hook" } },
+      { label: "🔌 Sub-workflow Trigger", type: "n8n-nodes-base.executeWorkflowTrigger", params: { inputSource: "passthrough" } },
+      { label: "📜 Code (JS)", type: "n8n-nodes-base.code", params: { jsCode: "return $input.all();" } },
+      { label: "🌐 HTTP Request", type: "n8n-nodes-base.httpRequest", params: { method: "POST", url: "https://colaboratory.googleapis.com/mcp" } },
+      { label: "🔀 IF 分岐", type: "n8n-nodes-base.if", params: {} },
+      { label: "📤 Respond to Webhook", type: "n8n-nodes-base.respondToWebhook", params: { respondWith: "json" } },
+      { label: "📝 Sticky Note", type: "n8n-nodes-base.stickyNote", params: { content: "設計メモ" } }
+    ];
+
+    let currentWorkflow = JSON.parse(JSON.stringify(PRESET_WORKFLOWS.subworkflow));
+    let selectedNodeName = null;
+    let viewState = { scale: 1, offsetX: 0, offsetY: 0 };
+    let dragState = { mode: null, node: null, startX: 0, startY: 0, origX: 0, origY: 0 };
+    let lastPreviewHtml = "";
+
+    // =========================================================================
+    // 2. タブ切替 ＆ EQ Gate ＆ NotebookLM .md
+    // =========================================================================
+    function switchMainTab(tab) {
+      ["home", "n8n", "webhook", "preview"].forEach((t) => {
+        document.getElementById("tab-" + t).classList.toggle("hidden-el", t !== tab);
+        const btn = document.getElementById("nav-" + t);
+        if (btn) {
+          btn.className = t === tab
+            ? "px-2.5 py-1 rounded text-xs font-bold bg-cyan-700 text-white cursor-pointer whitespace-nowrap"
+            : "px-2.5 py-1 rounded text-xs font-bold bg-gray-800 hover:bg-gray-700 text-gray-200 cursor-pointer whitespace-nowrap";
+        }
+      });
+      if (tab === "n8n") {
+        setTimeout(() => { resizeCanvas(); fitCanvasToNodes(); }, 40);
+      } else if (tab === "webhook") {
+        extractWebhooksFromWorkflow();
+      } else if (tab === "preview") {
+        renderJsonToHtmlPreview();
+      }
+    }
+
+    function testEqGatePreset(text) {
+      document.getElementById("eq-input").value = text;
+      evaluateEqGate();
+    }
+
+    function evaluateEqGate() {
+      const text = (document.getElementById("eq-input").value || "").trim();
+      const box = document.getElementById("eq-result");
+      box.classList.remove("hidden-el");
+
+      if (!text) {
+        box.className = "mt-3 p-3.5 rounded-xl text-xs leading-relaxed bg-amber-950/60 border border-amber-700 text-amber-200";
+        box.innerHTML = "<strong>💡 ご案内：</strong>まずはお困りの手作業を1つ入力して試してみてくださいね。";
+        return;
+      }
+
+      if (/(適当に|タダ|全部作|丸投げ)/i.test(text)) {
+        box.className = "mt-3 p-3.5 rounded-xl text-xs leading-relaxed bg-rose-950/70 border border-rose-700 text-rose-100";
+        box.innerHTML = "<strong>🛡️ EQ Gate（穏やかなご案内）：</strong>お声がけありがとうございます！大変恐縮ですが、MyHome では「丸ごとお任せ・要件未定の丸投げ」での制作はお引き受けしておりません。まずは「一番面倒な手作業を1つだけ（例：毎日のメール転記）」教えていただければ、喜んで試作をご案内できます。";
+        return;
+      }
+
+      if (/(営業実績|偵察|中身だけ|転用)/i.test(text)) {
+        box.className = "mt-3 p-3.5 rounded-xl text-xs leading-relaxed bg-rose-950/70 border border-rose-700 text-rose-100";
+        box.innerHTML = "<strong>🛡️ EQ Gate（穏やかなご案内）：</strong>ご関心をお寄せいただきありがとうございます。誠に恐れ入りますが、当基盤の仕組みやソースコードを他社様の営業実績・提携事例として利用される目的でのご案内はお断りしております。実際の業務改善でお困りの現場担当者様・共創パートナー様のみ受け付けております。";
+        return;
+      }
+
+      box.className = "mt-3 p-3.5 rounded-xl text-xs leading-relaxed bg-emerald-950/70 border border-emerald-600 text-emerald-100";
+      box.innerHTML = "<strong>✅ EQ Gate 承認（ウェルカム！）：</strong>誠実なご相談ありがとうございます！その手作業は「n8n プラグイン＋スプレッドシート連携」の自動リレーでスッキリ整理できます。上の「🧩 n8n IDE」タブから実際のフロー構成もご覧いただけます。";
+    }
+
+    function downloadNotebookLmMd() {
+      const md = [
+        "# MyHome（マイフォーム）× n8n IDE × Colab連携 概要資料",
+        "",
+        "## 1. コンセプト",
+        "- 追加サーバー不要・Googleアカウントとブラウザだけで動く業務自動化基盤。",
+        "- 「ブラックボックスにしない」視覚的なフロー図とJSONの双方向確認。",
+        "- 技術知識（IQ）より相互尊重と誠実な対話（EQ Gate）を重視。",
+        "",
+        "## 2. 安全ルール",
+        "- 1プラグイン = 1ワークフロー構成（`[PLUGIN] XX_`）。",
+        "- 無限ループ防止のため `hop_count < 4` ガードを標準実装。",
+        "- APIキー・認証情報はコードに直書きせず `localStorage` / `PropertiesService` に隔離。"
+      ].join("\n");
+      triggerFileDownload("myhome-starter-notebooklm.md", md, "text/markdown");
+    }
+
+    // =========================================================================
+    // 3. n8n Visual IDE (Canvas + JSON 同期)
+    // =========================================================================
+    function renderNodePalette() {
+      const el = document.getElementById("node-palette");
+      el.innerHTML = "";
+      NODE_PALETTE_ITEMS.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.draggable = true;
+        div.className = "p-2 rounded-lg bg-gray-900 hover:bg-gray-800 border border-gray-800 hover:border-cyan-600 cursor-grab text-gray-200 flex items-center justify-between";
+        div.innerHTML = `<span class="truncate">${item.label}</span><span class="text-[10px] text-cyan-400">＋</span>`;
+        div.ondragstart = (e) => e.dataTransfer.setData("text/plain", String(idx));
+        div.onclick = () => addNodeToWorkflow(item, 80 + (currentWorkflow.nodes.length * 30), 120);
+        el.appendChild(div);
+      });
+    }
+
+    function handleCanvasDrop(e) {
+      e.preventDefault();
+      const idxStr = e.dataTransfer.getData("text/plain");
+      const item = NODE_PALETTE_ITEMS[Number(idxStr)];
+      if (!item) return;
+      const canvas = document.getElementById("n8n-canvas");
+      const rect = canvas.getBoundingClientRect();
+      const wx = (e.clientX - rect.left - viewState.offsetX) / viewState.scale;
+      const wy = (e.clientY - rect.top - viewState.offsetY) / viewState.scale;
+      addNodeToWorkflow(item, Math.round(wx - 80), Math.round(wy - 28));
+    }
+
+    function addNodeToWorkflow(item, x, y) {
+      const baseName = item.label.replace(/^[^\wぁ-んァ-ヶ一-龠]+/, "").trim();
+      let name = baseName;
+      let n = 2;
+      while ((currentWorkflow.nodes || []).some((nd) => nd.name === name)) {
+        name = `${baseName} ${n++}`;
+      }
+      currentWorkflow.nodes.push({
+        id: "nd_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        name,
+        type: item.type,
+        position: [x, y],
+        parameters: JSON.parse(JSON.stringify(item.params || {}))
+      });
+      selectedNodeName = name;
+      syncWorkflowToJsonTextarea();
+      openNodeInspector(name);
+      drawCanvas();
+    }
+
+    function loadPresetWorkflow(key) {
+      if (!PRESET_WORKFLOWS[key]) return;
+      currentWorkflow = JSON.parse(JSON.stringify(PRESET_WORKFLOWS[key]));
+      selectedNodeName = null;
+      closeNodeInspector();
+      document.getElementById("wf-name-input").value = currentWorkflow.name || "";
+      syncWorkflowToJsonTextarea();
+      fitCanvasToNodes();
+    }
+
+    function syncWfNameFromInput() {
+      currentWorkflow.name = document.getElementById("wf-name-input").value.trim() || "Untitled";
+      syncWorkflowToJsonTextarea();
+    }
+
+    function syncWorkflowToJsonTextarea() {
+      const ta = document.getElementById("n8n-json-textarea");
+      ta.value = JSON.stringify(currentWorkflow, null, 2);
+      document.getElementById("json-status-badge").textContent = "● JSON 正常";
+      document.getElementById("json-status-badge").className = "font-bold text-emerald-400";
+    }
+
+    function onJsonTextareaInput() {
+      const ta = document.getElementById("n8n-json-textarea");
+      const badge = document.getElementById("json-status-badge");
+      try {
+        const parsed = JSON.parse(ta.value);
+        if (!Array.isArray(parsed.nodes)) throw new Error("nodes配列が必要です");
+        currentWorkflow = parsed;
+        if (parsed.name) document.getElementById("wf-name-input").value = parsed.name;
+        badge.textContent = "● JSON 正常";
+        badge.className = "font-bold text-emerald-400";
+        drawCanvas();
+      } catch (err) {
+        badge.textContent = "⚠️ 構文エラー";
+        badge.className = "font-bold text-rose-400";
+      }
+    }
+
+    function formatWorkflowJson() {
+      onJsonTextareaInput();
+      syncWorkflowToJsonTextarea();
+    }
+
+    function copyWorkflowJson() {
+      navigator.clipboard?.writeText(document.getElementById("n8n-json-textarea").value);
+    }
+
+    function setN8nViewMode(mode) {
+      const cp = document.getElementById("canvas-pane");
+      const jp = document.getElementById("json-pane");
+      cp.classList.toggle("hidden-el", mode === "json");
+      jp.classList.toggle("hidden-el", mode === "flow");
+      ["flow", "json", "split"].forEach((m) => {
+        document.getElementById("mode-" + m).className = m === mode
+          ? "px-2 py-1 bg-cyan-700 text-white font-bold cursor-pointer"
+          : "px-2 py-1 bg-gray-800 text-gray-300 hover:text-white cursor-pointer";
+      });
+      if (mode !== "json") setTimeout(() => { resizeCanvas(); drawCanvas(); }, 30);
+    }
+
+    // Canvas Drawing & Interaction
+    function resizeCanvas() {
+      const canvas = document.getElementById("n8n-canvas");
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      canvas.width = parent.clientWidth || 600;
+      canvas.height = parent.clientHeight || 400;
+    }
+
+    function fitCanvasToNodes() {
+      resizeCanvas();
+      const canvas = document.getElementById("n8n-canvas");
+      const nodes = currentWorkflow.nodes || [];
+      if (!nodes.length) {
+        viewState = { scale: 1, offsetX: canvas.width / 2, offsetY: canvas.height / 2 };
+        drawCanvas();
+        return;
+      }
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      nodes.forEach((nd) => {
+        const [x, y] = Array.isArray(nd.position) ? nd.position : [0, 0];
+        minX = Math.min(minX, x);
+        minY = Math.min(minY, y);
+        maxX = Math.max(maxX, x + 180);
+        maxY = Math.max(maxY, y + 64);
+      });
+      const bw = Math.max(200, maxX - minX);
+      const bh = Math.max(120, maxY - minY);
+      const scale = Math.min(1.1, Math.max(0.35, Math.min((canvas.width - 80) / bw, (canvas.height - 80) / bh)));
+      viewState.scale = scale;
+      viewState.offsetX = (canvas.width - bw * scale) / 2 - minX * scale;
+      viewState.offsetY = (canvas.height - bh * scale) / 2 - minY * scale;
+      drawCanvas();
+    }
+
+    function zoomCanvas(factor) {
+      viewState.scale = Math.min(2.2, Math.max(0.25, viewState.scale * factor));
+      drawCanvas();
+    }
+
+    function drawCanvas() {
+      const canvas = document.getElementById("n8n-canvas");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Grid
+      ctx.strokeStyle = "rgba(51, 65, 85, 0.28)";
+      ctx.lineWidth = 1;
+      const step = 32 * viewState.scale;
+      if (step > 8) {
+        const sx = ((viewState.offsetX % step) + step) % step;
+        const sy = ((viewState.offsetY % step) + step) % step;
+        for (let x = sx; x < canvas.width; x += step) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+        }
+        for (let y = sy; y < canvas.height; y += step) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+        }
+      }
+
+      ctx.save();
+      ctx.translate(viewState.offsetX, viewState.offsetY);
+      ctx.scale(viewState.scale, viewState.scale);
+
+      const nodes = currentWorkflow.nodes || [];
+      const nodeMap = {};
+      nodes.forEach((nd) => { nodeMap[nd.name] = nd; });
+
+      // Connections
+      const conns = currentWorkflow.connections || {};
+      Object.keys(conns).forEach((fromName) => {
+        const fromNd = nodeMap[fromName];
+        if (!fromNd) return;
+        const fx = (fromNd.position?.[0] || 0) + 176;
+        const fy = (fromNd.position?.[1] || 0) + 30;
+        const groups = conns[fromName];
+        Object.keys(groups || {}).forEach((portKey) => {
+          (groups[portKey] || []).forEach((arr) => {
+            (arr || []).forEach((edge) => {
+              const toNd = nodeMap[edge.node];
+              if (!toNd) return;
+              const tx = toNd.position?.[0] || 0;
+              const ty = (toNd.position?.[1] || 0) + 30;
+              ctx.beginPath();
+              ctx.moveTo(fx, fy);
+              ctx.bezierCurveTo(fx + 60, fy, tx - 60, ty, tx, ty);
+              ctx.strokeStyle = portKey.startsWith("ai_") ? "#c084fc" : "#fb923c";
+              ctx.lineWidth = 2.2;
+              ctx.stroke();
+            });
+          });
+        });
+      });
+
+      // Nodes
+      nodes.forEach((nd) => {
+        const x = nd.position?.[0] || 0;
+        const y = nd.position?.[1] || 0;
+        const w = 176, h = 60;
+        const isSelected = nd.name === selectedNodeName;
+        const isSticky = String(nd.type || "").includes("stickyNote");
+
+        ctx.fillStyle = isSticky ? "#422006" : "#111827";
+        ctx.strokeStyle = isSelected ? "#38bdf8" : (isSticky ? "#f59e0b" : "#334155");
+        ctx.lineWidth = isSelected ? 2.5 : 1.5;
+
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isSticky ? "#fde68a" : "#e2e8f0";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText(String(nd.name || "Node").slice(0, 22), x + 10, y + 24);
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "10px monospace";
+        const shortType = String(nd.type || "").replace("n8n-nodes-base.", "");
+        ctx.fillText(shortType.slice(0, 24), x + 10, y + 43);
+      });
+
+      ctx.restore();
+    }
+
+    function initCanvasEvents() {
+      const canvas = document.getElementById("n8n-canvas");
+      canvas.addEventListener("mousedown", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = (e.clientX - rect.left - viewState.offsetX) / viewState.scale;
+        const my = (e.clientY - rect.top - viewState.offsetY) / viewState.scale;
+        const hit = [...(currentWorkflow.nodes || [])].reverse().find((nd) => {
+          const [x, y] = nd.position || [0, 0];
+          return mx >= x && mx <= x + 176 && my >= y && my <= y + 60;
+        });
+        if (hit) {
+          selectedNodeName = hit.name;
+          dragState = { mode: "node", node: hit, startX: mx, startY: my, origX: hit.position[0], origY: hit.position[1] };
+          openNodeInspector(hit.name);
+        } else {
+          dragState = { mode: "pan", startX: e.clientX, startY: e.clientY, origX: viewState.offsetX, origY: viewState.offsetY };
+        }
+        drawCanvas();
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!dragState.mode) return;
+        if (dragState.mode === "pan") {
+          viewState.offsetX = dragState.origX + (e.clientX - dragState.startX);
+          viewState.offsetY = dragState.origY + (e.clientY - dragState.startY);
+          drawCanvas();
+        } else if (dragState.mode === "node" && dragState.node) {
+          const rect = canvas.getBoundingClientRect();
+          const mx = (e.clientX - rect.left - viewState.offsetX) / viewState.scale;
+          const my = (e.clientY - rect.top - viewState.offsetY) / viewState.scale;
+          dragState.node.position = [
+            Math.round(dragState.origX + (mx - dragState.startX)),
+            Math.round(dragState.origY + (my - dragState.startY))
+          ];
+          drawCanvas();
+        }
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (dragState.mode === "node") syncWorkflowToJsonTextarea();
+        dragState.mode = null;
+      });
+
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        zoomCanvas(e.deltaY < 0 ? 1.08 : 0.92);
+      }, { passive: false });
+    }
+
+    // Inspector
+    function openNodeInspector(name) {
+      const nd = (currentWorkflow.nodes || []).find((n) => n.name === name);
+      if (!nd) return;
+      document.getElementById("node-inspector").classList.remove("hidden-el");
+      document.getElementById("node-inspector").classList.add("flex");
+      document.getElementById("ins-node-name").value = nd.name || "";
+      document.getElementById("ins-node-type").value = nd.type || "";
+      document.getElementById("ins-node-params").value = JSON.stringify(nd.parameters || {}, null, 2);
+    }
+
+    function closeNodeInspector() {
+      document.getElementById("node-inspector").classList.add("hidden-el");
+      document.getElementById("node-inspector").classList.remove("flex");
+    }
+
+    function applyNodeInspector() {
+      const nd = (currentWorkflow.nodes || []).find((n) => n.name === selectedNodeName);
+      if (!nd) return;
+      const newName = document.getElementById("ins-node-name").value.trim() || nd.name;
+      try {
+        nd.parameters = JSON.parse(document.getElementById("ins-node-params").value || "{}");
+      } catch (err) {
+        alert("Parameters JSON エラー: " + err.message);
+        return;
+      }
+      if (newName !== nd.name) {
+        if (currentWorkflow.connections && currentWorkflow.connections[nd.name]) {
+          currentWorkflow.connections[newName] = currentWorkflow.connections[nd.name];
+          delete currentWorkflow.connections[nd.name];
+        }
+        nd.name = newName;
+        selectedNodeName = newName;
+      }
+      syncWorkflowToJsonTextarea();
+      drawCanvas();
+    }
+
+    function deleteSelectedNode() {
+      if (!selectedNodeName) return;
+      currentWorkflow.nodes = (currentWorkflow.nodes || []).filter((n) => n.name !== selectedNodeName);
+      if (currentWorkflow.connections) delete currentWorkflow.connections[selectedNodeName];
+      selectedNodeName = null;
+      closeNodeInspector();
+      syncWorkflowToJsonTextarea();
+      drawCanvas();
+    }
+
+    // File Up/Down & n8n API
+    function uploadJsonFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.nodes)) throw new Error("有効なn8nワークフローJSONではありません");
+          currentWorkflow = parsed;
+          document.getElementById("wf-name-input").value = parsed.name || file.name.replace(/\.json$/i, "");
+          syncWorkflowToJsonTextarea();
+          fitCanvasToNodes();
+        } catch (err) {
+          alert("読込エラー: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadCurrentWorkflowJson() {
+      const name = (document.getElementById("wf-name-input").value.trim() || "workflow").replace(/[\\/:*?"<>|]/g, "_");
+      currentWorkflow.name = document.getElementById("wf-name-input").value.trim() || name;
+      triggerFileDownload(`${name}.json`, JSON.stringify(currentWorkflow, null, 2), "application/json");
+    }
+
+    function triggerFileDownload(filename, text, mime) {
+      const blob = new Blob([text], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function fetchN8nWorkflowList() {
+      const base = (localStorage.getItem("myhome_n8n_url") || "").trim().replace(/\/+$/, "");
+      const key = (localStorage.getItem("myhome_n8n_key") || "").trim();
+      const box = document.getElementById("n8n-api-list");
+      if (!base || !key) {
+        box.innerHTML = '<div class="p-2 text-amber-300">⚙️ 連携設定で Base URL と API Key を設定してください。</div>';
+        return;
+      }
+      box.innerHTML = '<div class="p-2 text-cyan-300">取得中...</div>';
+      try {
+        const res = await fetch(`${base}/api/v1/workflows?limit=30`, { headers: { "X-N8N-API-KEY": key } });
+        const data = await res.json();
+        const items = data.data || data || [];
+        if (!Array.isArray(items) || !items.length) {
+          box.innerHTML = '<div class="p-2 text-gray-500">ワークフローが見つかりません。</div>';
+          return;
+        }
+        box.innerHTML = "";
+        items.forEach((wf) => {
+          const row = document.createElement("div");
+          row.className = "p-1.5 rounded bg-gray-900 hover:bg-gray-800 border border-gray-800 flex items-center justify-between gap-1 cursor-pointer";
+          row.innerHTML = `<span class="truncate text-gray-200">${wf.active ? "🟢" : "⚪"} ${escapeHtml(wf.name)}</span>
+                           <a href="${base}/workflow/${wf.id}" target="_blank" onclick="event.stopPropagation()" class="text-orange-300 hover:underline shrink-0">↗</a>`;
+          row.onclick = () => fetchSingleN8nWorkflow(base, key, wf.id);
+          box.appendChild(row);
+        });
+      } catch (err) {
+        box.innerHTML = `<div class="p-2 text-rose-400">取得エラー: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function fetchSingleN8nWorkflow(base, key, id) {
+      try {
+        const res = await fetch(`${base}/api/v1/workflows/${id}`, { headers: { "X-N8N-API-KEY": key } });
+        const wf = await res.json();
+        currentWorkflow = wf;
+        document.getElementById("wf-name-input").value = wf.name || "";
+        syncWorkflowToJsonTextarea();
+        fitCanvasToNodes();
+      } catch (err) {
+        alert("取得失敗: " + err.message);
+      }
+    }
+
+    async function saveWorkflowToN8nApi() {
+      const base = (localStorage.getItem("myhome_n8n_url") || "").trim().replace(/\/+$/, "");
+      const key = (localStorage.getItem("myhome_n8n_key") || "").trim();
+      if (!base || !key) {
+        openSettingsModal();
+        return;
+      }
+      const payload = {
+        name: document.getElementById("wf-name-input").value.trim() || currentWorkflow.name || "MyHome Workflow",
+        nodes: currentWorkflow.nodes || [],
+        connections: currentWorkflow.connections || {},
+        settings: currentWorkflow.settings || {}
+      };
+      const isUpdate = Boolean(currentWorkflow.id);
+      const endpoint = isUpdate ? `${base}/api/v1/workflows/${currentWorkflow.id}` : `${base}/api/v1/workflows`;
+      try {
+        const res = await fetch(endpoint, {
+          method: isUpdate ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json", "X-N8N-API-KEY": key },
+          body: JSON.stringify(payload)
+        });
+        const saved = await res.json();
+        if (!res.ok) throw new Error(saved.message || `HTTP ${res.status}`);
+        currentWorkflow = saved;
+        syncWorkflowToJsonTextarea();
+        alert(`✅ n8n へ保存しました！ (ID: ${saved.id})`);
+        fetchN8nWorkflowList();
+      } catch (err) {
+        alert("保存エラー: " + err.message);
+      }
+    }
+
+    function openCurrentWorkflowInRealN8n() {
+      const base = (localStorage.getItem("myhome_n8n_url") || "").trim().replace(/\/+$/, "");
+      if (!base) { openSettingsModal(); return; }
+      const url = currentWorkflow.id ? `${base}/workflow/${currentWorkflow.id}` : `${base}/home/workflows`;
+      window.open(url, "_blank");
+    }
+
+    // =========================================================================
+    // 4. Webhook & Colab MCP Tester
+    // =========================================================================
+    function extractWebhooksFromWorkflow() {
+      const base = (localStorage.getItem("myhome_n8n_url") || "").trim().replace(/\/+$/, "");
+      const hooks = (currentWorkflow.nodes || []).filter((n) => String(n.type || "").includes("webhook"));
+      const box = document.getElementById("extracted-webhooks");
+      if (!hooks.length) {
+        box.innerHTML = '<div class="text-gray-500">現在のフローに Webhook ノードはありません。</div>';
+        return;
+      }
+      box.innerHTML = "";
+      hooks.forEach((h) => {
+        const path = h.parameters?.path || "hook";
+        const fullUrl = base ? `${base}/webhook/${path}` : `/webhook/${path}`;
+        const btn = document.createElement("button");
+        btn.className = "w-full text-left p-2 rounded bg-gray-900 hover:bg-gray-800 border border-gray-800 text-orange-300 mono text-[11px] cursor-pointer";
+        btn.textContent = `${h.parameters?.httpMethod || "POST"} ${fullUrl}`;
+        btn.onclick = () => { document.getElementById("wh-test-url").value = fullUrl; };
+        box.appendChild(btn);
+      });
+    }
+
+    function toggleWebhookEnv(kind) {
+      const inp = document.getElementById("wh-test-url");
+      if (kind === "test") inp.value = inp.value.replace("/webhook/", "/webhook-test/");
+      else inp.value = inp.value.replace("/webhook-test/", "/webhook/");
+    }
+
+    async function sendWebhookTest() {
+      const url = document.getElementById("wh-test-url").value.trim();
+      const body = document.getElementById("wh-test-payload").value;
+      const out = document.getElementById("wh-test-output");
+      if (!url) { out.textContent = "// Webhook URL を入力してください"; return; }
+      out.textContent = "// 送信中...";
+      try {
+        const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body });
+        out.textContent = `// HTTP ${res.status}\n` + await res.text();
+      } catch (err) {
+        out.textContent = `// エラー: ${err.message}`;
+      }
+    }
+
+    async function sendColabMcpRequest() {
+      const url = document.getElementById("colab-mcp-url").value.trim();
+      const body = document.getElementById("colab-mcp-payload").value;
+      const out = document.getElementById("colab-mcp-output");
+      out.textContent = "// 送信中...";
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json, text/event-stream" },
+          body
+        });
+        out.textContent = `// HTTP ${res.status}\n` + await res.text();
+      } catch (err) {
+        out.textContent = `// ブラウザ直叩きはCORSまたは認証が必要な場合があります (${err.message})\n// n8n の HTTP Request ノード経由（01_Colab_MCP連携ブリッジ）での実行をおすすめします。`;
+      }
+    }
+
+    // =========================================================================
+    // 5. JSON -> HTML Preview
+    // =========================================================================
+    function renderJsonToHtmlPreview() {
+      const nodes = currentWorkflow.nodes || [];
+      const rowsHtml = nodes.map((nd, i) => `
+        <tr>
+          <td style="padding:8px;border:1px solid #cbd5e1;">${i + 1}</td>
+          <td style="padding:8px;border:1px solid #cbd5e1;font-weight:bold;">${escapeHtml(nd.name)}</td>
+          <td style="padding:8px;border:1px solid #cbd5e1;font-family:monospace;">${escapeHtml(nd.type)}</td>
+        </tr>
+      `).join("");
+
+      lastPreviewHtml = [
+        "<!DOCTYPE html><html lang='ja'><head><meta charset='UTF-8'><title>Workflow Preview</title></head>",
+        "<body style='font-family:sans-serif;padding:24px;background:#f8fafc;color:#1e293b;'>",
+        `<h2 style='color:#0284c7;margin-top:0;'>🧩 ${escapeHtml(currentWorkflow.name || "Workflow")}</h2>`,
+        `<p>ノード数: ${nodes.length} 件</p>`,
+        "<table style='width:100%;border-collapse:collapse;background:#fff;'>",
+        "<thead><tr style='background:#e2e8f0;'><th style='padding:8px;border:1px solid #cbd5e1;text-align:left;'>#</th><th style='padding:8px;border:1px solid #cbd5e1;text-align:left;'>ノード名</th><th style='padding:8px;border:1px solid #cbd5e1;text-align:left;'>種別</th></tr></thead>",
+        `<tbody>${rowsHtml}</tbody></table></body></html>`
+      ].join("");
+
+      document.getElementById("preview-iframe").srcdoc = lastPreviewHtml;
+    }
+
+    function downloadPreviewHtml() {
+      if (!lastPreviewHtml) renderJsonToHtmlPreview();
+      triggerFileDownload("workflow_preview.html", lastPreviewHtml, "text/html");
+    }
+
+    // =========================================================================
+    // 6. Settings Modal & GenAI Popup Chat
+    // =========================================================================
+    function openSettingsModal() {
+      document.getElementById("cfg-n8n-url").value = localStorage.getItem("myhome_n8n_url") || "";
+      document.getElementById("cfg-n8n-key").value = localStorage.getItem("myhome_n8n_key") || "";
+      document.getElementById("cfg-gemini-key").value = localStorage.getItem("myhome_gemini_key") || "";
+      const m = document.getElementById("settings-modal");
+      m.classList.remove("hidden-el");
+      m.classList.add("flex");
+    }
+
+    function closeSettingsModal() {
+      const m = document.getElementById("settings-modal");
+      m.classList.add("hidden-el");
+      m.classList.remove("flex");
+    }
+
+    function saveSettingsModal() {
+      localStorage.setItem("myhome_n8n_url", document.getElementById("cfg-n8n-url").value.trim());
+      localStorage.setItem("myhome_n8n_key", document.getElementById("cfg-n8n-key").value.trim());
+      localStorage.setItem("myhome_gemini_key", document.getElementById("cfg-gemini-key").value.trim());
+      closeSettingsModal();
+    }
+
+    function togglePopupChat(force) {
+      const win = document.getElementById("chat-window");
+      const shouldOpen = typeof force === "boolean" ? force : win.classList.contains("hidden-el");
+      win.classList.toggle("hidden-el", !shouldOpen);
+      win.classList.toggle("flex", shouldOpen);
+    }
+
+    async function sendPopupChat() {
+      const inp = document.getElementById("chat-input");
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      appendChatBubble("あなた", text, true);
+
+      const apiKey = (localStorage.getItem("myhome_gemini_key") || "").trim();
+      if (!apiKey) {
+        appendChatBubble("Gemi", "Gemini API Key が未設定です。右上の「⚙️ 連携設定」から登録すると、リアルタイムで設計相談に答えられます！", false);
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `現在のワークフロー名: ${currentWorkflow.name}\n相談: ${text}` }] }]
+          })
+        });
+        const data = await res.json();
+        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "応答を取得できませんでした。";
+        appendChatBubble("Gemi", reply, false);
+      } catch (err) {
+        appendChatBubble("Gemi", "通信エラー: " + err.message, false);
+      }
+    }
+
+    function appendChatBubble(sender, text, isUser) {
+      const box = document.getElementById("chat-messages");
+      const div = document.createElement("div");
+      div.className = isUser
+        ? "p-2.5 rounded-lg bg-purple-950/80 border border-purple-700 text-purple-100 ml-6 whitespace-pre-wrap"
+        : "p-2.5 rounded-lg bg-gray-900 border border-cyan-800/60 text-gray-200 mr-4 whitespace-pre-wrap";
+      div.innerHTML = `<div class="font-bold text-[10px] mb-0.5 ${isUser ? "text-purple-300" : "text-cyan-300"}">${escapeHtml(sender)}</div>${escapeHtml(text)}`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderNodePalette();
+      syncWorkflowToJsonTextarea();
+      initCanvasEvents();
+    });
+  </script>
+</body>
+</html>

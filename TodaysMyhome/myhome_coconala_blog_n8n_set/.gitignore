@@ -1,0 +1,8 @@
+.env
+.env.*
+*secret*.json
+*token*.json
+*.duckdb
+*.duckdb.wal
+*.sqlite
+.DS_Store

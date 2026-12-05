@@ -1,0 +1,73 @@
+{
+  "name": "[PLUGIN] 00_サブワークフロー雛形",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "sub-base-0001",
+      "name": "1. 入口 (Sub-workflow Trigger)",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -420,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json || {};\nconst hopCount = Number(input.hop_count || 1);\nif (hopCount >= 4) {\n  return [{ json: { ok: false, escalate: true, reason: 'MAX_HOP_REACHED (hop_count >= 4)', hop_count: hopCount, data: input } }];\n}\nreturn [{ json: { ok: true, plugin: '00_template', hop_count: hopCount + 1, payload: input } }];"
+      },
+      "id": "sub-base-0002",
+      "name": "2. メイン処理 (hop_count<4 ガード)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -140,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const res = $input.first().json || {};\nreturn [{ json: { ok: res.ok ?? true, hop_count: res.hop_count || 1, result: res, timestamp: new Date().toISOString() } }];"
+      },
+      "id": "sub-base-0003",
+      "name": "3. 統一出口 (親へ返却)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        140,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "1. 入口 (Sub-workflow Trigger)": {
+      "main": [
+        [
+          {
+            "node": "2. メイン処理 (hop_count<4 ガード)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. メイン処理 (hop_count<4 ガード)": {
+      "main": [
+        [
+          {
+            "node": "3. 統一出口 (親へ返却)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

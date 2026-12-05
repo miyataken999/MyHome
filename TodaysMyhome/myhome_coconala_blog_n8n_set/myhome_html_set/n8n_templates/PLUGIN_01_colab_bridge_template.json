@@ -1,0 +1,94 @@
+{
+  "name": "[PLUGIN] 01_Colab_MCP連携ブリッジ雛形",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "myhome-colab-bridge",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "colab-node-0001",
+      "name": "1. Webhook 受付 (UI/GASから)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -460,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json || {};\nconst body = raw.body || raw;\nconst hop = Number(body.hop_count || 1);\nif (hop >= 4) {\n  return [{ json: { ok: false, blocked: true, reason: 'hop_count >= 4' } }];\n}\nreturn [{\n  json: {\n    jsonrpc: '2.0',\n    id: Date.now(),\n    method: body.mcp_method || 'tools/list',\n    params: body.mcp_params || {},\n    hop_count: hop + 1\n  }\n}];"
+      },
+      "id": "colab-node-0002",
+      "name": "2. MCP リクエスト整形 (hop_countガード)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -180,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://colaboratory.googleapis.com/mcp",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json, text/event-stream"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: $json.jsonrpc, id: $json.id, method: $json.method, params: $json.params }) }}",
+        "options": {}
+      },
+      "id": "colab-node-0003",
+      "name": "3. Colab MCP 呼び出し",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        120,
+        220
+      ]
+    }
+  ],
+  "connections": {
+    "1. Webhook 受付 (UI/GASから)": {
+      "main": [
+        [
+          {
+            "node": "2. MCP リクエスト整形 (hop_countガード)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. MCP リクエスト整形 (hop_countガード)": {
+      "main": [
+        [
+          {
+            "node": "3. Colab MCP 呼び出し",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
