@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 12px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .header h3 {
+      margin: 0;
+      font-size: 13px;
+      color: #34d399;
+    }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 6px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      background: #1e293b;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #059669;
+      color: #ffffff;
+      border-color: #10b981;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    input, select, textarea {
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 11px;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      background: #090d16;
+      color: #f8fafc;
+      margin-bottom: 6px;
+      font-family: inherit;
+    }
+    textarea.sql-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      min-height: 86px;
+      color: #7dd3fc;
+    }
+    .row-btns {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    button.action {
+      background: #059669;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.blue { background: #0284c7; }
+    button.sub {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+    }
+    .table-wrap {
+      max-height: 220px;
+      overflow: auto;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      background: #090d16;
+      margin-bottom: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+    th, td {
+      border-bottom: 1px solid #1e293b;
+      padding: 4px 6px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    th { background: #1e293b; color: #93c5fd; position: sticky; top: 0; }
+    #msg {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #34d399;
+      min-height: 16px;
+      white-space: pre-wrap;
+    }
+    .err { color: #fda4af !important; }
+    .hint { font-size: 10px; color: #94a3b8; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h3>🏠 MyHome Requests × SQL</h3>
+    <button class="action" onclick="recordCheckpoint()">📌 1区切り</button>
+  </div>
+
+  <div class="tabs">
+    <button id="tabDuckBtn" class="tab-btn active" onclick="switchTab('duck')">🦆 DuckDB SQL</button>
+    <button id="tabSbBtn" class="tab-btn" onclick="switchTab('sb')">⚡ Supabase exec_sql</button>
+  </div>
+
+  <!-- タブ1: DuckDB-Wasm × GSS SQL -->
+  <div id="panelDuck" class="panel active">
+    <div class="hint">① シートを選んで <code>gss_table</code> に取込</div>
+    <div class="row-btns">
+      <select id="sheetSelect" style="flex:1; margin-bottom:0;"></select>
+      <button class="action sub" onclick="refreshSheetList()">↻</button>
+      <button class="action" onclick="pullSheetToDuckDb()">📥 取込</button>
+    </div>
+
+    <div class="hint">② DuckDB-Wasm でローカルSQL集計（0円）</div>
+    <div class="row-btns">
+      <button class="action sub" onclick="setDuckPreset('all')">全件</button>
+      <button class="action sub" onclick="setDuckPreset('status')">Status集計</button>
+      <button class="action sub" onclick="setDuckPreset('high')">High未完了</button>
+      <button class="action sub" onclick="setDuckPreset('dept')">部門別</button>
+    </div>
+    <textarea id="duckSqlEditor" class="sql-box">SELECT * FROM gss_table LIMIT 50;</textarea>
+    <div class="row-btns">
+      <button class="action blue" style="flex:1" onclick="runDuckSql()">▶ DuckDB SQL実行</button>
+    </div>
+
+    <div id="duckResultWrap" class="table-wrap" style="display:none;">
+      <table id="duckTable"></table>
+    </div>
+
+    <div class="hint">③ 結果をシートへ書き戻し</div>
+    <input id="outSheetName" value="04_SQL集計結果" placeholder="出力先シート名" />
+    <div class="row-btns">
+      <button class="action" style="flex:1" onclick="pushDuckResult('overwrite')">📤 上書き保存</button>
+      <button class="action sub" onclick="pushDuckResult('append')">＋追記</button>
+    </div>
+  </div>
+
+  <!-- タブ2: Supabase exec_sql -->
+  <div id="panelSb" class="panel">
+    <div class="hint">GAS ScriptProperties（SUPABASE_URL / SUPABASE_KEY）経由で1回実行</div>
+    <div class="row-btns">
+      <button class="action sub" onclick="setSbPreset('tables')">テーブル一覧</button>
+      <button class="action sub" onclick="setSbPreset('requests')">requests確認</button>
+    </div>
+    <textarea id="sbSqlEditor" class="sql-box">SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name LIMIT 30;</textarea>
+    <div class="row-btns">
+      <button class="action blue" style="flex:1" onclick="runSbExecSql()">▶ exec_sql 実行</button>
+    </div>
+
+    <div id="sbResultWrap" class="table-wrap" style="display:none;">
+      <table id="sbTable"></table>
+    </div>
+
+    <div class="hint">結果をシートへ書き戻し</div>
+    <input id="sbOutSheetName" value="Supabase_SQL_Result" placeholder="出力先シート名" />
+    <div class="row-btns">
+      <button class="action" style="flex:1" onclick="pushSbResult('overwrite')">📤 シートへ上書き</button>
+    </div>
+  </div>
+
+  <div id="msg"></div>
+
+  <script>
+    let LAST_DUCK = { columns: [], rows: [] };
+    let LAST_SB = { columns: [], rows: [] };
+    let duckDbConn = null;
+    let duckDbInstance = null;
+
+    window.addEventListener('DOMContentLoaded', function() {
+      refreshSheetList();
+      initDuckDbEngine().catch(function(e) {
+        setMsg('DuckDB初期化待機: ' + e.message, true);
+      });
+    });
+
+    function setMsg(text, isErr) {
+      const el = document.getElementById('msg');
+      el.className = isErr ? 'err' : '';
+      el.textContent = text;
+    }
+
+    function switchTab(mode) {
+      document.getElementById('tabDuckBtn').classList.toggle('active', mode === 'duck');
+      document.getElementById('tabSbBtn').classList.toggle('active', mode === 'sb');
+      document.getElementById('panelDuck').classList.toggle('active', mode === 'duck');
+      document.getElementById('panelSb').classList.toggle('active', mode === 'sb');
+    }
+
+    async function initDuckDbEngine() {
+      if (duckDbConn) return duckDbConn;
+      setMsg('🦆 DuckDB-Wasm 起動中...');
+      const duckdb = await import('https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.28.0/+esm');
+      const bundles = duckdb.getJsDelivrBundles();
+      const bundle = await duckdb.selectBundle(bundles);
+      const workerBlob = new Blob([`importScripts("${bundle.mainWorker}");`], { type: 'text/javascript' });
+      const workerUrl = URL.createObjectURL(workerBlob);
+      const worker = new Worker(workerUrl);
+      const logger = new duckdb.ConsoleLogger();
+      duckDbInstance = new duckdb.AsyncDuckDB(logger, worker);
+      await duckDbInstance.instantiate(bundle.mainModule, bundle.pthreadWorker);
+      URL.revokeObjectURL(workerUrl);
+      duckDbConn = await duckDbInstance.connect();
+      setMsg('🦆 DuckDB Ready! シートを取込んでね');
+      return duckDbConn;
+    }
+
+    function refreshSheetList() {
+      google.script.run
+        .withSuccessHandler(function(names) {
+          const sel = document.getElementById('sheetSelect');
+          sel.innerHTML = '';
+          (names || []).forEach(function(n) {
+            const opt = document.createElement('option');
+            opt.value = n;
+            opt.textContent = n;
+            sel.appendChild(opt);
+          });
+        })
+        .withFailureHandler(function(e) { setMsg('シート一覧エラー: ' + e.message, true); })
+        .listChildSheets();
+    }
+
+    function pullSheetToDuckDb() {
+      const sheetName = document.getElementById('sheetSelect').value;
+      setMsg('📥 「' + sheetName + '」を取込中...');
+      google.script.run
+        .withSuccessHandler(async function(res) {
+          try {
+            const conn = await initDuckDbEngine();
+            const jsonText = JSON.stringify(res.rows || []);
+            await duckDbInstance.registerFileText('gss_table.json', jsonText);
+            await conn.query('DROP TABLE IF EXISTS gss_table;');
+            if ((res.rows || []).length > 0) {
+              await conn.query("CREATE TABLE gss_table AS SELECT * FROM read_json_auto('gss_table.json');");
+            } else {
+              const colDefs = (res.columns || ['col_1']).map(c => `"${c.replace(/"/g, '""')}" VARCHAR`).join(', ');
+              await conn.query(`CREATE TABLE gss_table (${colDefs});`);
+            }
+            setMsg('✅ gss_table に ' + (res.rows || []).length + ' 件ロード完了');
+            await runDuckSql();
+          } catch (err) {
+            setMsg('DuckDB取込エラー: ' + err.message, true);
+          }
+        })
+        .withFailureHandler(function(e) { setMsg('読込エラー: ' + e.message, true); })
+        .pullSheetForSql(sheetName);
+    }
+
+    function setDuckPreset(kind) {
+      const box = document.getElementById('duckSqlEditor');
+      if (kind === 'all') {
+        box.value = 'SELECT * FROM gss_table LIMIT 50;';
+      } else if (kind === 'status') {
+        box.value = 'SELECT "Status", COUNT(*) AS cnt\nFROM gss_table\nGROUP BY "Status"\nORDER BY cnt DESC;';
+      } else if (kind === 'high') {
+        box.value = 'SELECT "Ticket ID", "Title", "Department name", "Status"\nFROM gss_table\nWHERE "Severity" = \'High\' AND "Status" <> \'Completed\';';
+      } else if (kind === 'dept') {
+        box.value = 'SELECT "Department name", "Severity", COUNT(*) AS cnt\nFROM gss_table\nGROUP BY "Department name", "Severity"\nORDER BY cnt DESC;';
+      }
+    }
+
+    async function runDuckSql() {
+      try {
+        const conn = await initDuckDbEngine();
+        const sql = document.getElementById('duckSqlEditor').value.trim();
+        if (!sql) return;
+        const arrowRes = await conn.query(sql);
+        const cols = arrowRes.schema.fields.map(f => f.name);
+        const rows = arrowRes.toArray().map(r => {
+          const obj = {};
+          cols.forEach(c => {
+            const v = r[c];
+            obj[c] = typeof v === 'bigint' ? Number(v) : (v !== null && v !== undefined ? String(v) : '');
+          });
+          return obj;
+        });
+        LAST_DUCK = { columns: cols, rows: rows };
+        renderTable('duckResultWrap', 'duckTable', cols, rows);
+        setMsg('✅ DuckDB SQL完了 (' + rows.length + ' 件)');
+      } catch (err) {
+        setMsg('SQLエラー: ' + err.message, true);
+      }
+    }
+
+    function pushDuckResult(mode) {
+      if (!LAST_DUCK.columns.length) return setMsg('先にDuckDB SQLを実行してね', true);
+      const outSheet = document.getElementById('outSheetName').value.trim() || '04_SQL集計結果';
+      setMsg('📤 書き戻し中...');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          setMsg('✅ ' + res.sheetName + ' に ' + res.rowCount + ' 件保存しました');
+          refreshSheetList();
+        })
+        .withFailureHandler(function(e) { setMsg('書込エラー: ' + e.message, true); })
+        .pushSheetFromSql({ sheetName: outSheet, columns: LAST_DUCK.columns, rows: LAST_DUCK.rows, mode: mode });
+    }
+
+    function setSbPreset(kind) {
+      const box = document.getElementById('sbSqlEditor');
+      if (kind === 'tables') {
+        box.value = "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name LIMIT 30;";
+      } else if (kind === 'requests') {
+        box.value = 'SELECT * FROM public.requests ORDER BY date DESC LIMIT 50;';
+      }
+    }
+
+    function runSbExecSql() {
+      const sql = document.getElementById('sbSqlEditor').value.trim();
+      if (!sql) return;
+      setMsg('⚡ Supabase exec_sql 実行中...');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          LAST_SB = { columns: res.columns || [], rows: res.rows || [] };
+          renderTable('sbResultWrap', 'sbTable', LAST_SB.columns, LAST_SB.rows);
+          setMsg('✅ Supabase exec_sql 完了 (' + LAST_SB.rows.length + ' 件)');
+        })
+        .withFailureHandler(function(e) { setMsg('exec_sql エラー: ' + e.message, true); })
+        .runSupabaseExecSql(sql);
+    }
+
+    function pushSbResult(mode) {
+      if (!LAST_SB.columns.length) return setMsg('先にexec_sqlを実行してね', true);
+      const outSheet = document.getElementById('sbOutSheetName').value.trim() || 'Supabase_SQL_Result';
+      google.script.run
+        .withSuccessHandler(function(res) {
+          setMsg('✅ ' + res.sheetName + ' に ' + res.rowCount + ' 件保存しました');
+          refreshSheetList();
+        })
+        .withFailureHandler(function(e) { setMsg('書込エラー: ' + e.message, true); })
+        .pushSheetFromSql({ sheetName: outSheet, columns: LAST_SB.columns, rows: LAST_SB.rows, mode: mode });
+    }
+
+    function renderTable(wrapId, tblId, cols, rows) {
+      const wrap = document.getElementById(wrapId);
+      const tbl = document.getElementById(tblId);
+      wrap.style.display = 'block';
+      tbl.innerHTML = '';
+      if (!cols.length) return;
+      const thead = document.createElement('thead');
+      const trh = document.createElement('tr');
+      cols.forEach(c => { const th = document.createElement('th'); th.textContent = c; trh.appendChild(th); });
+      thead.appendChild(trh);
+      tbl.appendChild(thead);
+      const tbody = document.createElement('tbody');
+      rows.slice(0, 100).forEach(r => {
+        const tr = document.createElement('tr');
+        cols.forEach(c => { const td = document.createElement('td'); td.textContent = r[c]; tr.appendChild(td); });
+        tbody.appendChild(tr);
+      });
+      tbl.appendChild(tbody);
+    }
+
+    function recordCheckpoint() {
+      google.script.run
+        .withSuccessHandler(function(res) { setMsg('🍵 03_実行ログに1区切り記録 (' + res.timestamp + ')'); })
+        .withFailureHandler(function(e) { setMsg('エラー: ' + e.message, true); })
+        .saveCheckpointFromSidebar('📌 今日の1区切り完了');
+    }
+  </script>
+</body>
+</html>

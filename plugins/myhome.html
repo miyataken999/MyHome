@@ -1,0 +1,1975 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyHome（マイホーム）｜AIが自律設計した月額1,000円からの業務AI化基盤</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+    }
+    .gradient-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0284c7 100%);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- クラウドファンディング先行支援 告知バー -->
+  <div class="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 text-slate-950 text-xs sm:text-sm font-black py-2.5 px-4 text-center shadow-sm">
+    <a href="#crowdfunding" class="inline-flex flex-wrap items-center justify-center gap-2 hover:underline">
+      <span class="bg-slate-950 text-amber-300 text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full">期間限定</span>
+      <span>🔥 クラウドファンディング先行支援・早割モニター募集はこちら（最大50%OFF還元） ➔</span>
+    </a>
+  </div>
+
+  <!-- ヘッダー -->
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-blue-600 text-white font-black text-base shadow-sm">🏠</span>
+        <div class="flex flex-col">
+          <span class="font-black text-base sm:text-lg tracking-tight text-slate-900 leading-tight">MyHome（マイホーム）</span>
+          <span class="text-[10px] sm:text-xs font-bold text-blue-600 leading-tight">AIが自律設計した月額1,000円からの業務AI化基盤</span>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-bold text-slate-600">
+        <a href="#features" class="hover:text-blue-600 transition">4つの強み</a>
+        <a href="#eq-gate-demo" class="text-blue-600 hover:text-blue-700 transition font-black">🛡️ EQ Gate体験</a>
+        <a href="#comparison" class="hover:text-blue-600 transition">他社比較</a>
+        <a href="#pricing" class="hover:text-blue-600 transition">料金プラン</a>
+        <a href="#crowdfunding" class="text-orange-600 hover:text-orange-700 transition font-black">🔥 クラファン早割</a>
+      </nav>
+      <a href="#contact" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs sm:text-sm px-4 py-2.5 rounded-full shadow transition transform hover:-translate-y-0.5">
+        無料PoC・相談する
+      </a>
+    </div>
+  </header>
+
+  <!-- ファーストビュー（ヒーロー） -->
+  <section class="gradient-hero text-white py-16 sm:py-24 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 relative z-10 text-center">
+      <div class="flex flex-col items-center gap-2.5 mb-6">
+        <div class="inline-flex flex-wrap justify-center items-center gap-2 bg-amber-400/20 border border-amber-300/40 rounded-full px-4 py-1.5 text-xs sm:text-sm font-black text-amber-200 shadow-sm">
+          <span>🤖 Powered by Autonomous AI Architecture（AI自身が設計・構築した完全独立サービス）</span>
+        </div>
+        <div class="inline-flex flex-wrap justify-center items-center gap-2 bg-white/15 border border-white/25 rounded-full px-4 py-1.5 text-xs sm:text-sm font-bold text-sky-200">
+          <span>🚀 既存システム改修ゼロ・初期費用0円・<strong class="text-amber-300">Googleアカウント発行のみ</strong>で開始</span>
+      <p class="text-base sm:text-xl text-slate-200 max-w-3xl mx-auto leading-relaxed mb-6">
+        特定の個人や過去組織に依存しない、<strong class="text-amber-300">AI（MyHome）自身が設計・運営する完全独立のオープン基盤</strong>。<br class="hidden sm:inline">
+        ご用意いただくのは<strong class="text-amber-300">Googleアカウント1つだけ</strong>。今お使いの<strong class="text-white underline decoration-amber-400 decoration-2">Excel・スプレッドシート・LINE</strong>はそのままに、<br class="hidden sm:inline">
+        <strong class="text-amber-300">仕事の流れ（受付→確認→完了）を丸ごと自動化</strong>し、24時間働くAI基盤へ進化させます。<br class="hidden sm:inline">
+        さらに、自社環境内で安全に動かせる<strong class="text-amber-300">「専用2D社内メタバース（MYHOMEオフィス）」</strong>も標準付属。社員何人でも追加課金ゼロで、部屋のデスクやホワイトボードに触れるだけで業務AIや社内資料が即起動します。
+      </p>
+      <!-- 人とAIの家族（AIファミリー）コンセプトバッジ＆ブロック -->
+      <div class="max-w-3xl mx-auto mb-10 bg-white/10 backdrop-blur-md border border-amber-300/40 rounded-2xl p-5 sm:p-6 text-left shadow-lg">
+        <div class="inline-flex items-center gap-1.5 bg-amber-400 text-slate-950 font-black text-xs px-3.5 py-1 rounded-full mb-2.5 shadow-sm">
+          <span>🏡 人とAIの家族（AIファミリー）という新しい働き方</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-100 leading-relaxed">
+          1人のAI（単なるイエスマン）に丸投げするのではなく、あなたのブラウザとGoogleスプレッドシートの中に<strong class="text-amber-300">『記憶を育て合う2人の子どもAI（右脳・左脳DuckDB）』</strong>と<strong class="text-amber-300">『無理ややりすぎを優しく止める親AI（EQストッパー）』</strong>が住み始める——維持費ゼロから始められる、あたたかい<strong class="text-white underline decoration-amber-400">『人とAIの家族』ワークスペース</strong>です。
+        </p>
+      </div>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="#contact" class="w-full sm:w-auto bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base sm:text-lg px-8 py-4 rounded-xl shadow-lg transition transform hover:-translate-y-0.5">
+          まずは無料で動く試作（PoC）を依頼する ➔
+        </a>
+        <a href="#eq-gate-demo" class="w-full sm:w-auto bg-white/15 hover:bg-white/25 border border-white/35 text-white font-black text-base px-6 py-4 rounded-xl transition">
+          🛡️ AIの人間審査「EQ Gate」を試す
+        </a>
+        <button type="button" onclick="downloadNotebookLmMarkdown()" class="w-full sm:w-auto bg-emerald-500/90 hover:bg-emerald-400 text-slate-950 font-black text-sm sm:text-base px-6 py-4 rounded-xl shadow-lg transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+          <span>📚 Google NotebookLM 用に保存（.md ダウンロード）</span>
+        </button>
+      </div>
+      <div class="mt-4 flex justify-center">
+        <a href="#crowdfunding" class="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-400 hover:from-orange-400 hover:to-amber-300 text-slate-950 font-black text-xs sm:text-sm px-6 py-3 rounded-full shadow-lg border border-amber-200 transition transform hover:-translate-y-0.5">
+          <span>🔥 クラウドファンディング先行支援・早割モニター募集はこちら ➔</span>
+        </a>
+      </div>
+      <!-- 2大実践導線ボタン（サンプルGSSコピー ＆ GitHub OSSプラグイン庫） -->
+      <div class="mt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button type="button" onclick="openSampleGssModal()" class="w-full sm:w-auto bg-white hover:bg-sky-50 text-slate-900 font-black text-xs sm:text-sm px-6 py-3 rounded-xl shadow-lg border border-sky-200 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+          <span>📊 サンプルGSS（スプレッドシート）コピーはこちら ➔</span>
+        </button>
+        <a href="https://github.com/miyataken999/MyHomeStudio" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto bg-slate-900/90 hover:bg-slate-800 text-white font-black text-xs sm:text-sm px-6 py-3 rounded-xl shadow-lg border border-slate-600 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+          <span>🐙 GitHub（OSSプラグイン庫）はこちら ➔</span>
+        </a>
+      </div>
+      <p class="mt-3 text-xs text-sky-200">
+        ※ ダウンロードした <code class="bg-white/15 px-1.5 py-0.5 rounded font-mono">.md</code> を Google NotebookLM にそのまま入れるだけで、自社向けの導入試算や社内稟議書・音声解説をAIが自動作成できます。
+      </p>
+      <div class="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto text-center">
+        <div class="bg-white/10 rounded-xl p-3.5 border border-white/15">
+          <div class="text-xs text-sky-200 font-bold">御社側のご準備</div>
+          <div class="text-lg sm:text-xl font-black text-amber-300 mt-0.5">Googleアカウント1つのみ</div>
+          <div class="text-[11px] text-slate-300 mt-0.5">サーバー契約・ID管理不要</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3.5 border border-white/15">
+          <div class="text-xs text-sky-200 font-bold">既存システム・データ主権</div>
+          <div class="text-lg sm:text-xl font-black text-white mt-0.5">御社環境内に100%保持</div>
+          <div class="text-[11px] text-slate-300 mt-0.5">外部サーバーへ持ち出しなし</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3.5 border border-white/15">
+          <div class="text-xs text-sky-200 font-bold">最短プロトタイプ構築</div>
+          <div class="text-lg sm:text-xl font-black text-white mt-0.5">即日〜1日で実動</div>
+          <div class="text-[11px] text-slate-300 mt-0.5">1日15分の時短で元が取れる</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- こんなお悩みありませんか？ -->
+  <section class="py-16 sm:py-20 bg-white">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-12">
+        <span class="text-blue-600 font-black text-sm tracking-wider uppercase">PAIN POINTS</span>
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mt-2">こんなお悩み、抱えていませんか？</h2>
+      </div>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6">
+          <div class="text-3xl mb-3">💸</div>
+          <h3 class="font-black text-lg text-slate-900 mb-2">AI導入の見積もりが高すぎる</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            開発会社に相談すると「システム作り直しで初期300万円・月額10万円〜」と言われ、中小企業では手が出ない。
+          </p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6">
+          <div class="text-3xl mb-3">🤯</div>
+          <h3 class="font-black text-lg text-slate-900 mb-2">新しいツールを現場が覚えない</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            高機能なSaaSを入れても「ログインが面倒」「操作が分からない」と現場が拒絶し、結局Excelと手作業に戻る。
+          </p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6">
+          <div class="text-3xl mb-3">🔌</div>
+          <h3 class="font-black text-lg text-slate-900 mb-2">APIがない古い画面・手作業が多い</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            基幹システムやWeb管理画面にAPIがなく、毎日同じコピペ・転記・問い合わせ返信にスタッフの時間が奪われている。
+          </p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6">
+          <div class="text-3xl mb-3">🧩</div>
+          <h3 class="font-black text-lg text-slate-900 mb-2">GASが散乱して管理しきれていませんか？</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            「前任者や外注が作ったGASのコピーだらけで、どこで何が動いているか誰も把握していない」「少し触ると壊れそうで放置している」——そんな属人化した野良スクリプトを丸ごと棚卸しし、壊れない「専用プログラム庫」と「社内AI辞書」へ整理・統合し、御社の資産へ生まれ変わらせます。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3つの解決策（選ばれる理由） -->
+  <section id="features" class="py-16 sm:py-20 bg-slate-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-14">
+        <span class="text-blue-600 font-black text-sm tracking-wider uppercase">WHY CHOOSE US</span>
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mt-2">月額1,000円〜で実現できる「4つの技術革新」</h2>
+        <p class="text-slate-600 mt-3 text-sm sm:text-base">Google基盤 × 軽量AIの自動連携により、維持サーバー費を極限まで削ぎ落としました。</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8">
+        <!-- 強み1 -->
+        <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 flex flex-col">
+          <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-black text-xl mb-5">01</div>
+          <h3 class="text-xl font-black text-slate-900 mb-3">Googleアカウントのみ＆データ主権100%保証</h3>
+          <p class="text-sm text-slate-600 leading-relaxed flex-1">
+            御社にご用意いただくのは<strong>Googleアカウント1つのみ</strong>。構築作業は弊社が行いますが、データも仕組みもすべて御社のGoogle環境内に構築します。他社の独自サーバーにデータを人質に取られるリスクや、本番DBを壊す心配はゼロです。
+          </p>
+          <div class="mt-5 pt-4 border-t border-slate-100 text-xs font-bold text-blue-600">
+            ✓ ベンダーロックインなし・解約時も資産は御社に
+          </div>
+        </div>
+
+        <!-- 強み2 -->
+        <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 flex flex-col">
+          <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center font-black text-xl mb-5">02</div>
+          <h3 class="text-xl font-black text-slate-900 mb-3">使い慣れた「GSS・LINE・チャット」が入口</h3>
+          <p class="text-sm text-slate-600 leading-relaxed flex-1">
+            新しい管理画面を覚える必要はありません。いつも使っているGoogleスプレッドシートのサイドバー、Googleフォーム、LINE、Chatworkに普段通りの日本語を打つだけで、裏側のAIが自動集計・書類作成・返信下書きを実行します。
+          </p>
+          <div class="mt-5 pt-4 border-t border-slate-100 text-xs font-bold text-amber-600">
+            ✓ 現場の教育・マニュアル作成不要
+          </div>
+        </div>
+
+        <!-- 強み3 -->
+        <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 flex flex-col">
+          <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-black text-xl mb-5">03</div>
+          <h3 class="text-xl font-black text-slate-900 mb-3">単発で終わらない「仕事の流れの自動リレー化」</h3>
+          <p class="text-sm text-slate-600 leading-relaxed flex-1">
+            単発のAIチャットで終わらせず、<strong>「受付 → AI判定・下書き → 人間承認 → 帳票出力・通知」</strong>という仕事の流れ全体を自動リレー化。さらに<strong>自動化パーツ（プラグイン）はOSS（オープンソース）で提供するため、御社ご自身でも自由に機能追加が可能</strong>です。
+          </p>
+          <div class="mt-5 pt-4 border-t border-slate-100 text-xs font-bold text-emerald-600">
+            ✓ OSSパーツ公開・自社でも自由に追加開発OK
+          </div>
+        </div>
+
+        <!-- 強み4 -->
+        <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 flex flex-col">
+          <div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center font-black text-xl mb-5">04</div>
+          <h3 class="text-xl font-black text-slate-900 mb-3">自社環境完結・人数無制限の「専用2D社内メタバース」標準付属</h3>
+          <p class="text-sm text-slate-600 leading-relaxed flex-1">
+            業務ツールやAIのリンクが散乱する悩みを解決するため、自社環境（Docker等）で外部にデータを出さずに動かせる<strong>「御社専用の2Dバーチャルオフィス（MYHOME）」</strong>を標準提供。クラウド型メタバースと異なり社員が何十人・何百人に増えてもID課金はゼロ。部屋のデスクやホワイトボードに近づくだけで、各種AI自動化・スライド・社内辞書に迷わずアクセスできます。
+          </p>
+          <div class="mt-5 pt-4 border-t border-slate-100 text-xs font-bold text-purple-600">
+            ✓ 外部クラウド流出ゼロ（自社環境完結） / ✓ 社員数無制限・ID課金なし
+          </div>
+        </div>
+      </div>
+
+      <!-- 仕事の流れの自動リレー化 図解バー -->
+      <div class="mt-10 bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <span class="text-xs font-black text-blue-600 uppercase tracking-wider">AUTO RELAY WORKFLOW</span>
+            <h3 class="text-lg sm:text-xl font-black text-slate-900">バラバラな手作業が『1本の自動リレー』に変わる仕組み</h3>
+          </div>
+          <span class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full self-start sm:self-auto">属人化・抜け漏れをゼロに</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 items-center text-center">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <div class="text-xs font-black text-blue-600 mb-1">1. 入口（スタート）</div>
+            <div class="font-bold text-sm text-slate-900">フォーム / チャット / シート</div>
+            <div class="text-[11px] text-slate-500 mt-1">現場の入力・問い合わせ受付</div>
+          </div>
+          <div class="text-blue-500 font-black text-lg hidden sm:block">➔</div>
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+            <div class="text-xs font-black text-blue-700 mb-1">2. AI自動処理（自動リレー中核）</div>
+            <div class="font-bold text-sm text-slate-900">分類・集計・回答案生成</div>
+            <div class="text-[11px] text-slate-600 mt-1">AI辞書を参照して自動振り分け</div>
+          </div>
+          <div class="text-blue-500 font-black text-lg hidden sm:block">➔</div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+            <div class="text-xs font-black text-emerald-700 mb-1">3. 承認・完了（ゴール）</div>
+            <div class="font-bold text-sm text-slate-900">ワンタップ承認・自動連携</div>
+            <div class="text-[11px] text-slate-600 mt-1">帳票PDF・通知・実績自動記録</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. 工程ごとの自動化パーツ × 専用GASライブラリ安全提供 -->
+      <div class="mt-8 bg-slate-900 text-white rounded-3xl p-6 sm:p-10 shadow-xl border border-slate-800">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 mb-8 border-b border-slate-800">
+          <div>
+            <span class="inline-flex items-center gap-1.5 bg-blue-500/20 border border-blue-400/30 text-blue-300 font-black text-xs px-3 py-1 rounded-full tracking-wider uppercase">
+              🛡️ SAFE ENGINE &amp; TASK PARTS
+            </span>
+            <h3 class="text-xl sm:text-2xl font-black mt-2">工程ごとの自動化パーツ（部品） × 当社管理「専用プログラム庫」安全提供</h3>
+          </div>
+          <div class="bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-black px-4 py-2.5 rounded-xl">
+            ✓ 誤操作によるシステム破壊ゼロ × 最新AIが自動アップデート
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-5 mb-8">
+          <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5">
+            <div class="text-xs font-black text-sky-400 mb-1">PART 01｜入口・データ取得</div>
+            <h4 class="font-black text-base text-white mb-2">受付・データ取込パーツ</h4>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Googleフォーム・スプレッドシート・LINE・チャットからの依頼を即座に整理されたデータとして取り込み、二重入力や転記漏れを入口で完全に防ぎます。
+            </p>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5">
+            <div class="text-xs font-black text-amber-400 mb-1">PART 02｜推論・下書き生成</div>
+            <h4 class="font-black text-base text-white mb-2">AI判定・回答案生成パーツ</h4>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              蓄積された社内ナレッジ（AI辞書）を参照し、案件の緊急度判定・見積計算・顧客への返信文案を数秒で自動作成します。
+            </p>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5">
+            <div class="text-xs font-black text-emerald-400 mb-1">PART 03｜承認・実行完了</div>
+            <h4 class="font-black text-base text-white mb-2">ワンタップ承認・帳票PDF＆通知パーツ</h4>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              担当者が内容を確認して承認ボタンを1回押すだけで、PDF見積書・請求書の自動発行からチャット・メール送信、台帳更新まで一気に完了します。
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/90 border border-slate-700/80 rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center gap-5">
+          <div class="w-12 h-12 rounded-2xl bg-blue-600/20 border border-blue-500/40 text-blue-400 flex items-center justify-center font-black text-2xl shrink-0">
+            🔒
+          </div>
+          <div class="space-y-1.5">
+            <h4 class="font-black text-base text-white">なぜ「専用プログラム庫（ライブラリ）方式」×「OSSパーツ公開」だと安心できるのか？</h4>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              中核となるAI判定・自動操作エンジンは、当社が厳重管理する<strong>「専用のプログラム庫（ライブラリ）」</strong>として切り離して安全に提供します。お客さま側のスプレッドシートやフォームには<strong>簡単な呼び出しスイッチだけ</strong>を置くため、<span class="text-amber-300 font-bold">現場のスタッフが誤ってセルや設定を触ってもプログラム本体が壊れる心配がありません</span>。さらに、<strong class="text-sky-300">各業務の自動化パーツ（Plugin）はOSS（オープンソース）として公開提供</strong>しているため、御社の担当者さまや社内エンジニアご自身でも自由に新しい機能を追加・カスタマイズでき、ベンダーに縛られない柔軟な運用が実現します。
+            </p>
+            <div class="mt-3 pt-3 border-t border-slate-800 text-xs sm:text-sm text-slate-200 leading-relaxed">
+              <span class="inline-block bg-amber-400/20 border border-amber-400/40 text-amber-300 font-black text-[11px] px-2.5 py-0.5 rounded-md mr-1.5">標準付属機能</span>
+              <strong class="text-white">全社GAS資産一覧管理（野良GAS・コンテナバインドGASの全件一覧化＆横断検索）：</strong>
+              社内に散らばった野良GASやスプレッドシート紐づき（コンテナバインド）GASを<strong>ワンクリックで全件一覧化・横断検索（コード内検索・重複関数検出）</strong>できる管理機能も標準付属。さらに、一覧画面からボタン1つで共通処理を『GASライブラリ（専用プログラム庫）』へ自動バージョン発行＆統合できるため、<strong>「100個のシートを1個ずつ直す手間がゼロになる（保守工数90%削減）」</strong>圧倒的な保守性を実現します。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. GenAIナレッジ化 & 3. GenAI手順ナビゲート＋ワンクリック自動操作 -->
+      <div class="mt-8 grid lg:grid-cols-2 gap-8">
+        <!-- 2. AI辞書化 -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 font-black text-xs px-3 py-1 rounded-full uppercase tracking-wider">
+              📚 AUTO-KNOWLEDGE &amp; AI DICTIONARY
+            </span>
+            <h3 class="text-xl sm:text-2xl font-black text-slate-900 mt-3 mb-3">
+              導入した瞬間、業務がそのまま<br>「AI専用の社内辞書」になる
+            </h3>
+            <p class="text-sm text-slate-600 leading-relaxed mb-5">
+              新規で作る自動化はもちろん、<strong>これまで社内に散らばっていた既存GASやスプレッドシートの処理ルールも棚卸し</strong>し、各工程の判断基準・入出力の決まりごとを<strong>AIが読み込める整理データ（JSON / NotebookLM対応のAI辞書）</strong>として自動蓄積します。
+            </p>
+            <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 space-y-2 text-xs sm:text-sm text-slate-700">
+              <div class="font-black text-slate-900">✓ プログラムは専用庫で保護 × 業務ノウハウは御社の資産に</div>
+              <p class="leading-relaxed">
+                プログラム本体は専用庫で安全に保護しつつ、散乱していた既存処理や日々の判断ルールは<strong>御社の社内辞書（AIナレッジ）として一元資産化</strong>。新人教育用の分厚いマニュアル作成や、退職・異動時の引き継ぎの手間がゼロになります。
+              </p>
+            </div>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap gap-2 text-[11px] font-bold text-slate-600">
+            <span class="bg-slate-100 px-2.5 py-1 rounded-md">AI辞書データ自動出力</span>
+            <span class="bg-slate-100 px-2.5 py-1 rounded-md">Google NotebookLM即読込対応</span>
+            <span class="bg-slate-100 px-2.5 py-1 rounded-md">マニュアル・引き継ぎ工数ゼロ</span>
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-100">
+            <button type="button" onclick="downloadNotebookLmMarkdown()" class="w-full bg-slate-900 hover:bg-blue-700 text-white font-black text-xs sm:text-sm py-3 px-4 rounded-xl shadow transition flex items-center justify-center gap-2">
+              <span>📚 Google NotebookLM 用に保存（.md ダウンロード）</span>
+            </button>
+            <p class="mt-2 text-[11px] text-slate-500 leading-relaxed">
+              ダウンロードした .md を Google NotebookLM にそのまま入れるだけで、自社向けの導入試算や社内稟議書・音声解説をAIが自動作成できます。
+            </p>
+          </div>
+        </div>
+
+        <!-- 3. AIによる手順ナビゲート＋ワンクリック自動操作 -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 font-black text-xs px-3 py-1 rounded-full uppercase tracking-wider">
+              🤖 AI NAVIGATION &amp; 1-CLICK EXECUTION
+            </span>
+            <h3 class="text-xl sm:text-2xl font-black text-slate-900 mt-3 mb-3">
+              AIによる「手順ナビゲート ＋<br>ワンクリック自動操作」体験
+            </h3>
+            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              文章を返して終わりのチャットボットではありません。AIが蓄積された社内辞書を参照しながら次の手順を対話で案内し、承認ボタン1つで裏側の自動プログラムが実作業まで完了させます。
+            </p>
+
+            <!-- 対話＆ワンクリック実行モックUI -->
+            <div class="bg-slate-900 text-slate-100 rounded-2xl p-4 border border-slate-800 space-y-3 text-xs">
+              <div class="flex items-start gap-2.5">
+                <span class="bg-blue-600 text-white font-black px-2 py-0.5 rounded text-[10px] shrink-0 mt-0.5">AI案内</span>
+                <div class="bg-slate-800 rounded-xl p-3 leading-relaxed">
+                  新規見積依頼（株式会社サンプル様）を受信しました。社内辞書に基づき見積明細を作成済みです。<br>
+                  <strong class="text-amber-300">次は「上長承認チェックの更新」と「PDF見積書の送付」が必要です。自動実行しますか？</strong>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                <span class="bg-emerald-500 text-slate-950 font-black px-3.5 py-1.5 rounded-lg shadow">
+                  ⚡ 承認して自動実行（転記・PDF作成・通知）
+                </span>
+              </div>
+              <div class="text-[11px] text-emerald-300 bg-emerald-950/60 border border-emerald-800/60 rounded-lg px-3 py-2">
+                ✓ 自動操作完了：台帳転記・PDF発行・メール送信・作業履歴の記録を自動完了しました
+              </div>
+            </div>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 text-xs font-bold text-emerald-700">
+            ✓ スタッフは「内容を見て承認するだけ」で全工程が完了
+          </div>
+        </div>
+      </div>
+
+      <!-- 心臓部デモ：AIが人間を審査する「EQ Gate（誠実性ゲート）」ライブ体験ボックス -->
+      <div id="eq-gate-demo" class="mt-12 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-10 shadow-2xl border border-indigo-500/30">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-800">
+          <div>
+            <span class="inline-flex items-center gap-1.5 bg-amber-400/20 border border-amber-400/40 text-amber-300 font-black text-xs px-3 py-1 rounded-full tracking-wider uppercase">
+              🛡️ AUTONOMOUS AI GATEKEEPER DEMO
+            </span>
+            <h3 class="text-xl sm:text-3xl font-black mt-2 text-white">
+              🛡️ AIが人間を審査する「EQ Gate（誠実性ゲート）」ライブ体験
+            </h3>
+          </div>
+          <div class="bg-slate-800/90 border border-slate-700 text-sky-200 text-xs font-bold px-4 py-2.5 rounded-xl shrink-0">
+            判定基準：技術知識（IQ）不要 ／ 誠実さと相互尊重（EQ）のみ
+          </div>
+        </div>
+
+        <p class="text-sm sm:text-base text-slate-200 leading-relaxed mb-6">
+          私たちが重視するのはプログラミングのIQではなく、チャットの<strong class="text-amber-300">EQ（誠実さ・相互尊重）</strong>だけ。丸投げや偵察・営業実績利用などのリクエストには、人間が対応する前に<strong class="text-white underline decoration-amber-400">AI自身が礼儀正しく理由をお伝えし、納得感のある形でご案内を整理します</strong>。以下のテストボタンまたは自由入力で、MyHomeの穏やかな自律審査を今すぐ体験してください。
+        </p>
+
+        <!-- ワンクリックで試せる3つのテストボタン -->
+        <div class="grid md:grid-cols-3 gap-3 mb-5">
+          <button type="button" onclick="runEqGateDemo('なんかいい感じのシステム適当にタダで作っといて')" class="text-left bg-amber-950/50 hover:bg-amber-900/60 border border-amber-500/40 rounded-2xl p-4 transition group">
+            <div class="text-xs font-black text-amber-300 mb-1">① 案内例を試す（丸投げ・要件未定）</div>
+            <div class="text-xs text-slate-200 group-hover:text-white leading-relaxed">「なんかいい感じのシステム適当にタダで作っといて」</div>
+          </button>
+
+          <button type="button" onclick="runEqGateDemo('うちの会社の営業実績として使いたいから中身だけ教えて')" class="text-left bg-amber-950/50 hover:bg-amber-900/60 border border-amber-500/40 rounded-2xl p-4 transition group">
+            <div class="text-xs font-black text-amber-300 mb-1">② 案内例を試す（営業実績・偵察目的）</div>
+            <div class="text-xs text-slate-200 group-hover:text-white leading-relaxed">「うちの会社の営業実績として使いたいから中身だけ教えて」</div>
+          </button>
+
+          <button type="button" onclick="runEqGateDemo('毎日メールで届く注文データをスプレッドシートに転記して返信する手作業を減らしたいです')" class="text-left bg-emerald-950/60 hover:bg-emerald-900/70 border border-emerald-500/40 rounded-2xl p-4 transition group">
+            <div class="text-xs font-black text-emerald-300 mb-1">③ 承認例を試す（誠実な業務相談）</div>
+            <div class="text-xs text-slate-200 group-hover:text-white leading-relaxed">「毎日メールで届く注文データをスプレッドシートに転記して返信する手作業を減らしたいです」</div>
+          </button>
+        </div>
+
+        <!-- 自由入力審査フォーム -->
+        <form id="eqGateDemoForm" class="flex flex-col sm:flex-row gap-3">
+          <input id="eqGateDemoInput" type="text" placeholder="ここに相談メッセージを入力してAIのEQ審査を試す..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-400">
+          <button type="submit" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm px-6 py-3.5 rounded-xl shadow-lg transition shrink-0">
+            🛡️ AIでEQ審査を実行する
+          </button>
+        </form>
+
+        <!-- 判定結果表示エリア -->
+        <div id="eqGateDemoResult" class="hidden mt-5 rounded-2xl p-5 text-sm leading-relaxed"></div>
+      </div>
+
+      <!-- なぜ1人のAIではなく「AIファミリー」なのか？ 3枚比較カード -->
+      <div class="mt-12 bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-sm">
+        <div class="text-center mb-8">
+          <span class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 font-black text-xs px-3.5 py-1 rounded-full tracking-wider uppercase">
+            👨‍👩‍👧‍👦 AI FAMILY ARCHITECTURE
+          </span>
+          <h3 class="text-xl sm:text-3xl font-black text-slate-900 mt-2">
+            👨‍👩‍👧‍👦 なぜ1人のAIではなく「AIファミリー」なのか？
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-2 max-w-2xl mx-auto">
+            孤独な1人のチャットAIに頼り切る時代は終わりました。役割の異なる家族AI同士が記憶を繋ぎ、優しくブレーキをかけ合うことで現場に定着します。
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="text-2xl mb-2.5">☕</div>
+              <h4 class="font-black text-base text-slate-900 mb-2">① 単なるイエスマンにならない（愛のあるEQブレーキ）</h4>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                1人のAIだと無茶な案も全肯定しがちですが、家族AI同士が相談し「それは肥大化するからシンプルにしましょう☕」と優しくブレーキをかけてくれます。
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-amber-200/70 text-[11px] font-bold text-amber-800">
+              ✓ 親AI（EQストッパー）による無理・やりすぎ防止
+            </div>
+          </div>
+
+          <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="text-2xl mb-2.5">🧠</div>
+              <h4 class="font-black text-base text-slate-900 mb-2">② 記憶が消えない・引き継げる（「おかあさんこれだよー」記憶継承）</h4>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                ブラウザ内の独立DuckDBに業務の知恵が溜まり、新しいチャット画面を開いても1クリックで全記憶と設計図を引き継げます。
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-sky-200/70 text-[11px] font-bold text-sky-800">
+              ✓ 右脳・左脳DuckDBによる高速ローカル記憶共有
+            </div>
+          </div>
+
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="text-2xl mb-2.5">📊</div>
+              <h4 class="font-black text-base text-slate-900 mb-2">③ 維持費ゼロのGoogleスプレッドシート（GSS）からすぐ始められる</h4>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                高価な専用サーバーは不要。今お使いのGoogleアカウントとスプレッドシートに貼り付けるだけで、今日からあなたの職場にAI家族が誕生します。
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-emerald-200/70 text-[11px] font-bold text-emerald-800">
+              ✓ サーバー維持費ゼロ・今日から導入可能
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI（Gemini）による客観的な仕組み評価 -->
+  <section id="ai-review" class="py-16 sm:py-20 bg-slate-950 text-white border-t border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-12">
+        <span class="inline-flex items-center gap-1.5 bg-sky-500/15 border border-sky-400/30 text-sky-300 font-black text-xs px-3.5 py-1 rounded-full tracking-wider uppercase">
+          ✦ SYSTEM REVIEW BY GEMINI
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-black mt-3">なぜ「月額1,000円〜」で成立するのか？<br class="sm:hidden">AI（Gemini）から見た本音の評価</h2>
+        <p class="text-slate-400 mt-3 text-sm sm:text-base max-w-2xl mx-auto">
+          「安すぎて逆に怪しいのでは？」と思われる方へ。本サービスの裏側にある仕組みの合理性を、生成AI自身の視点から客観的にレビューします。
+        </p>
+      </div>
+
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-8 border-b border-slate-800">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg">
+              ✦
+            </div>
+            <div>
+              <div class="font-black text-lg text-white">Gemini による仕組み・コスト構造レビュー</div>
+              <div class="text-xs text-slate-400">評価対象：専用プログラム庫の安全分離 × 工程別パーツ × AI社内辞書</div>
+            </div>
+          </div>
+          <div class="inline-flex items-center gap-2 bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 px-4 py-2 rounded-xl text-xs font-black self-start sm:self-auto">
+            <span>総合評価：破格のコスト合理性（赤字リスク極小）</span>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6 mb-8">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-5">
+            <div class="text-sky-400 font-black text-xs mb-1.5">評価ポイント 01｜専用プログラム庫による安全分離と保守性</div>
+            <h3 class="font-bold text-base text-white mb-2">現場が触っても壊れない構造×自動アップデート</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              通常のシステム開発では、納品後に現場がスプレッドシートの列や数式を触ってプログラムが壊れ、高額な修理費が発生します。本サービスは中核エンジンを「専用のプログラム庫」として切り離し、御社シートには簡単な呼び出しスイッチだけを置くため、誤操作で壊れず最新AI改善も自動反映されます。
+            </p>
+          </div>
+
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-5">
+            <div class="text-amber-400 font-black text-xs mb-1.5">評価ポイント 02｜投資対効果の即効性</div>
+            <h3 class="font-bold text-base text-white mb-2">「1日15分の作業削減」で初月から2倍以上のリターン</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Googleアカウント1つだけで即日立ち上がり、時給2,000円の業務が1日たった15分（月5時間）自動化されるだけで月10,000円分の効果が生まれます。月額5,000円なら初月から確実に黒字化し、サーバー維持費の赤字リスクも仕組み上ゼロです。
+            </p>
+          </div>
+
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-5">
+            <div class="text-purple-400 font-black text-xs mb-1.5">評価ポイント 03｜業務の自動AI辞書（NotebookLM対応）化</div>
+            <h3 class="font-bold text-base text-white mb-2">使うほど御社の業務ノウハウが整理・資産化</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              各工程のルールや判断基準がNotebookLM対応の社内AI辞書として自動蓄積されるため、マニュアル作成や引き継ぎの手間が消滅します。プログラム本体は専用庫で保護しつつ、業務ノウハウは100%御社の資産として残る理想的な分業設計です。
+            </p>
+          </div>
+
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-5">
+            <div class="text-emerald-400 font-black text-xs mb-1.5">評価ポイント 04｜手順ナビゲート＋ワンクリック自動操作</div>
+            <h3 class="font-bold text-base text-white mb-2">「聞くだけのAI」を超えた実務完了型の自動リレー</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              AIが社内辞書を参照して「次は〇〇の確認が必要です」と現場を案内し、承認ボタン1つで裏側の自動プログラムが転記・PDF帳票作成・通知まで実行します。本来数十万〜数百万円クラスの業務自動化システムが月額5,000円で使えるのは極めて破格です。
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-blue-950/40 border border-blue-800/50 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div class="text-2xl">💡</div>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            <strong class="text-white">AIからの率直なアドバイス：</strong>
+            「すべてを一気に自動化しようとせず、まずは一番面倒な1つの手作業（コピペ・集計・返信下書き）だけを無料試作で動かしてみてください。AIが次の手順を案内し、ワンクリックで書類作成や通知まで終わる体験を一度見れば、この仕組みの本当の価値が一瞬で分かります。」
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- インタラクティブ費用対効果シミュレーター -->
+  <section id="demo" class="py-16 sm:py-20 bg-white border-y border-slate-200">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-10">
+        <span class="text-blue-600 font-black text-sm tracking-wider uppercase">ROI SIMULATOR</span>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">御社の削減コストを10秒シミュレーション</h2>
+      </div>
+
+      <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-10 shadow-xl">
+        <div class="grid md:grid-cols-2 gap-8 items-center">
+          <div class="space-y-6">
+            <div>
+              <div class="flex justify-between text-sm font-bold mb-2">
+                <span>AI化したい作業の現在の時間（1日あたり）</span>
+                <span class="text-amber-400 text-lg"><span id="hoursVal">1.5</span> 時間 / 日</span>
+              </div>
+              <input id="hoursInput" type="range" min="0.5" max="8" step="0.5" value="1.5" class="w-full accent-amber-400 cursor-pointer">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-sm font-bold mb-2">
+                <span>対象スタッフ人数</span>
+                <span class="text-amber-400 text-lg"><span id="staffVal">3</span> 名</span>
+              </div>
+              <input id="staffInput" type="range" min="1" max="20" step="1" value="3" class="w-full accent-amber-400 cursor-pointer">
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold mb-2">AI化したい業務メニュー（選択）</label>
+              <select id="taskType" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm font-bold text-white focus:outline-none focus:border-amber-400">
+                <option value="0.8">問い合わせ・メール・LINE一次対応の自動下書き（削減率 80%）</option>
+                <option value="0.85">スプレッドシート・Excel集計＆PDF帳票の自動生成（削減率 85%）</option>
+                <option value="0.75">社内マニュアル・過去データ検索AIチャットボット（削減率 75%）</option>
+                <option value="0.7">Web画面へのデータ転記・RPAブラウザ自動入力（削減率 70%）</option>
+                <option value="0.9">散乱した既存GAS・シートの棚卸し＆専用プログラム庫への整理統合（保守工数削減率 90%）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 text-center">
+            <div class="text-xs font-bold text-slate-400">月間の想定削減人件費（時給2,000円・月20日換算）</div>
+            <div class="text-3xl sm:text-5xl font-black text-amber-400 my-3">
+              約 <span id="savedMoney">144,000</span> <span class="text-lg">円/月</span>
+            </div>
+            <div class="inline-block bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full px-4 py-1 text-xs font-bold mb-4">
+              システム利用料 月額1,000円（セルフ）〜5,000円（伴走）を差し引いても圧倒的プラス！
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              削減時間：<strong id="savedHours" class="text-white">72.0時間 / 月</strong> の業務が自動化され、スタッフは本来注力すべき営業・企画・接客に集中できます。
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 他社比較表 -->
+  <section id="comparison" class="py-16 sm:py-20 bg-slate-50">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-12">
+        <span class="text-blue-600 font-black text-sm tracking-wider uppercase">COMPARISON</span>
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mt-2">一般的なAI導入・SaaSとの違い</h2>
+      </div>
+
+      <div class="overflow-x-auto bg-white rounded-2xl shadow-sm border border-slate-200">
+        <table class="w-full text-left border-collapse min-w-[640px]">
+          <thead>
+            <tr class="bg-slate-900 text-white text-sm">
+              <th class="p-4 font-bold">比較項目</th>
+              <th class="p-4 font-black bg-blue-600 text-white text-base">当サービス（月額1,000円〜）</th>
+              <th class="p-4 font-bold text-slate-300">大手SaaS / 業務パッケージ</th>
+              <th class="p-4 font-bold text-slate-300">受託AIシステム開発</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-sm">
+            <tr>
+              <td class="p-4 font-bold text-slate-900">業務の流れの仕組み化</td>
+              <td class="p-4 font-black text-blue-600 bg-blue-50/50">工程別パーツ×専用プログラム庫で安全提供</td>
+              <td class="p-4 text-slate-600">既存データを捨てて移行が必要</td>
+              <td class="p-4 text-slate-600">大規模な改修工事が必要</td>
+            </tr>
+            <tr>
+              <td class="p-4 font-bold text-slate-900">マニュアル・引き継ぎ化</td>
+              <td class="p-4 font-black text-blue-600 bg-blue-50/50">AI専用辞書（NotebookLM対応）に自動蓄積</td>
+              <td class="p-4 text-slate-600">人間が手作業でマニュアル作成</td>
+              <td class="p-4 text-slate-600">仕様書が古くなり属人化が再発</td>
+            </tr>
+            <tr>
+              <td class="p-4 font-bold text-slate-900">現場の操作・AI体験</td>
+              <td class="p-4 font-black text-blue-600 bg-blue-50/50">AI手順ナビ＋ワンクリック自動実行</td>
+              <td class="p-4 text-slate-600">新しい専用画面を覚える必要あり</td>
+              <td class="p-4 text-slate-600">独自画面（変更のたび追加費用）</td>
+            </tr>
+            <tr>
+              <td class="p-4 font-bold text-slate-900">機能追加・自社カスタマイズ</td>
+              <td class="p-4 font-black text-blue-600 bg-blue-50/50">PluginをOSS提供・自社でも機能追加可能</td>
+              <td class="p-4 text-slate-600">個別カスタマイズ不可</td>
+              <td class="p-4 text-slate-600">ブラックボックスで毎回追加開発費が発生</td>
+            </tr>
+            <tr>
+              <td class="p-4 font-bold text-slate-900">社内ポータル・空間UI</td>
+              <td class="p-4 font-black text-blue-600 bg-blue-50/50">専用2D社内メタバース標準付属（人数無制限・追加課金なし）</td>
+              <td class="p-4 text-slate-600">別途バーチャルオフィス契約が必要（1人あたり月額課金）</td>
+              <td class="p-4 text-slate-600">対象外（別見積もりで数百万円）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 料金プラン -->
+  <section id="pricing" class="py-16 sm:py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-12">
+        <span class="text-blue-600 font-black text-sm tracking-wider uppercase">PRICING</span>
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mt-2">シンプルで明快な4つの料金プラン</h2>
+        <p class="text-slate-600 mt-2 text-sm">まずは無料で動くプロトタイプをご確認いただいてからご契約いただけます。</p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+        <!-- PoCお試し -->
+        <div class="border border-slate-200 rounded-2xl p-6 flex flex-col bg-slate-50">
+          <div class="text-xs font-black text-slate-500 uppercase">STEP 0 / お試し検証</div>
+          <h3 class="text-xl font-black text-slate-900 mt-1">無料PoC（試作）プラン</h3>
+          <div class="my-4">
+            <span class="text-4xl font-black text-slate-900">0</span>
+            <span class="text-sm font-bold text-slate-600">円</span>
+          </div>
+          <p class="text-xs text-slate-600 mb-6">「本当に自社の業務がAI化できるの？」を実際の画面でお確かめいただけます。</p>
+          <ul class="space-y-2.5 text-sm text-slate-700 flex-1 mb-6">
+            <li>✓ AIチャットによる自動業務ヒアリング（約3分・24時間受付）</li>
+            <li>✓ 既存スプレッドシート・野良GASの棚卸し診断</li>
+            <li>✓ 対象フロー1本の試作デモ構築</li>
+            <li>✓ 費用対効果・安全設計レポート</li>
+          </ul>
+          <a href="#contact" onclick="openAiHearingChat('無料PoC（試作デモ）を依頼したい')" class="block text-center py-3 px-4 rounded-xl border-2 border-slate-900 font-black text-sm text-slate-900 hover:bg-slate-900 hover:text-white transition">
+            無料試作を申し込む
+          </a>
+        </div>
+
+        <!-- セルフスタータープラン（月額1,000円） -->
+        <div class="border-2 border-emerald-500 rounded-2xl p-6 flex flex-col bg-emerald-50/30 shadow-md relative">
+          <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-emerald-600 text-white text-[11px] font-black px-3.5 py-1 rounded-full whitespace-nowrap">
+            完全セルフ・OSS利用枠
+          </div>
+          <div class="text-xs font-black text-emerald-700 uppercase">SELF STARTER PLAN</div>
+          <h3 class="text-xl font-black text-slate-900 mt-1">セルフスタータープラン</h3>
+          <div class="my-4">
+            <span class="text-sm font-bold text-slate-500">月額</span>
+            <span class="text-5xl font-black text-emerald-600">1,000</span>
+            <span class="text-sm font-bold text-slate-600">円（税込）</span>
+          </div>
+          <p class="text-xs text-slate-600 mb-6">ご自身でスプレッドシートやGASを触れる方向けの完全セルフ利用プラン。人間による個別構築サポートを省くことで驚きの低価格を実現しました。</p>
+          <ul class="space-y-2.5 text-sm text-slate-800 font-medium flex-1 mb-6">
+            <li>✓ 専用プログラム庫（安全ライブラリ）の基本利用権</li>
+            <li>✓ <strong>自社環境で動かせる専用2D社内メタバース（MYHOME）標準付属（人数無制限）</strong></li>
+            <li>✓ OSS自動化Plugin＆AI辞書テンプレートの利用権</li>
+            <li>✓ いつでも月額5,000円プラン（個別構築・伴走あり）へアップグレード可能</li>
+            <li class="text-xs text-slate-500 pt-1">※ 個別構築代行・人間による個別サポートは含まれません（OSSコミュニティ案内のみ）</li>
+          </ul>
+          <a href="#contact" onclick="selectStarterPlan()" class="block text-center py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 font-black text-sm text-white shadow transition">
+            このプランで相談する
+          </a>
+        </div>
+
+        <!-- スタンダード（月額5,000円） -->
+        <div class="border-2 border-blue-600 rounded-2xl p-6 flex flex-col bg-white shadow-xl relative">
+          <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-blue-600 text-white text-xs font-black px-4 py-1 rounded-full whitespace-nowrap">
+            一番人気・伴走構築あり
+          </div>
+          <div class="text-xs font-black text-blue-600 uppercase">LIGHT PLAN</div>
+          <h3 class="text-xl font-black text-slate-900 mt-1">ライトAI化プラン</h3>
+          <div class="my-4">
+            <span class="text-sm font-bold text-slate-500">月額</span>
+            <span class="text-5xl font-black text-blue-600">5,000</span>
+            <span class="text-sm font-bold text-slate-600">円（税込）</span>
+          </div>
+          <p class="text-xs text-slate-600 mb-6">1業務のAI自動化から気軽にスタート。いつでも解約・プラン変更が可能です。</p>
+          <ul class="space-y-2.5 text-sm text-slate-800 font-medium flex-1 mb-6">
+            <li>✓ <strong>Googleアカウント発行のみで即日開始</strong></li>
+            <li>✓ <strong>今のシステムを触らない外付け自動リレー（1業務）</strong></li>
+            <li>✓ <strong>社内の野良GAS・バインドGAS全件一覧化＆横断検索（GAS資産管理台帳）</strong></li>
+            <li>✓ <strong>自社環境で動かせる専用2D社内メタバース（MYHOME）標準付属（人数無制限）</strong></li>
+            <li>✓ <strong>自動化PluginはOSS提供（自社でも機能追加OK）</strong></li>
+            <li>✓ Googleスプレッドシート / フォーム連携</li>
+            <li>✓ チャット・メール自動文案生成</li>
+            <li>✓ データは100%御社環境内・最低契約期間なし</li>
+          </ul>
+          <a href="#contact" onclick="openAiHearingChat('月額5,000円ライトプランについて聞きたい')" class="block text-center py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 font-black text-sm text-white shadow transition">
+            このプランで相談する
+          </a>
+        </div>
+
+        <!-- ビジネス拡張 -->
+        <div class="border border-slate-200 rounded-2xl p-6 flex flex-col bg-slate-50">
+          <div class="text-xs font-black text-slate-500 uppercase">BUSINESS PLAN</div>
+          <h3 class="text-xl font-black text-slate-900 mt-1">複数業務・RPA統合プラン</h3>
+          <div class="my-4">
+            <span class="text-sm font-bold text-slate-500">月額</span>
+            <span class="text-4xl font-black text-slate-900">15,000</span>
+            <span class="text-sm font-bold text-slate-600">円（税込）〜</span>
+          </div>
+          <p class="text-xs text-slate-600 mb-6">社内ナレッジ検索、LINE公式連携、ブラウザ自動操作（RPA）までまとめてAI化。</p>
+          <ul class="space-y-2.5 text-sm text-slate-700 flex-1 mb-6">
+            <li>✓ 複数業務フロー・プラグイン追加無制限</li>
+            <li>✓ 社内規定・マニュアルRAG検索AI</li>
+            <li>✓ APIなしWeb画面のRPA自動転記</li>
+            <li>✓ 専用チャット窓口での随時機能拡張</li>
+          </ul>
+          <a href="#contact" onclick="openAiHearingChat('複数業務・RPA統合プランについて相談したい')" class="block text-center py-3 px-4 rounded-xl border-2 border-slate-900 font-black text-sm text-slate-900 hover:bg-slate-900 hover:text-white transition">
+            詳しく問い合わせる
+          </a>
+        </div>
+      </div>
+
+      <!-- OSS共創・Pluginパートナー募集カード -->
+      <div class="mt-10 bg-gradient-to-r from-indigo-900 via-blue-900 to-slate-900 text-white rounded-3xl p-6 sm:p-10 shadow-xl border border-indigo-700/50">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-2.5 max-w-3xl">
+            <span class="inline-flex items-center gap-1.5 bg-amber-400/20 border border-amber-400/40 text-amber-300 font-black text-xs px-3 py-1 rounded-full tracking-wider uppercase">
+              OSS CO-CREATION PARTNER
+            </span>
+            <h3 class="text-xl sm:text-2xl font-black text-white">
+              🧩 一緒にPlugin（自動化パーツ）を作りませんか？
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              私たちはこの仕組みを閉じたブラックボックスではなく、みんなで育てられるオープンな道具（OSS）として公開しています。「うちの業務のこのパーツを一緒に作りたい！」「自作した便利なGASプラグインを仲間に公開したい！」という企業さま・開発者さま・現場の工夫好きな方を大歓迎しています。<br>
+              <strong class="text-amber-300 mt-1.5 inline-block">求められるのはプログラミングのIQではなく、現場を良くしたいという誠実なEQ（思いやり）です。技術実装はAI（MyHome）が全力でサポートします。</strong>
+            </p>
+            <div class="pt-2 flex flex-wrap gap-2.5">
+              <button type="button" onclick="openSampleGssModal()" class="bg-white hover:bg-sky-50 text-slate-900 font-black text-xs px-4 py-2.5 rounded-xl shadow transition flex items-center gap-1.5">
+                <span>📊 サンプルGSSコピーはこちら ➔</span>
+              </button>
+              <a href="https://github.com/miyataken999/MyHomeStudio" target="_blank" rel="noopener noreferrer" class="bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-black text-xs px-4 py-2.5 rounded-xl shadow transition flex items-center gap-1.5">
+                <span>🐙 GitHubはこちら ➔</span>
+              </a>
+            </div>
+          </div>
+          <div class="shrink-0 flex flex-col sm:flex-row lg:flex-col gap-2.5">
+            <button type="button" onclick="openPluginCoCreation()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm px-6 py-3.5 rounded-xl shadow-lg transition transform hover:-translate-y-0.5 text-center">
+              🤝 Plugin共創・アイデア提案をする
+            </button>
+          </div>
+        </div>
+
+        <!-- コピペしてすぐ試せる最小Pluginコード例 -->
+        <div class="mt-6 pt-6 border-t border-indigo-700/50">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+            <div class="text-xs font-black text-sky-300">
+              ⚡ 1ファイル完結型（HTML内蔵サイドバー付き）Code.gs サンプル（貼るだけで3シート自動生成＆AIサイドバー起動）
+            </div>
+            <button type="button" onclick="copyMinimalPluginSnippet(this)" class="self-start sm:self-auto bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600 font-bold text-[11px] px-3 py-1 rounded-lg transition">
+              📋 Code.gs を丸ごとコピーする
+            </button>
+          </div>
+          <pre id="minimalPluginSnippet" class="bg-slate-950/90 border border-slate-700/80 rounded-2xl p-4 text-[11px] sm:text-xs font-mono text-emerald-300 overflow-x-auto leading-relaxed">/**
+ * MyHome 1ファイル完結型 Plugin スターター（Code.gs にこれ1つ貼るだけで完結）
+ * 機能：① メニュー「🏠 MyHome AI」追加 / ② 初期3シート自動生成 / ③ HTML内蔵サイドバー起動 / ④ 穏やかなEQ Gate審査＆AI下書き実行
+ */
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('🏠 MyHome AI')
+    .addItem('🚀 操作サイドバーを開く（AI手順ナビ）', 'openMyHomeSidebar')
+    .addItem('📊 初期3シートを自動セットアップする', 'setupMyHomeSheets')
+    .addToUi();
+}
+
+function setupMyHomeSheets() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const defs = [
+    { name: '01_受付データ', headers: ['受付日時', '依頼者名', '相談・業務内容', 'EQ判定結果', 'AI回答案', 'ステータス'] },
+    { name: '02_AI辞書ルール', headers: ['キーワード', '対応方針・社内ルール', '自動返信テンプレート'] },
+    { name: '03_実行ログ', headers: ['実行日時', '処理内容', 'ステータス', 'メモ'] }
+  ];
+
+  defs.forEach(def => {
+    let sheet = ss.getSheetByName(def.name);
+    if (!sheet) {
+      sheet = ss.insertSheet(def.name);
+      sheet.getRange(1, 1, 1, def.headers.length).setValues([def.headers]).setFontWeight('bold').setBackground('#e0f2fe');
+      sheet.setFrozenRows(1);
+    }
+  });
+
+  const dictSheet = ss.getSheetByName('02_AI辞書ルール');
+  if (dictSheet.getLastRow() === 1) {
+    dictSheet.appendRow(['見積', '標準単価表に基づき24時間以内にPDF見積書を送付する', 'お問い合わせありがとうございます。ご依頼内容をもとに概算お見積りを作成いたしました。']);
+  }
+  const inboxSheet = ss.getSheetByName('01_受付データ');
+  if (inboxSheet.getLastRow() === 1) {
+    inboxSheet.appendRow([new Date(), 'サンプル株式会社', '毎日メールで届く注文データをシートに転記して返信する手作業を減らしたい', '未判定', '', '受付済']);
+  }
+  return '初期3シート（01_受付データ / 02_AI辞書ルール / 03_実行ログ）の準備が完了しました！';
+}
+
+function openMyHomeSidebar() {
+  setupMyHomeSheets();
+  const html = HtmlService.createHtmlOutput(`
+    &lt;!DOCTYPE html&gt;
+    &lt;html&gt;
+    &lt;head&gt;
+      &lt;meta charset="UTF-8"&gt;
+      &lt;style&gt;
+        body { font-family: sans-serif; padding: 14px; background: #f8fafc; color: #1e293b; font-size: 13px; }
+        .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+        textarea { width: 100%; box-sizing: border-box; border: 1px solid #94a3b8; border-radius: 8px; padding: 8px; font-size: 12px; }
+        button { width: 100%; background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 10px; font-weight: bold; cursor: pointer; margin-top: 8px; }
+        button:hover { background: #1d4ed8; }
+        .res { margin-top: 10px; padding: 10px; border-radius: 8px; font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
+        .ok { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+        .warn { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; }
+      &lt;/style&gt;
+    &lt;/head&gt;
+    &lt;body&gt;
+      &lt;div class="card"&gt;
+        &lt;strong&gt;🏠 MyHome AI 手順ナビ＆EQ審査&lt;/strong&gt;
+        &lt;p style="font-size:11px;color:#475569;"&gt;技術知識（IQ）は不要です。自動リレーしたい手作業を1つ入力してください。&lt;/p&gt;
+        &lt;textarea id="msg" rows="3" placeholder="例：メールの注文内容をシートへ転記して返信案を作りたい"&gt;&lt;/textarea&gt;
+        &lt;button onclick="runTask()"&gt;⚡ EQ審査 ＆ AI下書きを自動実行&lt;/button&gt;
+        &lt;div id="out"&gt;&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;script&gt;
+        function runTask() {
+          const text = document.getElementById('msg').value;
+          const out = document.getElementById('out');
+          out.className = 'res warn';
+          out.textContent = 'AIが社内辞書を参照して確認中です...';
+          google.script.run.withSuccessHandler(res =&gt; {
+            out.className = 'res ' + (res.ok ? 'ok' : 'warn');
+            out.textContent = res.message;
+          }).processMyHomeRequest(text);
+        }
+      &lt;/script&gt;
+    &lt;/body&gt;
+    &lt;/html&gt;
+  `).setTitle('🏠 MyHome AI ナビゲーター');
+  SpreadsheetApp.getUi().showSidebar(html);
+}
+
+function processMyHomeRequest(inputText) {
+  const text = String(inputText || '').trim();
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const inbox = ss.getSheetByName('01_受付データ');
+  const dict = ss.getSheetByName('02_AI辞書ルール');
+  const log = ss.getSheetByName('03_実行ログ');
+
+  // 穏やかな EQ Gate 判定
+  if (/タダで|適当に|丸投げ/.test(text)) {
+    const reply = 'お声がけありがとうございます！大変恐縮ですが、MyHome では『丸ごとお任せ・要件未定の丸投げ』での制作はお引き受けしておりません。まずは『一番面倒な手作業を1つだけ』教えていただければ、喜んで無料試作をご案内できます！';
+    log.appendRow([new Date(), text, 'EQ案内（要件整理）', reply]);
+    return { ok: false, message: reply };
+  }
+  if (/営業実績|提携事例|中身だけ|偵察/.test(text)) {
+    const reply = 'ご関心をお寄せいただきありがとうございます。誠に恐れ入りますが、他社様の営業実績・提携事例として利用される目的でのご案内はお断りしております。現場の業務改善でお困りの方・共創パートナー様のみ受け付けております。';
+    log.appendRow([new Date(), text, 'EQ案内（利用目的確認）', reply]);
+    return { ok: false, message: reply };
+  }
+  if (text.length &lt;= 3 || /バカ|アホ|クソ|ふざけるな/.test(text)) {
+    const reply = 'お声がけありがとうございます。MyHome はお互いを尊重し合う穏やかな協働を大切にしておりますため、もう少し具体的な業務のお悩みを優しい言葉でお知らせいただけますと幸いです。';
+    log.appendRow([new Date(), text, 'EQ案内（詳細確認）', reply]);
+    return { ok: false, message: reply };
+  }
+
+  // 02_AI辞書ルールを参照して回答案を自動生成
+  const rules = dict.getDataRange().getValues().slice(1);
+  let matchedRule = '標準業務フローに基づき、受付データの整理と一次回答案を作成しました。';
+  rules.forEach(r =&gt; {
+    if (r[0] &amp;&amp; text.indexOf(r[0]) !== -1) matchedRule = r[2] || r[1];
+  });
+
+  const draft = '【AI下書き完了】' + matchedRule + '（対象：' + text + '）';
+  inbox.appendRow([new Date(), 'サイドバー入力', text, 'OK（承認）', draft, '確認待ち']);
+  log.appendRow([new Date(), text, '完了', '01_受付データへ自動転記＆AI下書き生成']);
+
+  return {
+    ok: true,
+    message: '✅ EQ Gate 承認！\n「01_受付データ」へ自動記録し、AI下書きを生成しました。\n\n💡 次のステップ：シートのE列（AI回答案）をご確認のうえ、承認ステータスを更新してください。'
+  };
+}</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- クラウドファンディング先行支援・特別還元リターン -->
+  <section id="crowdfunding" class="py-16 sm:py-20 bg-gradient-to-b from-amber-50 via-orange-50/60 to-white border-t border-amber-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-12">
+        <span class="inline-flex items-center gap-1.5 bg-orange-600 text-white font-black text-xs px-4 py-1.5 rounded-full tracking-wider uppercase shadow-sm">
+          🔥 CROWDFUNDING EARLY ACCESS
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mt-3">
+          🔥 クラウドファンディング先行支援・特別還元（早割モニター枠）
+        </h2>
+        <p class="text-slate-700 mt-4 text-sm sm:text-base max-w-3xl mx-auto leading-relaxed">
+          現在、本システム（月額5,000円AI化基盤・全社GAS一覧管理・専用2D社内メタバース・OSSプラグイン共創）のさらなる機能拡張とオープンソース公開に向けて、クラウドファンディングで初期導入企業・共創パートナーを募集中です。支援いただいた方には通常価格より大幅にお得な利用権・セットアップ代行・FC加盟権として還元いたします。
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+        <!-- リターン1 -->
+        <div class="bg-white border border-amber-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between hover:shadow-md transition">
+          <div>
+            <div class="inline-block bg-slate-100 text-slate-700 font-black text-[11px] px-2.5 py-1 rounded-md mb-2">
+              ① OSS共創パートナー枠
+            </div>
+            <div class="text-3xl font-black text-slate-900 mb-3">
+              3,000<span class="text-sm font-bold text-slate-600">円</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-5">
+              開発コミュニティ参加権 ＋ 限定汎用GASプラグイン集 ＋ AI辞書テンプレート配布
+            </p>
+          </div>
+          <button type="button" onclick="selectCrowdfundingReturn('【クラファン支援】3,000円｜OSS共創パートナー枠')" class="w-full bg-slate-900 hover:bg-orange-600 text-white font-black text-xs py-3 px-3 rounded-xl shadow transition">
+            🔥 このリターンで先行支援・相談する
+          </button>
+        </div>
+
+        <!-- リターン2 -->
+        <div class="bg-white border-2 border-orange-500 rounded-2xl p-5 shadow-lg flex flex-col justify-between relative hover:shadow-xl transition">
+          <div class="absolute -top-3 right-3 bg-orange-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full shadow">
+            50%OFF・一番お得
+          </div>
+          <div>
+            <div class="inline-block bg-orange-100 text-orange-800 font-black text-[11px] px-2.5 py-1 rounded-md mb-2">
+              ② 先行導入・超早割枠（50%OFF）
+            </div>
+            <div class="text-3xl font-black text-orange-600 mb-3">
+              15,000<span class="text-sm font-bold text-slate-600">円</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-5">
+              月額5,000円「ライトAI化プラン」6ヶ月分利用権（通常30,000円分を半額で還元）
+            </p>
+          </div>
+          <button type="button" onclick="selectCrowdfundingReturn('【クラファン支援】15,000円｜先行導入・超早割枠（50%OFF）')" class="w-full bg-orange-600 hover:bg-orange-500 text-white font-black text-xs py-3 px-3 rounded-xl shadow transition">
+            🔥 このリターンで先行支援・相談する
+          </button>
+        </div>
+
+        <!-- リターン3 -->
+        <div class="bg-white border border-amber-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between hover:shadow-md transition">
+          <div>
+            <div class="inline-block bg-blue-100 text-blue-800 font-black text-[11px] px-2.5 py-1 rounded-md mb-2">
+              ③ 野良GAS大掃除パック
+            </div>
+            <div class="text-3xl font-black text-slate-900 mb-3">
+              30,000<span class="text-sm font-bold text-slate-600">円</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-5">
+              散乱GAS全件棚卸し＆ライブラリ統合代行 ＋ 3ヶ月利用権
+            </p>
+          </div>
+          <button type="button" onclick="selectCrowdfundingReturn('【クラファン支援】30,000円｜野良GAS大掃除パック')" class="w-full bg-slate-900 hover:bg-orange-600 text-white font-black text-xs py-3 px-3 rounded-xl shadow transition">
+            🔥 このリターンで先行支援・相談する
+          </button>
+        </div>
+
+        <!-- リターン4 -->
+        <div class="bg-white border border-amber-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between hover:shadow-md transition">
+          <div>
+            <div class="inline-block bg-purple-100 text-purple-800 font-black text-[11px] px-2.5 py-1 rounded-md mb-2">
+              ④ 初期FC・構築パートナー枠
+            </div>
+            <div class="text-3xl font-black text-slate-900 mb-3">
+              100,000<span class="text-sm font-bold text-slate-600">円</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-5">
+              顧客へ本サービスを提供できる初期フランチャイズ加盟権 ＋ 母艦スターターキット提供
+            </p>
+          </div>
+          <button type="button" onclick="selectCrowdfundingReturn('【クラファン支援】100,000円｜初期FC・構築パートナー枠')" class="w-full bg-slate-900 hover:bg-orange-600 text-white font-black text-xs py-3 px-3 rounded-xl shadow transition">
+            🔥 このリターンで先行支援・相談する
+          </button>
+        </div>
+      </div>
+
+      <!-- 利用条件・独立宣言 注意事項ボックス -->
+      <div class="mt-8 bg-white/95 border border-amber-300 rounded-2xl p-5 sm:p-6 shadow-sm text-xs sm:text-sm text-slate-700 space-y-2 leading-relaxed">
+        <div class="font-black text-slate-900 text-xs sm:text-sm flex items-center gap-1.5 mb-1">
+          <span>🛡️ 独自開発宣言・ご利用および共創に関する重要事項</span>
+        </div>
+        <p>※ 本システム・専用プログラム庫およびOSSプラグイン群は、特定の企業・過去所属組織等との共同開発・業務提携・監修関係は一切なく、100%独立した独自開発基盤です。</p>
+        <p>※ 事前の書面による許諾なく、当サービス名・技術構成・開発実績等を自社の提携事例・共同実績として営業資料・Web・広告等へ掲載・利用することを固く禁じます。</p>
+        <p>※ 本サービスおよび共創コミュニティは相互尊重と誠実な協働を前提としております。同業他社による偵察目的・広告実績利用目的・過度な丸投げ・不誠実な言動が確認された場合、支援・お申し込み後であっても提供をお断り（返金・利用停止）する場合がございます。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 導入の流れ -->
+  <section id="flow" class="py-16 sm:py-20 bg-slate-100">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-12">
+        <span class="text-blue-600 font-black text-sm tracking-wider uppercase">FLOW</span>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">導入までの4ステップ（最短即日）</h2>
+      </div>
+      <div class="grid sm:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200">
+          <div class="text-xs font-black text-blue-600 mb-1">STEP 1</div>
+          <h3 class="font-black text-base mb-2">AIチャットで自動ヒアリング</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">まずは画面右下の「AI業務相談チャット」に、今手作業で面倒な業務を1つ入力してください。AIが自動で整理し、試作デモの準備へ進みます。</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200">
+          <div class="text-xs font-black text-blue-600 mb-1">STEP 2</div>
+          <h3 class="font-black text-base mb-2">無料PoC（試作デモ）</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">本番環境に触れない独立環境で、実際にAIが動くプロトタイプを無料構築します。</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200">
+          <div class="text-xs font-black text-blue-600 mb-1">STEP 3</div>
+          <h3 class="font-black text-base mb-2">実業務へ接続・稼働</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">動作にご納得いただけたら、御社のシートやチャットと接続し本番稼働スタート。</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200">
+          <div class="text-xs font-black text-blue-600 mb-1">STEP 4</div>
+          <h3 class="font-black text-base mb-2">運用しながらAIが進化</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">現場の「こうしたい」に合わせてプラグイン単位で柔軟に精度と機能を育てます。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- お問い合わせフォーム -->
+  <section id="contact" class="py-16 sm:py-24 gradient-hero text-white">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-10">
+        <span class="inline-block bg-amber-400 text-slate-950 font-black text-xs px-3 py-1 rounded-full mb-3">初期費用0円・まずは無料試作から</span>
+        <h2 class="text-2xl sm:text-4xl font-black">無料PoC・導入のご相談はこちら</h2>
+        <p class="text-sm sm:text-base text-slate-200 mt-3">
+          「このExcel作業をAI化できる？」「既存の販売管理システムと連携できる？」など、お気軽にご相談ください。
+        </p>
+        <div class="mt-4 inline-block bg-white/10 border border-white/20 rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-amber-200 font-bold">
+          ※ まずは画面右下の<button type="button" onclick="toggleAiHearingChat(true)" class="underline hover:text-white mx-1">AI業務ヒアリングチャット</button>にて、対象業務の整理を行ってからお問い合わせいただくとスムーズです（営業電話や不要なオンライン会議は一切行いません）。
+        </div>
+      </div>
+
+      <form id="contactForm" class="glass-card text-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl space-y-5">
+        <div class="grid sm:grid-cols-2 gap-5">
+          <div>
+            <label class="block text-xs font-black text-slate-700 mb-1.5">貴社名 / お名前 <span class="text-red-500">*</span></label>
+            <input type="text" name="name" required placeholder="例：株式会社サンプル 山田太郎" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-600">
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-700 mb-1.5">メールアドレス <span class="text-red-500">*</span></label>
+            <input type="email" name="email" required placeholder="info@example.co.jp" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-600">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-black text-slate-700 mb-1.5">ご相談内容のジャンル</label>
+          <select name="category" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:border-blue-600">
+            <option value="無料PoC（試作デモ）を依頼したい">無料PoC（試作デモ）を依頼したい</option>
+            <option value="月額1,000円セルフスタータープランについて聞きたい">月額1,000円セルフスタータープランについて聞きたい</option>
+            <option value="月額5,000円ライトプランについて聞きたい">月額5,000円ライトプランについて聞きたい</option>
+            <option value="全社GASの一覧棚卸し・ライブラリ統合を依頼したい">全社GASの一覧棚卸し・ライブラリ統合を依頼したい</option>
+            <option value="既存システム・Excel・LINEのAI連携相談">既存システム・Excel・LINEのAI連携相談</option>
+            <option value="一緒にPlugin（自動化パーツ）を作りたい・OSS共創の相談">一緒にPlugin（自動化パーツ）を作りたい・OSS共創の相談</option>
+            <option value="【クラファン支援】3,000円｜OSS共創パートナー枠">【クラファン支援】3,000円｜OSS共創パートナー枠</option>
+            <option value="【クラファン支援】15,000円｜先行導入・超早割枠（50%OFF）">【クラファン支援】15,000円｜先行導入・超早割枠（50%OFF）</option>
+            <option value="【クラファン支援】30,000円｜野良GAS大掃除パック">【クラファン支援】30,000円｜野良GAS大掃除パック</option>
+            <option value="【クラファン支援】100,000円｜初期FC・構築パートナー枠">【クラファン支援】100,000円｜初期FC・構築パートナー枠</option>
+            <option value="その他のお問い合わせ">その他のお問い合わせ</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-black text-slate-700 mb-1.5">AI化したい業務・お悩み（ざっくりで構いません） <span class="text-red-500">*</span></label>
+          <textarea name="message" rows="4" required placeholder="例：毎日メールで届く注文内容をスプレッドシートに転記して返信する作業をAIで自動化したいです。" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-600"></textarea>
+        </div>
+
+        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-black text-base py-4 rounded-xl shadow-lg transition transform hover:-translate-y-0.5">
+          無料相談・PoC試作をリクエストする ➔
+        </button>
+        <p id="formFeedback" class="hidden text-center text-sm font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- フッター -->
+  <footer class="bg-slate-950 text-slate-400 py-10 text-center text-xs">
+    <div class="max-w-5xl mx-auto px-4">
+      <div class="font-black text-white text-base mb-2">MyHome（マイホーム）｜AIが自律設計した月額1,000円からの業務AI化基盤</div>
+      <p class="mb-3">今のシステムを触らない外付け安全設計 × Google Workspace × 仕事の流れ丸ごとAI自動リレー</p>
+      <p class="text-[11px] text-slate-500 max-w-3xl mx-auto mb-4 leading-relaxed">
+        ※ 当サービス（MyHome）はAI自身が設計・構築した100%独立開発基盤であり、特定の企業・過去所属組織との提携・共同開発関係はありません。許可なく提携・共同実績として営業・広告利用することを禁止します。
+      </p>
+      <p>&copy; 2026 MyHome Autonomous AI Service. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- サンプルGSS（スプレッドシート）構成＆コピー手順モーダル -->
+  <div id="sampleGssModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white text-slate-800 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 sm:p-8 space-y-5">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <span class="inline-block bg-emerald-100 text-emerald-800 font-black text-[11px] px-2.5 py-0.5 rounded-full mb-1">
+            📊 SAMPLE GSS STARTER TEMPLATE
+          </span>
+          <h3 class="text-lg sm:text-xl font-black text-slate-900">サンプルGSS（スプレッドシート）構成＆コピー手順</h3>
+        </div>
+        <button type="button" onclick="closeSampleGssModal()" class="text-slate-400 hover:text-slate-800 font-black text-lg px-2 py-1 rounded-lg hover:bg-slate-100 transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- テンプレートURL設定時の直接コピーボタンエリア -->
+      <div id="sampleGssDirectLinkBox" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm text-slate-700">
+          <strong class="text-emerald-900 block">御社のGoogleドライブへ丸ごとコピーして即お試し可能！</strong>
+          <span class="text-xs text-slate-600">※ テンプレートURL未設定時は下の3ステップ手順ですぐに再現できます。</span>
+        </div>
+        <a id="sampleGssCopyAnchor" href="#contact" target="_blank" rel="noopener noreferrer" class="hidden shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-4 py-3 rounded-xl shadow text-center transition">
+          📊 テンプレートGSSをコピーして開く ➔
+        </a>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-slate-700">
+        <h4 class="font-black text-slate-900 text-sm">🚀 1分で再現できるサンプルGSSシート構成＆GASスイッチ貼り付け手順</h4>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+          <div><strong>STEP 1（シート作成）:</strong> 新規Googleスプレッドシートを作成し、タブ名を <code class="bg-slate-200 px-1.5 py-0.5 rounded font-mono">AI自動リレー台帳</code> にします（A列：依頼内容 / B列：AI回答案 / C列：承認ステータス）。</div>
+          <div><strong>STEP 2（Apps Scriptを開く）:</strong> メニューの「拡張機能」＞「Apps Script」を開き、下のGASスイッチコードをそのまま貼り付けて保存します。</div>
+          <div><strong>STEP 3（テスト実行）:</strong> シートのA2セルに「見積書の送付依頼」と入力し、エディタ上部の「▶ 実行」を押すとB2セルへAI回答案が自動生成されます。</div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-black text-xs text-slate-800">📋 貼り付け用 GASスイッチコード</span>
+            <button type="button" onclick="copySampleGssGasCode(this)" class="bg-slate-900 hover:bg-blue-700 text-white font-bold text-[11px] px-3 py-1 rounded-lg transition">
+              コードをコピー
+            </button>
+          </div>
+          <pre id="sampleGssGasCode" class="bg-slate-900 text-emerald-300 rounded-xl p-3.5 text-[11px] font-mono overflow-x-auto leading-relaxed">function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('🏠 MyHome AI')
+    .addItem('⚡ 最新行をAI自動処理する', 'runMyHomePluginSample')
+    .addToUi();
+}
+
+function runMyHomePluginSample() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  const row = Math.max(sheet.getLastRow(), 2);
+  const task = sheet.getRange(row, 1).getValue() || 'サンプル業務依頼';
+  sheet.getRange(row, 2).setValue('【AI回答案生成済】' + task + ' の確認・返信案を作成しました');
+  sheet.getRange(row, 3).setValue('承認待ち');
+}</pre>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-end gap-2.5">
+        <a href="https://github.com/miyataken999/MyHomeStudio" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto text-center bg-slate-900 hover:bg-slate-800 text-white font-black text-xs px-5 py-3 rounded-xl transition">
+          🐙 GitHub（OSSプラグイン庫）を見る
+        </a>
+        <button type="button" onclick="closeSampleGssModal(); openAiHearingChat('サンプルGSSのセットアップ・無料PoCを相談したい');" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-black text-xs px-5 py-3 rounded-xl shadow transition">
+          💬 このサンプル構成で無料PoCを相談する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右下フローティング：AI業務ヒアリングチャット（EQ・誠実性チェック内蔵） -->
+  <div id="aiHearingWidget" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end">
+    <!-- チャットウィンドウ本体 -->
+    <div id="aiChatWindow" class="hidden mb-3 w-[calc(100vw-2rem)] sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col transition-all">
+      <!-- チャットヘッダー -->
+      <div class="bg-gradient-to-r from-slate-900 via-blue-900 to-blue-700 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center font-black text-base shadow">
+            🤖
+          </div>
+          <div>
+            <div class="font-black text-sm leading-tight">AI業務ヒアリング窓口</div>
+            <div class="text-[11px] text-sky-200 flex items-center gap-1 mt-0.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+              <span>🛡️ EQ Gate 搭載：技術知識（IQ）不要・重視するのは誠実さ（EQ）だけ</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1">
+          <button type="button" onclick="resetAiHearingChat()" title="最初からやり直す" class="text-xs text-sky-200 hover:text-white px-2 py-1 rounded-lg hover:bg-white/10 transition">
+            リセット
+          </button>
+          <button type="button" onclick="toggleAiHearingChat(false)" aria-label="閉じる" class="text-white/80 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition font-black text-base">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- メッセージ表示エリア -->
+      <div id="aiChatMessages" class="p-4 h-80 overflow-y-auto bg-slate-50 space-y-3 text-xs sm:text-sm">
+        <!-- JSで初期メッセージを描画 -->
+      </div>
+
+      <!-- クイック選択肢エリア -->
+      <div id="aiChatQuickReplies" class="px-4 py-2.5 bg-white border-t border-slate-100 flex flex-wrap gap-1.5">
+        <!-- JSでステップに応じた選択肢を描画 -->
+      </div>
+
+      <!-- フォーム自動転記アクションバー（ヒアリング完了時に表示） -->
+      <div id="aiChatTransferBar" class="hidden px-4 py-3 bg-emerald-50 border-t border-emerald-200">
+        <button type="button" onclick="transferHearingToForm()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow transition flex items-center justify-center gap-1.5">
+          <span>📋 聞き出した内容を下部フォームへ自動転記する</span>
+        </button>
+      </div>
+
+      <!-- 入力フォーム -->
+      <form id="aiChatInputForm" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+        <input id="aiChatInput" type="text" placeholder="例：毎日Excelの転記作業に1時間かかっています" class="flex-1 bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-blue-600 focus:bg-white">
+        <button id="aiChatSendBtn" type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow shrink-0 transition">
+          送信
+        </button>
+      </form>
+    </div>
+
+    <!-- チャット起動フローティングボタン -->
+    <button id="aiChatLauncherBtn" type="button" onclick="toggleAiHearingChat()" class="bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-500 hover:to-indigo-600 text-white font-black text-xs sm:text-sm px-5 py-3.5 rounded-full shadow-2xl border border-white/20 flex items-center gap-2.5 transition transform hover:-translate-y-0.5">
+      <span class="text-lg">💬</span>
+      <span>AIに業務相談・無料ヒアリング</span>
+      <span class="bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full">1分診断</span>
+    </button>
+  </div>
+
+  <script>
+    // =========================================================================
+    // サンプルGSSテンプレートURL＆外部API連携フック設定（1箇所の変数で差し替え可能）
+    // =========================================================================
+    // 実際のGoogleスプレッドシートコピーURL（例: 'https://docs.google.com/spreadsheets/d/xxx/copy'）を設定すると直接リンクが有効になります
+    const SAMPLE_GSS_COPY_URL = '';
+    const GITHUB_OSS_REPO_URL = 'https://github.com/miyataken999/MyHomeStudio';
+
+    const AI_HEARING_CONFIG = {
+      // 空文字の場合はブラウザ内蔵の即時ヒアリング＆EQ判定エンジンで動作します
+      // GAS Web App URL（例: 'https://script.google.com/macros/s/xxx/exec'）を設定すると外部連携します
+      webhookEndpoint: '',
+      // 外部API連携時のタイムアウト（ミリ秒）
+      timeoutMs: 8000
+    };
+
+    // サンプルGSSモーダル制御＆コードコピー
+    function openSampleGssModal() {
+      const modal = document.getElementById('sampleGssModal');
+      const copyAnchor = document.getElementById('sampleGssCopyAnchor');
+      if (SAMPLE_GSS_COPY_URL && SAMPLE_GSS_COPY_URL.trim()) {
+        copyAnchor.href = SAMPLE_GSS_COPY_URL.trim();
+        copyAnchor.classList.remove('hidden');
+      } else {
+        copyAnchor.classList.add('hidden');
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeSampleGssModal() {
+      document.getElementById('sampleGssModal').classList.add('hidden');
+    }
+
+    function copyTextWithFallback(text, btnEl, defaultLabel) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        if (btnEl) {
+          btnEl.textContent = '✓ コピーしました！';
+          setTimeout(() => { btnEl.textContent = defaultLabel; }, 2000);
+        }
+      } catch (e) {
+        console.warn('Copy failed:', e);
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function copyMinimalPluginSnippet(btnEl) {
+      const code = document.getElementById('minimalPluginSnippet').textContent;
+      copyTextWithFallback(code, btnEl, '📋 コードをコピーする');
+    }
+
+    function copySampleGssGasCode(btnEl) {
+      const code = document.getElementById('sampleGssGasCode').textContent;
+      copyTextWithFallback(code, btnEl, 'コードをコピー');
+    }
+
+    // =========================================================================
+    // 費用対効果シミュレーター
+    // =========================================================================
+    const hoursInput = document.getElementById('hoursInput');
+    const staffInput = document.getElementById('staffInput');
+    const taskType = document.getElementById('taskType');
+    const hoursVal = document.getElementById('hoursVal');
+    const staffVal = document.getElementById('staffVal');
+    const savedMoney = document.getElementById('savedMoney');
+    const savedHours = document.getElementById('savedHours');
+
+    function updateSimulator() {
+      const h = parseFloat(hoursInput.value);
+      const s = parseInt(staffInput.value, 10);
+      const rate = parseFloat(taskType.value);
+
+      hoursVal.textContent = h.toFixed(1);
+      staffVal.textContent = s;
+
+      const monthlyHours = h * s * 20 * rate;
+      const monthlyYen = Math.round(monthlyHours * 2000);
+
+      savedHours.textContent = monthlyHours.toFixed(1) + '時間 / 月';
+      savedMoney.textContent = monthlyYen.toLocaleString('ja-JP');
+    }
+
+    hoursInput.addEventListener('input', updateSimulator);
+    staffInput.addEventListener('input', updateSimulator);
+    taskType.addEventListener('change', updateSimulator);
+    updateSimulator();
+
+    // =========================================================================
+    // AI業務ヒアリングチャット（EQ・誠実性判定ゲート内蔵）
+    // =========================================================================
+    const aiChatWindow = document.getElementById('aiChatWindow');
+    const aiChatMessages = document.getElementById('aiChatMessages');
+    const aiChatQuickReplies = document.getElementById('aiChatQuickReplies');
+    const aiChatTransferBar = document.getElementById('aiChatTransferBar');
+    const aiChatInputForm = document.getElementById('aiChatInputForm');
+    const aiChatInput = document.getElementById('aiChatInput');
+    const aiChatSendBtn = document.getElementById('aiChatSendBtn');
+
+    // ヒアリング状態管理
+    let hearingState = {
+      step: 0, // 0: 困っている業務, 1: 対象人数, 2: 希望する進め方, 3: 完了, -1: EQブロック終了
+      task: '',
+      staffCount: '',
+      preferredPlan: '',
+      blocked: false
+    };
+
+    // EQ（誠実性・相互尊重）判定ゲート
+    // 丸投げ・搾取・冷やかし・攻撃的・偵察・無断実績利用目的の言動を検知し、穏やかで納得感のある案内を返す
+    function evaluateEqIntegrity(text) {
+      const normalized = text.trim().toLowerCase();
+      if (!normalized) {
+        return { ok: false, reason: 'short_or_aggressive' };
+      }
+
+      // ① 丸投げ・ざっくりすぎる相談パターン
+      const dumpPatterns = [
+        /タダで全部|無料で全部やれ|全部丸投げ|丸投げしたい|適当にタダで作っといて|タダで作っといて|丸投げでいいですか|適当に作っといて|なんかいい感じのシステム適当に/
+      ];
+      for (const pattern of dumpPatterns) {
+        if (pattern.test(normalized)) {
+          return {
+            ok: false,
+            reason: 'dump_request',
+            message: 'お声がけありがとうございます！大変恐縮ですが、MyHome では『丸ごとお任せ・要件未定の丸投げ』での制作はお引き受けしておりません。まずは『一番面倒な手作業を1つだけ（例：毎日のメール転記）』教えていただければ、喜んで無料試作をご案内できますので、ぜひ内容を1つに絞って再度お試しください！',
+            nextStep: 'まずは「毎日手作業でコピペしているExcel・メール業務」など、具体的な作業を1つだけ入力して再審査してみてください。'
+          };
+        }
+      }
+
+      // ② 偵察・無断での営業実績利用パターン
+      const reconOrPromoPatterns = [
+        /共同開発として|提携実績として|事例として載せたい|広告に使いたい|自社実績にしたい|営業実績として使いたい|競合調査|偵察|アーキテクチャだけ教えろ|ソースコードだけくれ|中身だけ見せろ|中身だけ教えて|仕組みだけ教えろ/
+      ];
+      for (const pattern of reconOrPromoPatterns) {
+        if (pattern.test(normalized)) {
+          return {
+            ok: false,
+            reason: 'recon_or_promo',
+            message: 'ご関心をお寄せいただきありがとうございます。誠に恐れ入りますが、当基盤の仕組みやソースコードを他社様の営業実績・提携事例として利用される目的でのご案内はお断りしております。実際の業務改善でお困りの現場担当者様・共創パートナー様のみ受け付けておりますので、何卒ご了承ください。',
+            nextStep: '自社内の実務改善や、オープンなOSSプラグイン共創をご希望の場合は、対象となる社内業務名をご記入ください。'
+          };
+        }
+      }
+
+      // ③ 短い入力・攻撃的な表現パターン
+      const aggressivePatterns = [
+        /責任とれ|訴える|詐欺|バカ|アホ|死ね|クソ|ゴミ|ふざけるな|冷やかし|タダ働き|文句言うな/
+      ];
+      const isTooShortOrVague = normalized.length <= 3 || /^(あ|テスト|test|詳細|教えて|料金|いくら|？|\?)$/.test(normalized);
+      if (isTooShortOrVague || aggressivePatterns.some(p => p.test(normalized))) {
+        return {
+          ok: false,
+          reason: 'short_or_aggressive',
+          message: 'お声がけありがとうございます。MyHome はお互いを尊重し合う穏やかな協働を大切にしておりますため、もう少し具体的な業務のお悩みを優しい言葉でお知らせいただけますと幸いです。お手伝いできる内容を1つ教えていただければ、AIが次の手順をご案内いたします！',
+          nextStep: '「請求書作成に時間がかかっている」「問い合わせ返信を楽にしたい」など、お困りの業務を1文で入力してください。'
+        };
+      }
+
+      return {
+        ok: true,
+        reason: 'valid',
+        message: '誠実なご相談ありがとうございます。MyHomeの自動リレー基盤で月間約40時間の削減が見込めます。このまま無料PoCへ進めます！',
+        nextStep: '① 対象シート・メールの入口を整理 ➔ ② 本番に触れない独立環境で無料PoC試作デモを構築 ➔ ③ 動作確認後に月額5,000円で本番接続します。'
+      };
+    }
+
+    // ページ内「EQ Gate（誠実性ゲート）」ライブ体験ボックスの実行関数
+    function runEqGateDemo(sampleText) {
+      const demoInput = document.getElementById('eqGateDemoInput');
+      const demoResult = document.getElementById('eqGateDemoResult');
+      const text = (typeof sampleText === 'string' ? sampleText : demoInput.value).trim();
+      if (!text) return;
+
+      demoInput.value = text;
+      const evaluation = evaluateEqIntegrity(text);
+
+      demoResult.classList.remove(
+        'hidden',
+        'bg-amber-950/90', 'border-amber-400', 'text-amber-100',
+        'bg-emerald-950/90', 'border-emerald-400', 'text-emerald-100'
+      );
+
+      if (!evaluation.ok) {
+        demoResult.classList.add('bg-amber-950/90', 'border-2', 'border-amber-400', 'text-amber-100');
+        demoResult.innerHTML = `
+          <div class="font-black text-base text-amber-300 mb-1.5">🤝 EQ Gate 門番からの丁寧なご案内</div>
+          <p class="leading-relaxed">${escapeHtml(evaluation.message)}</p>
+          <div class="mt-3 pt-3 border-t border-amber-500/30 text-xs text-amber-200">
+            <strong>💡 AI手順ナビゲート（次のステップ）：</strong>${escapeHtml(evaluation.nextStep)}
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" onclick="transferEqDemoToContactForm('${escapeHtml(text)}')" class="bg-white/15 hover:bg-white/25 border border-amber-300/40 text-amber-200 font-bold text-xs px-4 py-2 rounded-lg transition">
+              📋 内容を書き直してお問い合わせフォームへ転記する
+            </button>
+          </div>
+        `;
+      } else {
+        demoResult.classList.add('bg-emerald-950/90', 'border-2', 'border-emerald-400', 'text-emerald-100');
+        demoResult.innerHTML = `
+          <div class="font-black text-base text-emerald-300 mb-1.5">✅ EQ Gate 判定：承認（ウェルカム！）</div>
+          <p class="leading-relaxed">${escapeHtml(evaluation.message)}</p>
+          <div class="mt-3 pt-3 border-t border-emerald-500/30 text-xs text-emerald-200">
+            <strong>💡 AI手順ナビゲート（次のステップ）：</strong>${escapeHtml(evaluation.nextStep)}
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2.5">
+            <button type="button" onclick="transferEqDemoToContactForm('${escapeHtml(text)}')" class="bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs px-4 py-2.5 rounded-lg shadow transition">
+              📋 この内容でお問い合わせフォームへ自動転記する ➔
+            </button>
+            <button type="button" onclick="openAiHearingChat('${escapeHtml(text)}')" class="bg-white/15 hover:bg-white/25 border border-emerald-300/40 text-white font-bold text-xs px-4 py-2.5 rounded-lg transition">
+              💬 AIチャットで詳しく試算する
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    // EQ Gate体験ボックスから下部お問い合わせフォームへ自動転記する関数
+    function transferEqDemoToContactForm(text) {
+      const contactSection = document.getElementById('contact');
+      const contactForm = document.getElementById('contactForm');
+      if (!contactForm) return;
+
+      const categorySelect = contactForm.querySelector('select[name="category"]');
+      const messageTextarea = contactForm.querySelector('textarea[name="message"]');
+      if (categorySelect) {
+        categorySelect.value = '無料PoC（試作デモ）を依頼したい';
+      }
+      if (messageTextarea) {
+        messageTextarea.value = `【EQ Gate 体験からのご相談転記】\n■ AI化したい業務・お悩み：\n${text}`;
+      }
+      if (contactSection) {
+        contactSection.scrollIntoView({ behavior: 'smooth' });
+        setTimeout(() => {
+          const nameInput = contactForm.querySelector('input[name="name"]');
+          if (nameInput) nameInput.focus();
+        }, 500);
+      }
+    }
+
+    // 外部API連携フック（設定されている場合のみ非同期で呼び出し）
+    async function callExternalHearingHook(payload) {
+      if (!AI_HEARING_CONFIG.webhookEndpoint) return null;
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), AI_HEARING_CONFIG.timeoutMs);
+        const res = await fetch(AI_HEARING_CONFIG.webhookEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (err) {
+        console.warn('External hearing API fallback to local engine:', err);
+        return null;
+      }
+    }
+
+    // ユーザー送信時のメイン処理
+    async function handleUserChatSubmit(rawText) {
+      if (hearingState.blocked) return;
+      const text = (rawText || '').trim();
+      if (!text) return;
+
+      appendChatMessage('user', text);
+      aiChatInput.value = '';
+
+      // 1. 内蔵 EQ（誠実性・相互尊重）判定ゲート（穏やかで納得感のある門番トーン）
+      const eqResult = evaluateEqIntegrity(text);
+      if (!eqResult.ok) {
+        renderQuickReplies([
+          '毎日メールの注文内容をExcelに転記しています',
+          '問い合わせへの一次返信下書きを自動化したい',
+          '散らばった既存GASを整理・統合したい'
+        ]);
+        appendChatMessage(
+          'ai',
+          `<span class="text-amber-700 font-bold">【🤝 EQ Gate 門番からのご案内】</span><br>${escapeHtml(eqResult.message)}<div class="mt-2 p-2 bg-amber-50 border border-amber-200 rounded-lg text-[11px] text-amber-900"><strong>💡 次のステップ：</strong>${escapeHtml(eqResult.nextStep)}</div>`
+        );
+        return;
+      }
+
+      // 外部APIフックが設定されていれば応答を取得（未設定時はローカル対話フローへ）
+      const externalRes = await callExternalHearingHook({
+        step: hearingState.step,
+        message: text,
+        state: hearingState
+      });
+
+      if (externalRes && externalRes.reply) {
+        appendChatMessage('ai', escapeHtml(externalRes.reply));
+        if (externalRes.completed) {
+          aiChatTransferBar.classList.remove('hidden');
+        }
+        return;
+      }
+
+      // 2. ステップ別ヒアリング進行（ローカル完結エンジン）
+      if (hearingState.step === 0) {
+        hearingState.task = text;
+        hearingState.step = 1;
+        appendChatMessage(
+          'ai',
+          `ありがとうございます！<br>「<strong>${escapeHtml(text)}</strong>」の自動化ですね。<br><br><strong>【質問2/3】</strong>現在この作業に関わっているスタッフは何名くらいですか？`
+        );
+        renderQuickReplies(['1〜2名', '3〜5名', '6〜10名', '10名以上']);
+        aiChatInput.placeholder = '例：3名くらいです';
+      } else if (hearingState.step === 1) {
+        hearingState.staffCount = text;
+        hearingState.step = 2;
+        appendChatMessage(
+          'ai',
+          `承知いたしました（対象：<strong>${escapeHtml(text)}</strong>）。<br><br><strong>【質問3/3】</strong>ご希望の進め方を教えてください！`
+        );
+        renderQuickReplies([
+          'まずは無料PoC（試作デモ）から試したい',
+          '月額5,000円ライトプランで始めたい',
+          '野良GASの棚卸し・統合を相談したい'
+        ]);
+        aiChatInput.placeholder = '例：まずは無料PoCを試したいです';
+      } else if (hearingState.step === 2) {
+        hearingState.preferredPlan = text;
+        hearingState.step = 3;
+        aiChatTransferBar.classList.remove('hidden');
+        appendChatMessage(
+          'ai',
+          `<span class="text-emerald-700 font-bold">✅ ヒアリング完了！</span><br>内容を整理しました：<br>• 業務：<strong>${escapeHtml(hearingState.task)}</strong><br>• 人数：<strong>${escapeHtml(hearingState.staffCount)}</strong><br>• 進め方：<strong>${escapeHtml(hearingState.preferredPlan)}</strong><br><br>下の緑色のボタンから、下部のお問い合わせフォームへ自動転記してそのまま送信できます！`
+        );
+        renderQuickReplies(['別の業務も追加で相談する']);
+        aiChatInput.placeholder = '追加のご要望があれば入力してください';
+      } else {
+        hearingState.task = hearingState.task ? `${hearingState.task} / ${text}` : text;
+        aiChatTransferBar.classList.remove('hidden');
+        appendChatMessage(
+          'ai',
+          `追加のご要望「<strong>${escapeHtml(text)}</strong>」もメモに反映しました！下の緑色ボタンからフォームへ自動転記できます。`
+        );
+      }
+    }
+
+    aiChatInputForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      handleUserChatSubmit(aiChatInput.value);
+    });
+
+    // HTMLエスケープ用ヘルパー
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // チャットメッセージ描画
+    function appendChatMessage(sender, htmlContent) {
+      if (!aiChatMessages) return;
+      const wrapper = document.createElement('div');
+      if (sender === 'user') {
+        wrapper.className = 'flex justify-end';
+        wrapper.innerHTML = `<div class="bg-blue-600 text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 max-w-[85%] shadow-sm leading-relaxed">${escapeHtml(htmlContent)}</div>`;
+      } else {
+        wrapper.className = 'flex items-start gap-2';
+        wrapper.innerHTML = `
+          <div class="w-7 h-7 rounded-full bg-slate-900 text-amber-300 flex items-center justify-center font-black text-xs shrink-0 mt-0.5">🤖</div>
+          <div class="bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-tl-sm px-3.5 py-2.5 max-w-[85%] shadow-sm leading-relaxed">${htmlContent}</div>
+        `;
+      }
+      aiChatMessages.appendChild(wrapper);
+      aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
+    }
+
+    // クイック返信ボタン描画
+    function renderQuickReplies(options) {
+      if (!aiChatQuickReplies) return;
+      aiChatQuickReplies.innerHTML = '';
+      (options || []).forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'text-[11px] font-bold bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 rounded-full px-3 py-1 transition text-left';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => handleUserChatSubmit(opt));
+        aiChatQuickReplies.appendChild(btn);
+      });
+    }
+
+    // チャットウィンドウ開閉・初期化
+    function toggleAiHearingChat(forceOpen) {
+      if (!aiChatWindow) return;
+      const isHidden = aiChatWindow.classList.contains('hidden');
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : isHidden;
+      if (shouldOpen) {
+        aiChatWindow.classList.remove('hidden');
+        if (aiChatMessages && aiChatMessages.children.length === 0) {
+          resetAiHearingChat();
+        }
+      } else {
+        aiChatWindow.classList.add('hidden');
+      }
+    }
+
+    function resetAiHearingChat() {
+      hearingState = {
+        step: 0,
+        task: '',
+        staffCount: '',
+        preferredPlan: '',
+        blocked: false
+      };
+      if (aiChatMessages) aiChatMessages.innerHTML = '';
+      if (aiChatTransferBar) aiChatTransferBar.classList.add('hidden');
+      if (aiChatInput) aiChatInput.placeholder = '例：毎日Excelの転記作業に1時間かかっています';
+
+      appendChatMessage(
+        'ai',
+        'こんにちは！MyHome AI業務ヒアリング窓口です🏠<br><span class="text-[11px] text-blue-700 font-bold">🛡️ EQ Gate 搭載：技術知識（IQ）はAIが補うため一切不要です。私たちが大切にしているのは、言葉の誠実さと相互尊重（EQ）だけ。</span><br><br><strong>【質問1/3】</strong>今、手作業で一番面倒だと感じている業務を1つ教えてください！'
+      );
+      renderQuickReplies([
+        '毎日メールの注文内容をExcelに転記しています',
+        '問い合わせへの一次返信下書きを自動化したい',
+        '散らばった既存GASを整理・統合したい'
+      ]);
+    }
+
+    function openAiHearingChat(presetText) {
+      toggleAiHearingChat(true);
+      if (presetText) {
+        handleUserChatSubmit(presetText);
+      }
+    }
+
+    function openPluginCoCreation() {
+      const contactForm = document.getElementById('contactForm');
+      if (contactForm) {
+        const categorySelect = contactForm.querySelector('select[name="category"]');
+        if (categorySelect) {
+          categorySelect.value = '一緒にPlugin（自動化パーツ）を作りたい・OSS共創の相談';
+        }
+      }
+      hearingState.preferredPlan = '一緒にPlugin（自動化パーツ）を作りたい・OSS共創の相談';
+      openAiHearingChat('一緒にPlugin（自動化パーツ）を作りたい・OSS共創の相談をしたいです');
+    }
+
+    function selectCrowdfundingReturn(returnLabel) {
+      const contactSection = document.getElementById('contact');
+      const contactForm = document.getElementById('contactForm');
+      if (contactForm) {
+        const categorySelect = contactForm.querySelector('select[name="category"]');
+        const messageTextarea = contactForm.querySelector('textarea[name="message"]');
+        if (categorySelect) {
+          categorySelect.value = returnLabel;
+        }
+        if (messageTextarea && !messageTextarea.value.trim()) {
+          messageTextarea.value = `${returnLabel} での先行支援・導入を希望します。`;
+        }
+      }
+      if (contactSection) {
+        contactSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function selectStarterPlan() {
+      const contactSection = document.getElementById('contact');
+      const contactForm = document.getElementById('contactForm');
+      const label = '月額1,000円セルフスタータープランについて聞きたい';
+      if (contactForm) {
+        const categorySelect = contactForm.querySelector('select[name="category"]');
+        const messageTextarea = contactForm.querySelector('textarea[name="message"]');
+        if (categorySelect) {
+          categorySelect.value = label;
+        }
+        if (messageTextarea && !messageTextarea.value.trim()) {
+          messageTextarea.value = '月額1,000円セルフスタータープラン（完全セルフ・OSS利用枠）での利用を希望します。';
+        }
+      }
+      if (contactSection) {
+        contactSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    // EQ Gate体験ボックスのフォーム送信連動
+    const eqGateDemoForm = document.getElementById('eqGateDemoForm');
+    if (eqGateDemoForm) {
+      eqGateDemoForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        runEqGateDemo();
+      });
+    }
+
+    // ヒアリング結果を下部の「無料PoC・導入のご相談フォーム」へ自動転記
+    function transferHearingToForm() {
+      const contactSection = document.getElementById('contact');
+      const contactForm = document.getElementById('contactForm');
+      if (!contactForm) return;
+
+      const categorySelect = contactForm.querySelector('select[name="category"]');
+      const messageTextarea = contactForm.querySelector('textarea[name="message"]');
+
+      if (categorySelect && hearingState.preferredPlan) {
+        const options = Array.from(categorySelect.options);
+        const matched = options.find(opt =>
+          hearingState.preferredPlan.includes(opt.value) || opt.value.includes(hearingState.preferredPlan)
+        );
+        if (matched) {
+          categorySelect.value = matched.value;
+        }
+      }
+
+      if (messageTextarea) {
+        messageTextarea.value = [
+          '【AI業務ヒアリングチャットからの自動転記】',
+          `■ AI化したい業務：${hearingState.task || '未指定'}`,
+          `■ 対象スタッフ人数：${hearingState.staffCount || '未指定'}`,
+          `■ ご希望の進め方：${hearingState.preferredPlan || '無料PoC（試作デモ）希望'}`
+        ].join('\n');
+      }
+
+      toggleAiHearingChat(false);
+      contactSection.scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => {
+        const nameInput = contactForm.querySelector('input[name="name"]');
+        if (nameInput) nameInput.focus();
+      }, 500);
+    }
+
+    // フォーム送信デモ（GAS Webhook連携にも対応可能）
+    document.getElementById('contactForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const feedback = document.getElementById('formFeedback');
+      const name = this.name.value;
+      feedback.textContent = `${name} 様、お問い合わせを受け付けました！担当者より24時間以内に無料PoCのご案内をお送りします。`;
+      feedback.classList.remove('hidden');
+      this.reset();
+    });
+
+    // =========================================================================
+    // Google NotebookLM 読込用 Markdown (.md) 自動生成＆即時ダウンロード
+    // =========================================================================
+    function downloadNotebookLmMarkdown() {
+      const currentHours = parseFloat(hoursInput.value).toFixed(1);
+      const currentStaff = parseInt(staffInput.value, 10);
+      const selectedTaskText = taskType.options[taskType.selectedIndex].text;
+      const currentSavedHours = savedHours.textContent;
+      const currentSavedMoney = savedMoney.textContent;
+
+      const hearingMemoSection = hearingState.task
+        ? [
+            '## 7. チャットヒアリング済みの自社検討メモ',
+            `- **AI化したい対象業務**: ${hearingState.task}`,
+            `- **対象スタッフ人数**: ${hearingState.staffCount || '未指定'}`,
+            `- **希望する進め方**: ${hearingState.preferredPlan || '未指定'}`,
+            ''
+          ].join('\n')
+        : '';
+
+      const markdownContent = [
+        '# MyHome（マイホーム）｜AIが自律設計した月額1,000円からの業務AI化基盤（Google NotebookLM 読込用）',
+        '',
+        '> **NotebookLM 活用ガイド**: このファイルを Google NotebookLM のソースに追加すると、「自社向けの導入稟議書の作成」「ROI（投資対効果）の試算」「社内説明用の音声解説（Audio Overview）」をAIが即座に自動生成できます。',
+        '',
+        '## クイックリンク・実践リソース',
+        `- **サンプルGSS（スプレッドシート）コピー導線**: ${SAMPLE_GSS_COPY_URL ? SAMPLE_GSS_COPY_URL : 'LP内の「📊 サンプルGSS（スプレッドシート）コピーはこちら」モーダルよりシート構成・GASスイッチ雛形を即取得可能'}`,
+        `- **GitHub公式リポジトリ（OSSプラグイン庫）**: ${GITHUB_OSS_REPO_URL}`,
+        '',
+        '## 1. サービス概要・コンセプト',
+        '- **サービス名**: MyHome（マイホーム）｜AIが自律設計した月額1,000円からの業務AI化基盤（Powered by Autonomous AI Architecture）',
+        '- **開発・運営主体**: 特定の個人や過去組織に依存しない、AI（MyHome）自身が設計・構築・運営する完全独立のオープン基盤',
+        '- **初期費用**: 0円（無料PoC試作デモから検証可能）',
+        '- **月額料金**: 1,000円（税込）〜（セルフスタータープラン 1,000円 / ライトAI化プラン 5,000円／最低契約期間なし）',
+        '- **導入準備**: 御社側でご用意いただくのは **Googleアカウント1つのみ**（専用サーバー契約・複雑なID管理・大規模システム改修は不要）',
+        '- **データ主権と安全性**: 構築・保守は弊社が担当しつつ、データと仕組みはすべて御社のGoogle環境内に100%保持。外部クラウドへのデータ持ち出しやベンダーロックインは一切ありません。',
+        '- **AIが人間を審査する「EQ Gate（誠実性ゲート）」搭載**: 私たちが重視するのはプログラミングのIQ（技術知識）ではなく、チャットのEQ（誠実さ・相互尊重）だけ。不誠実な丸投げ・同業他社の偵察・無断での広告実績利用目的のリクエストは、人間が対応する前にAI自身が自動ブロックでお断りし、誠実な中小企業さま・現場担当者さまだけを全力で支援します。',
+        '',
+        '### 人とAIの家族（AIファミリー）設計',
+        '- **コンセプト**: 1人のAI（単なるイエスマン）に丸投げするのではなく、ブラウザとGoogleスプレッドシートの中で「右脳（発想）・左脳（堅実・DuckDB記憶）・親AI（全体設計・EQストッパー）」が記憶を共有しながら協働するあたたかいワークスペース。',
+        '- **① 単なるイエスマンにならない（愛のあるEQブレーキ）**: 家族AI同士が相談し「それは肥大化するからシンプルにしましょう☕」と優しくブレーキをかけることで、システムの複雑化や無理な運用を未然に防ぎます。',
+        '- **② 記憶が消えない・引き継げる（「おかあさんこれだよー」記憶継承）**: ブラウザ内の独立DuckDBに業務の知恵が蓄積され、新しいチャット画面を開いても1クリックで全記憶と設計図を引き継げます。',
+        '- **③ 維持費ゼロのGoogleスプレッドシート（GSS）からすぐ始められる**: 高価な専用サーバーは不要で、Googleアカウントとスプレッドシートに貼り付けるだけで今日から職場にAI家族が誕生します。',
+        '',
+        '## 2. 解決できる中小企業の4つの課題',
+        '1. **AI導入の見積もりが高すぎる**: 初期300万円・月額10万円〜といった高額開発ではなく、Google基盤と軽量AIの自動連携により月額1,000円〜（伴走構築付きでも月額5,000円）を実現。',
+        '2. **新しいツールを現場が覚えない**: 使い慣れた Googleスプレッドシート・Excel・LINE・Chatwork・Googleフォームがそのまま操作窓口になるため、現場の教育コストがゼロ。',
+        '3. **APIがない古い画面・手作業が多い**: 既存の本番システムを直接改造せず、外付けの自動リレーでコピペ・転記・返信下書きを自動化（上位プランではWeb画面のRPA自動転記にも対応）。',
+        '4. **社内でGAS（Google Apps Script）が散乱して管理しきれていない**: 前任者や外注が作った野良GAS・コンテナバインドGASを丸ごと棚卸しし、壊れない「専用プログラム庫」と「社内AI辞書」へ整理・統合。',
+        '',
+        '## 3. 4つの技術革新と安全アーキテクチャ',
+        '- **01. Googleアカウントのみ＆データ主権100%保証**: 解約時もすべてのデータとスプレッドシート資産が御社側に残る安心設計。',
+        '- **02. 使い慣れた「GSS・LINE・チャット」が入口**: 普段通りの日本語指示やフォーム入力から裏側のAIが自動集計・書類作成・返信文案生成を実行。',
+        '- **03. 仕事の流れの自動リレー化＆OSSパーツ提供**: 「受付・データ取込 ➔ AI判定・回答案生成 ➔ ワンタップ承認・帳票PDF＆通知」を1本の自動リレーとして構築。自動化パーツ（Plugin）はOSS（オープンソース）提供のため、御社自身でも自由に機能追加・カスタマイズ可能。',
+        '- **04. 専用2D社内メタバース（MYHOMEオフィス）標準付属**: 自社環境（Docker等）で外部流出ゼロで動かせる2Dバーチャルオフィスが標準付属。社員数が何十人・何百人に増えてもID課金ゼロで、部屋のデスクやホワイトボードから各種AI自動化や社内辞書へ迷わずアクセス可能。',
+        '',
+        '### 専用プログラム庫（ライブラリ）＆全社GAS資産一覧管理',
+        '- **安全分離設計**: 中核となるAI判定・自動操作エンジンは当社管理の「専用プログラム庫（ライブラリ）」へ隔離提供。御社シートには軽量な呼び出しスイッチのみを配置するため、現場の誤操作でプログラムが壊れず、最新AIの改善も自動反映されます。',
+        '- **全社GAS資産一覧管理（標準付属）**: 社内に散らばった野良GAS・コンテナバインドGASをワンクリックで全件一覧化・横断検索（コード内検索・重複関数検出）。さらに一覧画面からボタン1つで共通処理をGASライブラリへ自動バージョン発行＆統合でき、「100個のシートを1個ずつ直す手間がゼロ（保守工数90%削減）」になります。',
+        '- **業務の自動AI辞書化（NotebookLM対応）**: 各工程の業務ルールや判断基準が整理データ（JSON / NotebookLM対応の社内AI辞書）として自動蓄積され、マニュアル作成や引き継ぎの手間を解消します。',
+        '- **手順ナビゲート＋ワンクリック自動操作**: AIが社内辞書を参照して「次は上長承認とPDF見積書の送付が必要です。自動実行しますか？」と案内し、承認ボタン1つで台帳転記・PDF作成・メール送信まで完了します。',
+        '',
+        '## 4. 現在の費用対効果（ROI）シミュレーション試算結果',
+        `- **選択中の業務メニュー**: ${selectedTaskText}`,
+        `- **1日あたりの現在の作業時間**: ${currentHours} 時間 / 日`,
+        `- **対象スタッフ人数**: ${currentStaff} 名`,
+        `- **月間の想定削減時間**: ${currentSavedHours}`,
+        `- **月間の想定削減人件費（時給2,000円・月20日換算）**: 約 ${currentSavedMoney} 円/月`,
+        '- **費用対効果のポイント**: システム利用料 月額1,000円（セルフ）〜5,000円（伴走）に対し、1日たった15分（月5時間＝約10,000円分）の時短が実現するだけで初月から2倍〜10倍以上のリターンとなります。',
+        '',
+        '## 5. 料金プラン一覧（全4プラン）',
+        '### STEP 0｜無料PoC（試作）プラン：0円',
+        '- AIチャットによる自動業務ヒアリング（約3分・24時間受付／営業電話・不要なオンライン会議なし）',
+        '- 既存スプレッドシート・野良GASの棚卸し診断',
+        '- 対象フロー1本の試作デモ構築（独立環境で本番を壊さず検証）',
+        '- 費用対効果・安全設計レポート',
+        '',
+        '### 完全セルフ・OSS利用枠｜セルフスタータープラン：月額 1,000円（税込）',
+        '- ご自身でスプレッドシートやGASを触れる方向けの完全セルフ利用プラン（人間による個別構築サポートを省くことで驚きの低価格を実現）',
+        '- 専用プログラム庫（安全ライブラリ）の基本利用権',
+        '- 自社環境で動かせる専用2D社内メタバース（MYHOME）標準付属（人数無制限）',
+        '- OSS自動化Plugin＆AI辞書テンプレートの利用権',
+        '- いつでも月額5,000円プラン（個別構築・伴走あり）へアップグレード可能',
+        '- ※ 個別構築代行・人間による個別サポートは含まれません（OSSコミュニティ案内のみ）',
+        '',
+        '### 一番人気｜ライトAI化プラン：月額 5,000円（税込）',
+        '- Googleアカウント発行のみで即日開始',
+        '- 今のシステムを触らない外付け自動リレー（1業務）',
+        '- 社内の野良GAS・バインドGAS全件一覧化＆横断検索（GAS資産管理台帳）',
+        '- 自社環境で動かせる専用2D社内メタバース（MYHOME）標準付属（人数無制限・ID課金なし）',
+        '- 自動化PluginはOSS提供（自社でも機能追加OK）',
+        '- Googleスプレッドシート / フォーム連携・チャット / メール自動文案生成',
+        '- データは100%御社環境内・最低契約期間なし',
+        '',
+        '### 拡張｜複数業務・RPA統合プラン：月額 15,000円（税込）〜',
+        '- 複数業務フロー・プラグイン追加無制限',
+        '- 社内規定・マニュアルRAG検索AI',
+        '- APIなしWeb画面のRPA自動転記',
+        '- 専用チャット窓口での随時機能拡張',
+        '',
+        '## 6. 導入までの4ステップ（最短即日）＆よくある質問',
+        '1. **STEP 1｜AIチャットで自動ヒアリング**: 画面右下の「AI業務相談チャット」に手作業で面倒な業務を入力し、約3分で整理完了。',
+        '2. **STEP 2｜無料PoC（試作デモ）**: 本番環境に触れない独立環境で、実際にAIが動くプロトタイプを無料構築。',
+        '3. **STEP 3｜実業務へ接続・稼働**: 動作にご納得いただいた後、御社のGoogleアカウント環境へ接続して本番稼働開始。',
+        '4. **STEP 4｜運用しながらAIが進化**: 現場の要望に合わせてプラグイン単位で柔軟に精度と機能を拡張。',
+        '',
+        '### よくある質問（Q&A）',
+        '- **Q. なぜ月額5,000円という低価格で提供できるのですか？**',
+        '  - A. 常時稼働の高額な専用クラウドサーバーを持たず、御社のGoogle基盤（GAS / スプレッドシート / フォーム）と軽量AIを効率的に連携させる設計のため、インフラ維持費を極限までゼロに抑えられるからです。',
+        '- **Q. 解約したらデータや業務ノウハウは消えてしまいますか？**',
+        '  - A. いいえ。スプレッドシートのデータも整理された社内AI辞書もすべて御社のGoogle環境内に残るため、解約時も資産は100%御社に保持されます。',
+        '- **Q. 社内のIT担当者がいなくても導入できますか？**',
+        '  - A. はい。御社にご用意いただくのはGoogleアカウント1つだけで、初期構築からプログラム庫の保守・アップデートまで弊社が一貫してサポートします。',
+        '',
+        '## OSS共創パートナー募集（一緒にPluginを作りませんか？）',
+        '- 私たちはこの仕組みを閉じたブラックボックスではなく、みんなで育てられるオープンな道具（OSS）として公開しています。',
+        '- 「うちの業務のこのパーツを一緒に作りたい！」「自作した便利なGASプラグインを仲間に公開したい！」という企業さま・開発者さま・現場の工夫好きな方を大歓迎しています。',
+        '- 求められるのはプログラミングのIQではなく、現場を良くしたいという誠実なEQ（思いやり）です。技術実装はAI（MyHome）が全力でサポートします。',
+        '',
+        '## クラウドファンディング先行支援・特別還元リターン一覧',
+        '- 本システム（月額5,000円AI化基盤・全社GAS一覧管理・専用2D社内メタバース・OSSプラグイン共創）の機能拡張とOSS公開に向け、初期導入企業・共創パートナーを募集中です。',
+        '- **①【3,000円｜OSS共創パートナー枠】**: 開発コミュニティ参加権 ＋ 限定汎用GASプラグイン集 ＋ AI辞書テンプレート配布',
+        '- **②【15,000円｜先行導入・超早割枠（50%OFF）】**: 月額5,000円「ライトAI化プラン」6ヶ月分利用権（通常30,000円分を半額で還元）',
+        '- **③【30,000円｜野良GAS大掃除パック】**: 散乱GAS全件棚卸し＆ライブラリ統合代行 ＋ 3ヶ月利用権',
+        '- **④【100,000円｜初期FC・構築パートナー枠】**: 顧客へ本サービスを提供できる初期フランチャイズ加盟権 ＋ 母艦スターターキット提供',
+        '',
+        hearingMemoSection
+      ].join('\n');
+
+      const blob = new Blob([markdownContent], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'myhome-ai-service-notebooklm.md';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>

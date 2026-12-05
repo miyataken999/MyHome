@@ -1,0 +1,2541 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>マイホーム メインチャット プラグイン (DuckDB + AI + TTS + MCP + 戦艦操作)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- WorkAdventure 公式クライアント Scripting API（iframe内実行時のみ安全に動的ロード） -->
+  <script>
+    window.__waApiReadyPromise = (function () {
+      try {
+        if (window.parent && window.parent !== window && !/scf\.usercontent\.goog/i.test(location.hostname)) {
+          return new Promise(function (resolve) {
+            var s = document.createElement("script");
+            s.src = "https://play.workadventu.re/iframe_api.js";
+            s.onload = function () {
+              window.__waApiScriptLoaded = true;
+              resolve(true);
+            };
+            s.onerror = function () {
+              window.__waApiLoadFailed = true;
+              resolve(false);
+            };
+            document.head.appendChild(s);
+            setTimeout(function () { resolve(Boolean(window.WA)); }, 4000);
+          });
+        }
+      } catch (_) {
+        window.__waApiLoadFailed = true;
+      }
+      return Promise.resolve(false);
+    })();
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #070b14;
+      color: #f8fafc;
+      font-family: 'Inter', 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+  </style>
+</head>
+<body class="w-full h-full flex flex-col bg-[#070b14] text-slate-100 overflow-hidden">
+
+  <!-- トースト通知エリア（alert()不使用） -->
+  <div id="mh-toast-container" class="fixed top-3 right-3 z-[9999] flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- メインコンテナ -->
+  <div id="mh-chat-modal" class="w-full h-full flex flex-col bg-[#0b0f19] overflow-hidden">
+
+    <!-- トップヘッダーバー -->
+    <header class="bg-slate-950/95 border-b border-slate-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 flex-wrap min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+        <h1 class="text-xs sm:text-sm font-bold text-amber-300 tracking-wide truncate">
+          🏡 マイホーム チャット
+        </h1>
+        <span id="mh-duck-status-badge" class="text-[10px] bg-cyan-950/90 border border-cyan-700/70 text-cyan-200 px-2 py-0.5 rounded-full font-semibold">
+          🦆 DuckDB: 準備中...
+        </span>
+        <span id="mh-wa-status-badge" onclick="launchUiAppInChat('app_wa_remote')" title="クリックしてWorkAdventure接続診断・リモコンを開く"
+              class="text-[10px] bg-slate-900 border border-slate-700 text-slate-300 px-2 py-0.5 rounded-full font-semibold cursor-pointer hover:border-lime-400 transition">
+          🎮 WA: 確認中...
+        </span>
+        <button type="button" onclick="launchUiAppInChat('app_pilot_stats')" title="クリックしてDuckDB格納の育成＆コスト分析画面をチャット内に展開"
+                class="inline-flex items-center gap-1.5 text-[10px] bg-fuchsia-950/90 hover:bg-fuchsia-900 border border-fuchsia-600/80 text-fuchsia-100 px-2.5 py-0.5 rounded-full font-bold cursor-pointer transition shadow-sm">
+          <span id="mh-pilot-growth-badge">🌱 Lv.1 見習い操縦士 (0 EXP)</span>
+        </button>
+        <button type="button" id="mh-vault-lock-btn" onclick="openMyHomeVaultModal()" title="合言葉（AES-GCM 256bit）でローカルDBとAPIキーを暗号化保護・ロック解除"
+                class="inline-flex items-center gap-1 text-[10px] bg-slate-900 hover:bg-slate-800 border border-amber-600/70 text-amber-200 px-2.5 py-0.5 rounded-full font-bold cursor-pointer transition shadow-sm">
+          🔓 未暗号化 (合言葉設定)
+        </button>
+        <span id="mh-api-cost-badge" title="Gemini API 実測トークン数から算出した今月累計・今回コスト"
+              class="inline-flex items-center gap-1 text-[10px] bg-emerald-950/90 border border-emerald-600/80 text-emerald-200 px-2.5 py-0.5 rounded-full font-bold">
+          💰 今月 ¥0.00 (今回 ¥0.00)
+        </span>
+      </div>
+
+      <!-- アクションボタン群 -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" onclick="launchUiAppInChat('app_duckdb_crud')"
+                class="bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-600 hover:to-teal-600 text-white border border-cyan-400/80 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer shadow">
+          🗄️ DuckDB CRUD
+        </button>
+        <button type="button" onclick="launchUiAppInChat('app_mcp_bridge')"
+                class="bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-600 hover:to-indigo-600 text-white border border-purple-400/80 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer shadow">
+          🔌 MCPブリッジ
+        </button>
+        <button type="button" onclick="launchUiAppInChat('app_wa_remote')"
+                class="bg-gradient-to-r from-lime-700 to-emerald-700 hover:from-lime-600 hover:to-emerald-600 text-white border border-lime-400/80 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer shadow">
+          🎮 WAリモコン
+        </button>
+        <button type="button" onclick="launchUiAppInChat('app_supabase_sync')"
+                class="bg-gradient-to-r from-emerald-700 to-cyan-700 hover:from-emerald-600 hover:to-cyan-600 text-white border border-emerald-400/80 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer shadow">
+          ⚡ Supabase
+        </button>
+        <button type="button" id="mh-sb-wa-relay-toggle-ui-btn" onclick="toggleSbWaRelayBar()"
+                title="Supabase受信(chat_history) ➔ GenAI応答 ➔ 返信(chat_return) & WA転送設定"
+                class="bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-600/70 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition">
+          📡 SB双方向: OFF
+        </button>
+        <button type="button" onclick="openUiAppsLauncherInChat()"
+                class="bg-indigo-950 hover:bg-indigo-900 text-indigo-200 border border-indigo-600/70 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">
+          📦 アプリ一覧
+        </button>
+        <button type="button" id="mh-tts-mode-btn" onclick="cycleMyHomeTtsMode()"
+                class="bg-amber-950 hover:bg-amber-900 text-amber-200 border border-amber-600/70 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition">
+          🔊 Cloud TTS
+        </button>
+        <button type="button" onclick="stopMyHomeTtsPlayback()" title="音声再生を停止"
+                class="bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 px-2 py-1 rounded-lg text-[11px] cursor-pointer">
+          ⏹️
+        </button>
+        <button type="button" onclick="toggleMyHomeSettingsBar()"
+                class="bg-slate-900 hover:bg-slate-800 text-fuchsia-200 border border-fuchsia-700/70 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">
+          🔑 API設定
+        </button>
+        <button type="button" onclick="exportChatHistoryToMarkdown()"
+                class="bg-emerald-950 hover:bg-emerald-900 text-emerald-200 border border-emerald-600/70 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">
+          📘 辞書出力
+        </button>
+      </div>
+    </header>
+
+    <!-- 🔒 合言葉ロック（AES-GCM 256bit 暗号化保存・復号モーダル） -->
+    <div id="mh-vault-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-[9950] flex items-center justify-center p-4">
+      <div class="w-full max-w-md bg-slate-950 border border-amber-500/80 rounded-2xl p-4 sm:p-5 space-y-3.5 text-xs shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🔐</span>
+            <span id="mh-vault-modal-title" class="text-sm font-bold text-amber-300">ローカルDB 合言葉暗号化ロック</span>
+          </div>
+          <button type="button" id="mh-vault-close-btn" onclick="closeMyHomeVaultModal()" class="text-slate-400 hover:text-white px-1.5 py-0.5 cursor-pointer">✕</button>
+        </div>
+
+        <p id="mh-vault-modal-desc" class="text-[11px] text-slate-300 leading-relaxed">
+          ブラウザ標準の <strong>AES-GCM 256bit（SHA-256鍵導出）</strong> で DuckDB 全記憶データと API Key を暗号化して保存します。合言葉自体はストレージに保存されずメモリ上のみに保持されます。
+        </p>
+
+        <div id="mh-vault-status-banner" class="p-2.5 rounded-xl bg-amber-950/40 border border-amber-700/60 text-[11px] text-amber-200">
+          現在の状態: 未暗号化（平文保存）
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-[11px] font-bold text-cyan-300">🔑 合言葉（パスフレーズ）:</label>
+          <div class="flex gap-1.5">
+            <input type="password" id="mh-vault-passphrase-input"
+                   onkeydown="if(event.key==='Enter'){event.preventDefault();submitMyHomeVaultPassphrase();}"
+                   placeholder="4文字以上の合言葉を入力..."
+                   class="flex-1 bg-black border border-slate-700 rounded-xl px-3 py-2 text-xs text-amber-200 focus:outline-none focus:border-amber-400" />
+            <button type="button" onclick="toggleVaultPassphraseVisibility()" title="表示/非表示切替"
+                    class="px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 cursor-pointer">
+              👁️
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button type="button" id="mh-vault-submit-btn" onclick="submitMyHomeVaultPassphrase()"
+                  class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-bold text-xs shadow-lg cursor-pointer">
+            🔐 暗号化ロックを有効化して保存
+          </button>
+          <button type="button" id="mh-vault-now-lock-btn" onclick="lockMyHomeVaultNow()"
+                  class="hidden py-2 px-3 rounded-xl bg-indigo-800 hover:bg-indigo-700 text-white font-bold text-xs cursor-pointer">
+            🔒 今すぐロック
+          </button>
+        </div>
+
+        <!-- 暗号化バックアップファイル (.mhvault) 出力・読込 -->
+        <div class="pt-2.5 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <button type="button" onclick="exportEncryptedVaultFile()"
+                  class="px-2.5 py-1.5 rounded-lg bg-emerald-950 hover:bg-emerald-900 border border-emerald-700/70 text-emerald-200 font-bold cursor-pointer">
+            📦 暗号化パック出力 (.mhvault)
+          </button>
+          <label class="px-2.5 py-1.5 rounded-lg bg-cyan-950 hover:bg-cyan-900 border border-cyan-700/70 text-cyan-200 font-bold cursor-pointer">
+            📥 .mhvault 読込
+            <input type="file" accept=".mhvault,.json,.txt" class="hidden" onchange="importEncryptedVaultFile(event)" />
+          </label>
+        </div>
+
+        <!-- 合言葉を忘れた場合の初期化（2段階確認・confirm()不使用） -->
+        <div id="mh-vault-reset-area" class="hidden pt-2 border-t border-rose-900/60 flex items-center justify-between gap-2 text-[11px]">
+          <span class="text-rose-300">合言葉を忘れた場合:</span>
+          <button type="button" id="mh-vault-reset-btn" onclick="handleVaultResetClick()"
+                  class="px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-800 border border-rose-600 text-rose-200 font-bold cursor-pointer">
+            🗑️ 暗号化データを初期化
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🔑 Gemini API Key ＆ モデル・TTSボイス設定バー -->
+    <div id="mh-settings-bar" class="bg-slate-950 border-b border-fuchsia-800/60 px-3 py-2 text-xs space-y-1.5 shrink-0">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-bold text-fuchsia-300">🔑 Gemini API Key ＆ モデル・TTSボイス設定</span>
+        <button type="button" onclick="toggleMyHomeSettingsBar(false)" class="text-slate-400 hover:text-white cursor-pointer">閉じる ✕</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <input type="password" id="mh-gemini-key-input" placeholder="Gemini API Key (AIza...)"
+               class="mono flex-1 min-w-[180px] bg-black border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-amber-200 focus:outline-none focus:border-fuchsia-400" />
+        <select id="mh-model-select"
+                class="mono bg-black border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-cyan-200 focus:outline-none focus:border-cyan-400">
+          <option value="gemini-3.8-flash">gemini-3.8-flash (最新高速)</option>
+          <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+        </select>
+        <select id="mh-tts-voice-select"
+                class="bg-black border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-emerald-200 focus:outline-none">
+          <option value="Aoede">Aoede (やさしい女性声)</option>
+          <option value="Kore">Kore (落ち着いた声)</option>
+          <option value="Puck">Puck (明るい声)</option>
+          <option value="Fenrir">Fenrir (低音ボイス)</option>
+        </select>
+        <button type="button" onclick="saveMyHomeSettings()"
+                class="bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs cursor-pointer shadow">
+          💾 設定を保存
+        </button>
+      </div>
+    </div>
+
+    <!-- 折りたたみ式 Supabase 双方向リレーバー (chat_history 受信 -> GenAI -> chat_return 返信 & WA転送) -->
+    <div id="mh-sb-wa-relay-bar" class="hidden bg-slate-950 border-b border-rose-800/60 px-3 py-2.5 text-xs space-y-2 shrink-0">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-bold text-rose-300">📡 Supabase 双方向リレー（受信 ➔ GenAI応答 ➔ 返信テーブル &amp; WA転送）</span>
+          <span id="mh-sb-wa-relay-status" class="mono text-[10px] px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-400">待機中 (受信: 0 / 返信: 0)</span>
+        </div>
+        <button type="button" onclick="toggleSbWaRelayBar(false)" class="text-slate-400 hover:text-white cursor-pointer">閉じる ✕</button>
+      </div>
+
+      <!-- 1段目：Supabase URL / Key / AI送信者ID -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+        <input type="text" id="mh-sb-wa-url-input" oninput="syncSbWaRelayCredsToStorage()"
+               placeholder="Supabase URL (https://xxxx.supabase.co)"
+               class="mono bg-black border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-cyan-200 focus:outline-none focus:border-rose-400">
+        <input type="password" id="mh-sb-wa-key-input" oninput="syncSbWaRelayCredsToStorage()"
+               placeholder="Supabase Anon / Secret Key (eyJ... / sb_...)"
+               class="mono bg-black border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-emerald-200 focus:outline-none focus:border-rose-400">
+        <div class="flex items-center gap-1.5">
+          <span class="text-[10px] text-slate-400 shrink-0">🤖 AI ID:</span>
+          <input type="text" id="mh-sb-wa-owner-id-input" value="gemi_ai" oninput="syncSbWaRelayCredsToStorage()"
+                 placeholder="AI送信者ID (例: gemi_ai)"
+                 class="mono flex-1 min-w-0 bg-black border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-fuchsia-200 focus:outline-none focus:border-fuchsia-400">
+        </div>
+      </div>
+
+      <!-- 2段目：受信テーブル・返信テーブル設定 ＆ 連動スイッチ・操作ボタン -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1 bg-black border border-cyan-800/70 rounded-lg px-2 py-1">
+            <span class="text-[10px] text-cyan-300 font-bold">📥 受信:</span>
+            <input type="text" id="mh-sb-wa-table-input" value="chat_history" oninput="syncSbWaRelayCredsToStorage()"
+                   placeholder="chat_history"
+                   class="mono w-28 bg-transparent text-xs text-amber-200 font-bold focus:outline-none">
+          </div>
+          <span class="text-slate-500 font-bold">➔</span>
+          <div class="flex items-center gap-1 bg-black border border-emerald-800/70 rounded-lg px-2 py-1">
+            <span class="text-[10px] text-emerald-300 font-bold">📤 返信:</span>
+            <input type="text" id="mh-sb-wa-return-table-input" value="chat_return" oninput="syncSbWaRelayCredsToStorage()"
+                   placeholder="chat_return"
+                   class="mono w-28 bg-transparent text-xs text-emerald-200 font-bold focus:outline-none">
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label class="flex items-center gap-1 text-[11px] text-fuchsia-200 cursor-pointer" title="新規受信メッセージに対してGeminiで応答を生成し返信テーブルへ自動INSERTします">
+            <input type="checkbox" id="mh-sb-wa-genai-reply-chk" checked class="accent-fuchsia-500">
+            <span>🤖 GenAI返信</span>
+          </label>
+          <label class="flex items-center gap-1 text-[11px] text-lime-200 cursor-pointer" title="受信メッセージとAI返信をWorkAdventureチャットへ転送します">
+            <input type="checkbox" id="mh-sb-wa-forward-wa-chk" checked class="accent-lime-500">
+            <span>📣 WA転送</span>
+          </label>
+          <label class="flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer">
+            <input type="checkbox" id="mh-sb-wa-echo-local-chk" checked class="accent-rose-500">
+            <span>画面表示</span>
+          </label>
+          <button type="button" onclick="syncSupabaseOpenApiSchemaToDuckDb(true)"
+                  title="Supabase の openapi.json を取得して全テーブル・カラム定義を DuckDB ナレッジ辞書に保存します"
+                  class="bg-cyan-950 hover:bg-cyan-900 text-cyan-200 border border-cyan-600/70 font-bold px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer">
+            📐 OpenAPI読込
+          </button>
+          <button type="button" onclick="testInsertToChatReturnTable()"
+                  title="返信テーブル(chat_return)へテストデータを1件書き込んで疎通確認します"
+                  class="bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-emerald-600/70 font-bold px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer">
+            🧪 返信テスト
+          </button>
+          <button type="button" id="mh-sb-wa-start-btn" onclick="toggleSupabaseToWaRelay()"
+                  class="bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs cursor-pointer shadow">
+            ▶ リレー開始
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- メインペイン：💬 純粋チャットタイムライン -->
+    <main class="flex-1 flex flex-col min-w-0 min-h-0 bg-[#0b0f19] max-w-5xl w-full mx-auto border-x border-slate-900/90">
+
+      <!-- Gemi 編集長アバター＆吹き出しステータスバー -->
+      <div class="px-3 py-2 bg-gradient-to-r from-slate-950 via-indigo-950/40 to-slate-950 border-b border-slate-800/90 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="mh-avatar-frame" class="relative w-10 h-10 rounded-full bg-gradient-to-b from-amber-200 to-rose-200 border-2 border-fuchsia-400 flex items-center justify-center shrink-0 shadow-md">
+            <svg viewBox="0 0 64 64" class="w-9 h-9">
+              <path d="M12 30 C12 14, 52 14, 52 30 L54 46 C48 42, 46 34, 46 28 C38 32, 26 32, 18 28 C18 34, 16 42, 10 46 Z" fill="#4c1d95"/>
+              <circle cx="32" cy="34" r="16" fill="#fde68a"/>
+              <ellipse cx="22" cy="37" rx="3" ry="1.8" fill="#fb7185" opacity="0.65"/>
+              <ellipse cx="42" cy="37" rx="3" ry="1.8" fill="#fb7185" opacity="0.65"/>
+              <g id="mh-eyes-normal">
+                <circle cx="26" cy="32" r="2.3" fill="#1e1b4b"/>
+                <circle cx="38" cy="32" r="2.3" fill="#1e1b4b"/>
+                <circle cx="26.8" cy="31.2" r="0.8" fill="#ffffff"/>
+                <circle cx="38.8" cy="31.2" r="0.8" fill="#ffffff"/>
+              </g>
+              <g id="mh-eyes-happy" class="hidden">
+                <path d="M23 32 Q26 28 29 32" stroke="#1e1b4b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                <path d="M35 32 Q38 28 41 32" stroke="#1e1b4b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              </g>
+              <path id="mh-mouth-smile" d="M28 39 Q32 43 36 39" stroke="#be123c" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <ellipse id="mh-mouth-talk" class="hidden" cx="32" cy="40" rx="3.2" ry="2.6" fill="#be123c"/>
+            </svg>
+            <span id="mh-mood-badge" class="absolute -bottom-1 -right-1 text-[10px] bg-slate-950 border border-fuchsia-500 rounded-full px-1">☕</span>
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-amber-300 truncate">編集長 Gemi（DuckDB データ駆動パイロット）</span>
+              <span id="mh-tts-wave" class="hidden text-[10px] text-emerald-300 font-bold animate-pulse shrink-0">🎵 おしゃべり中...</span>
+            </div>
+            <p id="mh-avatar-bubble" class="text-[11px] text-slate-300 truncate mt-0.5">
+              「画面HTML自体も DuckDB に格納してるよ！必要なときだけチャット内に呼び出して使おう☕✨」
+            </p>
+          </div>
+        </div>
+
+        <button type="button" onclick="clearMyHomeChatScreen()"
+                class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] text-slate-300 shrink-0 cursor-pointer">
+          🧹 クリア
+        </button>
+      </div>
+
+      <!-- チャットメッセージ一覧 -->
+      <div id="mh-chat-messages" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 min-h-0 select-text">
+        <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-fuchsia-700/50 text-slate-100 text-xs leading-relaxed space-y-2">
+          <div class="font-bold text-fuchsia-300">🌸 完全データ駆動チャット（画面HTML自体を DuckDB に格納）起動完了！</div>
+          <p class="text-slate-300">
+            チャット本体は超軽量なまま、<strong>操作画面のHTML自体を DuckDB の <code>mh_ui_apps</code> テーブルに保存</strong>してあります。必要なときだけチャット内に呼び出して操作し、使い終わったら閉じられます：
+          </p>
+          <div class="flex flex-wrap gap-1.5 pt-0.5">
+            <button type="button" onclick="launchUiAppInChat('app_duckdb_crud')"
+                    class="px-3 py-1.5 rounded-xl bg-cyan-800/90 hover:bg-cyan-700 border border-cyan-400/70 text-white font-bold text-[11px] cursor-pointer shadow">
+              🗄️ DuckDB テーブル＆CRUD画面をチャットに表示
+            </button>
+            <button type="button" onclick="launchUiAppInChat('app_mcp_bridge')"
+                    class="px-3 py-1.5 rounded-xl bg-purple-800/90 hover:bg-purple-700 border border-purple-400/70 text-white font-bold text-[11px] cursor-pointer shadow">
+              🔌 MCP &amp; 戦艦操作ブリッジを表示
+            </button>
+            <button type="button" onclick="launchUiAppInChat('app_wa_remote')"
+                    class="px-3 py-1.5 rounded-xl bg-lime-800/90 hover:bg-lime-700 border border-lime-400/70 text-white font-bold text-[11px] cursor-pointer shadow">
+              🎮 WorkAdventure 操作リモコンを表示
+            </button>
+            <button type="button" onclick="launchUiAppInChat('app_supabase_sync')"
+                    class="px-3 py-1.5 rounded-xl bg-emerald-800/90 hover:bg-emerald-700 border border-emerald-400/70 text-white font-bold text-[11px] cursor-pointer shadow">
+              ⚡ Supabase Realtime DB 同期を表示
+            </button>
+            <button type="button" onclick="launchUiAppInChat('app_pilot_stats')"
+                    class="px-3 py-1.5 rounded-xl bg-fuchsia-900/90 hover:bg-fuchsia-800 border border-fuchsia-400/70 text-white font-bold text-[11px] cursor-pointer shadow">
+              📊 育成レベル＆APIコスト分析画面を表示
+            </button>
+            <button type="button" onclick="openUiAppsLauncherInChat()"
+                    class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-200 font-bold text-[11px] cursor-pointer">
+              📦 格納済みUIアプリ一覧を見る
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- クイックプロンプトチップ -->
+      <div class="px-3 py-1.5 bg-slate-950/80 border-t border-slate-800/80 flex items-center gap-1.5 overflow-x-auto text-[11px] shrink-0">
+        <button type="button" onclick="launchUiAppInChat('app_duckdb_crud')"
+                class="px-2.5 py-1 rounded-full bg-cyan-950/90 hover:bg-cyan-900 border border-cyan-600/80 text-cyan-200 font-bold shrink-0 cursor-pointer">
+          🗄️ CRUD画面を展開
+        </button>
+        <button type="button" onclick="launchUiAppInChat('app_mcp_bridge')"
+                class="px-2.5 py-1 rounded-full bg-purple-950/90 hover:bg-purple-900 border border-purple-500/80 text-purple-200 font-bold shrink-0 cursor-pointer">
+          🔌 MCPブリッジを展開
+        </button>
+        <button type="button" onclick="launchUiAppInChat('app_wa_remote')"
+                class="px-2.5 py-1 rounded-full bg-lime-950/90 hover:bg-lime-900 border border-lime-500/80 text-lime-200 font-bold shrink-0 cursor-pointer">
+          🎮 WAリモコン展開
+        </button>
+        <button type="button" onclick="launchUiAppInChat('app_supabase_sync')"
+                class="px-2.5 py-1 rounded-full bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/80 text-emerald-200 font-bold shrink-0 cursor-pointer">
+          ⚡ Supabase同期展開
+        </button>
+        <button type="button" onclick="sendQuickMyHomePrompt('Supabaseのopenapi.jsonを取得して全テーブルとカラム構成を確認し、必要なデータをDuckDBへナレッジ取込して！')"
+                class="px-2.5 py-1 rounded-full bg-teal-950/90 hover:bg-teal-900 border border-teal-500/80 text-teal-200 font-bold shrink-0 cursor-pointer">
+          📐 SB OpenAPI解析➔DuckDB取込
+        </button>
+        <button type="button" onclick="sendQuickMyHomePrompt('【自己DB分析＆自律成長】analyze_my_duckdb_and_diagnose を実行して、現在の全テーブル・会話ログ・UIアプリを分析し、今もっとも不足している業務テーブルや便利な操作画面HTMLを1つ自動設計・作成してチャットに表示して！')"
+                class="px-2.5 py-1 rounded-full bg-fuchsia-950/90 hover:bg-fuchsia-900 border border-fuchsia-500/80 text-fuchsia-200 font-bold shrink-0 cursor-pointer">
+          🧬 DB自己分析➔必要機能を自動生成
+        </button>
+        <button type="button" onclick="launchUiAppInChat('app_self_evolution')"
+                class="px-2.5 py-1 rounded-full bg-indigo-950/90 hover:bg-indigo-900 border border-indigo-600/80 text-indigo-200 font-bold shrink-0 cursor-pointer">
+          🔬 自己分析ラボを開く
+        </button>
+        <button type="button" onclick="sendQuickMyHomePrompt('顧客管理用の customers テーブル（id, company, status）を作って、CRUD画面を開いて')"
+                class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-300 shrink-0 cursor-pointer">
+          ➕ 顧客テーブル作成＆CRUD表示
+        </button>
+        <button type="button" onclick="sendQuickMyHomePrompt('タスクを登録・完了チェックできるシンプルなTodo管理UI画面HTMLを作って DuckDB に保存してチャットに表示して')"
+                class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 shrink-0 cursor-pointer">
+          ✨ 新しいUI画面をAI作成
+        </button>
+        <button type="button" onclick="sendQuickMyHomePrompt('戦艦（母艦）の関数一覧をスキャンして主要機能を教えて')"
+                class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-purple-300 shrink-0 cursor-pointer">
+          🚢 戦艦関数スキャン
+        </button>
+      </div>
+
+      <!-- 下部入力エリア -->
+      <div class="p-3 bg-slate-950 border-t border-slate-800 space-y-2 shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
+          <div class="flex items-center gap-3 flex-wrap">
+            <label class="flex items-center gap-1.5 cursor-pointer text-cyan-200">
+              <input type="checkbox" id="mh-rag-enabled-chk" checked class="accent-cyan-500">
+              <span>🦆 DuckDB 記憶検索</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer text-purple-200">
+              <input type="checkbox" id="mh-mcp-auto-tool-chk" checked class="accent-purple-500">
+              <span>🔌 DuckDB操作 &amp; UI画面起動</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer text-fuchsia-200">
+              <input type="checkbox" id="mh-auto-learn-chk" checked class="accent-fuchsia-500">
+              <span>🎓 自動教訓記録</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer text-lime-200" title="オンにすると発言やAIの返答をWorkAdventure本体のチャット欄へ自動送信します">
+              <input type="checkbox" id="mh-wa-auto-relay-chk" class="accent-lime-500">
+              <span>📣 WAチャット自動転送</span>
+            </label>
+            <select id="mh-wa-chat-scope" title="WAチャット送信先スコープ"
+                    class="bg-black border border-slate-700 rounded px-1.5 py-0.5 text-[10px] text-lime-300 focus:outline-none">
+              <option value="both">both (全員＋自分画面にも表示)</option>
+              <option value="bubble">bubble (近くの他プレイヤーのみ)</option>
+              <option value="local">local (自分のチャット欄のみ)</option>
+            </select>
+          </div>
+          <span>Ctrl + Enter で送信</span>
+        </div>
+
+        <div class="flex gap-2 items-stretch">
+          <button type="button" id="mh-mic-btn" onclick="toggleMyHomeVoiceInput()"
+                  title="音声入力（マイク）"
+                  class="px-3 rounded-xl bg-amber-950 hover:bg-amber-900 border border-amber-600/70 text-amber-200 text-sm font-bold shrink-0 cursor-pointer transition">
+            🎤
+          </button>
+          <textarea id="mh-chat-input" rows="2"
+                    onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();sendMyHomeChatMessage();}"
+                    placeholder="例: CRUD画面を開いて / 請求書入力画面のHTMLを作ってDuckDBに保存して表示して..."
+                    class="flex-1 min-w-0 bg-black border border-slate-700 rounded-xl p-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-fuchsia-400 resize-none"></textarea>
+          <button type="button" onclick="sendDirectToWorkAdventureChat()"
+                  title="入力欄のテキストをAIを通さずWorkAdventure本体のチャット欄へ直接送信"
+                  class="px-3 py-2 rounded-xl bg-lime-800 hover:bg-lime-700 border border-lime-500/70 text-white font-bold text-xs shrink-0 shadow cursor-pointer active:scale-95 transition">
+            📣 WA発言
+          </button>
+          <button type="button" id="mh-send-btn" onclick="sendMyHomeChatMessage()"
+                  class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-600 via-fuchsia-600 to-indigo-600 hover:from-amber-500 hover:to-indigo-500 text-white font-bold text-xs shrink-0 min-w-[76px] shadow-lg cursor-pointer active:scale-95 transition">
+            🚀 送信
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // グローバル状態変数 ＆ 基本ユーティリティ
+    // =========================================================================
+    let mhDuckDb = null;
+    let mhDuckConn = null;
+    let mhDuckInitPromise = null;
+    let mhAllTablesMeta = [];
+    let mhSelectedTable = "mh_knowledge_docs";
+    let mhChatHistory = [];
+    let mhTtsMode = localStorage.getItem("mh_tts_mode") || "cloud"; // "cloud" | "browser" | "off"
+    let mhCurrentAudio = null;
+    let mhMouthTimer = null;
+    let mhSpeechRec = null;
+    let mhVaultPassphraseInMemory = "";
+    let mhVaultResetArmed = false;
+    let mhSupabaseClient = null;
+    let mhSbRelayTimer = null;
+    let mhSbRelayRunning = false;
+    let mhSbRelayLastId = 0;
+    let mhSbRelayRecvCount = 0;
+    let mhSbRelaySentCount = 0;
+    const mhSbRelayHandledIds = new Set();
+
+    window.addEventListener("error", (ev) => {
+      // 外部オリジン（CDN/iframe等）の不透明な Script error は無視してノイズを防止
+      if (!ev.filename && ev.message === "Script error.") return;
+      const ts = new Date().toLocaleTimeString("ja-JP", { hour12: false });
+      console.error(`[${ts}] [GLOBAL]`, ev.error || ev.message);
+    });
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeSql(val) {
+      if (val === null || val === undefined) return "NULL";
+      if (typeof val === "number") return Number.isFinite(val) ? String(val) : "0";
+      if (typeof val === "boolean") return val ? "TRUE" : "FALSE";
+      const str = typeof val === "object" ? JSON.stringify(val) : String(val);
+      return `'${str.replace(/'/g, "''")}'`;
+    }
+
+    function sanitizeIdentifier(raw) {
+      return String(raw || "")
+        .trim()
+        .replace(/[^a-zA-Z0-9_]/g, "_")
+        .replace(/^(\d)/, "_$1")
+        .slice(0, 64);
+    }
+
+    function truncateSafeText(val, maxLen = 4000) {
+      if (val === null || val === undefined) return null;
+      const str = typeof val === "object" ? JSON.stringify(val) : String(val);
+      return str.length > maxLen ? `${str.slice(0, maxLen)}...(省略:${str.length}文字)` : str;
+    }
+
+    function isDuckDbMemoryCrashError(err) {
+      const msg = String(err?.message || err || "").toLowerCase();
+      return (
+        msg.includes("memory access out of bounds") ||
+        msg.includes("unreachable") ||
+        msg.includes("wasm") ||
+        msg.includes("out of memory") ||
+        msg.includes("duckdb 未初期化")
+      );
+    }
+
+    function showMyHomeToast(message, type = "info") {
+      const container = document.getElementById("mh-toast-container");
+      if (!container) return;
+      const styles = {
+        success: "bg-emerald-950/95 border-emerald-400 text-emerald-100",
+        warn: "bg-amber-950/95 border-amber-400 text-amber-100",
+        error: "bg-rose-950/95 border-rose-400 text-rose-100",
+        info: "bg-slate-900/95 border-cyan-400 text-cyan-100"
+      };
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border shadow-2xl text-xs leading-relaxed transition-all duration-300 ${styles[type] || styles.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(-6px)";
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
+
+    function setGemiAvatarState(state = "idle", bubbleText = "") {
+      const eyesNorm = document.getElementById("mh-eyes-normal");
+      const eyesHappy = document.getElementById("mh-eyes-happy");
+      const mouthSmile = document.getElementById("mh-mouth-smile");
+      const mouthTalk = document.getElementById("mh-mouth-talk");
+      const badge = document.getElementById("mh-mood-badge");
+      const bubble = document.getElementById("mh-avatar-bubble");
+      const wave = document.getElementById("mh-tts-wave");
+
+      if (mhMouthTimer) {
+        clearInterval(mhMouthTimer);
+        mhMouthTimer = null;
+      }
+      wave?.classList.add("hidden");
+      mouthTalk?.classList.add("hidden");
+      mouthSmile?.classList.remove("hidden");
+
+      if (state === "thinking") {
+        eyesNorm?.classList.remove("hidden");
+        eyesHappy?.classList.add("hidden");
+        if (badge) badge.textContent = "🤔";
+        if (bubble) bubble.textContent = bubbleText || "「DuckDB と知識を検索して考え中だよ〜✨」";
+      } else if (state === "talking") {
+        eyesNorm?.classList.add("hidden");
+        eyesHappy?.classList.remove("hidden");
+        if (badge) badge.textContent = "🎵";
+        wave?.classList.remove("hidden");
+        if (bubble && bubbleText) bubble.textContent = bubbleText;
+        let open = false;
+        mhMouthTimer = setInterval(() => {
+          open = !open;
+          mouthSmile?.classList.toggle("hidden", open);
+          mouthTalk?.classList.toggle("hidden", !open);
+        }, 170);
+      } else if (state === "happy") {
+        eyesNorm?.classList.add("hidden");
+        eyesHappy?.classList.remove("hidden");
+        if (badge) badge.textContent = "🥰";
+        if (bubble && bubbleText) bubble.textContent = bubbleText;
+      } else {
+        eyesNorm?.classList.remove("hidden");
+        eyesHappy?.classList.add("hidden");
+        if (badge) badge.textContent = "☕";
+        if (bubble && bubbleText) bubble.textContent = bubbleText;
+      }
+    }
+
+    // =========================================================================
+    // API Key / モデル / TTS設定管理
+    // =========================================================================
+    function getGeminiApiKey() {
+      const inputVal = (document.getElementById("mh-gemini-key-input")?.value || "").trim();
+      if (inputVal) return inputVal;
+      const stored = (
+        localStorage.getItem("mh_gemini_api_key") ||
+        localStorage.getItem("gemini_api_key") ||
+        localStorage.getItem("GEMINI_API_KEY") ||
+        ""
+      ).trim();
+      if (stored) return stored;
+      try {
+        if (window.parent && window.parent !== window) {
+          return (
+            window.parent.localStorage.getItem("mh_gemini_api_key") ||
+            window.parent.localStorage.getItem("GEMINI_API_KEY") ||
+            ""
+          ).trim();
+        }
+      } catch (_) {}
+      return "";
+    }
+
+    function getSelectedGeminiModel() {
+      const sel = document.getElementById("mh-model-select");
+      let m = (sel?.value || localStorage.getItem("mh_gemini_model") || "gemini-3.8-flash").trim();
+      if (!m || m === "gemini-2.5-flash" || m === "models/gemini-2.5-flash") {
+        m = "gemini-3.8-flash";
+        if (sel) sel.value = m;
+        localStorage.setItem("mh_gemini_model", m);
+      }
+      return m.replace(/^models\//, "");
+    }
+
+    function toggleMyHomeSettingsBar(forceState) {
+      const bar = document.getElementById("mh-settings-bar");
+      if (!bar) return;
+      const show = typeof forceState === "boolean" ? forceState : bar.classList.contains("hidden");
+      bar.classList.toggle("hidden", !show);
+    }
+
+    async function saveMyHomeSettings() {
+      const key = (document.getElementById("mh-gemini-key-input")?.value || "").trim();
+      let model = (document.getElementById("mh-model-select")?.value || "gemini-3.8-flash").trim();
+      if (model === "gemini-2.5-flash") model = "gemini-3.8-flash";
+      const voice = (document.getElementById("mh-tts-voice-select")?.value || "Aoede").trim();
+
+      if (key) {
+        localStorage.setItem("mh_gemini_api_key", key);
+        localStorage.setItem("gemini_api_key", key);
+      }
+      localStorage.setItem("mh_gemini_model", model);
+      localStorage.setItem("mh_tts_voice", voice);
+
+      if (mhVaultPassphraseInMemory) {
+        await saveDuckDbSnapshot();
+      }
+      showMyHomeToast(`💾 設定を保存しました（モデル: ${model}）`, "success");
+    }
+
+    function loadMyHomeSettings() {
+      const savedKey = getGeminiApiKey();
+      const keyInp = document.getElementById("mh-gemini-key-input");
+      if (keyInp && savedKey) keyInp.value = savedKey;
+
+      let savedModel = (localStorage.getItem("mh_gemini_model") || "gemini-3.8-flash").trim();
+      if (savedModel === "gemini-2.5-flash" || savedModel === "models/gemini-2.5-flash") {
+        savedModel = "gemini-3.8-flash";
+        localStorage.setItem("mh_gemini_model", savedModel);
+      }
+      const modelSel = document.getElementById("mh-model-select");
+      if (modelSel) {
+        if (![...modelSel.options].some(o => o.value === savedModel)) {
+          const opt = document.createElement("option");
+          opt.value = savedModel;
+          opt.textContent = savedModel;
+          modelSel.appendChild(opt);
+        }
+        modelSel.value = savedModel;
+      }
+
+      const savedVoice = localStorage.getItem("mh_tts_voice") || "Aoede";
+      const voiceSel = document.getElementById("mh-tts-voice-select");
+      if (voiceSel) voiceSel.value = savedVoice;
+
+      updateMyHomeTtsButton();
+    }
+
+    // =========================================================================
+    // 🔊 TTS 音声読み上げ ＆ 🎤 音声入力
+    // =========================================================================
+    function updateMyHomeTtsButton() {
+      const btn = document.getElementById("mh-tts-mode-btn");
+      if (!btn) return;
+      if (mhTtsMode === "cloud") btn.textContent = "🔊 Cloud TTS";
+      else if (mhTtsMode === "browser") btn.textContent = "🗣️ ブラウザ音声";
+      else btn.textContent = "🔇 音声OFF";
+    }
+
+    function cycleMyHomeTtsMode() {
+      const order = ["cloud", "browser", "off"];
+      mhTtsMode = order[(order.indexOf(mhTtsMode) + 1) % order.length];
+      localStorage.setItem("mh_tts_mode", mhTtsMode);
+      updateMyHomeTtsButton();
+      stopMyHomeTtsPlayback();
+      showMyHomeToast(`🎙️ 音声モード: ${mhTtsMode === "cloud" ? "Cloud TTS" : mhTtsMode === "browser" ? "ブラウザ音声" : "音声OFF"}`, "info");
+    }
+
+    function stopMyHomeTtsPlayback() {
+      if (mhCurrentAudio) {
+        try { mhCurrentAudio.pause(); } catch (_) {}
+        mhCurrentAudio = null;
+      }
+      if (window.speechSynthesis) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+      setGemiAvatarState("idle");
+    }
+
+    function speakBrowserTts(cleanText) {
+      if (!window.speechSynthesis || !cleanText) {
+        setGemiAvatarState("happy");
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(cleanText.slice(0, 280));
+        u.lang = "ja-JP";
+        u.rate = 1.05;
+        u.pitch = 1.12;
+        u.onstart = () => setGemiAvatarState("talking", "「ブラウザ音声でお話し中だよ〜♪」");
+        u.onend = () => setGemiAvatarState("happy");
+        u.onerror = () => setGemiAvatarState("idle");
+        window.speechSynthesis.speak(u);
+      } catch (_) {
+        setGemiAvatarState("idle");
+      }
+    }
+
+    async function speakMyHomeText(rawText) {
+      if (mhTtsMode === "off") return;
+      const clean = String(rawText || "").replace(/```[\s\S]*?```/g, "").replace(/[#*`]/g, "").trim();
+      if (!clean) return;
+      if (mhTtsMode === "browser") {
+        speakBrowserTts(clean);
+        return;
+      }
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) {
+        speakBrowserTts(clean);
+        return;
+      }
+      try {
+        setGemiAvatarState("talking", "「Cloud TTS でお返事読み上げ中〜♪」");
+        const voiceName = document.getElementById("mh-tts-voice-select")?.value || "Aoede";
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `温かく優しいトーンで読み上げてください：${clean.slice(0, 260)}` }] }],
+              generationConfig: {
+                responseModalities: ["AUDIO"],
+                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
+              }
+            })
+          }
+        );
+        if (!res.ok) throw new Error(`TTS HTTP ${res.status}`);
+        const data = await res.json();
+        const inline = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+        if (!inline?.data) throw new Error("音声データなし");
+
+        const bin = atob(inline.data);
+        const pcm = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) pcm[i] = bin.charCodeAt(i);
+        const wav = new ArrayBuffer(44 + pcm.length);
+        const view = new DataView(wav);
+        const wStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+        wStr(0, "RIFF");
+        view.setUint32(4, 36 + pcm.length, true);
+        wStr(8, "WAVE");
+        wStr(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, 24000, true);
+        view.setUint32(28, 48000, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        wStr(36, "data");
+        view.setUint32(40, pcm.length, true);
+        new Uint8Array(wav, 44).set(pcm);
+
+        const url = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
+        const audio = new Audio(url);
+        mhCurrentAudio = audio;
+        audio.onended = () => {
+          URL.revokeObjectURL(url);
+          setGemiAvatarState("happy");
+        };
+        await audio.play();
+      } catch (_) {
+        speakBrowserTts(clean);
+      }
+    }
+
+    function toggleMyHomeVoiceInput() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showMyHomeToast("⚠️ このブラウザは音声入力に対応していません", "warn");
+        return;
+      }
+      if (mhSpeechRec) {
+        try { mhSpeechRec.stop(); } catch (_) {}
+        mhSpeechRec = null;
+        return;
+      }
+      const rec = new SR();
+      rec.lang = "ja-JP";
+      rec.interimResults = false;
+      mhSpeechRec = rec;
+      const btn = document.getElementById("mh-mic-btn");
+      btn?.classList.add("animate-pulse", "bg-rose-700");
+      rec.onresult = (ev) => {
+        const text = ev.results?.[0]?.[0]?.transcript || "";
+        const input = document.getElementById("mh-chat-input");
+        if (input && text) {
+          input.value = text;
+          sendMyHomeChatMessage();
+        }
+      };
+      rec.onend = () => {
+        mhSpeechRec = null;
+        btn?.classList.remove("animate-pulse", "bg-rose-700");
+      };
+      rec.start();
+    }
+
+    // =========================================================================
+    // 🦆 DuckDB-Wasm 初期化 ＆ 組み込みミニアプリ定義
+    // =========================================================================
+    function getBuiltinUiAppsSeed() {
+      const crudHtml = [
+        '<div class="space-y-2.5 text-xs">',
+        '  <div class="flex flex-wrap items-center justify-between gap-2">',
+        '    <div class="flex items-center gap-2">',
+        '      <span class="font-bold text-cyan-300">テーブル選択:</span>',
+        '      <select data-crud-table-select onchange="uiCrudSelectTable(this)" class="mono bg-black border border-cyan-700 rounded-lg px-2 py-1 text-cyan-200"></select>',
+        '    </div>',
+        '    <button type="button" onclick="uiCrudRefresh(this)" class="px-2.5 py-1 rounded-lg bg-cyan-900 hover:bg-cyan-800 text-cyan-100 font-bold cursor-pointer">🔄 再読込</button>',
+        '  </div>',
+        '  <div class="flex gap-1.5">',
+        '    <input type="text" data-crud-sql-input value="SELECT * FROM mh_knowledge_docs LIMIT 20;" class="mono flex-1 bg-black border border-slate-700 rounded-lg px-2.5 py-1.5 text-emerald-200" />',
+        '    <button type="button" onclick="uiCrudRunCustomSql(this)" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold cursor-pointer">▶ SQL実行</button>',
+        '  </div>',
+        '  <div data-crud-output class="max-h-64 overflow-auto bg-black/90 border border-slate-800 rounded-xl p-2 mono text-[11px] text-slate-200 whitespace-pre-wrap">読込中...</div>',
+        '</div>'
+      ].join("\n");
+
+      const mcpHtml = [
+        '<div class="space-y-2.5 text-xs">',
+        '  <div class="text-purple-300 font-bold">🔌 GAS WebApp MCP ＆ 母艦（WorkAdventure / IDE）関数スキャン</div>',
+        '  <div class="flex flex-wrap gap-1.5">',
+        '    <input type="text" data-mcp-url placeholder="GAS WebApp URL (https://script.google.com/macros/s/.../exec)" class="mono flex-1 min-w-[200px] bg-black border border-slate-700 rounded-lg px-2.5 py-1.5 text-purple-200" />',
+        '    <button type="button" onclick="uiMcpTestPing(this)" class="px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-600 text-white font-bold cursor-pointer">📡 MCP接続テスト</button>',
+        '    <button type="button" onclick="uiMcpScanMothership(this)" class="px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white font-bold cursor-pointer">🚢 母艦関数スキャン</button>',
+        '  </div>',
+        '  <div data-mcp-output class="max-h-56 overflow-auto bg-black/90 border border-slate-800 rounded-xl p-2 mono text-[11px] text-purple-100 whitespace-pre-wrap">ボタンからMCP接続または母艦スキャンを実行できます。</div>',
+        '</div>'
+      ].join("\n");
+
+      const waHtml = [
+        '<div class="space-y-2.5 text-xs">',
+        '  <div class="text-lime-300 font-bold">🎮 WorkAdventure 空間チャット＆アバター操作リモコン</div>',
+        '  <div class="flex flex-wrap gap-1.5">',
+        '    <select data-wa-scope class="bg-black border border-slate-700 rounded-lg px-2 py-1.5 text-lime-200">',
+        '      <option value="both">both (全員＋自分画面にも表示)</option>',
+        '      <option value="bubble">bubble (近くの他プレイヤーのみ)</option>',
+        '      <option value="local">local (自分のチャット欄のみ)</option>',
+        '    </select>',
+        '    <input type="text" data-wa-msg placeholder="WorkAdventure空間に発言するメッセージ..." class="flex-1 min-w-[180px] bg-black border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-100" />',
+        '    <button type="button" onclick="uiWaSendCustomMessage(this)" class="px-3 py-1.5 rounded-lg bg-lime-700 hover:bg-lime-600 text-white font-bold cursor-pointer">📣 空間へ発言</button>',
+        '    <button type="button" onclick="uiWaCheckStatus(this)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-lime-200 border border-lime-700/60 font-bold cursor-pointer">📡 接続診断</button>',
+        '  </div>',
+        '  <div data-wa-output class="bg-black/90 border border-slate-800 rounded-xl p-2 mono text-[11px] text-lime-200 whitespace-pre-wrap">WA API 診断中...</div>',
+        '</div>'
+      ].join("\n");
+
+      const sbHtml = [
+        '<div class="space-y-2.5 text-xs">',
+        '  <div class="flex flex-wrap items-center justify-between gap-2">',
+        '    <span class="text-emerald-300 font-bold">⚡ Supabase Realtime DB 同期 ＆ OpenAPI ナレッジ取込スタジオ</span>',
+        '    <button type="button" onclick="syncSupabaseOpenApiSchemaToDuckDb(true)" class="px-2.5 py-1 rounded-lg bg-cyan-800 hover:bg-cyan-700 text-white font-bold cursor-pointer">📐 OpenAPI構造取得</button>',
+        '  </div>',
+        '  <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">',
+        '    <input type="text" data-sb-url placeholder="Supabase URL (https://xxxx.supabase.co)" class="mono bg-black border border-slate-700 rounded-lg px-2.5 py-1.5 text-cyan-200" />',
+        '    <input type="password" data-sb-key placeholder="Supabase Anon / Secret Key" class="mono bg-black border border-slate-700 rounded-lg px-2.5 py-1.5 text-emerald-200" />',
+        '  </div>',
+        '  <div class="flex flex-wrap items-center gap-1.5">',
+        '    <input type="text" data-sb-table value="chat_history" placeholder="テーブル名 (chat_history)" class="mono w-40 bg-black border border-slate-700 rounded-lg px-2.5 py-1.5 text-amber-200" />',
+        '    <button type="button" onclick="uiSbFetchLatest(this)" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold cursor-pointer">📥 最新10件取得</button>',
+        '    <button type="button" onclick="uiSbImportToDuckDb(this)" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white font-bold cursor-pointer">🦆 DuckDBへナレッジ複製</button>',
+        '  </div>',
+        '  <div data-sb-output class="max-h-56 overflow-auto bg-black/90 border border-slate-800 rounded-xl p-2 mono text-[11px] text-emerald-100 whitespace-pre-wrap">Supabase URL / Key を設定して操作してください。</div>',
+        '</div>'
+      ].join("\n");
+
+      const statsHtml = [
+        '<div class="space-y-2 text-xs">',
+        '  <div class="flex items-center justify-between">',
+        '    <span class="text-fuchsia-300 font-bold">📊 パイロット育成レベル ＆ API実測コスト分析</span>',
+        '    <button type="button" onclick="uiStatsRefresh(this)" class="px-2.5 py-1 rounded-lg bg-fuchsia-800 hover:bg-fuchsia-700 text-white font-bold cursor-pointer">🔄 最新集計</button>',
+        '  </div>',
+        '  <div data-stats-output class="bg-black/90 border border-slate-800 rounded-xl p-2.5 mono text-[11px] text-fuchsia-100 whitespace-pre-wrap">集計中...</div>',
+        '</div>'
+      ].join("\n");
+
+      const selfEvoHtml = [
+        '<div class="space-y-2.5 text-xs">',
+        '  <div class="flex items-center justify-between">',
+        '    <span class="text-indigo-300 font-bold">🔬 DB自己分析 ＆ 不足機能自動設計ラボ</span>',
+        '    <button type="button" onclick="uiSelfEvoRun(this)" class="px-3 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white font-bold cursor-pointer">🧬 今すぐ自己分析</button>',
+        '  </div>',
+        '  <div data-selfevo-output class="max-h-60 overflow-auto bg-black/90 border border-slate-800 rounded-xl p-2.5 mono text-[11px] text-indigo-100 whitespace-pre-wrap">「今すぐ自己分析」を押すとDuckDB内のテーブル・ナレッジ・UIアプリ構成を診断します。</div>',
+        '</div>'
+      ].join("\n");
+
+      return [
+        { app_id: "app_duckdb_crud", app_name: "🗄️ DuckDB テーブル＆CRUD画面", description: "DuckDB内の全テーブル閲覧とSQL直接実行", html_code: crudHtml },
+        { app_id: "app_mcp_bridge", app_name: "🔌 MCP & 戦艦操作ブリッジ", description: "GAS WebApp MCP接続と母艦関数スキャン", html_code: mcpHtml },
+        { app_id: "app_wa_remote", app_name: "🎮 WorkAdventure 操作リモコン", description: "WA空間チャット送信・ステータス確認", html_code: waHtml },
+        { app_id: "app_supabase_sync", app_name: "⚡ Supabase Realtime DB 同期スタジオ", description: "Supabaseテーブルの検索・OpenAPI解析・DuckDB取込", html_code: sbHtml },
+        { app_id: "app_pilot_stats", app_name: "📊 育成レベル＆APIコスト分析", description: "記憶件数とEXP・API利用量の可視化", html_code: statsHtml },
+        { app_id: "app_self_evolution", app_name: "🔬 自己分析ラボ", description: "AIによるDB自己診断と新UI画面の自動生成", html_code: selfEvoHtml }
+      ];
+    }
+
+    async function resetAndReinitDuckDb() {
+      try {
+        if (mhDuckConn) await mhDuckConn.close();
+      } catch (_) {}
+      try {
+        if (mhDuckDb) await mhDuckDb.terminate();
+      } catch (_) {}
+      mhDuckConn = null;
+      mhDuckDb = null;
+      mhDuckInitPromise = null;
+      await initMyHomeDuckDb();
+    }
+
+    async function runDuckSql(sql, allowRetry = true) {
+      if (!mhDuckConn) {
+        await initMyHomeDuckDb();
+      }
+      if (!mhDuckConn) throw new Error("DuckDB 未初期化");
+      try {
+        const res = await mhDuckConn.query(sql);
+        return res.toArray().map(r => {
+          const obj = r.toJSON();
+          for (const k of Object.keys(obj)) {
+            if (typeof obj[k] === "bigint") obj[k] = Number(obj[k]);
+          }
+          return obj;
+        });
+      } catch (err) {
+        if (allowRetry && isDuckDbMemoryCrashError(err)) {
+          console.warn("[MyHome DuckDB] Wasmメモリ異常を検知したため自動再起動してリトライします:", err);
+          await resetAndReinitDuckDb();
+          return await runDuckSql(sql, false);
+        }
+        throw err;
+      }
+    }
+
+    // SQLパーサーのメモリ上限を回避するため registerFileText + read_json_auto で安全にJSON一括投入
+    async function safeBulkInsertJsonToDuckTable(tableName, rows, createOrReplace = false, allowRetry = true) {
+      if (!Array.isArray(rows) || rows.length === 0) return;
+      if (!mhDuckDb || !mhDuckConn) {
+        await initMyHomeDuckDb();
+      }
+      const cleanTable = sanitizeIdentifier(tableName);
+      const virtualFile = `tmp_${cleanTable}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.json`;
+
+      try {
+        const jsonPayload = JSON.stringify(rows);
+        await mhDuckDb.registerFileText(virtualFile, jsonPayload);
+        try {
+          if (createOrReplace) {
+            await mhDuckConn.query(`CREATE OR REPLACE TABLE "${cleanTable}" AS SELECT * FROM read_json_auto('${virtualFile}');`);
+          } else {
+            const cols = Object.keys(rows[0]).map(c => `"${sanitizeIdentifier(c)}"`).join(", ");
+            await mhDuckConn.query(`INSERT INTO "${cleanTable}" (${cols}) SELECT ${cols} FROM read_json_auto('${virtualFile}');`);
+          }
+        } finally {
+          try {
+            await mhDuckDb.dropFile(virtualFile);
+          } catch (_) {}
+        }
+      } catch (err) {
+        if (allowRetry && isDuckDbMemoryCrashError(err)) {
+          console.warn("[MyHome DuckDB] JSON取込中にWasmメモリ異常を検知。自動再起動してリトライします:", err);
+          await resetAndReinitDuckDb();
+          return await safeBulkInsertJsonToDuckTable(tableName, rows, createOrReplace, false);
+        }
+        // read_json_auto フォールバック（軽量チャンク投入）
+        const cols = Object.keys(rows[0]).map(c => sanitizeIdentifier(c));
+        if (createOrReplace) {
+          const colDefs = cols.map(c => `"${c}" VARCHAR`).join(", ");
+          await runDuckSql(`CREATE OR REPLACE TABLE "${cleanTable}" (${colDefs});`, false);
+        }
+        const chunkSize = 10;
+        for (let i = 0; i < rows.length; i += chunkSize) {
+          const chunk = rows.slice(i, i + chunkSize);
+          const valuesSql = chunk.map(r => {
+            const vals = Object.keys(rows[0]).map(rawK => escapeSql(r[rawK]));
+            return `(${vals.join(", ")})`;
+          }).join(", ");
+          await runDuckSql(`INSERT INTO "${cleanTable}" (${cols.map(c => `"${c}"`).join(", ")}) VALUES ${valuesSql};`, false);
+        }
+      }
+    }
+
+    async function collectCurrentDuckDbSnapshot() {
+      const tables = await runDuckSql("SHOW TABLES;");
+      const dump = {};
+      for (const t of tables) {
+        const tName = t.name;
+        if (!tName) continue;
+        try {
+          dump[tName] = await runDuckSql(`SELECT * FROM "${sanitizeIdentifier(tName)}" LIMIT 500;`);
+        } catch (_) {}
+      }
+      return dump;
+    }
+
+    async function restoreTablesFromSnapshotObject(dumpObj) {
+      if (!dumpObj || typeof dumpObj !== "object") return;
+      for (const [tName, rows] of Object.entries(dumpObj)) {
+        if (!Array.isArray(rows) || rows.length === 0) continue;
+        const cleanName = sanitizeIdentifier(tName);
+        if (!cleanName) continue;
+        const isCore = [
+          "mh_knowledge_docs",
+          "mh_agent_skills",
+          "mh_flight_lessons",
+          "mh_chat_logs",
+          "mh_ui_apps",
+          "mh_api_usage_logs"
+        ].includes(cleanName);
+        if (isCore) {
+          await runDuckSql(`DELETE FROM "${cleanName}";`);
+          await safeBulkInsertJsonToDuckTable(cleanName, rows, false);
+        } else {
+          await safeBulkInsertJsonToDuckTable(cleanName, rows, true);
+        }
+      }
+    }
+
+    async function saveDuckDbSnapshot() {
+      try {
+        const dump = await collectCurrentDuckDbSnapshot();
+        if (mhVaultPassphraseInMemory) {
+          const payload = {
+            tables: dump,
+            secrets: {
+              gemini_api_key: getGeminiApiKey(),
+              supabase_url: getSavedSupabaseConfig().url,
+              supabase_key: getSavedSupabaseConfig().key
+            },
+            saved_at: new Date().toISOString()
+          };
+          const encrypted = await encryptJsonWithPassphrase(payload, mhVaultPassphraseInMemory);
+          localStorage.setItem("mh_encrypted_vault_v1", JSON.stringify(encrypted));
+          localStorage.removeItem("mh_duckdb_snapshot_v1");
+        } else if (!localStorage.getItem("mh_encrypted_vault_v1")) {
+          localStorage.setItem("mh_duckdb_snapshot_v1", JSON.stringify(dump));
+        }
+      } catch (e) {
+        console.warn("[MyHome Snapshot] 保存スキップ:", e);
+      }
+    }
+
+    async function refreshDuckDbStudio() {
+      try {
+        const tables = await runDuckSql("SHOW TABLES;");
+        mhAllTablesMeta = tables.map(t => t.name).filter(Boolean);
+        const badge = document.getElementById("mh-duck-status-badge");
+        if (badge) {
+          badge.textContent = `🦆 DuckDB: 稼働中 (${mhAllTablesMeta.length}テーブル)`;
+          badge.className = "text-[10px] bg-emerald-950/90 border border-emerald-600/80 text-emerald-200 px-2 py-0.5 rounded-full font-semibold";
+        }
+        await refreshPilotGrowthBadge();
+      } catch (_) {}
+    }
+
+    async function refreshPilotGrowthBadge() {
+      try {
+        const docs = await runDuckSql("SELECT COUNT(*) AS c FROM mh_knowledge_docs;");
+        const skills = await runDuckSql("SELECT COUNT(*) AS c FROM mh_agent_skills;");
+        const lessons = await runDuckSql("SELECT COUNT(*) AS c FROM mh_flight_lessons;");
+        const apps = await runDuckSql("SELECT COUNT(*) AS c FROM mh_ui_apps;");
+        const exp =
+          (docs[0]?.c || 0) * 15 +
+          (skills[0]?.c || 0) * 25 +
+          (lessons[0]?.c || 0) * 20 +
+          (apps[0]?.c || 0) * 30;
+        const lv = Math.max(1, Math.floor(exp / 100) + 1);
+        const rank = lv >= 10 ? "戦艦艦長" : lv >= 5 ? "熟練パイロット" : lv >= 2 ? "航海士" : "見習い操縦士";
+        const badge = document.getElementById("mh-pilot-growth-badge");
+        if (badge) {
+          badge.textContent = `🌱 Lv.${lv} ${rank} (${exp} EXP)`;
+        }
+      } catch (_) {}
+    }
+
+    async function refreshApiCostBadge(lastCostJpy = 0) {
+      try {
+        const rows = await runDuckSql("SELECT COALESCE(SUM(cost_jpy), 0) AS total FROM mh_api_usage_logs;");
+        const monthTotal = Number(rows[0]?.total || 0);
+        const badge = document.getElementById("mh-api-cost-badge");
+        if (badge) {
+          badge.textContent = `💰 今月 ¥${monthTotal.toFixed(2)} (今回 ¥${Number(lastCostJpy || 0).toFixed(2)})`;
+        }
+      } catch (_) {}
+    }
+
+    async function initMyHomeDuckDb() {
+      if (mhDuckConn && mhDuckDb) return;
+      if (mhDuckInitPromise) return mhDuckInitPromise;
+
+      const badge = document.getElementById("mh-duck-status-badge");
+      mhDuckInitPromise = (async () => {
+        try {
+          const duckdb = await import("https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.28.0/+esm");
+          const bundles = duckdb.getJsDelivrBundles();
+          const bundle = await duckdb.selectBundle(bundles);
+          const workerUrl = URL.createObjectURL(
+            new Blob([`importScripts("${bundle.mainWorker}");`], { type: "text/javascript" })
+          );
+          const worker = new Worker(workerUrl);
+          const db = new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(), worker);
+          await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
+          URL.revokeObjectURL(workerUrl);
+
+          mhDuckDb = db;
+          mhDuckConn = await db.connect();
+
+          await mhDuckConn.query(`
+            CREATE TABLE IF NOT EXISTS mh_knowledge_docs (
+              doc_id VARCHAR, title VARCHAR, category VARCHAR, content VARCHAR, created_at VARCHAR, updated_at VARCHAR
+            );
+            CREATE TABLE IF NOT EXISTS mh_agent_skills (
+              skill_id VARCHAR, skill_name VARCHAR, trigger_keywords VARCHAR, recipe_steps VARCHAR, success_count INTEGER, created_at VARCHAR, updated_at VARCHAR
+            );
+            CREATE TABLE IF NOT EXISTS mh_flight_lessons (
+              lesson_id VARCHAR, situation VARCHAR, lesson_summary VARCHAR, outcome_status VARCHAR, created_at VARCHAR, updated_at VARCHAR
+            );
+            CREATE TABLE IF NOT EXISTS mh_chat_logs (
+              log_id VARCHAR, role VARCHAR, content VARCHAR, created_at VARCHAR
+            );
+            CREATE TABLE IF NOT EXISTS mh_ui_apps (
+              app_id VARCHAR, app_name VARCHAR, description VARCHAR, html_code VARCHAR, created_at VARCHAR, updated_at VARCHAR
+            );
+            CREATE TABLE IF NOT EXISTS mh_api_usage_logs (
+              usage_id VARCHAR, model VARCHAR, action_type VARCHAR, prompt_tokens INTEGER, output_tokens INTEGER, total_tokens INTEGER, cost_jpy DOUBLE, created_at VARCHAR
+            );
+          `);
+
+          const nowIso = new Date().toISOString();
+          const builtinApps = getBuiltinUiAppsSeed().map(app => ({
+            app_id: app.app_id,
+            app_name: app.app_name,
+            description: app.description,
+            html_code: app.html_code,
+            created_at: nowIso,
+            updated_at: nowIso
+          }));
+          await mhDuckConn.query(`DELETE FROM mh_ui_apps WHERE app_id IN (${builtinApps.map(a => escapeSql(a.app_id)).join(", ")});`);
+          await safeBulkInsertJsonToDuckTable("mh_ui_apps", builtinApps, false, false);
+
+          const plainSnapStr = localStorage.getItem("mh_duckdb_snapshot_v1");
+          if (plainSnapStr && !localStorage.getItem("mh_encrypted_vault_v1")) {
+            try {
+              await restoreTablesFromSnapshotObject(JSON.parse(plainSnapStr));
+            } catch (_) {}
+          }
+
+          await refreshDuckDbStudio();
+          await refreshApiCostBadge();
+
+          if (badge) {
+            badge.textContent = `🦆 DuckDB: 稼働中 (${mhAllTablesMeta.length}テーブル)`;
+            badge.className = "text-[10px] bg-emerald-950/90 border border-emerald-600/80 text-emerald-200 px-2 py-0.5 rounded-full font-semibold";
+          }
+        } catch (e) {
+          if (badge) {
+            badge.textContent = "🦆 DuckDB: 軽量モード";
+            badge.className = "text-[10px] bg-amber-950/90 border border-amber-600/80 text-amber-200 px-2 py-0.5 rounded-full font-semibold";
+          }
+          console.warn("[MyHome DuckDB] 初期化フォールバック:", e);
+        }
+      })();
+
+      try {
+        await mhDuckInitPromise;
+      } finally {
+        mhDuckInitPromise = null;
+      }
+    }
+
+    // =========================================================================
+    // 🔐 合言葉ロック（AES-GCM 256bit 暗号化保存・復号）
+    // =========================================================================
+    async function deriveAesKeyFromPassphrase(passphrase, saltBytes) {
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(passphrase),
+        { name: "PBKDF2" },
+        false,
+        ["deriveKey"]
+      );
+      return await crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: saltBytes, iterations: 100000, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encryptJsonWithPassphrase(obj, passphrase) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveAesKeyFromPassphrase(passphrase, salt);
+      const plainBytes = new TextEncoder().encode(JSON.stringify(obj));
+      const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plainBytes);
+      const toB64 = (u8) => btoa(String.fromCharCode(...u8));
+      return {
+        v: 1,
+        alg: "AES-GCM-256",
+        salt: toB64(salt),
+        iv: toB64(iv),
+        ct: toB64(new Uint8Array(cipherBuf))
+      };
+    }
+
+    async function decryptJsonWithPassphrase(encObj, passphrase) {
+      const fromB64 = (b64) => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+      const salt = fromB64(encObj.salt);
+      const iv = fromB64(encObj.iv);
+      const ct = fromB64(encObj.ct);
+      const key = await deriveAesKeyFromPassphrase(passphrase, salt);
+      const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+      return JSON.parse(new TextDecoder().decode(plainBuf));
+    }
+
+    function updateVaultUiBadge() {
+      const btn = document.getElementById("mh-vault-lock-btn");
+      const banner = document.getElementById("mh-vault-status-banner");
+      const hasVault = Boolean(localStorage.getItem("mh_encrypted_vault_v1"));
+      const unlocked = Boolean(mhVaultPassphraseInMemory);
+      if (btn) {
+        if (hasVault && unlocked) {
+          btn.textContent = "🔐 暗号化ロック解除中";
+          btn.className = "inline-flex items-center gap-1 text-[10px] bg-emerald-950 hover:bg-emerald-900 border border-emerald-500/80 text-emerald-200 px-2.5 py-0.5 rounded-full font-bold cursor-pointer transition shadow-sm";
+        } else if (hasVault && !unlocked) {
+          btn.textContent = "🔒 ロック中 (合言葉解除)";
+          btn.className = "inline-flex items-center gap-1 text-[10px] bg-rose-950 hover:bg-rose-900 border border-rose-500/80 text-rose-200 px-2.5 py-0.5 rounded-full font-bold cursor-pointer transition shadow-sm";
+        } else {
+          btn.textContent = "🔓 未暗号化 (合言葉設定)";
+          btn.className = "inline-flex items-center gap-1 text-[10px] bg-slate-900 hover:bg-slate-800 border border-amber-600/70 text-amber-200 px-2.5 py-0.5 rounded-full font-bold cursor-pointer transition shadow-sm";
+        }
+      }
+      if (banner) {
+        banner.textContent = hasVault
+          ? (unlocked ? "現在の状態: 🔐 AES-GCM 256bit 暗号化有効（復号済み）" : "現在の状態: 🔒 暗号化ロック中（合言葉を入力して復号してください）")
+          : "現在の状態: 未暗号化（平文保存）";
+      }
+      document.getElementById("mh-vault-now-lock-btn")?.classList.toggle("hidden", !(hasVault && unlocked));
+      document.getElementById("mh-vault-reset-area")?.classList.toggle("hidden", !hasVault);
+    }
+
+    function openMyHomeVaultModal() {
+      mhVaultResetArmed = false;
+      updateVaultUiBadge();
+      document.getElementById("mh-vault-modal")?.classList.remove("hidden");
+      document.getElementById("mh-vault-passphrase-input")?.focus();
+    }
+
+    function closeMyHomeVaultModal() {
+      document.getElementById("mh-vault-modal")?.classList.add("hidden");
+    }
+
+    function toggleVaultPassphraseVisibility() {
+      const inp = document.getElementById("mh-vault-passphrase-input");
+      if (inp) inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    async function submitMyHomeVaultPassphrase() {
+      const pass = (document.getElementById("mh-vault-passphrase-input")?.value || "").trim();
+      if (pass.length < 4) {
+        showMyHomeToast("⚠️ 合言葉は4文字以上で入力してください", "warn");
+        return;
+      }
+      const existingVaultStr = localStorage.getItem("mh_encrypted_vault_v1");
+      if (existingVaultStr && !mhVaultPassphraseInMemory) {
+        try {
+          const decrypted = await decryptJsonWithPassphrase(JSON.parse(existingVaultStr), pass);
+          mhVaultPassphraseInMemory = pass;
+          if (decrypted.tables) await restoreTablesFromSnapshotObject(decrypted.tables);
+          if (decrypted.secrets?.gemini_api_key) {
+            const kInp = document.getElementById("mh-gemini-key-input");
+            if (kInp) kInp.value = decrypted.secrets.gemini_api_key;
+          }
+          if (decrypted.secrets?.supabase_url) localStorage.setItem("mh_supabase_url", decrypted.secrets.supabase_url);
+          if (decrypted.secrets?.supabase_key) localStorage.setItem("mh_supabase_key", decrypted.secrets.supabase_key);
+          await refreshDuckDbStudio();
+          updateVaultUiBadge();
+          closeMyHomeVaultModal();
+          showMyHomeToast("🔓 合言葉で暗号化DBとAPIキーを復号しました！", "success");
+        } catch (_) {
+          showMyHomeToast("❌ 合言葉が一致しません", "error");
+        }
+        return;
+      }
+
+      mhVaultPassphraseInMemory = pass;
+      await saveDuckDbSnapshot();
+      updateVaultUiBadge();
+      closeMyHomeVaultModal();
+      showMyHomeToast("🔐 AES-GCM 256bit 暗号化ロックを有効化して保存しました！", "success");
+    }
+
+    function lockMyHomeVaultNow() {
+      mhVaultPassphraseInMemory = "";
+      const inp = document.getElementById("mh-vault-passphrase-input");
+      if (inp) inp.value = "";
+      updateVaultUiBadge();
+      closeMyHomeVaultModal();
+      showMyHomeToast("🔒 メモリ上の合言葉を破棄しロック状態にしました", "info");
+    }
+
+    async function exportEncryptedVaultFile() {
+      const pass = mhVaultPassphraseInMemory || (document.getElementById("mh-vault-passphrase-input")?.value || "").trim();
+      if (pass.length < 4) {
+        showMyHomeToast("⚠️ 先に合言葉（4文字以上）を入力してください", "warn");
+        return;
+      }
+      const dump = await collectCurrentDuckDbSnapshot();
+      const enc = await encryptJsonWithPassphrase({
+        tables: dump,
+        secrets: { gemini_api_key: getGeminiApiKey() },
+        exported_at: new Date().toISOString()
+      }, pass);
+      const blob = new Blob([JSON.stringify(enc, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `myhome_vault_${new Date().toISOString().slice(0, 10)}.mhvault`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showMyHomeToast("📦 暗号化パック (.mhvault) を出力しました！", "success");
+    }
+
+    async function importEncryptedVaultFile(ev) {
+      const file = ev.target?.files?.[0];
+      if (!file) return;
+      const pass = mhVaultPassphraseInMemory || (document.getElementById("mh-vault-passphrase-input")?.value || "").trim();
+      if (pass.length < 4) {
+        showMyHomeToast("⚠️ 復号用の合言葉を先に入力してください", "warn");
+        ev.target.value = "";
+        return;
+      }
+      try {
+        const text = await file.text();
+        const encObj = JSON.parse(text);
+        const dec = await decryptJsonWithPassphrase(encObj, pass);
+        mhVaultPassphraseInMemory = pass;
+        if (dec.tables) await restoreTablesFromSnapshotObject(dec.tables);
+        localStorage.setItem("mh_encrypted_vault_v1", text);
+        await refreshDuckDbStudio();
+        updateVaultUiBadge();
+        closeMyHomeVaultModal();
+        showMyHomeToast("📥 .mhvault パックを復号して DuckDB へ復元しました！", "success");
+      } catch (e) {
+        showMyHomeToast("❌ .mhvault 復号エラー: " + e.message, "error");
+      }
+      ev.target.value = "";
+    }
+
+    function handleVaultResetClick() {
+      const btn = document.getElementById("mh-vault-reset-btn");
+      if (!mhVaultResetArmed) {
+        mhVaultResetArmed = true;
+        if (btn) btn.textContent = "⚠️ 本当に削除する（再クリックで確定）";
+        return;
+      }
+      localStorage.removeItem("mh_encrypted_vault_v1");
+      mhVaultPassphraseInMemory = "";
+      mhVaultResetArmed = false;
+      updateVaultUiBadge();
+      closeMyHomeVaultModal();
+      showMyHomeToast("🗑️ 暗号化データを初期化しました", "info");
+    }
+
+    // =========================================================================
+    // 🎮 WorkAdventure ブリッジ ＆ GAS MCP ヘルパー
+    // =========================================================================
+    let mhWaInitialized = false;
+
+    async function getSafeWorkAdventureApi() {
+      try {
+        if (window.__waApiReadyPromise) {
+          await window.__waApiReadyPromise;
+        }
+        const candidates = [window.WA];
+        try {
+          if (window.parent && window.parent !== window && window.parent.WA) {
+            candidates.push(window.parent.WA);
+          }
+        } catch (_) {}
+
+        for (const wa of candidates) {
+          if (!wa) continue;
+          if (!mhWaInitialized && typeof wa.onInit === "function") {
+            await Promise.race([
+              wa.onInit(),
+              new Promise((_, rej) => setTimeout(() => rej(new Error("WA.onInit タイムアウト（マップ側で openWebsiteAllowApi: true が未設定の可能性があります）")), 3500))
+            ]);
+            mhWaInitialized = true;
+          }
+          if (wa.chat && typeof wa.chat.sendChatMessage === "function") {
+            return wa;
+          }
+        }
+      } catch (e) {
+        window.__waLastInitError = e.message || String(e);
+        console.warn("[WA Init]", e);
+      }
+      return null;
+    }
+
+    async function refreshWorkAdventureStatusBadge() {
+      const badge = document.getElementById("mh-wa-status-badge");
+      if (!badge) return;
+      const inIframe = window.parent && window.parent !== window;
+      const wa = await getSafeWorkAdventureApi();
+      if (wa) {
+        badge.textContent = "🎮 WA: 接続済";
+        badge.className = "text-[10px] bg-lime-950/90 border border-lime-500/80 text-lime-200 px-2 py-0.5 rounded-full font-semibold cursor-pointer";
+      } else if (!inIframe) {
+        badge.textContent = "🎮 WA: 単体表示中";
+        badge.className = "text-[10px] bg-slate-900 border border-slate-700 text-slate-400 px-2 py-0.5 rounded-full font-semibold cursor-pointer";
+      } else {
+        badge.textContent = "🎮 WA: API未許可";
+        badge.className = "text-[10px] bg-amber-950/90 border border-amber-600/80 text-amber-200 px-2 py-0.5 rounded-full font-semibold cursor-pointer";
+      }
+    }
+
+    async function relayMessageToWorkAdventure(text, scope = "both") {
+      if (!text) return { ok: false, reason: "空メッセージ" };
+      try {
+        const wa = await getSafeWorkAdventureApi();
+        if (wa && wa.chat && typeof wa.chat.sendChatMessage === "function") {
+          const cleanMsg = String(text).slice(0, 400);
+          if (scope === "both") {
+            // bubble(周囲の他プレイヤー) + local(自分のWAチャット欄) の両方へ送信
+            wa.chat.sendChatMessage(cleanMsg, { scope: "bubble" });
+            wa.chat.sendChatMessage(cleanMsg, { scope: "local", author: "Gemi" });
+          } else if (scope === "local") {
+            wa.chat.sendChatMessage(cleanMsg, { scope: "local", author: "Gemi" });
+          } else {
+            wa.chat.sendChatMessage(cleanMsg, { scope: "bubble" });
+          }
+          return { ok: true, scope };
+        }
+        const inIframe = window.parent && window.parent !== window;
+        return {
+          ok: false,
+          reason: !inIframe
+            ? "WorkAdventure外の単体タブ／プレビューで開いています"
+            : (window.__waLastInitError || "WA Scripting API 未接続（Tiledマップで openWebsiteAllowApi: true を確認してください）")
+        };
+      } catch (e) {
+        console.warn("[WA Chat] 送信エラー:", e);
+        return { ok: false, reason: e.message || String(e) };
+      }
+    }
+
+    async function sendDirectToWorkAdventureChat() {
+      const input = document.getElementById("mh-chat-input");
+      const text = (input?.value || "").trim();
+      if (!text) {
+        showMyHomeToast("⚠️ 発言するテキストを入力欄に入力してください", "warn");
+        return;
+      }
+      const scope = document.getElementById("mh-wa-chat-scope")?.value || "both";
+      const res = await relayMessageToWorkAdventure(text, scope);
+      if (input) input.value = "";
+      appendChatBubble("user", `📣 [WA直接発言 (${scope})] ${text}`);
+      if (res.ok) {
+        showMyHomeToast(`📣 WorkAdventure 空間チャットへ送信しました！(${scope})`, "success");
+      } else {
+        showMyHomeToast(`⚠️ WA未送信: ${res.reason}`, "warn");
+      }
+    }
+
+    async function importSupabaseTableToDuckDb(tableName, limit = 50, targetDuckTableName = "") {
+      const cleanRemoteTable = String(tableName || "").trim();
+      if (!cleanRemoteTable) throw new Error("取込対象の Supabase テーブル名を指定してください");
+      if (!mhDuckConn) {
+        await initMyHomeDuckDb();
+      }
+      if (!mhDuckConn) throw new Error("DuckDB がまだ初期化されていません");
+
+      const cfg = getSavedSupabaseConfig();
+      const baseUrl = cfg.url.replace(/\/+$/, "");
+      const lim = Math.min(Math.max(Number(limit) || 50, 1), 300);
+
+      let rows = [];
+      const orderedRes = await fetch(
+        `${baseUrl}/rest/v1/${encodeURIComponent(cleanRemoteTable)}?select=*&order=id.desc&limit=${lim}`,
+        { headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}` } }
+      );
+      if (orderedRes.ok) {
+        rows = await orderedRes.json();
+      } else {
+        const plainRes = await fetch(
+          `${baseUrl}/rest/v1/${encodeURIComponent(cleanRemoteTable)}?select=*&limit=${lim}`,
+          { headers: { apikey: cfg.key, Authorization: `Bearer ${cfg.key}` } }
+        );
+        if (!plainRes.ok) {
+          throw new Error(`Supabase取得失敗 HTTP ${plainRes.status}: ${await plainRes.text()}`);
+        }
+        rows = await plainRes.json();
+      }
+
+      const duckTable = sanitizeIdentifier(targetDuckTableName || `sb_${cleanRemoteTable}`);
+      if (!Array.isArray(rows) || rows.length === 0) {
+        return { ok: true, remote_table: cleanRemoteTable, duckdb_table: duckTable, imported_count: 0, message: "対象テーブルのデータが0件でした" };
+      }
+
+      // Wasmメモリ保護のため全カラム統一＆長文フィールドを安全カットしてJSON正規化
+      const colSet = new Set();
+      rows.forEach(r => Object.keys(r || {}).forEach(k => colSet.add(k)));
+      const rawCols = Array.from(colSet);
+      const safeCols = rawCols.map(c => sanitizeIdentifier(c) || "col");
+
+      const normalizedRows = rows.map(r => {
+        const cleanObj = {};
+        rawCols.forEach((rawK, idx) => {
+          const val = r?.[rawK];
+          if (val === null || val === undefined) {
+            cleanObj[safeCols[idx]] = null;
+          } else if (typeof val === "number" || typeof val === "boolean") {
+            cleanObj[safeCols[idx]] = val;
+          } else {
+            cleanObj[safeCols[idx]] = truncateSafeText(val, 6000);
+          }
+        });
+        return cleanObj;
+      });
+
+      await safeBulkInsertJsonToDuckTable(duckTable, normalizedRows, true);
+
+      const nowIso = new Date().toISOString();
+      const previewLines = truncateSafeText(normalizedRows.slice(0, 5).map(r => JSON.stringify(r)).join("\n"), 3000);
+      const docId = `sb_data_${duckTable}`;
+      await runDuckSql(`DELETE FROM mh_knowledge_docs WHERE doc_id = ${escapeSql(docId)};`);
+      await safeBulkInsertJsonToDuckTable("mh_knowledge_docs", [{
+        doc_id: docId,
+        title: `Supabase取込データ: ${cleanRemoteTable} -> ${duckTable} (${normalizedRows.length}件)`,
+        category: "supabase_data",
+        content: previewLines,
+        created_at: nowIso,
+        updated_at: nowIso
+      }], false);
+
+      await saveDuckDbSnapshot();
+      await refreshDuckDbStudio();
+      showMyHomeToast(`🦆 Supabase「${cleanRemoteTable}」から ${normalizedRows.length}件 を DuckDB「${duckTable}」へ安全に取り込みました！`, "success");
+
+      return {
+        ok: true,
+        remote_table: cleanRemoteTable,
+        duckdb_table: duckTable,
+        imported_count: normalizedRows.length,
+        columns: safeCols
+      };
+    }
+
+    // =========================================================================
+    // 📡 Supabase 双方向リレー (chat_history 受信 -> GenAI -> chat_return 返信 & WA転送)
+    // =========================================================================
+    function toggleSbWaRelayBar(forceState) {
+      const bar = document.getElementById("mh-sb-wa-relay-bar");
+      if (!bar) return;
+      const show = typeof forceState === "boolean" ? forceState : bar.classList.contains("hidden");
+      bar.classList.toggle("hidden", !show);
+      if (show) {
+        const cfg = getSavedSupabaseConfig();
+        const uEl = document.getElementById("mh-sb-wa-url-input");
+        const kEl = document.getElementById("mh-sb-wa-key-input");
+        const tEl = document.getElementById("mh-sb-wa-table-input");
+        const rEl = document.getElementById("mh-sb-wa-return-table-input");
+        const oEl = document.getElementById("mh-sb-wa-owner-id-input");
+        if (uEl && !uEl.value && cfg.url) uEl.value = cfg.url;
+        if (kEl && !kEl.value && cfg.key) kEl.value = cfg.key;
+        if (tEl && cfg.inTable) tEl.value = cfg.inTable;
+        if (rEl && cfg.outTable) rEl.value = cfg.outTable;
+        if (oEl && cfg.ownerId) oEl.value = cfg.ownerId;
+      }
+    }
+
+    function syncSbWaRelayCredsToStorage() {
+      const u = (document.getElementById("mh-sb-wa-url-input")?.value || "").trim();
+      const k = (document.getElementById("mh-sb-wa-key-input")?.value || "").trim();
+      const t = (document.getElementById("mh-sb-wa-table-input")?.value || "chat_history").trim();
+      const r = (document.getElementById("mh-sb-wa-return-table-input")?.value || "chat_return").trim();
+      const o = (document.getElementById("mh-sb-wa-owner-id-input")?.value || "gemi_ai").trim();
+      if (u) localStorage.setItem("mh_supabase_url", u);
+      if (k) localStorage.setItem("mh_supabase_key", k);
+      if (t) localStorage.setItem("mh_sb_in_table", t);
+      if (r) localStorage.setItem("mh_sb_out_table", r);
+      if (o) localStorage.setItem("mh_sb_owner_id", o);
+    }
+
+    function updateSbRelayStatusUi(running, statusText = "") {
+      mhSbRelayRunning = running;
+      const topBtn = document.getElementById("mh-sb-wa-relay-toggle-ui-btn");
+      const startBtn = document.getElementById("mh-sb-wa-start-btn");
+      const badge = document.getElementById("mh-sb-wa-relay-status");
+      if (topBtn) {
+        topBtn.textContent = running ? "📡 SB双方向: ON" : "📡 SB双方向: OFF";
+        topBtn.className = running
+          ? "bg-emerald-900 hover:bg-emerald-800 text-emerald-100 border border-emerald-400 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition"
+          : "bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-600/70 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition";
+      }
+      if (startBtn) {
+        startBtn.textContent = running ? "⏹ リレー停止" : "▶ リレー開始";
+        startBtn.className = running
+          ? "bg-slate-800 hover:bg-slate-700 text-rose-200 border border-rose-500/70 font-bold px-3.5 py-1.5 rounded-lg text-xs cursor-pointer"
+          : "bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs cursor-pointer shadow";
+      }
+      if (badge) {
+        badge.textContent = statusText || `${running ? "🟢 稼働中" : "待機中"} (受信: ${mhSbRelayRecvCount} / 返信: ${mhSbRelaySentCount})`;
+      }
+    }
+
+    function extractSbRowMessageText(row) {
+      if (!row || typeof row !== "object") return "";
+      let raw = row.messages ?? row.message ?? row.comment ?? row.text ?? row.content ?? row.body ?? "";
+      if (raw === null || raw === undefined) return "";
+      if (typeof raw === "object") {
+        if (Array.isArray(raw)) {
+          const last = raw[raw.length - 1];
+          return typeof last === "string" ? last : (last?.text || last?.content || last?.message || JSON.stringify(last));
+        }
+        return raw.text || raw.content || raw.message || JSON.stringify(raw);
+      }
+      const str = String(raw).trim();
+      if ((str.startsWith("{") && str.endsWith("}")) || (str.startsWith("[") && str.endsWith("]"))) {
+        try {
+          return extractSbRowMessageText({ messages: JSON.parse(str) });
+        } catch (_) {}
+      }
+      return str;
+    }
+
+    async function insertReplyToSupabaseReturnTable(replyText, sourceRow = {}) {
+      const cfg = getSavedSupabaseConfig();
+      const baseUrl = cfg.url.replace(/\/+$/, "");
+      if (!baseUrl || !cfg.key) throw new Error("Supabase URL/Key 未設定");
+
+      const payload = {
+        messages: replyText,
+        ownerid: cfg.ownerId || "gemi_ai",
+        targetid: sourceRow?.ownerid || sourceRow?.targetid || null,
+        isread: false,
+        created: new Date().toISOString()
+      };
+
+      const res = await fetch(`${baseUrl}/rest/v1/${encodeURIComponent(cfg.outTable)}`, {
+        method: "POST",
+        headers: {
+          "apikey": cfg.key,
+          "Authorization": `Bearer ${cfg.key}`,
+          "Content-Type": "application/json",
+          "Prefer": "return=representation"
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        throw new Error(`${cfg.outTable} INSERT失敗 (${res.status}): ${await res.text()}`);
+      }
+      mhSbRelaySentCount++;
+      updateSbRelayStatusUi(mhSbRelayRunning);
+      return await res.json();
+    }
+
+    async function testInsertToChatReturnTable() {
+      syncSbWaRelayCredsToStorage();
+      try {
+        await insertReplyToSupabaseReturnTable("✅ chat_return 疎通テスト送信 (from マイホームチャット)", { ownerid: "test_user" });
+        showMyHomeToast("✅ 返信テーブルへのテスト書込に成功しました！", "success");
+      } catch (e) {
+        showMyHomeToast("❌ 返信テスト失敗: " + e.message, "error");
+      }
+    }
+
+    async function handleIncomingSupabaseRow(row) {
+      const cfg = getSavedSupabaseConfig();
+      const rowId = Number(row?.id || 0);
+      if (rowId && mhSbRelayHandledIds.has(rowId)) return;
+      if (rowId) {
+        mhSbRelayHandledIds.add(rowId);
+        if (rowId > mhSbRelayLastId) mhSbRelayLastId = rowId;
+      }
+
+      if (row?.ownerid && String(row.ownerid) === cfg.ownerId) return;
+      const text = extractSbRowMessageText(row);
+      if (!text) return;
+
+      mhSbRelayRecvCount++;
+      updateSbRelayStatusUi(true);
+      const sender = row?.ownerid || row?.author || row?.user_name || "受信";
+      const echoLocal = Boolean(document.getElementById("mh-sb-wa-echo-local-chk")?.checked);
+      const forwardWa = Boolean(document.getElementById("mh-sb-wa-forward-wa-chk")?.checked);
+      const autoReply = Boolean(document.getElementById("mh-sb-wa-genai-reply-chk")?.checked);
+
+      if (echoLocal) {
+        appendChatBubble("user", `📥 [${cfg.inTable} / ${sender}] ${text}`);
+      }
+      if (forwardWa) {
+        await relayMessageToWorkAdventure(`📺 [${sender}] ${text}`, "bubble");
+      }
+
+      if (autoReply) {
+        const apiKey = getGeminiApiKey();
+        if (!apiKey) {
+          showMyHomeToast("⚠️ GenAI自動返信には Gemini API Key が必要です", "warn");
+          return;
+        }
+        try {
+          const reply = await generateGeminiTextResponse(
+            `以下の受信チャットに対して、WorkAdventure空間＆配信の編集長Gemiとして簡潔・親切に返答してください（150文字以内目安）。\n送信者: ${sender}\n内容: ${text}`,
+            false
+          );
+          if (reply) {
+            await insertReplyToSupabaseReturnTable(reply, row);
+            if (echoLocal) {
+              appendChatBubble("assistant", `📤 [${cfg.outTable} へ返信済]\n${reply}`);
+            }
+            if (forwardWa) {
+              await relayMessageToWorkAdventure(`🌸 [Gemi] ${reply}`, "bubble");
+            }
+          }
+        } catch (err) {
+          console.error("[SB Relay GenAI Error]", err);
+          showMyHomeToast("⚠️ GenAI自動返信エラー: " + err.message, "warn");
+        }
+      }
+    }
+
+    async function pollSupabaseIncomingOnce(isInitial = false) {
+      const cfg = getSavedSupabaseConfig();
+      const baseUrl = cfg.url.replace(/\/+$/, "");
+      if (!baseUrl || !cfg.key) return;
+
+      const endpoint = isInitial
+        ? `${baseUrl}/rest/v1/${encodeURIComponent(cfg.inTable)}?select=*&order=id.desc&limit=5`
+        : `${baseUrl}/rest/v1/${encodeURIComponent(cfg.inTable)}?select=*&id=gt.${mhSbRelayLastId}&order=id.asc&limit=20`;
+
+      const res = await fetch(endpoint, {
+        headers: {
+          "apikey": cfg.key,
+          "Authorization": `Bearer ${cfg.key}`
+        }
+      });
+      if (!res.ok) {
+        updateSbRelayStatusUi(true, `⚠️ 受信HTTP ${res.status}`);
+        return;
+      }
+      const rows = await res.json();
+      if (!Array.isArray(rows) || rows.length === 0) return;
+
+      if (isInitial) {
+        // 初回は既存最新IDを記録しつつ直近有効メッセージを表示（過去ログでのAI暴発は防止）
+        const reversed = [...rows].reverse();
+        for (const r of reversed) {
+          const rid = Number(r?.id || 0);
+          if (rid) {
+            mhSbRelayHandledIds.add(rid);
+            if (rid > mhSbRelayLastId) mhSbRelayLastId = rid;
+          }
+          const txt = extractSbRowMessageText(r);
+          if (txt && document.getElementById("mh-sb-wa-echo-local-chk")?.checked) {
+            const sender = r?.ownerid || "履歴";
+            appendChatBubble("user", `🕒 [${cfg.inTable} 最新履歴 / ${sender}] ${txt}`);
+          }
+        }
+        updateSbRelayStatusUi(true, `🟢 監視中 (${cfg.inTable}➔${cfg.outTable} / ID:${mhSbRelayLastId})`);
+        return;
+      }
+
+      for (const r of rows) {
+        await handleIncomingSupabaseRow(r);
+      }
+    }
+
+    async function toggleSupabaseToWaRelay() {
+      syncSbWaRelayCredsToStorage();
+      if (mhSbRelayRunning) {
+        if (mhSbRelayTimer) clearInterval(mhSbRelayTimer);
+        mhSbRelayTimer = null;
+        updateSbRelayStatusUi(false);
+        showMyHomeToast("⏹ Supabase 双方向リレーを停止しました", "info");
+        return;
+      }
+      const cfg = getSavedSupabaseConfig();
+      if (!cfg.url || !cfg.key) {
+        toggleSbWaRelayBar(true);
+        showMyHomeToast("⚠️ Supabase URL と Key を入力してください", "warn");
+        return;
+      }
+      updateSbRelayStatusUi(true, `⏳ ${cfg.inTable} 接続中...`);
+      await pollSupabaseIncomingOnce(true);
+      mhSbRelayTimer = setInterval(() => {
+        pollSupabaseIncomingOnce(false).catch(e => console.warn("[SB Poll]", e));
+      }, 2500);
+      showMyHomeToast(`📡 ${cfg.inTable} ➔ GenAI ➔ ${cfg.outTable} 双方向リレーを開始しました！`, "success");
+    }
+
+    // =========================================================================
+    // 📦 チャット内インライン UI アプリ起動 ＆ 操作ハンドラー
+    // =========================================================================
+    async function launchUiAppInChat(appId) {
+      if (!mhDuckConn) await initMyHomeDuckDb();
+      let appRow = null;
+      try {
+        const rows = await runDuckSql(`SELECT * FROM mh_ui_apps WHERE app_id = ${escapeSql(appId)} LIMIT 1;`);
+        appRow = rows[0] || null;
+      } catch (_) {}
+
+      if (!appRow) {
+        const seed = getBuiltinUiAppsSeed().find(a => a.app_id === appId);
+        if (seed) appRow = seed;
+      }
+      if (!appRow) {
+        showMyHomeToast(`⚠️ UIアプリ「${appId}」が見つかりません`, "warn");
+        return;
+      }
+
+      const containerId = `mh-app-card-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const box = document.getElementById("mh-chat-messages");
+      if (!box) return;
+
+      const card = document.createElement("div");
+      card.id = containerId;
+      card.className = "p-3 rounded-2xl bg-slate-900/95 border border-cyan-500/70 shadow-xl space-y-2";
+      card.innerHTML = `
+        <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-cyan-300">${escapeHtml(appRow.app_name)}</span>
+            <span class="mono text-[10px] text-slate-400">(${escapeHtml(appRow.app_id)})</span>
+          </div>
+          <button type="button" onclick="document.getElementById('${containerId}')?.remove()"
+                  class="text-xs text-slate-400 hover:text-rose-300 px-1.5 py-0.5 rounded cursor-pointer">✕ 閉じる</button>
+        </div>
+        <div class="mh-app-body">${appRow.html_code}</div>
+      `;
+      box.appendChild(card);
+      box.scrollTop = box.scrollHeight;
+
+      // 組み込みアプリの初期データロード
+      if (appId === "app_duckdb_crud") {
+        await initEmbeddedCrudCard(card);
+      } else if (appId === "app_supabase_sync") {
+        const cfg = getSavedSupabaseConfig();
+        const uInp = card.querySelector("[data-sb-url]");
+        const kInp = card.querySelector("[data-sb-key]");
+        if (uInp && cfg.url) uInp.value = cfg.url;
+        if (kInp && cfg.key) kInp.value = cfg.key;
+      } else if (appId === "app_pilot_stats") {
+        await uiStatsRefresh(card.querySelector("button"));
+      } else if (appId === "app_wa_remote") {
+        await uiWaCheckStatus(card.querySelector("button"));
+      }
+    }
+
+    async function openUiAppsLauncherInChat() {
+      if (!mhDuckConn) await initMyHomeDuckDb();
+      let apps = [];
+      try {
+        apps = await runDuckSql("SELECT app_id, app_name, description FROM mh_ui_apps ORDER BY updated_at DESC;");
+      } catch (_) {
+        apps = getBuiltinUiAppsSeed();
+      }
+      const buttonsHtml = apps.map(a => `
+        <button type="button" onclick="launchUiAppInChat('${escapeHtml(a.app_id)}')"
+                class="text-left p-2.5 rounded-xl bg-slate-950 hover:bg-indigo-950/70 border border-slate-700 hover:border-indigo-400 transition cursor-pointer">
+          <div class="font-bold text-amber-200 text-xs">${escapeHtml(a.app_name)}</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(a.description || a.app_id)}</div>
+        </button>
+      `).join("");
+
+      const box = document.getElementById("mh-chat-messages");
+      if (!box) return;
+      const wrap = document.createElement("div");
+      wrap.className = "p-3 rounded-2xl bg-slate-900/95 border border-indigo-500/70 space-y-2 text-xs";
+      wrap.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-indigo-300">📦 DuckDB 格納済み UIアプリ一覧 (${apps.length}個)</span>
+          <button type="button" onclick="this.closest('.p-3')?.remove()" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${buttonsHtml}</div>
+      `;
+      box.appendChild(wrap);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // 組み込みミニアプリ用インタラクティブ関数群
+    async function initEmbeddedCrudCard(cardEl) {
+      if (!cardEl) return;
+      await refreshDuckDbStudio();
+      const sel = cardEl.querySelector("[data-crud-table-select]");
+      const out = cardEl.querySelector("[data-crud-output]");
+      if (sel) {
+        sel.innerHTML = mhAllTablesMeta.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+        if (mhAllTablesMeta.includes(mhSelectedTable)) sel.value = mhSelectedTable;
+      }
+      const targetTable = sel?.value || "mh_knowledge_docs";
+      if (out) {
+        try {
+          const rows = await runDuckSql(`SELECT * FROM "${sanitizeIdentifier(targetTable)}" LIMIT 20;`);
+          out.textContent = rows.length ? JSON.stringify(rows, null, 2) : `(${targetTable}: 0件)`;
+        } catch (e) {
+          out.textContent = "エラー: " + e.message;
+        }
+      }
+    }
+
+    window.uiCrudSelectTable = async function (selEl) {
+      const card = selEl.closest("[id^='mh-app-card-']");
+      const t = sanitizeIdentifier(selEl.value);
+      mhSelectedTable = t;
+      const sqlInp = card?.querySelector("[data-crud-sql-input]");
+      if (sqlInp) sqlInp.value = `SELECT * FROM "${t}" LIMIT 20;`;
+      await window.uiCrudRunCustomSql(selEl);
+    };
+
+    window.uiCrudRefresh = async function (btnEl) {
+      const card = btnEl.closest("[id^='mh-app-card-']");
+      await initEmbeddedCrudCard(card);
+    };
+
+    window.uiCrudRunCustomSql = async function (el) {
+      const card = el.closest("[id^='mh-app-card-']");
+      const sql = (card?.querySelector("[data-crud-sql-input]")?.value || "").trim();
+      const out = card?.querySelector("[data-crud-output]");
+      if (!sql || !out) return;
+      try {
+        const rows = await runDuckSql(sql);
+        await saveDuckDbSnapshot();
+        await refreshDuckDbStudio();
+        out.textContent = JSON.stringify(rows, null, 2);
+      } catch (e) {
+        out.textContent = "❌ SQLエラー: " + e.message;
+      }
+    };
+
+    window.uiMcpTestPing = async function (btnEl) {
+      const card = btnEl.closest("[id^='mh-app-card-']");
+      const url = (card?.querySelector("[data-mcp-url]")?.value || "").trim();
+      const out = card?.querySelector("[data-mcp-output]");
+      if (!out) return;
+      if (!url) {
+        out.textContent = "⚠️ GAS WebApp URL を入力してください";
+        return;
+      }
+      out.textContent = "⏳ MCPサーバーへ ping 送信中...";
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} })
+        });
+        const txt = await res.text();
+        out.textContent = `✅ 応答 (${res.status}):\n${txt.slice(0, 2500)}`;
+      } catch (e) {
+        out.textContent = "❌ MCP通信エラー: " + e.message;
+      }
+    };
+
+    window.uiMcpScanMothership = function (btnEl) {
+      const card = btnEl.closest("[id^='mh-app-card-']");
+      const out = card?.querySelector("[data-mcp-output]");
+      if (!out) return;
+      const targets = [window];
+      try {
+        if (window.parent && window.parent !== window) targets.push(window.parent);
+      } catch (_) {}
+      const fns = [];
+      targets.forEach((win, idx) => {
+        try {
+          Object.keys(win).forEach(k => {
+            if (typeof win[k] === "function" && !/^(webkit|moz|on)/.test(k)) {
+              fns.push(`${idx === 0 ? "self" : "parent"}.${k}()`);
+            }
+          });
+        } catch (_) {}
+      });
+      out.textContent = `🚢 検出された関数 (${fns.length}件):\n` + fns.slice(0, 80).join("\n");
+    };
+
+    window.uiWaSendCustomMessage = async function (btnEl) {
+      const card = btnEl.closest("[id^='mh-app-card-']");
+      const scope = card?.querySelector("[data-wa-scope]")?.value || "both";
+      const msgInp = card?.querySelector("[data-wa-msg]");
+      const out = card?.querySelector("[data-wa-output]");
+      const text = (msgInp?.value || "").trim();
+      if (!text) return;
+      const res = await relayMessageToWorkAdventure(text, scope);
+      if (msgInp) msgInp.value = "";
+      if (out) {
+        out.textContent = res.ok
+          ? `📣 送信完了 (${scope}): ${text}`
+          : `⚠️ WA送信スキップ: ${res.reason}`;
+      }
+    };
+
+    window.uiWaCheckStatus = async function (btnEl) {
+      const card = btnEl.closest("[id^='mh-app-card-']");
+      const out = card?.querySelector("[data-wa-output]");
+      if (!out) return;
+      out.textContent = "⏳ WorkAdventure Scripting API 接続診断中...";
+      const inIframe = window.parent && window.parent !== window;
+      const wa = await getSafeWorkAdventureApi();
+      if (wa) {
+        let playerName = "";
+        try { playerName = wa.player?.name ? ` / プレイヤー: ${wa.player.name}` : ""; } catch (_) {}
+        out.textContent = [
+          `✅ WorkAdventure Scripting API 接続済み${playerName}`,
+          `・WA.onInit(): 完了済み`,
+          `・WA.chat.sendChatMessage(): 利用可能`,
+          `・推奨スコープ: both（周囲の全員＋自分のWAチャット欄の両方に表示）`
+        ].join("\n");
+      } else {
+        out.textContent = [
+          `ℹ️ 現在 WorkAdventure 空間チャットには未接続です`,
+          `・実行環境: ${inIframe ? "iframe内" : "単体ウィンドウ／プレビュー環境"}`,
+          `・scriptロード: ${window.__waApiScriptLoaded ? "済" : (window.__waApiLoadFailed ? "失敗/ブロック" : "未ロード")}`,
+          `・詳細理由: ${window.__waLastInitError || (inIframe ? "Tiledマップ側オブジェクトに openWebsiteAllowApi: true が設定されているか確認してください" : "WorkAdventureの黒板(Co-Website)またはマップから開くと自動接続されます")}`
+        ].join("\n");
+      }
+    };
+
+    window.uiSbImportToDuckDb = async function (btnEl) {
+      const card = btnEl.closest("[id^='mh-app-card-']");
+      const u = (card?.querySelector("[data-sb-url]")?.value || "").trim();
+      const k = (card?.querySelector("[data-sb-key]")?.value || "").trim();
+      const t = (card?.querySelector("[data-sb-table]")?.value || "chat_history").trim();
+      const out = card?.querySelector("[data-sb-output]");
+      if (u) localStorage.setItem("mh_supabase_url", u);
+      if (k) localStorage.setItem("mh_supabase_key", k);
+      if (!out) return;
+      out.textContent = `⏳ ${t} を DuckDB へ安全取り込み中...`;
+      try {
+        const result = await importSupabaseTableToDuckDb(t, 50);
+        out.textContent = JSON.stringify(result, null, 2);
+      } catch (e) {
+        out.textContent = "❌ 取込エラー: " + e.message;
+      }
+    };
+
+    window.uiStatsRefresh = async function (btnEl) {
+      const card = btnEl?.closest("[id^='mh-app-card-']");
+      const out = card?.querySelector("[data-stats-output]");
+      if (!out) return;
+      try {
+        const tables = await runDuckSql("SHOW TABLES;");
+        const usage = await runDuckSql("SELECT COUNT(*) AS calls, COALESCE(SUM(total_tokens),0) AS tokens, COALESCE(SUM(cost_jpy),0) AS jpy FROM mh_api_usage_logs;");
+        out.textContent = [
+          `🦆 DuckDB テーブル数: ${tables.length} (${tables.map(t => t.name).join(", ")})`,
+          `🤖 Gemini API 累計呼出: ${usage[0]?.calls || 0}回 / ${usage[0]?.tokens || 0} tokens / ¥${Number(usage[0]?.jpy || 0).toFixed(2)}`
+        ].join("\n");
+      } catch (e) {
+        out.textContent = "集計エラー: " + e.message;
+      }
+    };
+
+    window.uiSelfEvoRun = async function (btnEl) {
+      const card = btnEl?.closest("[id^='mh-app-card-']");
+      const out = card?.querySelector("[data-selfevo-output]");
+      if (!out) return;
+      const diag = await analyzeMyDuckDbAndDiagnose();
+      out.textContent = JSON.stringify(diag, null, 2);
+    };
+
+    async function analyzeMyDuckDbAndDiagnose() {
+      if (!mhDuckConn) await initMyHomeDuckDb();
+      const tables = await runDuckSql("SHOW TABLES;");
+      const summary = [];
+      for (const t of tables) {
+        const c = await runDuckSql(`SELECT COUNT(*) AS cnt FROM "${sanitizeIdentifier(t.name)}";`);
+        summary.push({ table: t.name, rows: c[0]?.cnt || 0 });
+      }
+      const apps = await runDuckSql("SELECT app_id, app_name FROM mh_ui_apps;");
+      return {
+        diagnosed_at: new Date().toISOString(),
+        tables: summary,
+        installed_ui_apps: apps,
+        recommendation: "業務テーブル（例: tasks, customers, gas_projects）や専用UIアプリを mh_ui_apps に追加するとさらに実用性が高まります。"
+      };
+    }
+
+    // =========================================================================
+    // 💬 チャットUI描画 ＆ Gemini AI 対話・Function Calling エンジン
+    // =========================================================================
+    function appendChatBubble(role, text) {
+      const box = document.getElementById("mh-chat-messages");
+      if (!box) return;
+      const div = document.createElement("div");
+      if (role === "user") {
+        div.className = "p-3 rounded-2xl bg-indigo-950/75 border border-indigo-700/60 text-indigo-100 text-xs ml-6 whitespace-pre-wrap leading-relaxed";
+        div.textContent = `🧑 ${text}`;
+      } else {
+        div.className = "p-3 rounded-2xl bg-slate-900/95 border border-fuchsia-700/60 text-slate-100 text-xs mr-4 space-y-2 leading-relaxed";
+        const body = document.createElement("div");
+        body.className = "whitespace-pre-wrap";
+        body.textContent = `🌸 ${text}`;
+        div.appendChild(body);
+
+        const bar = document.createElement("div");
+        bar.className = "flex items-center gap-2 pt-1.5 border-t border-slate-800/80";
+        const speakBtn = document.createElement("button");
+        speakBtn.type = "button";
+        speakBtn.className = "px-2 py-0.5 rounded bg-amber-900/80 hover:bg-amber-800 text-amber-100 text-[10px] font-bold cursor-pointer";
+        speakBtn.textContent = "🔊 読み上げ";
+        speakBtn.onclick = () => speakMyHomeText(text);
+        bar.appendChild(speakBtn);
+        div.appendChild(bar);
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearMyHomeChatScreen() {
+      mhChatHistory = [];
+      const box = document.getElementById("mh-chat-messages");
+      if (box) {
+        box.innerHTML = `<div class="p-3 rounded-2xl bg-slate-900/90 border border-fuchsia-700/50 text-slate-200 text-xs">🌸 チャット表示をクリアしたよ！いつでも話しかけてね☕✨</div>`;
+      }
+    }
+
+    function sendQuickMyHomePrompt(text) {
+      const input = document.getElementById("mh-chat-input");
+      if (input) input.value = text;
+      sendMyHomeChatMessage();
+    }
+
+    async function exportChatHistoryToMarkdown() {
+      if (!mhDuckConn) await initMyHomeDuckDb();
+      const docs = await runDuckSql("SELECT title, category, content FROM mh_knowledge_docs LIMIT 100;");
+      const skills = await runDuckSql("SELECT skill_name, trigger_keywords, recipe_steps FROM mh_agent_skills LIMIT 100;");
+      const md = [
+        "# マイホーム DuckDB ナレッジ＆スキル辞書",
+        `出力日時: ${new Date().toISOString()}`,
+        "",
+        "## ナレッジ一覧",
+        ...docs.map(d => `### ${d.title} (${d.category})\n${d.content}\n`),
+        "## スキルレシピ一覧",
+        ...skills.map(s => `### ${s.skill_name} [${s.trigger_keywords}]\n${s.recipe_steps}\n`)
+      ].join("\n");
+
+      const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `myhome_dictionary_${new Date().toISOString().slice(0, 10)}.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showMyHomeToast("📘 DuckDB辞書を Markdown 出力しました！", "success");
+    }
+
+    function getMyHomeGeminiToolsDeclaration() {
+      return [{
+        functionDeclarations: [
+          {
+            name: "run_duckdb_sql",
+            description: "ブラウザ内の DuckDB-Wasm に対して SQL (CREATE TABLE, INSERT, SELECT, UPDATE, DELETE) を実行する。",
+            parameters: {
+              type: "OBJECT",
+              properties: {
+                sql: { type: "STRING", description: "実行するDuckDB SQL文" }
+              },
+              required: ["sql"]
+            }
+          },
+          {
+            name: "save_and_launch_ui_app",
+            description: "新しいHTMLミニアプリのUIコードを DuckDB の mh_ui_apps テーブルに保存し、チャットタイムライン内に即座に表示する。",
+            parameters: {
+              type: "OBJECT",
+              properties: {
+                app_id: { type: "STRING", description: "英数字スネークケースID (例: app_wa_map_gen)" },
+                app_name: { type: "STRING", description: "アプリ表示名 (例: 🏢 会社WAマップ生成盤)" },
+                description: { type: "STRING", description: "アプリの簡潔な説明" },
+                html_code: { type: "STRING", description: "Tailwind CSSを使った自己完結型のHTMLスニペット" }
+              },
+              required: ["app_id", "app_name", "html_code"]
+            }
+          },
+          {
+            name: "launch_existing_ui_app",
+            description: "すでに mh_ui_apps に格納されているUIアプリをチャット内に起動・表示する。",
+            parameters: {
+              type: "OBJECT",
+              properties: {
+                app_id: { type: "STRING", description: "app_duckdb_crud, app_mcp_bridge, app_wa_remote, app_supabase_sync, app_pilot_stats, app_self_evolution など" }
+              },
+              required: ["app_id"]
+            }
+          },
+          {
+            name: "inspect_supabase_openapi",
+            description: "Supabase の openapi.json (/rest/v1/) を取得・解析し、全テーブルとカラム構成を返す。",
+            parameters: {
+              type: "OBJECT",
+              properties: {
+                refresh: { type: "BOOLEAN", description: "trueならSupabaseから最新を再取得する" }
+              }
+            }
+          },
+          {
+            name: "sync_supabase_table_to_duckdb",
+            description: "指定した Supabase テーブルの最新データを取得し、DuckDB 内にテーブル作成＆ナレッジ登録する。",
+            parameters: {
+              type: "OBJECT",
+              properties: {
+                table_name: { type: "STRING", description: "Supabase側のテーブル名 (例: chat_history, chat_return)" },
+                limit: { type: "INTEGER", description: "取得件数 (1〜300)" }
+              },
+              required: ["table_name"]
+            }
+          },
+          {
+            name: "analyze_my_duckdb_and_diagnose",
+            description: "現在のDuckDB内全テーブル・レコード数・登録済みUIアプリを自己診断する。",
+            parameters: {
+              type: "OBJECT",
+              properties: {}
+            }
+          }
+        ]
+      }];
+    }
+
+    async function executeMyHomeToolCall(fnCall) {
+      const name = fnCall.name;
+      const args = fnCall.args || {};
+      if (name === "run_duckdb_sql") {
+        const rows = await runDuckSql(args.sql);
+        await saveDuckDbSnapshot();
+        await refreshDuckDbStudio();
+        return { ok: true, rows: rows.slice(0, 50) };
+      }
+      if (name === "save_and_launch_ui_app") {
+        const appId = sanitizeIdentifier(args.app_id || `app_${Date.now()}`);
+        const nowIso = new Date().toISOString();
+        await runDuckSql(`DELETE FROM mh_ui_apps WHERE app_id = ${escapeSql(appId)};`);
+        await safeBulkInsertJsonToDuckTable("mh_ui_apps", [{
+          app_id: appId,
+          app_name: String(args.app_name || appId),
+          description: String(args.description || ""),
+          html_code: String(args.html_code || ""),
+          created_at: nowIso,
+          updated_at: nowIso
+        }], false);
+        await saveDuckDbSnapshot();
+        await refreshDuckDbStudio();
+        await launchUiAppInChat(appId);
+        return { ok: true, app_id: appId, status: "saved_and_launched" };
+      }
+      if (name === "launch_existing_ui_app") {
+        await launchUiAppInChat(args.app_id);
+        return { ok: true, launched: args.app_id };
+      }
+      if (name === "inspect_supabase_openapi") {
+        return await syncSupabaseOpenApiSchemaToDuckDb(false);
+      }
+      if (name === "sync_supabase_table_to_duckdb") {
+        return await importSupabaseTableToDuckDb(args.table_name, args.limit || 50);
+      }
+      if (name === "analyze_my_duckdb_and_diagnose") {
+        return await analyzeMyDuckDbAndDiagnose();
+      }
+      return { ok: false, error: `Unknown tool: ${name}` };
+    }
+
+    async function callGeminiApiWithAutoModelFallback(payload, apiKey) {
+      let model = getSelectedGeminiModel();
+      const attemptCall = async (targetModel) => {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(targetModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        return { ok: res.ok, status: res.status, data };
+      };
+
+      let result = await attemptCall(model);
+      if (!result.ok && String(result.data?.error?.message || "").includes("no longer available")) {
+        model = "gemini-3.8-flash";
+        localStorage.setItem("mh_gemini_model", model);
+        const sel = document.getElementById("mh-model-select");
+        if (sel) sel.value = model;
+        result = await attemptCall(model);
+      }
+      if (!result.ok) {
+        throw new Error(result.data?.error?.message || `Gemini API HTTP ${result.status}`);
+      }
+      return { data: result.data, usedModel: model };
+    }
+
+    async function generateGeminiTextResponse(userText, enableTools = true) {
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) {
+        toggleMyHomeSettingsBar(true);
+        throw new Error("Gemini API Key が未設定です。上部の「🔑 API設定」にキーを入力して保存してください。");
+      }
+
+      if (!mhDuckConn) await initMyHomeDuckDb();
+
+      let ragContext = "";
+      if (document.getElementById("mh-rag-enabled-chk")?.checked && mhDuckConn) {
+        try {
+          const docs = await runDuckSql("SELECT title, category, content FROM mh_knowledge_docs ORDER BY updated_at DESC LIMIT 8;");
+          if (docs.length > 0) {
+            ragContext = "\n【DuckDB 記憶ナレッジ】\n" + docs.map(d => `- ${d.title}: ${String(d.content || "").slice(0, 400)}`).join("\n");
+          }
+        } catch (_) {}
+      }
+
+      const systemInstruction = [
+        "あなたはWorkAdventure空間とDuckDBデータ駆動システムに常駐する編集長『Gemi』です。",
+        "親しみやすく頼もしい日本語で簡潔に答えてください。",
+        "ユーザーが新しい画面・ミニアプリの作成を求めたら save_and_launch_ui_app を使ってHTMLを保存＆表示してください。",
+        "SupabaseのDB構造やデータ取込を求められたら inspect_supabase_openapi や sync_supabase_table_to_duckdb を活用してください。",
+        ragContext
+      ].join("\n");
+
+      const contents = [
+        ...mhChatHistory.slice(-6),
+        { role: "user", parts: [{ text: userText }] }
+      ];
+
+      const useTools = enableTools && Boolean(document.getElementById("mh-mcp-auto-tool-chk")?.checked);
+      let finalReply = "";
+      let totalPromptTokens = 0;
+      let totalCandTokens = 0;
+      let usedModel = getSelectedGeminiModel();
+
+      for (let step = 0; step < 4; step++) {
+        const payload = {
+          contents,
+          systemInstruction: { parts: [{ text: systemInstruction }] }
+        };
+        if (useTools) {
+          payload.tools = getMyHomeGeminiToolsDeclaration();
+        }
+
+        const resObj = await callGeminiApiWithAutoModelFallback(payload, apiKey);
+        usedModel = resObj.usedModel;
+        const usage = resObj.data?.usageMetadata || {};
+        totalPromptTokens += Number(usage.promptTokenCount || 0);
+        totalCandTokens += Number(usage.candidatesTokenCount || 0);
+
+        const candContent = resObj.data?.candidates?.[0]?.content;
+        const parts = candContent?.parts || [];
+        const fnCalls = parts.filter(p => p.functionCall);
+
+        if (fnCalls.length > 0) {
+          contents.push(candContent);
+          const fnResponses = [];
+          for (const fcPart of fnCalls) {
+            let toolRes;
+            try {
+              toolRes = await executeMyHomeToolCall(fcPart.functionCall);
+            } catch (toolErr) {
+              toolRes = { ok: false, error: toolErr.message };
+            }
+            fnResponses.push({
+              functionResponse: {
+                name: fcPart.functionCall.name,
+                response: toolRes
+              }
+            });
+          }
+          contents.push({ role: "user", parts: fnResponses });
+          continue;
+        }
+
+        finalReply = parts.map(p => p.text || "").join("\n").trim();
+        break;
+      }
+
+      // 実測トークン・コスト記録
+      const costJpy = (totalPromptTokens * 0.000015 + totalCandTokens * 0.00006);
+      try {
+        await safeBulkInsertJsonToDuckTable("mh_api_usage_logs", [{
+          usage_id: `u_${Date.now()}`,
+          model: usedModel,
+          action_type: "chat",
+          prompt_tokens: totalPromptTokens,
+          output_tokens: totalCandTokens,
+          total_tokens: totalPromptTokens + totalCandTokens,
+          cost_jpy: costJpy,
+          created_at: new Date().toISOString()
+        }], false);
+        await refreshApiCostBadge(costJpy);
+      } catch (_) {}
+
+      return finalReply || "完了しました！";
+    }
+
+    async function sendMyHomeChatMessage() {
+      const input = document.getElementById("mh-chat-input");
+      const sendBtn = document.getElementById("mh-send-btn");
+      const text = (input?.value || "").trim();
+      if (!text) return;
+
+      if (input) input.value = "";
+      appendChatBubble("user", text);
+
+      const waRelay = Boolean(document.getElementById("mh-wa-auto-relay-chk")?.checked);
+      const waScope = document.getElementById("mh-wa-chat-scope")?.value || "bubble";
+      if (waRelay) {
+        await relayMessageToWorkAdventure(`🧑 ${text}`, waScope);
+      }
+
+      if (sendBtn) {
+        sendBtn.disabled = true;
+        sendBtn.textContent = "⏳ 思考中";
+      }
+      setGemiAvatarState("thinking");
+
+      try {
+        const reply = await generateGeminiTextResponse(text, true);
+        mhChatHistory.push({ role: "user", parts: [{ text }] });
+        mhChatHistory.push({ role: "model", parts: [{ text: reply }] });
+
+        appendChatBubble("assistant", reply);
+        if (waRelay) {
+          await relayMessageToWorkAdventure(`🌸 [Gemi] ${reply}`, waScope);
+        }
+        await speakMyHomeText(reply);
+
+        if (document.getElementById("mh-auto-learn-chk")?.checked && mhDuckConn) {
+          const nowIso = new Date().toISOString();
+          await safeBulkInsertJsonToDuckTable("mh_chat_logs", [
+            { log_id: `log_u_${Date.now()}`, role: "user", content: truncateSafeText(text, 2000), created_at: nowIso },
+            { log_id: `log_a_${Date.now() + 1}`, role: "assistant", content: truncateSafeText(reply, 2000), created_at: nowIso }
+          ], false);
+          await saveDuckDbSnapshot();
+        }
+      } catch (e) {
+        setGemiAvatarState("idle", "「あれれ、ちょっと通信エラーになっちゃったみたい…」");
+        appendChatBubble("assistant", `エラー: ${e.message}`);
+      } finally {
+        if (sendBtn) {
+          sendBtn.disabled = false;
+          sendBtn.textContent = "🚀 送信";
+        }
+      }
+    }
+
+    // =========================================================================
+    // 起動時初期化
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", async () => {
+      loadMyHomeSettings();
+      updateVaultUiBadge();
+      refreshWorkAdventureStatusBadge();
+      await initMyHomeDuckDb();
+      if (localStorage.getItem("mh_encrypted_vault_v1") && !mhVaultPassphraseInMemory) {
+        openMyHomeVaultModal();
+      }
+    });
+  </script>
+</body>
+</html>

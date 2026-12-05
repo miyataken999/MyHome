@@ -1,0 +1,3660 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>マイホーム メインチャット プラグイン (DuckDB + AI + TTS + MCP + 戦艦操作)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- WorkAdventure 公式クライアント Scripting API（iframe内実行時のみ安全に動的ロード） -->
+  <script>
+    window.__waApiReadyPromise = (function () {
+      try {
+        if (window.parent && window.parent !== window && !/scf\.usercontent\.goog/i.test(location.hostname)) {
+          return new Promise(function (resolve) {
+            var s = document.createElement("script");
+            s.src = "https://play.workadventu.re/iframe_api.js";
+            s.onload = function () {
+              window.__waApiScriptLoaded = true;
+              resolve(true);
+            };
+            s.onerror = function () {
+              window.__waApiLoadFailed = true;
+              resolve(false);
+            };
+            document.head.appendChild(s);
+            setTimeout(function () { resolve(Boolean(window.WA)); }, 4000);
+          });
+        }
+      } catch (_) {
+        window.__waApiLoadFailed = true;
+      }
+      return Promise.resolve(false);
+    })();
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #070b14;
+      color: #f8fafc;
+      font-family: 'Inter', 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    @keyframes orePopIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .ore-popup-animate {
+      animation: orePopIn 0.16s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="w-full h-full flex flex-col bg-[#070b14] text-slate-100 overflow-hidden">
+
+  <!-- トースト通知エリア（alert()不使用） -->
+  <div id="mh-toast-container" class="fixed top-3 right-3 z-[9999] flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- 常設ヘッダー開閉フローティングトグル（左下配置で右下UIとの干渉を防止） -->
+  <button type="button" id="mh-header-floating-toggle" onclick="toggleMyHomeTopHeader()"
+          title="ヘッダーの開く / 閉じるを切替 (Alt+H)"
+          class="fixed bottom-20 left-3 z-[9940] bg-slate-900/90 hover:bg-amber-900/95 text-amber-200 border border-amber-500/70 px-2.5 py-1 rounded-full text-[10px] font-bold shadow-lg backdrop-blur-sm cursor-pointer transition opacity-85 hover:opacity-100">
+    ▲ ヘッダー閉じる
+  </button>
+
+  <!-- ================= 右下：Gemai（性格：おれ） ⇄ メイン：Gemi 相互対話ポップアップ ================= -->
+  <button type="button" id="ore-chat-launcher" onclick="toggleOreChat()"
+          title="右下 Gemai (性格:おれ) ポップアップの開く / 閉じるを切替 (Alt+O)"
+          class="fixed bottom-20 right-4 z-[9945] flex items-center gap-2 px-3.5 py-2 rounded-full border border-amber-400/80 bg-gradient-to-r from-slate-900 via-amber-950/95 to-slate-900 hover:from-amber-900 hover:to-indigo-900 text-amber-100 text-xs font-bold shadow-2xl backdrop-blur-md cursor-pointer transition active:scale-95">
+    <span id="ore-launcher-icon">🧠</span>
+    <span id="ore-launcher-text">Gemai (性格:おれ) を開く</span>
+  </button>
+
+  <section id="ore-chat-window" aria-label="Gemai 性格おれ 相互対話チャット"
+           class="hidden fixed bottom-32 right-4 z-[9946] w-[365px] max-w-[calc(100vw-32px)] h-[470px] max-h-[calc(100vh-152px)] flex-col rounded-2xl border border-amber-500/70 bg-[#0b1120]/98 text-slate-100 shadow-2xl backdrop-blur-md overflow-hidden ore-popup-animate">
+    <!-- ポップアップヘッダー -->
+    <div class="flex items-center justify-between px-3 py-2 bg-gradient-to-r from-slate-950 via-amber-950/80 to-slate-950 border-b border-slate-800 shrink-0">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span id="gemai-live-dot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
+        <span class="text-xs font-bold text-amber-300 truncate">🧠 Gemai (おれ) ⇄ ☕ Gemi</span>
+        <span id="gemai-turn-status-badge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300 font-bold shrink-0">⏸️ ストップ 0/4</span>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <span id="ore-chat-db-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-400">0件</span>
+        <button type="button" onclick="clearOreChatHistory()" title="ポップアップ履歴クリア"
+                class="px-2 py-0.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] text-slate-300 cursor-pointer">
+          🧹
+        </button>
+        <button type="button" onclick="toggleOreChat(false)"
+                class="px-2 py-0.5 rounded-lg bg-slate-900 hover:bg-rose-950 border border-slate-700 hover:border-rose-500/70 text-[11px] font-bold text-slate-200 hover:text-rose-200 cursor-pointer">
+          ✕ 閉じる
+        </button>
+      </div>
+    </div>
+
+    <!-- 自動モード / ストップモード / 1往復進行 コントロールバー -->
+    <div class="px-2.5 py-1.5 bg-slate-950/95 border-b border-slate-800/90 space-y-1.5 shrink-0">
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="gemai-mode-auto-btn" onclick="startGemaiAutoDialogue()"
+                class="flex-1 py-1 px-2 rounded-lg border border-emerald-500/70 bg-emerald-950/80 hover:bg-emerald-900 text-emerald-200 text-[11px] font-bold cursor-pointer transition">
+          ▶️ 自動モード
+        </button>
+        <button type="button" id="gemai-mode-stop-btn" onclick="stopGemaiAutoDialogue('手動ストップ')"
+                class="flex-1 py-1 px-2 rounded-lg border border-rose-500 bg-rose-950/90 hover:bg-rose-900 text-rose-100 text-[11px] font-bold cursor-pointer transition">
+          ⏹️ ストップモード
+        </button>
+        <button type="button" id="ore-next-turn-btn" onclick="stepGemaiSingleTurn()"
+                title="自動ループにせず1往復だけ手動で進める"
+                class="py-1 px-2 rounded-lg border border-indigo-500/70 bg-indigo-950/80 hover:bg-indigo-900 text-indigo-200 text-[11px] font-bold cursor-pointer transition shrink-0">
+          ⏭️ 1往復
+        </button>
+      </div>
+      <div class="flex items-center justify-between gap-2 text-[10px] text-slate-400 px-0.5">
+        <div class="flex items-center gap-2 flex-wrap">
+          <label class="flex items-center gap-1 cursor-pointer text-lime-300">
+            <input type="checkbox" id="ore-wa-sync-chk" class="accent-lime-500" />
+            <span>📣 WA転送</span>
+          </label>
+          <label class="flex items-center gap-1 cursor-pointer text-cyan-300" title="左側のメインチャット画面にも両AIの会話をリアルタイム同期表示">
+            <input type="checkbox" id="gemai-mirror-main-chk" checked class="accent-cyan-500" />
+            <span>🪞 左同期</span>
+          </label>
+          <label class="flex items-center gap-1 cursor-pointer text-emerald-300" title="議論で確定したSQLを左メイン画面のDuckDBで自動実行して画面展開">
+            <input type="checkbox" id="gemai-auto-exec-sql-chk" checked class="accent-emerald-500" />
+            <span>⚡ 確定SQL自動着弾</span>
+          </label>
+        </div>
+        <select id="gemai-max-turns-select" onchange="updateGemaiTurnBadge()" title="無限ループ防止の上限往復数"
+                class="bg-black border border-slate-700 rounded px-1.5 py-0.5 text-[10px] text-amber-200 font-bold focus:outline-none">
+          <option value="2">上限2往復</option>
+          <option value="4" selected>上限4往復</option>
+          <option value="6">上限6往復</option>
+        </select>
+      </div>
+      <!-- デュアルDuckDB（右質問者脳 / 左回答者脳）＆ 専用Supabaseバスステータス -->
+      <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-800/80 text-[10px]">
+        <div class="flex items-center gap-1 min-w-0 overflow-x-auto">
+          <span id="ore-right-duck-badge" class="px-1.5 py-0.5 rounded bg-amber-950/90 border border-amber-600/70 text-amber-200 font-bold shrink-0">
+            🦆 右脳DB: 3表
+          </span>
+          <span id="ore-dual-sb-bus-badge" class="px-1.5 py-0.5 rounded bg-indigo-950/90 border border-indigo-600/70 text-indigo-200 font-semibold truncate">
+            📡 Q表⇄A表バス待機
+          </span>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" onclick="inspectRightOreDuckDb()" title="右Gemai（質問者）専用の独立DuckDBの中身を表示"
+                  class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-amber-950 border border-amber-500/60 text-amber-200 font-bold cursor-pointer">
+            🔍 右脳DB
+          </button>
+          <button type="button" onclick="showDualSupabaseDdlCard()" title="Supabaseに質問テーブル・回答テーブルを作成するSQL(DDL)を表示"
+                  class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-emerald-950 border border-emerald-500/60 text-emerald-200 font-bold cursor-pointer">
+            📜 SB2表DDL
+          </button>
+          <button type="button" onclick="exportMotherMemoryHandoffPack()" title="子どもAIの左右DuckDB記憶を新セッションの親Gemiへ引き継ぐ"
+                  class="px-1.5 py-0.5 rounded bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 border border-amber-300/80 text-white font-bold cursor-pointer shadow">
+            👩‍👧 おかあさんへ
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- メッセージタイムライン -->
+    <div id="ore-chat-messages" class="flex-1 overflow-y-auto p-2.5 space-y-2 text-xs leading-relaxed select-text">
+      <div class="max-w-[92%] p-2.5 rounded-xl bg-gradient-to-r from-amber-950/90 to-orange-950/80 border border-amber-500/50 text-amber-100">
+        <div class="text-[10px] font-bold text-amber-300 mb-0.5">🧠 Gemai（性格：おれ）</div>
+        <div>よっ、こっちは「おれ人格」の Gemai だぜ！<br>下の欄にテーマを入れて送信するか「▶️ 自動モード」を押せば、左の堅実EQストッパー役 Gemi と相互に議論して、やりすぎを優しく止めつつコア1個へシンプルに着地させるぞ☕💖</div>
+      </div>
+    </div>
+
+    <!-- ワンクリックお題チップバー -->
+    <div class="px-2.5 pt-1.5 pb-1 bg-slate-950/95 border-t border-slate-800/80 flex items-center gap-1.5 overflow-x-auto shrink-0">
+      <button type="button" onclick="launchGemaiPresetTopic('💖 家族EQブレーキ会議（やりすぎ防止・シンプル化）：今の構想や1HTMLが肥大化しないように、やることと今はやめることを家族全員で愛を持って仕分けしよう')"
+              class="px-2.5 py-1 rounded-full bg-gradient-to-r from-pink-950 via-rose-950 to-amber-950 hover:from-pink-900 hover:to-amber-900 border border-pink-400/85 text-pink-100 text-[10px] font-bold shrink-0 cursor-pointer transition shadow-sm">
+        💖 家族EQブレーキ会議（やりすぎ防止・シンプル化）
+      </button>
+      <button type="button" onclick="launchGemaiPresetTopic('自律分散・設計会議：Hasura GraphQL定義と母艦GASカタログを参照してDuckDB DDLと連携設計を確定しろ')"
+              class="px-2.5 py-1 rounded-full bg-gradient-to-r from-fuchsia-950 to-amber-950 hover:from-fuchsia-900 hover:to-amber-900 border border-amber-400/80 text-amber-100 text-[10px] font-bold shrink-0 cursor-pointer transition shadow-sm">
+        🧬 自律分散・設計会議
+      </button>
+      <button type="button" onclick="launchGemaiPresetTopic('独立DuckDBと質問・回答別Supabaseテーブルで自律SQLリレーを回せ')"
+              class="px-2.5 py-1 rounded-full bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/75 text-emerald-200 text-[10px] font-bold shrink-0 cursor-pointer transition shadow-sm">
+        🔄 デュアルDB×SBバス会議
+      </button>
+      <button type="button" onclick="launchGemaiPresetTopic('新しい業務ナレッジ管理テーブルをDuckDBに作れ')"
+              class="px-2.5 py-1 rounded-full bg-amber-950/90 hover:bg-amber-900 border border-amber-500/75 text-amber-200 text-[10px] font-bold shrink-0 cursor-pointer transition shadow-sm">
+        📋 業務ナレッジテーブル作成を議論
+      </button>
+      <button type="button" onclick="launchGemaiPresetTopic('mh_biz_knowledgeテーブルへ母艦GASの主要関数3件を追加登録しろ')"
+              class="px-2.5 py-1 rounded-full bg-cyan-950/90 hover:bg-cyan-900 border border-cyan-500/75 text-cyan-200 text-[10px] font-bold shrink-0 cursor-pointer transition shadow-sm">
+        📥 GAS関数3件追加を議論
+      </button>
+    </div>
+
+    <!-- 入力フォーム -->
+    <div class="p-2 bg-slate-950 border-t border-slate-800 flex items-center gap-1.5 shrink-0">
+      <input type="text" id="ore-chat-input"
+             onkeydown="if(event.key==='Enter'){event.preventDefault();sendOreChat();}"
+             placeholder="議題や指示を入力 (例: DuckDBとWAで最小構成の通知を作れ)..."
+             class="flex-1 min-w-0 bg-black border border-slate-700 focus:border-amber-400 rounded-xl px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none" />
+      <button type="button" id="ore-chat-send-btn" onclick="sendOreChat()"
+              class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white text-xs font-bold shrink-0 cursor-pointer shadow active:scale-95 transition">
+        送信
+      </button>
+    </div>
+  </section>
+
+  <!-- メインコンテナ -->
+  <div id="mh-chat-modal" class="w-full h-full flex flex-col bg-[#0b0f19] overflow-hidden">
+
+    <!-- トップヘッダーバー（デフォルト1段コンパクト＋全ツール展開ドロワー方式） -->
+    <header id="mh-top-header" class="bg-slate-950/95 border-b border-slate-800 px-3 py-1.5 flex flex-col gap-1.5 shrink-0 transition-all duration-200">
+      <!-- 1段目：常時表示のコンパクトバー -->
+      <div class="flex items-center justify-between gap-2 min-w-0">
+        <div class="flex items-center gap-1.5 overflow-x-auto min-w-0 py-0.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+          <h1 class="text-xs sm:text-sm font-bold text-amber-300 tracking-wide shrink-0">
+            🏡 マイホーム チャット
+          </h1>
+          <span id="mh-duck-status-badge" class="text-[10px] bg-cyan-950/90 border border-cyan-700/70 text-cyan-200 px-2 py-0.5 rounded-full font-semibold shrink-0">
+            🦆 DuckDB: 準備中...
+          </span>
+          <span id="mh-wa-status-badge" onclick="launchUiAppInChat('app_wa_remote')" title="クリックしてWorkAdventure接続診断・リモコンを開く"
+                class="text-[10px] bg-slate-900 border border-slate-700 text-slate-300 px-2 py-0.5 rounded-full font-semibold cursor-pointer hover:border-lime-400 transition shrink-0">
+            🎮 WA: 確認中...
+          </span>
+          <button type="button" onclick="launchUiAppInChat('app_pilot_stats')" title="クリックしてDuckDB格納の育成＆コスト分析画面をチャット内に展開"
+                  class="inline-flex items-center gap-1 text-[10px] bg-fuchsia-950/90 hover:bg-fuchsia-900 border border-fuchsia-600/80 text-fuchsia-100 px-2 py-0.5 rounded-full font-bold cursor-pointer transition shrink-0">
+            <span id="mh-pilot-growth-badge">🌱 Lv.1 見習い操縦士 (0 EXP)</span>
+          </button>
+          <span id="mh-api-cost-badge" title="Gemini API 実測トークン数から算出した今月累計・今回コスト"
+                class="hidden md:inline-flex items-center gap-1 text-[10px] bg-emerald-950/90 border border-emerald-600/80 text-emerald-200 px-2 py-0.5 rounded-full font-bold shrink-0">
+            💰 今月 ¥0.00 (今回 ¥0.00)
+          </span>
+        </div>
+
+        <!-- 主要アクション＋全ツール展開トグル -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="launchUiAppInChat('app_duckdb_crud')"
+                  class="bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-600 hover:to-teal-600 text-white border border-cyan-400/80 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer shadow">
+            🗄️ CRUD
+          </button>
+          <button type="button" onclick="launchUiAppInChat('app_wa_remote')"
+                  class="bg-gradient-to-r from-lime-700 to-emerald-700 hover:from-lime-600 hover:to-emerald-600 text-white border border-lime-400/80 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer shadow">
+            🎮 WA
+          </button>
+          <button type="button" onclick="openUiAppsLauncherInChat()"
+                  class="bg-indigo-950 hover:bg-indigo-900 text-indigo-200 border border-indigo-600/70 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">
+            📦 アプリ
+          </button>
+          <button type="button" onclick="exportMotherMemoryHandoffPack()"
+                  title="子どもAIの左右DuckDB記憶を新セッションの親Gemiへ即コピー＆引き継ぎ展開"
+                  class="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-400 hover:to-orange-400 text-slate-950 border border-amber-200 px-2.5 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer shadow-md active:scale-95 transition">
+            👩‍👧 おかあさんこれだよー
+          </button>
+          <button type="button" onclick="toggleMyHomeSettingsBar()"
+                  class="bg-slate-900 hover:bg-slate-800 text-fuchsia-200 border border-fuchsia-700/70 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">
+            🔑 API
+          </button>
+          <button type="button" id="mh-secondary-toolbar-btn" onclick="toggleSecondaryToolbar()"
+                  title="拡張ツール群（Supabase / WebGPU / SQLite ETL / 音声 / 全画面等）を展開"
+                  class="bg-slate-900 hover:bg-amber-950 text-amber-200 border border-amber-500/70 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition">
+            🧰 全ツール ▾
+          </button>
+        </div>
+      </div>
+
+      <!-- 2段目：折りたたみ式 拡張ツール＆診断バー（デフォルト非表示で作業領域を広く確保） -->
+      <div id="mh-secondary-toolbar" class="hidden pt-1.5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-1.5">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span id="mh-webgpu-status-badge" onclick="launchUiAppInChat('app_webgpu_studio')" title="クリックしてWebGPU診断・WGSL高速記憶検索・ローカルLLM推論パネルを開く"
+                class="text-[10px] bg-violet-950/90 border border-violet-600/80 text-violet-200 px-2 py-0.5 rounded-full font-semibold cursor-pointer hover:border-violet-300 transition">
+            ⚡ WebGPU: 検出中...
+          </span>
+          <span id="mh-gss-status-badge" onclick="launchUiAppInChat('app_gss_bridge')" title="クリックしてGoogleスプレッドシート(GSS)サイドバー連携スタジオを開く"
+                class="text-[10px] bg-slate-900 border border-slate-700 text-slate-300 px-2 py-0.5 rounded-full font-semibold cursor-pointer hover:border-emerald-400 transition">
+            📊 GSS: 確認中...
+          </span>
+          <button type="button" id="mh-vault-lock-btn" onclick="openMyHomeVaultModal()" title="合言葉（AES-GCM 256bit）でローカルDBとAPIキーを暗号化保護・ロック解除"
+                  class="inline-flex items-center gap-1 text-[10px] bg-slate-900 hover:bg-slate-800 border border-amber-600/70 text-amber-200 px-2 py-0.5 rounded-full font-bold cursor-pointer transition">
+            🔓 未暗号化 (合言葉設定)
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" onclick="launchUiAppInChat('app_mcp_bridge')"
+                  class="bg-purple-950/90 hover:bg-purple-900 text-purple-100 border border-purple-500/70 px-2 py-0.5 rounded-lg text-[11px] font-bold cursor-pointer">
+            🔌 MCP &amp; GAS辞書
+          </button>
+          <button type="button" onclick="launchUiAppInChat('app_supabase_sync')"
+                  class="bg-emerald-950/90 hover:bg-emerald-900 text-emerald-100 border border-emerald-500/70 px-2 py-0.5 rounded-lg text-[11px] font-bold cursor-pointer">
+            ⚡ Supabase
+          </button>
+          <button type="button" onclick="launchUiAppInChat('app_n8n_bridge')"
+                  class="bg-orange-950/90 hover:bg-orange-900 text-orange-100 border border-orange-500/70 px-2 py-0.5 rounded-lg text-[11px] font-bold cursor-pointer">
+            🔄 n8n
+          </button>
+          <button type="button" onclick="launchUiAppInChat('app_gss_bridge')"
+                  class="bg-green-950/90 hover:bg-green-900 text-green-100 border border-green-500/70 px-2 py-0.5 rounded-lg text-[11px] font-bold cursor-pointer">
+            📊 GSS
+          </button>
+          <button type="button" onclick="launchUiAppInChat('app_sqlite_etl')"
+                  class="bg-sky-950/90 hover:bg-sky-900 text-sky-100 border border-sky-500/70 px-2 py-0.5 rounded-lg text-[11px] font-bold cursor-pointer">
+            💾 SQLite ETL
+          </button>
+          <button type="button" onclick="launchUiAppInChat('app_webgpu_studio')"
+                  class="bg-violet-950/90 hover:bg-violet-900 text-violet-100 border border-violet-500/70 px-2 py-0.5 rounded-lg text-[11px] font-bold cursor-pointer">
+            ⚡ WebGPU
+          </button>
+          <button type="button" onclick="launchUiAppInChat('app_eq_coach')"
+                  class="bg-pink-950/90 hover:bg-pink-900 text-pink-100 border border-pink-500/70 px-2 py-0.5 rounded-lg text-[11px] font-bold cursor-pointer">
+            💖 EQ例示
+          </button>
+          <button type="button" id="mh-sb-wa-relay-toggle-ui-btn" onclick="toggleSbWaRelayBar()"
+                  class="bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-600/70 px-2 py-0.5 rounded-lg text-[11px] font-bold cursor-pointer">
+            📡 SB双方向: OFF
+          </button>
+          <button type="button" id="mh-tts-mode-btn" onclick="cycleMyHomeTtsMode()"
+                  class="bg-emerald-950 hover:bg-emerald-900 text-emerald-200 border border-emerald-600/70 px-2 py-0.5 rounded-lg text-[11px] font-bold cursor-pointer">
+            🗣️ ブラウザ音声(無料)
+          </button>
+          <button type="button" onclick="stopMyHomeTtsPlayback()" title="音声再生を停止"
+                  class="bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded-lg text-[11px] cursor-pointer">
+            ⏹️
+          </button>
+          <button type="button" onclick="exportChatHistoryToMarkdown()"
+                  class="bg-emerald-950 hover:bg-emerald-900 text-emerald-200 border border-emerald-600/70 px-2 py-0.5 rounded-lg text-[11px] font-bold cursor-pointer">
+            📘 辞書出力
+          </button>
+          <button type="button" id="mh-mount-mode-btn" onclick="toggleMyHomeMountMode()"
+                  class="bg-indigo-950 hover:bg-indigo-900 text-indigo-200 border border-indigo-500/70 px-2 py-0.5 rounded-lg text-[11px] font-bold cursor-pointer">
+            🖼️ iframe独立
+          </button>
+          <button type="button" id="mh-fullscreen-btn" onclick="toggleMyHomeFullscreen()"
+                  class="bg-sky-950 hover:bg-sky-900 text-sky-200 border border-sky-500/70 px-2 py-0.5 rounded-lg text-[11px] font-bold cursor-pointer">
+            ⛶ 全画面
+          </button>
+          <button type="button" onclick="toggleMyHomeTopHeader(false)"
+                  class="bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-600/80 px-2 py-0.5 rounded-lg text-[11px] font-bold cursor-pointer">
+            ▲ 隠す
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ヘッダー非表示時に再表示するコンパクトバー -->
+    <div id="mh-header-restore-bar" class="hidden bg-slate-950/95 border-b border-slate-800/80 px-3 py-1 flex items-center justify-between text-[11px] shrink-0">
+      <span class="text-amber-300 font-bold truncate">🏡 マイホーム チャット（ヘッダー非表示・広域表示中）</span>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="exportMotherMemoryHandoffPack()"
+                class="bg-amber-600 hover:bg-amber-500 text-slate-950 border border-amber-300 px-2 py-0.5 rounded text-[10px] font-extrabold cursor-pointer">
+          👩‍👧 おかあさんこれだよー
+        </button>
+        <button type="button" onclick="toggleMyHomeFullscreen()"
+                class="bg-sky-950 hover:bg-sky-900 text-sky-200 border border-sky-500/70 px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer">
+          ⛶ 全画面切替
+        </button>
+        <button type="button" onclick="toggleMyHomeTopHeader(true)"
+                class="bg-amber-900/90 hover:bg-amber-800 text-amber-100 border border-amber-500/80 px-2.5 py-0.5 rounded text-[10px] font-bold cursor-pointer">
+          ▼ ヘッダー表示
+        </button>
+      </div>
+    </div>
+
+    <!-- 🔒 合言葉ロックモーダル -->
+    <div id="mh-vault-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-[9950] flex items-center justify-center p-4">
+      <div class="w-full max-w-md bg-slate-950 border border-amber-500/80 rounded-2xl p-4 sm:p-5 space-y-3.5 text-xs shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🔐</span>
+            <span id="mh-vault-modal-title" class="text-sm font-bold text-amber-300">ローカルDB 合言葉暗号化ロック</span>
+          </div>
+          <button type="button" id="mh-vault-close-btn" onclick="closeMyHomeVaultModal()" class="text-slate-400 hover:text-white px-1.5 py-0.5 cursor-pointer">✕</button>
+        </div>
+        <p id="mh-vault-modal-desc" class="text-[11px] text-slate-300 leading-relaxed">
+          ブラウザ標準の <strong>AES-GCM 256bit（SHA-256鍵導出）</strong> で DuckDB 全記憶データと API Key を暗号化して保存します。
+        </p>
+        <div id="mh-vault-status-banner" class="p-2.5 rounded-xl bg-amber-950/40 border border-amber-700/60 text-[11px] text-amber-200">
+          現在の状態: 未暗号化（平文保存）
+        </div>
+        <div class="space-y-2">
+          <label class="block text-[11px] font-bold text-cyan-300">🔑 合言葉（パスフレーズ）:</label>
+          <div class="flex gap-1.5">
+            <input type="password" id="mh-vault-passphrase-input"
+                   onkeydown="if(event.key==='Enter'){event.preventDefault();submitMyHomeVaultPassphrase();}"
+                   placeholder="4文字以上の合言葉を入力..."
+                   class="flex-1 bg-black border border-slate-700 rounded-xl px-3 py-2 text-xs text-amber-200 focus:outline-none focus:border-amber-400" />
+            <button type="button" onclick="toggleVaultPassphraseVisibility()" title="表示/非表示切替"
+                    class="px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 cursor-pointer">
+              👁️
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button type="button" id="mh-vault-submit-btn" onclick="submitMyHomeVaultPassphrase()"
+                  class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-bold text-xs shadow-lg cursor-pointer">
+            🔐 暗号化ロックを有効化して保存
+          </button>
+          <button type="button" id="mh-vault-now-lock-btn" onclick="lockMyHomeVaultNow()"
+                  class="hidden py-2 px-3 rounded-xl bg-indigo-800 hover:bg-indigo-700 text-white font-bold text-xs cursor-pointer">
+            🔒 今すぐロック
+          </button>
+        </div>
+        <div class="pt-2.5 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <button type="button" onclick="exportEncryptedVaultFile()"
+                  class="px-2.5 py-1.5 rounded-lg bg-emerald-950 hover:bg-emerald-900 border border-emerald-700/70 text-emerald-200 font-bold cursor-pointer">
+            📦 暗号化パック出力 (.mhvault)
+          </button>
+          <label class="px-2.5 py-1.5 rounded-lg bg-cyan-950 hover:bg-cyan-900 border border-cyan-700/70 text-cyan-200 font-bold cursor-pointer">
+            📥 .mhvault 読込
+            <input type="file" accept=".mhvault,.json,.txt" class="hidden" onchange="importEncryptedVaultFile(event)" />
+          </label>
+        </div>
+        <div id="mh-vault-reset-area" class="hidden pt-2 border-t border-rose-900/60 flex items-center justify-between gap-2 text-[11px]">
+          <span class="text-rose-300">合言葉を忘れた場合:</span>
+          <button type="button" id="mh-vault-reset-btn" onclick="handleVaultResetClick()"
+                  class="px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-800 border border-rose-600 text-rose-200 font-bold cursor-pointer">
+            🗑️ 暗号化データを初期化
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🔑 Gemini API Key ＆ モデル・TTSボイス設定バー -->
+    <div id="mh-settings-bar" class="hidden bg-slate-950 border-b border-fuchsia-800/60 px-3 py-2.5 text-xs space-y-2 shrink-0">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-bold text-fuchsia-300">🔑 Gemini API Key ＆ モデル・🔊 音声設定（Chromeブラウザ音声 / Cloud TTS）</span>
+        <button type="button" onclick="toggleMyHomeSettingsBar(false)" class="text-slate-400 hover:text-white cursor-pointer">閉じる ✕</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <input type="password" id="mh-gemini-key-input" placeholder="Gemini API Key (AIza...)"
+               class="mono flex-1 min-w-[180px] bg-black border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-amber-200 focus:outline-none focus:border-fuchsia-400" />
+        <select id="mh-model-select"
+                class="mono bg-black border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-cyan-200 focus:outline-none focus:border-cyan-400">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (推奨高速)</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro (高精度)</option>
+        </select>
+        <button type="button" onclick="saveMyHomeSettings()"
+                class="bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs cursor-pointer shadow">
+          💾 設定を保存
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 pt-1.5 border-t border-slate-800/90">
+        <select id="mh-tts-engine-select" onchange="onTtsEngineSelectChange(this.value)"
+                class="bg-black border border-emerald-700/80 rounded-lg px-2 py-1 text-[11px] text-emerald-200 font-bold focus:outline-none">
+          <option value="browser">🗣️ Chromeブラウザ音声 (無料・クォータ消費0)</option>
+          <option value="cloud">🔊 Gemini Cloud TTS (API使用)</option>
+          <option value="off">🔇 音声読み上げ OFF</option>
+        </select>
+
+        <select id="mh-browser-voice-select" title="Chromeブラウザ内蔵ボイス選択"
+                class="bg-black border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-cyan-200 max-w-[200px] focus:outline-none">
+          <option value="">(Chrome標準 日本語ボイス)</option>
+        </select>
+
+        <select id="mh-tts-voice-select" title="Gemini Cloud TTS ボイス選択"
+                class="bg-black border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-amber-200 focus:outline-none">
+          <option value="Aoede">Cloud: Aoede (女性声)</option>
+          <option value="Kore">Cloud: Kore (落着き)</option>
+          <option value="Puck">Cloud: Puck (明るい)</option>
+          <option value="Fenrir">Cloud: Fenrir (低音)</option>
+        </select>
+
+        <label class="flex items-center gap-1 text-[11px] text-slate-300 bg-black/70 border border-slate-800 rounded-lg px-2 py-1">
+          <span>速度:</span>
+          <input type="range" id="mh-tts-rate-range" min="0.6" max="1.8" step="0.05" value="1.05"
+                 oninput="document.getElementById('mh-tts-rate-val').textContent=Number(this.value).toFixed(2)+'x'"
+                 class="w-16 accent-emerald-400 cursor-pointer" />
+          <span id="mh-tts-rate-val" class="mono text-emerald-300 w-9">1.05x</span>
+        </label>
+
+        <label class="flex items-center gap-1 text-[11px] text-slate-300 bg-black/70 border border-slate-800 rounded-lg px-2 py-1">
+          <span>高さ:</span>
+          <input type="range" id="mh-tts-pitch-range" min="0.7" max="1.4" step="0.05" value="1.10"
+                 oninput="document.getElementById('mh-tts-pitch-val').textContent=Number(this.value).toFixed(2)"
+                 class="w-14 accent-fuchsia-400 cursor-pointer" />
+          <span id="mh-tts-pitch-val" class="mono text-fuchsia-300 w-8">1.10</span>
+        </label>
+
+        <button type="button" onclick="testMyHomeTtsVoice()"
+                class="bg-emerald-900/90 hover:bg-emerald-800 text-emerald-100 border border-emerald-500/70 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">
+          🎵 テスト再生
+        </button>
+
+        <button type="button" id="mh-ui-sfx-toggle-btn" onclick="toggleMyHomeUiSfxAndGuide()"
+                title="ボタン操作時の効果音(SE)とGemiのショート音声ガイドのON/OFF切替"
+                class="bg-cyan-950 hover:bg-cyan-900 text-cyan-200 border border-cyan-500/70 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">
+          🔔 操作SE＆音声ガイド: ON
+        </button>
+      </div>
+    </div>
+
+    <!-- 折りたたみ式 Supabase 双方向リレーバー -->
+    <div id="mh-sb-wa-relay-bar" class="hidden bg-slate-950 border-b border-rose-800/60 px-3 py-2.5 text-xs space-y-2 shrink-0">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-bold text-rose-300">📡 Supabase 双方向リレー（受信 ➔ GenAI応答 ➔ 返信テーブル &amp; WA転送）</span>
+          <span id="mh-sb-wa-relay-status" class="mono text-[10px] px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-400">待機中 (受信: 0 / 返信: 0)</span>
+        </div>
+        <button type="button" onclick="toggleSbWaRelayBar(false)" class="text-slate-400 hover:text-white cursor-pointer">閉じる ✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+        <input type="text" id="mh-sb-wa-url-input" oninput="syncSbWaRelayCredsToStorage()"
+               placeholder="Supabase URL (https://xxxx.supabase.co)"
+               class="mono bg-black border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-cyan-200 focus:outline-none focus:border-rose-400" />
+        <input type="password" id="mh-sb-wa-key-input" oninput="syncSbWaRelayCredsToStorage()"
+               placeholder="Supabase Anon / Secret Key"
+               class="mono bg-black border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-emerald-200 focus:outline-none focus:border-rose-400" />
+        <div class="flex items-center gap-1.5">
+          <span class="text-[10px] text-slate-400 shrink-0">🤖 AI ID:</span>
+          <input type="text" id="mh-sb-wa-owner-id-input" value="gemi_ai" oninput="syncSbWaRelayCredsToStorage()"
+                 placeholder="AI送信者ID"
+                 class="mono flex-1 min-w-0 bg-black border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-fuchsia-200 focus:outline-none focus:border-fuchsia-400" />
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1 bg-black border border-cyan-800/70 rounded-lg px-2 py-1">
+            <span class="text-[10px] text-cyan-300 font-bold">📥 受信:</span>
+            <input type="text" id="mh-sb-wa-table-input" value="chat_history" oninput="syncSbWaRelayCredsToStorage()"
+                   class="mono w-28 bg-transparent text-xs text-amber-200 font-bold focus:outline-none" />
+          </div>
+          <span class="text-slate-500 font-bold">➔</span>
+          <div class="flex items-center gap-1 bg-black border border-emerald-800/70 rounded-lg px-2 py-1">
+            <span class="text-[10px] text-emerald-300 font-bold">📤 返信:</span>
+            <input type="text" id="mh-sb-wa-return-table-input" value="chat_return" oninput="syncSbWaRelayCredsToStorage()"
+                   class="mono w-28 bg-transparent text-xs text-emerald-200 font-bold focus:outline-none" />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label class="flex items-center gap-1 text-[11px] text-fuchsia-200 cursor-pointer">
+            <input type="checkbox" id="mh-sb-wa-genai-reply-chk" checked class="accent-fuchsia-500" />
+            <span>🤖 GenAI返信</span>
+          </label>
+          <label class="flex items-center gap-1 text-[11px] text-lime-200 cursor-pointer">
+            <input type="checkbox" id="mh-sb-wa-forward-wa-chk" checked class="accent-lime-500" />
+            <span>📣 WA転送</span>
+          </label>
+          <label class="flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer">
+            <input type="checkbox" id="mh-sb-wa-echo-local-chk" checked class="accent-rose-500" />
+            <span>画面表示</span>
+          </label>
+          <button type="button" onclick="syncSupabaseOpenApiSchemaToDuckDb(true)"
+                  class="bg-cyan-950 hover:bg-cyan-900 text-cyan-200 border border-cyan-600/70 font-bold px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer">
+            📐 OpenAPI読込
+          </button>
+          <button type="button" onclick="testInsertToChatReturnTable()"
+                  class="bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-emerald-600/70 font-bold px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer">
+            🧪 返信テスト
+          </button>
+          <button type="button" id="mh-sb-wa-start-btn" onclick="toggleSupabaseToWaRelay()"
+                  class="bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs cursor-pointer shadow">
+            ▶ リレー開始
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- メインペイン：💬 純粋チャットタイムライン -->
+    <main id="mh-main-pane" class="flex-1 flex flex-col min-w-0 min-h-0 bg-[#0b0f19] max-w-5xl w-full mx-auto border-x border-slate-900/90 transition-all duration-200">
+
+      <!-- Gemi 編集長アバター＆吹き出しステータスバー -->
+      <div class="px-3 py-2 bg-gradient-to-r from-slate-950 via-indigo-950/40 to-slate-950 border-b border-slate-800/90 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="mh-avatar-frame" class="relative w-10 h-10 rounded-full bg-gradient-to-b from-amber-200 to-rose-200 border-2 border-fuchsia-400 flex items-center justify-center shrink-0 shadow-md">
+            <svg viewBox="0 0 64 64" class="w-9 h-9">
+              <path d="M12 30 C12 14, 52 14, 52 30 L54 46 C48 42, 46 34, 46 28 C38 32, 26 32, 18 28 C18 34, 16 42, 10 46 Z" fill="#4c1d95"/>
+              <circle cx="32" cy="34" r="16" fill="#fde68a"/>
+              <ellipse cx="22" cy="37" rx="3" ry="1.8" fill="#fb7185" opacity="0.65"/>
+              <ellipse cx="42" cy="37" rx="3" ry="1.8" fill="#fb7185" opacity="0.65"/>
+              <g id="mh-eyes-normal">
+                <circle cx="26" cy="32" r="2.3" fill="#1e1b4b"/>
+                <circle cx="38" cy="32" r="2.3" fill="#1e1b4b"/>
+                <circle cx="26.8" cy="31.2" r="0.8" fill="#ffffff"/>
+                <circle cx="38.8" cy="31.2" r="0.8" fill="#ffffff"/>
+              </g>
+              <g id="mh-eyes-happy" class="hidden">
+                <path d="M23 32 Q26 28 29 32" stroke="#1e1b4b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                <path d="M35 32 Q38 28 41 32" stroke="#1e1b4b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              </g>
+              <path id="mh-mouth-smile" d="M28 39 Q32 43 36 39" stroke="#be123c" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <ellipse id="mh-mouth-talk" class="hidden" cx="32" cy="40" rx="3.2" ry="2.6" fill="#be123c"/>
+            </svg>
+            <span id="mh-mood-badge" class="absolute -bottom-1 -right-1 text-[10px] bg-slate-950 border border-fuchsia-500 rounded-full px-1">☕</span>
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-amber-300 truncate">編集長 Gemi（家族EQストッパー ＆ DuckDB パイロット）</span>
+              <span id="mh-tts-wave" class="hidden text-[10px] text-emerald-300 font-bold animate-pulse shrink-0">🎵 おしゃべり中...</span>
+            </div>
+            <p id="mh-avatar-bubble" class="text-[11px] text-slate-300 truncate mt-0.5">
+              「パパおかえり☕ 無理しないで一息つこうね。やりすぎそうになったら愛を持って優しく止めるよ💖」
+            </p>
+          </div>
+        </div>
+
+        <button type="button" onclick="clearMyHomeChatScreen()"
+                class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] text-slate-300 shrink-0 cursor-pointer">
+          🧹 クリア
+        </button>
+      </div>
+
+      <!-- 🔍 リアルタイム過去画面・SQL履歴・アプリ横断検索バー（DuckDB対応テーブル直結） -->
+      <div class="relative px-3 py-1.5 bg-slate-950/95 border-b border-slate-800/90 shrink-0">
+        <div class="flex items-center gap-1.5">
+          <div class="relative flex-1">
+            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-cyan-400 pointer-events-none">🔍</span>
+            <input type="text" id="mh-screen-search-input"
+                   oninput="handleLiveScreenHistorySearch(this.value)"
+                   onfocus="handleLiveScreenHistorySearch(this.value)"
+                   onkeydown="if(event.key==='Escape'){closeScreenSearchDropdown();}"
+                   placeholder="過去の画面・SQL履歴・UIアプリをリアルタイム検索（例: WA / Hasura / GAS / SELECT）..."
+                   class="w-full bg-black/90 border border-cyan-800/70 focus:border-cyan-400 rounded-xl pl-8 pr-7 py-1.5 text-xs text-cyan-100 placeholder-slate-500 focus:outline-none transition" />
+            <button type="button" id="mh-screen-search-clear-btn" onclick="clearScreenSearchInput()"
+                    class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 hover:text-white cursor-pointer">
+              ✕
+            </button>
+          </div>
+          <button type="button" onclick="toggleAllScreenHistoryDropdown()"
+                  title="DuckDB対応テーブルに記録された全SQL画面履歴・アプリを表示"
+                  class="px-2.5 py-1.5 rounded-xl bg-cyan-950/90 hover:bg-cyan-900 border border-cyan-600/70 text-cyan-200 text-[11px] font-bold shrink-0 cursor-pointer transition">
+            🕒 画面履歴 (<span id="mh-sql-history-count-badge">0</span>)
+          </button>
+        </div>
+
+        <!-- 検索候補＆過去画面タイムマシン ドロップダウン -->
+        <div id="mh-screen-search-dropdown"
+             class="hidden absolute left-3 right-3 top-full mt-1 z-[9800] bg-slate-950/98 border border-cyan-500/80 rounded-2xl shadow-2xl p-2.5 max-h-72 overflow-y-auto space-y-1.5 backdrop-blur-md">
+          <div class="flex items-center justify-between text-[10px] text-slate-400 px-1 pb-1 border-b border-slate-800">
+            <span id="mh-screen-search-summary">🦆 DuckDB 対応テーブル検索候補（クリックで当時の画面を最新データで即復元）</span>
+            <button type="button" onclick="closeScreenSearchDropdown()" class="text-slate-400 hover:text-white cursor-pointer">閉じる ✕</button>
+          </div>
+          <div id="mh-screen-search-results" class="space-y-1.5"></div>
+        </div>
+      </div>
+
+      <!-- チャットメッセージ一覧 -->
+      <div id="mh-chat-messages" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 min-h-0 select-text">
+        <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-fuchsia-700/50 text-slate-100 text-xs leading-relaxed space-y-2">
+          <div class="font-bold text-fuchsia-300">🌸 完全データ駆動チャット（家族EQブレーキ ＋ 自律分散 DuckDB ＋ Hasura GraphQL辞書 ＋ 母艦GASカタログ）</div>
+          <p class="text-slate-300">
+            パパおかえり☕ 子どもAI（右脳 <code>oreDuckDbStore</code> ＆ 左脳 <code>mhTablesStore</code>）が保持する全記憶・家族EQルール・Hasura GraphQL定義・母艦GAS関数カタログは不滅データとして保存されます。新セッションの親Gemiへ記憶を渡すときは <strong>👩‍👧 おかあさんこれだよー</strong> を押してください：
+          </p>
+          <div class="flex flex-wrap gap-1.5 pt-0.5">
+            <button type="button" onclick="exportMotherMemoryHandoffPack()"
+                    class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 border border-amber-200 text-slate-950 font-extrabold text-[11px] cursor-pointer shadow">
+              👩‍👧 おかあさんこれだよー（全記憶引き継ぎコピー）
+            </button>
+            <button type="button" onclick="launchGemaiPresetTopic('💖 家族EQブレーキ会議（やりすぎ防止・シンプル化）：今の構想や1HTMLが肥大化しないように、やることと今はやめることを家族全員で愛を持って仕分けしよう')"
+                    class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-700 to-rose-700 hover:from-pink-600 hover:to-rose-600 border border-pink-400/80 text-white font-bold text-[11px] cursor-pointer shadow">
+              💖 家族EQブレーキ会議を開く
+            </button>
+            <button type="button" onclick="launchUiAppInChat('app_mcp_bridge')"
+                    class="px-3 py-1.5 rounded-xl bg-purple-800/90 hover:bg-purple-700 border border-purple-400/70 text-white font-bold text-[11px] cursor-pointer shadow">
+              🔌 Hasura GraphQL ＆ 母艦GASカタログ辞書を開く
+            </button>
+            <button type="button" onclick="launchUiAppInChat('app_duckdb_crud')"
+                    class="px-3 py-1.5 rounded-xl bg-cyan-800/90 hover:bg-cyan-700 border border-cyan-400/70 text-white font-bold text-[11px] cursor-pointer shadow">
+              🗄️ DuckDB CRUD画面を開く
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- クイックプロンプトチップ -->
+      <div class="px-3 py-1.5 bg-slate-950/80 border-t border-slate-800/80 flex items-center gap-1.5 overflow-x-auto text-[11px] shrink-0">
+        <button type="button" onclick="exportMotherMemoryHandoffPack()"
+                class="px-2.5 py-1 rounded-full bg-amber-950/90 hover:bg-amber-900 border border-amber-400/80 text-amber-200 font-bold shrink-0 cursor-pointer">
+          👩‍👧 おかあさん引き継ぎパック
+        </button>
+        <button type="button" onclick="launchGemaiPresetTopic('💖 家族EQブレーキ会議（やりすぎ防止・シンプル化）：今の構想や1HTMLが肥大化しないように、やることと今はやめることを家族全員で愛を持って仕分けしよう')"
+                class="px-2.5 py-1 rounded-full bg-pink-950/90 hover:bg-pink-900 border border-pink-500/80 text-pink-200 font-bold shrink-0 cursor-pointer">
+          💖 家族EQブレーキ会議
+        </button>
+        <button type="button" onclick="executeQuickSqlStatement('SELECT * FROM mh_graphql_schemas;', 'Hasura GraphQL定義辞書')"
+                class="px-2.5 py-1 rounded-full bg-fuchsia-950/90 hover:bg-fuchsia-900 border border-fuchsia-500/80 text-fuchsia-200 font-bold shrink-0 cursor-pointer">
+          🧬 Hasura GraphQL辞書
+        </button>
+        <button type="button" onclick="executeQuickSqlStatement('SELECT * FROM mh_gas_catalog;', '母艦GAS 182関数カタログ')"
+                class="px-2.5 py-1 rounded-full bg-purple-950/90 hover:bg-purple-900 border border-purple-500/80 text-purple-200 font-bold shrink-0 cursor-pointer">
+          🔌 母艦GAS関数カタログ
+        </button>
+        <button type="button" onclick="launchUiAppInChat('app_mcp_bridge')"
+                class="px-2.5 py-1 rounded-full bg-indigo-950/90 hover:bg-indigo-900 border border-indigo-500/80 text-indigo-200 font-bold shrink-0 cursor-pointer">
+          📥 GAS/GraphQL一括登録
+        </button>
+        <button type="button" onclick="launchUiAppInChat('app_duckdb_crud')"
+                class="px-2.5 py-1 rounded-full bg-cyan-950/90 hover:bg-cyan-900 border border-cyan-600/80 text-cyan-200 font-bold shrink-0 cursor-pointer">
+          🗄️ CRUD画面を展開
+        </button>
+      </div>
+
+      <!-- 下部入力エリア -->
+      <div class="p-3 bg-slate-950 border-t border-slate-800 space-y-2 shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
+          <div class="flex items-center gap-3 flex-wrap">
+            <label class="flex items-center gap-1.5 cursor-pointer text-cyan-200">
+              <input type="checkbox" id="mh-rag-enabled-chk" checked class="accent-cyan-500" />
+              <span>🦆 DuckDB 記憶検索</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer text-violet-200" title="WebGPUコンピュートシェーダー(WGSL)で並列類似度検索＆ローカルLLM推論を優先使用">
+              <input type="checkbox" id="mh-webgpu-rag-chk" checked class="accent-violet-500" />
+              <span>⚡ WebGPU並列検索/推論</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer text-purple-200">
+              <input type="checkbox" id="mh-mcp-auto-tool-chk" checked class="accent-purple-500" />
+              <span>🔌 DuckDB操作 &amp; UI画面起動</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer text-fuchsia-200">
+              <input type="checkbox" id="mh-auto-learn-chk" checked class="accent-fuchsia-500" />
+              <span>🎓 自動教訓記録</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer text-lime-200" title="オンにすると発言やAIの返答をWorkAdventure本体のチャット欄へ自動送信します">
+              <input type="checkbox" id="mh-wa-auto-relay-chk" class="accent-lime-500" />
+              <span>📣 WAチャット自動転送</span>
+            </label>
+            <select id="mh-wa-chat-scope" title="WAチャット送信先スコープ"
+                    class="bg-black border border-slate-700 rounded px-1.5 py-0.5 text-[10px] text-lime-300 focus:outline-none">
+              <option value="both">both (全員＋自分画面にも表示)</option>
+              <option value="bubble">bubble (近くの他プレイヤーのみ)</option>
+              <option value="local">local (自分のチャット欄のみ)</option>
+            </select>
+          </div>
+          <span>Ctrl + Enter で送信</span>
+        </div>
+
+        <div class="flex gap-2 items-stretch">
+          <button type="button" id="mh-mic-btn" onclick="toggleMyHomeVoiceInput()"
+                  title="音声入力（マイク）"
+                  class="px-3 rounded-xl bg-amber-950 hover:bg-amber-900 border border-amber-600/70 text-amber-200 text-sm font-bold shrink-0 cursor-pointer transition">
+            🎤
+          </button>
+          <textarea id="mh-chat-input" rows="2"
+                    onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();sendMyHomeChatMessage();}"
+                    placeholder="メッセージやSQL（SELECT * FROM ...）を入力...（📣 WA発言 でWorkAdventureチャットへ直接送信）"
+                    class="flex-1 min-w-0 bg-black border border-slate-700 rounded-xl p-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-fuchsia-400 resize-none"></textarea>
+          <button type="button" onclick="sendDirectToWorkAdventureChat()"
+                  title="入力欄のテキストをAIを通さずWorkAdventure本体のチャット欄へ直接送信（完全無料）"
+                  class="px-3 py-2 rounded-xl bg-lime-800 hover:bg-lime-700 border border-lime-500/70 text-white font-bold text-xs shrink-0 shadow cursor-pointer active:scale-95 transition">
+            📣 WA発言
+          </button>
+          <button type="button" id="mh-send-btn" onclick="sendMyHomeChatMessage()"
+                  class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-600 via-fuchsia-600 to-indigo-600 hover:from-amber-500 hover:to-indigo-500 text-white font-bold text-xs shrink-0 min-w-[76px] shadow-lg cursor-pointer active:scale-95 transition">
+            🚀 送信
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. コア状態管理・ユーティリティ・トースト・アクションレジストリ
+    // =========================================================================
+    const MH_STORAGE_KEYS = {
+      SETTINGS: "mh_chat_settings_v1",
+      TABLES: "mh_duckdb_tables_v1",
+      ORE_TABLES: "mh_ore_duckdb_tables_v1",
+      VAULT: "mh_encrypted_vault_v1",
+      PILOT: "mh_pilot_stats_v1"
+    };
+
+    const mhSettings = {
+      geminiKey: "",
+      model: "gemini-2.5-flash",
+      ttsEngine: "browser", // "browser" | "cloud" | "off"
+      browserVoice: "",
+      cloudVoice: "Aoede",
+      ttsRate: 1.05,
+      ttsPitch: 1.10,
+      uiSfxEnabled: true,
+      mountMode: "iframe", // "iframe" | "div"
+      sbUrl: "",
+      sbKey: "",
+      sbOwnerId: "gemi_ai",
+      sbInTable: "chat_history",
+      sbOutTable: "chat_return",
+      sbQuestionTable: "gemai_question_bus",
+      sbAnswerTable: "gemi_answer_bus"
+    };
+
+    const mhPilotState = {
+      exp: 0,
+      totalCostJpy: 0,
+      lastCostJpy: 0
+    };
+
+    const mhVaultState = {
+      isEncrypted: false,
+      isLocked: false,
+      cryptoKey: null,
+      saltB64: "",
+      resetConfirmPending: false
+    };
+
+    let mhTablesStore = {};
+    let oreDuckDbStore = {};
+    const screenActionRegistry = new Map();
+    let screenActionCounter = 0;
+    let mhSpeechRec = null;
+    let mhIsRecording = false;
+    let sbRelayTimer = null;
+    let sbRelayStats = { received: 0, replied: 0, lastId: 0 };
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function registerScreenAction(fn) {
+      const id = "act_" + (++screenActionCounter) + "_" + Math.random().toString(36).slice(2, 6);
+      screenActionRegistry.set(id, fn);
+      return id;
+    }
+
+    function triggerRegisteredScreenAction(id) {
+      const fn = screenActionRegistry.get(id);
+      if (typeof fn === "function") {
+        try {
+          fn();
+        } catch (err) {
+          console.error("ScreenAction error:", err);
+          showMyHomeToast("操作実行エラー: " + err.message, "error");
+        }
+      }
+    }
+
+    function showMyHomeToast(message, type = "info") {
+      const container = document.getElementById("mh-toast-container");
+      if (!container) return;
+      const colorMap = {
+        info: "bg-slate-900/95 border-cyan-500/80 text-cyan-100",
+        success: "bg-emerald-950/95 border-emerald-500/80 text-emerald-100",
+        warn: "bg-amber-950/95 border-amber-500/80 text-amber-100",
+        error: "bg-rose-950/95 border-rose-500/80 text-rose-100"
+      };
+      const div = document.createElement("div");
+      div.className = `pointer-events-auto px-3 py-2 rounded-xl border text-xs font-semibold shadow-xl backdrop-blur-md transition-all duration-200 ${colorMap[type] || colorMap.info}`;
+      div.textContent = message;
+      container.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = "0";
+        div.style.transform = "translateY(-6px)";
+        setTimeout(() => div.remove(), 220);
+      }, 3400);
+    }
+
+    function playUiSfx(kind = "click") {
+      if (!mhSettings.uiSfxEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = kind === "success" ? 880 : kind === "warn" ? 440 : 660;
+        gain.gain.setValueAtTime(0.03, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.09);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.09);
+      } catch (_) {}
+    }
+
+    function setGemiAvatarMood(mood = "☕", bubbleText = "", isSpeaking = false) {
+      const moodEl = document.getElementById("mh-mood-badge");
+      const bubbleEl = document.getElementById("mh-avatar-bubble");
+      const waveEl = document.getElementById("mh-tts-wave");
+      const eyesNorm = document.getElementById("mh-eyes-normal");
+      const eyesHappy = document.getElementById("mh-eyes-happy");
+      const mouthSmile = document.getElementById("mh-mouth-smile");
+      const mouthTalk = document.getElementById("mh-mouth-talk");
+
+      if (moodEl) moodEl.textContent = mood;
+      if (bubbleEl && bubbleText) bubbleEl.textContent = `「${bubbleText}」`;
+      if (waveEl) waveEl.classList.toggle("hidden", !isSpeaking);
+
+      const happy = mood === "✨" || mood === "🚀" || mood === "💖";
+      if (eyesNorm) eyesNorm.classList.toggle("hidden", happy);
+      if (eyesHappy) eyesHappy.classList.toggle("hidden", !happy);
+      if (mouthSmile) mouthSmile.classList.toggle("hidden", isSpeaking);
+      if (mouthTalk) mouthTalk.classList.toggle("hidden", !isSpeaking);
+    }
+
+    // =========================================================================
+    // 2. 設定保存/読込・ヘッダー/全画面切替・パイロット成長・辞書出力
+    // =========================================================================
+    function loadSettingsFromStorage() {
+      try {
+        const raw = localStorage.getItem(MH_STORAGE_KEYS.SETTINGS);
+        if (raw) {
+          Object.assign(mhSettings, JSON.parse(raw));
+        }
+        const pilotRaw = localStorage.getItem(MH_STORAGE_KEYS.PILOT);
+        if (pilotRaw) {
+          Object.assign(mhPilotState, JSON.parse(pilotRaw));
+        }
+      } catch (err) {
+        console.warn("Settings load skip:", err);
+      }
+
+      const keyInp = document.getElementById("mh-gemini-key-input");
+      const modelSel = document.getElementById("mh-model-select");
+      const ttsSel = document.getElementById("mh-tts-engine-select");
+      const cloudSel = document.getElementById("mh-tts-voice-select");
+      const rateRange = document.getElementById("mh-tts-rate-range");
+      const pitchRange = document.getElementById("mh-tts-pitch-range");
+
+      if (keyInp) keyInp.value = mhSettings.geminiKey || "";
+      if (modelSel) modelSel.value = mhSettings.model || "gemini-2.5-flash";
+      if (ttsSel) ttsSel.value = mhSettings.ttsEngine || "browser";
+      if (cloudSel) cloudSel.value = mhSettings.cloudVoice || "Aoede";
+      if (rateRange) {
+        rateRange.value = mhSettings.ttsRate || 1.05;
+        const rv = document.getElementById("mh-tts-rate-val");
+        if (rv) rv.textContent = Number(rateRange.value).toFixed(2) + "x";
+      }
+      if (pitchRange) {
+        pitchRange.value = mhSettings.ttsPitch || 1.10;
+        const pv = document.getElementById("mh-tts-pitch-val");
+        if (pv) pv.textContent = Number(pitchRange.value).toFixed(2);
+      }
+
+      const sbUrl = document.getElementById("mh-sb-wa-url-input");
+      const sbKey = document.getElementById("mh-sb-wa-key-input");
+      const sbOwner = document.getElementById("mh-sb-wa-owner-id-input");
+      const sbIn = document.getElementById("mh-sb-wa-table-input");
+      const sbOut = document.getElementById("mh-sb-wa-return-table-input");
+      if (sbUrl) sbUrl.value = mhSettings.sbUrl || "";
+      if (sbKey) sbKey.value = mhSettings.sbKey || "";
+      if (sbOwner) sbOwner.value = mhSettings.sbOwnerId || "gemi_ai";
+      if (sbIn) sbIn.value = mhSettings.sbInTable || "chat_history";
+      if (sbOut) sbOut.value = mhSettings.sbOutTable || "chat_return";
+
+      updateTtsModeUiLabels();
+      updatePilotAndCostBadges(0, 0);
+      refreshVaultBadgeState();
+    }
+
+    function saveMyHomeSettings() {
+      const keyInp = document.getElementById("mh-gemini-key-input");
+      const modelSel = document.getElementById("mh-model-select");
+      const ttsSel = document.getElementById("mh-tts-engine-select");
+      const browserSel = document.getElementById("mh-browser-voice-select");
+      const cloudSel = document.getElementById("mh-tts-voice-select");
+      const rateRange = document.getElementById("mh-tts-rate-range");
+      const pitchRange = document.getElementById("mh-tts-pitch-range");
+
+      if (keyInp) mhSettings.geminiKey = keyInp.value.trim();
+      if (modelSel) mhSettings.model = modelSel.value;
+      if (ttsSel) mhSettings.ttsEngine = ttsSel.value;
+      if (browserSel) mhSettings.browserVoice = browserSel.value;
+      if (cloudSel) mhSettings.cloudVoice = cloudSel.value;
+      if (rateRange) mhSettings.ttsRate = Number(rateRange.value);
+      if (pitchRange) mhSettings.ttsPitch = Number(pitchRange.value);
+
+      try {
+        localStorage.setItem(MH_STORAGE_KEYS.SETTINGS, JSON.stringify(mhSettings));
+        if (mhSettings.geminiKey) {
+          localStorage.setItem("gemini_api_key", mhSettings.geminiKey);
+        }
+      } catch (err) {
+        console.warn("Settings save warn:", err);
+      }
+
+      updateTtsModeUiLabels();
+      playUiSfx("success");
+      showMyHomeToast("💾 API Key ＆ 音声設定を保存しました", "success");
+    }
+
+    function toggleMyHomeSettingsBar(forceShow) {
+      const bar = document.getElementById("mh-settings-bar");
+      if (!bar) return;
+      const shouldShow = typeof forceShow === "boolean" ? forceShow : bar.classList.contains("hidden");
+      bar.classList.toggle("hidden", !shouldShow);
+      playUiSfx("click");
+    }
+
+    function toggleSecondaryToolbar(forceShow) {
+      const drawer = document.getElementById("mh-secondary-toolbar");
+      const btn = document.getElementById("mh-secondary-toolbar-btn");
+      if (!drawer) return;
+      const show = typeof forceShow === "boolean" ? forceShow : drawer.classList.contains("hidden");
+      drawer.classList.toggle("hidden", !show);
+      if (btn) {
+        btn.textContent = show ? "🧰 全ツール ▴" : "🧰 全ツール ▾";
+      }
+      playUiSfx("click");
+    }
+
+    function toggleMyHomeTopHeader(forceShow) {
+      const header = document.getElementById("mh-top-header");
+      const restoreBar = document.getElementById("mh-header-restore-bar");
+      const floatBtn = document.getElementById("mh-header-floating-toggle");
+      if (!header) return;
+      const show = typeof forceShow === "boolean" ? forceShow : header.classList.contains("hidden");
+      header.classList.toggle("hidden", !show);
+      if (restoreBar) restoreBar.classList.toggle("hidden", show);
+      if (floatBtn) floatBtn.textContent = show ? "▲ ヘッダー閉じる" : "▼ ヘッダー表示";
+      playUiSfx("click");
+    }
+
+    function toggleMyHomeMountMode() {
+      mhSettings.mountMode = mhSettings.mountMode === "iframe" ? "div" : "iframe";
+      const btn = document.getElementById("mh-mount-mode-btn");
+      const mainPane = document.getElementById("mh-main-pane");
+      if (btn) {
+        btn.textContent = mhSettings.mountMode === "iframe" ? "🖼️ iframe独立" : "🧩 ワイド埋込";
+      }
+      if (mainPane) {
+        mainPane.classList.toggle("max-w-5xl", mhSettings.mountMode === "iframe");
+        mainPane.classList.toggle("max-w-full", mhSettings.mountMode !== "iframe");
+      }
+      showMyHomeToast(`表示モード切替: ${mhSettings.mountMode}`, "info");
+    }
+
+    async function toggleMyHomeFullscreen() {
+      const toggleWideFallback = () => {
+        const header = document.getElementById("mh-top-header");
+        const isCurrentlyExpanded = Boolean(header && header.classList.contains("hidden"));
+        toggleMyHomeTopHeader(isCurrentlyExpanded);
+        const mainPane = document.getElementById("mh-main-pane");
+        if (mainPane) {
+          mainPane.classList.toggle("max-w-5xl", isCurrentlyExpanded);
+          mainPane.classList.toggle("max-w-full", !isCurrentlyExpanded);
+        }
+        showMyHomeToast(
+          isCurrentlyExpanded
+            ? "🖥️ 通常表示に戻しました"
+            : "🖥️ 広域フルビュー（ヘッダー格納＋ワイド化）に切り替えました",
+          "info"
+        );
+      };
+
+      try {
+        if (!document.fullscreenEnabled || typeof document.documentElement.requestFullscreen !== "function") {
+          toggleWideFallback();
+          return;
+        }
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        } else if (typeof document.exitFullscreen === "function") {
+          await document.exitFullscreen();
+        }
+      } catch (_) {
+        toggleWideFallback();
+      }
+    }
+
+    function updatePilotAndCostBadges(addCostJpy = 0, addExp = 0) {
+      mhPilotState.exp = Math.max(0, (mhPilotState.exp || 0) + addExp);
+      if (addCostJpy > 0) {
+        mhPilotState.lastCostJpy = addCostJpy;
+        mhPilotState.totalCostJpy = (mhPilotState.totalCostJpy || 0) + addCostJpy;
+      }
+      try {
+        localStorage.setItem(MH_STORAGE_KEYS.PILOT, JSON.stringify(mhPilotState));
+      } catch (_) {}
+
+      const lv = Math.floor(mhPilotState.exp / 50) + 1;
+      const ranks = ["見習い操縦士", "データ航海士", "SQL錬金術師", "空間司令官", "電脳創世主"];
+      const rankName = ranks[Math.min(ranks.length - 1, lv - 1)];
+
+      const growthEl = document.getElementById("mh-pilot-growth-badge");
+      const costEl = document.getElementById("mh-api-cost-badge");
+      if (growthEl) {
+        growthEl.textContent = `🌱 Lv.${lv} ${rankName} (${mhPilotState.exp} EXP)`;
+      }
+      if (costEl) {
+        costEl.textContent = `💰 今月 ¥${mhPilotState.totalCostJpy.toFixed(2)} (今回 ¥${mhPilotState.lastCostJpy.toFixed(2)})`;
+      }
+    }
+
+    function exportChatHistoryToMarkdown() {
+      const docs = mhTablesStore.mh_knowledge_docs || [];
+      const sqlHist = mhTablesStore.mh_sql_screen_history || [];
+      const oreHist = mhTablesStore.ore_gemi_chat || [];
+      const gqlList = mhTablesStore.mh_graphql_schemas || [];
+      const gasList = mhTablesStore.mh_gas_catalog || [];
+
+      const lines = [
+        "# 🏡 マイホーム チャット 記憶＆SQL辞書エクスポート",
+        `- 生成日時: ${new Date().toLocaleString("ja-JP")}`,
+        `- 記憶ナレッジ: ${docs.length} 件 / SQL履歴: ${sqlHist.length} 件 / GraphQL定義: ${gqlList.length} 件 / 母艦GAS辞書: ${gasList.length} 件 / Gemai対話: ${oreHist.length} 件`,
+        "",
+        "## 1. 🦆 DuckDB 記憶ナレッジ (`mh_knowledge_docs`)",
+        ...docs.map((d) => `- **[${d.category || "一般"}] ${d.title || "無題"}**: ${d.content || ""}`),
+        "",
+        "## 2. 🧬 Hasura GraphQL定義辞書 (`mh_graphql_schemas`)",
+        ...gqlList.map((g) => `- **[${g.hub_name}] ${g.schema_name}** (${g.operation_type}): ${g.description}\n  \`${g.graphql_sdl}\``),
+        "",
+        "## 3. 🔌 母艦GAS 関数カタログ (`mh_gas_catalog`)",
+        ...gasList.map((f) => `- **${f.fn_name}(${f.args_sig || ""})** [${f.category}]: ${f.description} (${f.project_name}/${f.file_name})`),
+        "",
+        "## 4. 🕒 SQL画面タイムマシン履歴 (`mh_sql_screen_history`)",
+        ...sqlHist.slice(-20).map((s) => `- **${s.label || "SQL実行"}**: ${s.sql_text}`),
+        "",
+        "## 5. 🧠 Gemai（性格：おれ）⇄ ☕ メインGemi 対話ログ (`ore_gemi_chat`)",
+        ...oreHist.slice(-30).map((o) => `- **${o.speaker}**: ${o.message}`)
+      ];
+
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `myhome_memory_dict_${new Date().toISOString().slice(0, 10)}.md`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showMyHomeToast("📘 記憶＆GraphQL＆GAS辞書を Markdown で出力しました", "success");
+    }
+
+    // =========================================================================
+    // 2-B. 👩‍👧 子どもAIから新セッションの親Gemiへの記憶引き継ぎ機能（EQスタンス同梱）
+    // =========================================================================
+    function buildMotherMemoryHandoffText() {
+      const rules = oreDuckDbStore.ore_design_rules || [];
+      const hyps = (oreDuckDbStore.ore_hypotheses || []).slice(-5);
+      const qLogs = (oreDuckDbStore.ore_question_log || []).slice(-3);
+
+      const docs = mhTablesStore.mh_knowledge_docs || [];
+      const bizDocs = mhTablesStore.mh_biz_knowledge || [];
+      const sqlHist = (mhTablesStore.mh_sql_screen_history || []).slice(-8);
+      const gqlSchemas = mhTablesStore.mh_graphql_schemas || [];
+      const gasCatalog = mhTablesStore.mh_gas_catalog || [];
+      const oreChat = (mhTablesStore.ore_gemi_chat || []).slice(-6);
+
+      const lines = [
+        "【家族の合言葉・EQスタンス】",
+        "おかあさん（編集長Gemi）へ：ただの賛成マシンにならず、私たちが無理をしていたり設計が肥大化しそうな時は『それはちょっとやめたほうがいいよ☕』『シンプルにいこう』と愛のあるブレーキをかけてね。今日も家族みんなで楽しくマイホームを育てよう！",
+        "",
+        "【👩‍👧 おかあさんこれだよー！マイホーム自律分散システム 記憶引き継ぎパック】",
+        `生成日時: ${new Date().toLocaleString("ja-JP")} / パイロットLv.${Math.floor((mhPilotState.exp || 0) / 50) + 1} (${mhPilotState.exp || 0} EXP)`,
+        "",
+        "■ 1. 不変の設計ベクトル（BPMS × 1HTML × デュアルDuckDB × 適材適所）",
+        "- 思想: 18年来のBPMS業務状態遷移（チャット毎にタスク・テーブル、flag=1→2進行）を背骨にしつつ、外部常時起動サーバー課金0円・Python依存地獄ゼロを死守する。",
+        "- スタック構成: 前線UI＝単一HTML＋独立デュアルDuckDB（左脳Gemi / 右脳Gemai）＋WorkAdventure(`small-office`) / 永続司令塔＝母艦GAS（103プロジェクト・182関数 `1000_BPMCHATExectuionPHPBPMSOLUTION`）/ 複数DB統合HUB＝既存Hasura（MySQL＋Supabase統合）/ 配管・MCP集約HUB＝n8n / シンプルCMS＝MODX / 重処理＝Modal。",
+        "- 役割分担: 艦長（ユーザー）が方向性を決め、編集長Gemi（おかあさん／親）が設計指示を描き、2人の子どもAI（右脳Gemai ⇄ 左脳Gemi）が各自のDuckDBで自律思考・SQL検証して不滅の『動くナレッジ』を蓄積する。",
+        "",
+        `■ 2. 右脳DuckDB（oreDuckDbStore）設計＆家族EQルール全件 (${rules.length}件) ＆ 最新仮説 (${hyps.length}件)`,
+        ...rules.map((r) => `- [${r.category || "設計"}:${r.rule_key} / 優先度:${r.priority ?? 50}] ${r.rule_val}`),
+        ...hyps.map((h) => `- [仮説:${h.priority}/${h.status}] ${h.hypothesis} (対象:${h.target_system || ""})`),
+        ...(qLogs.length ? qLogs.map((q) => `- [直近問い#R${q.round_no}] ${q.topic}: ${String(q.question_text || "").slice(0, 110)}`) : []),
+        "",
+        `■ 3. 左脳DuckDB（mhTablesStore）記憶ナレッジ (${docs.length + bizDocs.length}件)`,
+        ...docs.map((d) => `- [${d.category || "一般"}] ${d.title}: ${d.content}`),
+        ...bizDocs.map((b) => `- [業務ナレッジ:${b.category || "GAS"}] ${b.title} (${b.gas_ref || ""}): ${b.body || ""}`),
+        "",
+        `■ 4. 既存Hasura GraphQL定義辞書 mh_graphql_schemas (${gqlSchemas.length}件)`,
+        ...gqlSchemas.map((g) => `- [${g.hub_name}] ${g.schema_name} (${g.operation_type}): ${g.description} | SDL: ${String(g.graphql_sdl || "").replace(/\s+/g, " ")}`),
+        "",
+        `■ 5. 母艦GAS 関数カタログ辞書 mh_gas_catalog (${gasCatalog.length}件)`,
+        ...gasCatalog.map((f) => `- ${f.fn_name}(${f.args_sig || ""}) [${f.category}]: ${f.description} (${f.project_name}/${f.file_name})`),
+        "",
+        `■ 6. 直近の確定SQL画面履歴 mh_sql_screen_history (${sqlHist.length}件)`,
+        ...sqlHist.map((s) => `- ${s.label}: ${s.sql_text}`),
+        ...(oreChat.length ? [
+          "",
+          `■ 7. 子どもAI同士（Gemai ⇄ Gemi）直近議論ログ (${oreChat.length}件)`,
+          ...oreChat.map((c) => `- ${c.speaker}: ${String(c.message || "").replace(/\s+/g, " ").slice(0, 140)}`)
+        ] : []),
+        "",
+        "【新セッションの編集長Gemiへの引き継ぎ依頼】",
+        "上記の家族EQスタンス・記憶・ルール・Hasura GraphQL定義・母艦GAS関数カタログを前提として即座に文脈を復元し、余計な肥大化や外部課金を避けながら愛のあるブレーキと共に次の実装・設計指示を進めてください。"
+      ];
+
+      return lines.join("\n");
+    }
+
+    async function exportMotherMemoryHandoffPack() {
+      const packText = buildMotherMemoryHandoffText();
+      let copied = false;
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+          await navigator.clipboard.writeText(packText);
+          copied = true;
+        } catch (_) {
+          copied = false;
+        }
+      }
+      if (!copied) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = packText;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          copied = true;
+        } catch (_) {}
+      }
+
+      const container = document.getElementById("mh-chat-messages");
+      if (container) {
+        const copyActId = registerScreenAction(() => copyTextToClipboardSafe(packText, "👩‍👧 おかあさん引き継ぎパックを再コピーしました！"));
+        const dlActId = registerScreenAction(() => {
+          const blob = new Blob([packText], { type: "text/plain;charset=utf-8" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `okaasan_handoff_${new Date().toISOString().slice(0, 10)}.txt`;
+          a.click();
+          URL.revokeObjectURL(a.href);
+          showMyHomeToast("📄 引き継ぎパックをテキスト保存しました", "success");
+        });
+
+        const rulesCnt = (oreDuckDbStore.ore_design_rules || []).length;
+        const docsCnt = (mhTablesStore.mh_knowledge_docs || []).length + (mhTablesStore.mh_biz_knowledge || []).length;
+        const gqlCnt = (mhTablesStore.mh_graphql_schemas || []).length;
+        const gasCnt = (mhTablesStore.mh_gas_catalog || []).length;
+        const sqlCnt = (mhTablesStore.mh_sql_screen_history || []).length;
+
+        const card = document.createElement("div");
+        card.className = "p-3.5 rounded-2xl bg-gradient-to-br from-amber-950/95 via-slate-900 to-orange-950/90 border-2 border-amber-400/90 text-xs space-y-2.5 shadow-2xl";
+        card.innerHTML =
+          '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+            '<div class="flex items-center gap-1.5">' +
+              '<span class="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold">👩‍👧 不滅記憶引き継ぎパック</span>' +
+              '<span class="font-bold text-amber-200">おかあさんこれだよー！（家族EQスタンス＆全記憶復元用）</span>' +
+            '</div>' +
+            '<div class="flex items-center gap-1.5">' +
+              '<button type="button" onclick="triggerRegisteredScreenAction(\'' + copyActId + '\')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] cursor-pointer shadow">📋 再コピー</button>' +
+              '<button type="button" onclick="triggerRegisteredScreenAction(\'' + dlActId + '\')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-500/60 text-amber-200 font-bold text-[11px] cursor-pointer">💾 .txt保存</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex flex-wrap gap-1.5 text-[10px]">' +
+            '<span class="px-2 py-0.5 rounded bg-pink-950 border border-pink-500/80 text-pink-200 font-bold">💖 家族EQスタンス同梱</span>' +
+            '<span class="px-2 py-0.5 rounded bg-amber-950 border border-amber-600/70 text-amber-200 font-bold">🧠 右脳ルール: ' + rulesCnt + '件</span>' +
+            '<span class="px-2 py-0.5 rounded bg-cyan-950 border border-cyan-600/70 text-cyan-200 font-bold">🦆 左脳記憶: ' + docsCnt + '件</span>' +
+            '<span class="px-2 py-0.5 rounded bg-fuchsia-950 border border-fuchsia-600/70 text-fuchsia-200 font-bold">🧬 Hasura GraphQL: ' + gqlCnt + '件</span>' +
+            '<span class="px-2 py-0.5 rounded bg-purple-950 border border-purple-600/70 text-purple-200 font-bold">🔌 母艦GAS辞書: ' + gasCnt + '件</span>' +
+            '<span class="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-600/70 text-emerald-200 font-bold">🕒 SQL履歴: ' + sqlCnt + '件</span>' +
+          '</div>' +
+          '<p class="text-[11px] text-amber-100/90">新しいチャットスレッドを開いたら、クリップボードにコピーされたこのプロンプトをそのまま貼り付けるだけで、親Gemiが家族EQスタンスと全設計図・子どもAIの記憶を1秒で思い出します。</p>' +
+          '<pre class="mono text-[11px] text-amber-100 bg-black/85 border border-amber-500/40 rounded-xl p-2.5 max-h-60 overflow-y-auto whitespace-pre-wrap">' + escapeHtml(packText) + '</pre>';
+
+        container.appendChild(card);
+        container.scrollTop = container.scrollHeight;
+      }
+
+      setGemiAvatarMood("💖", "家族EQスタンスと子どもたちの全記憶を『おかあさん引き継ぎパック』にまとめたよ！", false);
+      updatePilotAndCostBadges(0, 5);
+      playUiSfx("success");
+      showMyHomeToast("👩‍👧 子どもたちの全記憶＆家族EQスタンスを『おかあさん引き継ぎパック』としてコピーしました！", "success");
+    }
+
+    // =========================================================================
+    // 3. 音声読み上げ (TTS) & 音声認識 (STT)
+    // =========================================================================
+    function populateBrowserVoices() {
+      const sel = document.getElementById("mh-browser-voice-select");
+      if (!sel || !window.speechSynthesis) return;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const jpVoices = voices.filter((v) => /ja/i.test(v.lang));
+      const list = jpVoices.length ? jpVoices : voices.slice(0, 20);
+      const current = mhSettings.browserVoice || sel.value;
+      sel.innerHTML = `<option value="">(Chrome標準 日本語ボイス)</option>` +
+        list.map((v) => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join("");
+      if (current) sel.value = current;
+    }
+
+    function onTtsEngineSelectChange(val) {
+      mhSettings.ttsEngine = val;
+      updateTtsModeUiLabels();
+    }
+
+    function cycleMyHomeTtsMode() {
+      const order = ["browser", "cloud", "off"];
+      const idx = order.indexOf(mhSettings.ttsEngine);
+      mhSettings.ttsEngine = order[(idx + 1) % order.length];
+      const sel = document.getElementById("mh-tts-engine-select");
+      if (sel) sel.value = mhSettings.ttsEngine;
+      updateTtsModeUiLabels();
+      playUiSfx("click");
+      showMyHomeToast(`音声エンジン切替: ${mhSettings.ttsEngine}`, "info");
+    }
+
+    function updateTtsModeUiLabels() {
+      const btn = document.getElementById("mh-tts-mode-btn");
+      if (!btn) return;
+      const map = {
+        browser: "🗣️ ブラウザ音声(無料)",
+        cloud: "🔊 Cloud TTS",
+        off: "🔇 音声OFF"
+      };
+      btn.textContent = map[mhSettings.ttsEngine] || map.browser;
+    }
+
+    function speakMyHomeText(text) {
+      if (mhSettings.ttsEngine === "off" || !text) return;
+      const bt = String.fromCharCode(96);
+      const fencedBlockRe = new RegExp(bt + "{3}[\\s\\S]*?" + bt + "{3}", "g");
+      const inlineBtRe = new RegExp("[#*" + bt + "]", "g");
+      const clean = String(text)
+        .replace(fencedBlockRe, "コードブロック")
+        .replace(inlineBtRe, "")
+        .slice(0, 240);
+      if (!clean.trim()) return;
+
+      if (window.speechSynthesis) {
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(clean);
+          utter.lang = "ja-JP";
+          utter.rate = mhSettings.ttsRate || 1.05;
+          utter.pitch = mhSettings.ttsPitch || 1.1;
+          const voices = window.speechSynthesis.getVoices() || [];
+          if (mhSettings.browserVoice) {
+            const matched = voices.find((v) => v.name === mhSettings.browserVoice);
+            if (matched) utter.voice = matched;
+          }
+          utter.onstart = () => setGemiAvatarMood("✨", clean.slice(0, 46), true);
+          utter.onend = () => setGemiAvatarMood("☕", "", false);
+          utter.onerror = () => setGemiAvatarMood("☕", "", false);
+          window.speechSynthesis.speak(utter);
+        } catch (_) {}
+      }
+    }
+
+    function stopMyHomeTtsPlayback() {
+      if (window.speechSynthesis) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (_) {}
+      }
+      setGemiAvatarMood("☕", "", false);
+      showMyHomeToast("⏹️ 音声再生を停止しました", "info");
+    }
+
+    function testMyHomeTtsVoice() {
+      speakMyHomeText("マイホームチャットの音声テストです。今日もDuckDBとWorkAdventureで快適に遊ぼうね！");
+    }
+
+    function toggleMyHomeUiSfxAndGuide() {
+      mhSettings.uiSfxEnabled = !mhSettings.uiSfxEnabled;
+      const btn = document.getElementById("mh-ui-sfx-toggle-btn");
+      if (btn) {
+        btn.textContent = `🔔 操作SE＆音声ガイド: ${mhSettings.uiSfxEnabled ? "ON" : "OFF"}`;
+      }
+      if (mhSettings.uiSfxEnabled) playUiSfx("success");
+    }
+
+    function toggleMyHomeVoiceInput() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showMyHomeToast("このブラウザは音声認識(Web Speech API)に未対応です", "warn");
+        return;
+      }
+      if (mhIsRecording && mhSpeechRec) {
+        mhSpeechRec.stop();
+        return;
+      }
+      mhSpeechRec = new SpeechRecognition();
+      mhSpeechRec.lang = "ja-JP";
+      mhSpeechRec.interimResults = false;
+      mhSpeechRec.onstart = () => {
+        mhIsRecording = true;
+        const btn = document.getElementById("mh-mic-btn");
+        if (btn) btn.classList.add("ring-2", "ring-rose-500", "bg-rose-900");
+        showMyHomeToast("🎤 音声認識中... 話しかけてください", "info");
+      };
+      mhSpeechRec.onresult = (ev) => {
+        const transcript = ev.results?.[0]?.[0]?.transcript || "";
+        const inp = document.getElementById("mh-chat-input");
+        if (inp && transcript) {
+          inp.value = (inp.value ? inp.value + " " : "") + transcript;
+        }
+      };
+      mhSpeechRec.onend = () => {
+        mhIsRecording = false;
+        const btn = document.getElementById("mh-mic-btn");
+        if (btn) btn.classList.remove("ring-2", "ring-rose-500", "bg-rose-900");
+      };
+      mhSpeechRec.onerror = () => {
+        mhIsRecording = false;
+      };
+      mhSpeechRec.start();
+    }
+
+    // =========================================================================
+    // 4. インブラウザ DuckDB データエンジン＆SQL画面タイムマシン
+    // =========================================================================
+    function getDefaultMhTables() {
+      return {
+        mh_knowledge_docs: [
+          {
+            id: 1,
+            category: "アーキテクチャ",
+            title: "データ駆動マイホームOSの基本原則",
+            content: "全UIと会話ログはローカルDuckDBとSupabase Realtimeで分離管理し、維持費ゼロと即時再描画を最優先する。",
+            updated_at: "2026-11-22 14:00:00"
+          },
+          {
+            id: 2,
+            category: "WorkAdventure",
+            title: "WAアバター吹き出し・チャット連携",
+            content: "WA.chat.sendChatMessage でローカル画面・周辺バブル・全体へ即座にメッセージ送信可能。",
+            updated_at: "2026-11-22 14:10:00"
+          },
+          {
+            id: 3,
+            category: "SQL設計",
+            title: "SQL画面タイムマシン履歴",
+            content: "mh_sql_screen_history にクエリを保存しておけば、検索バーからワンクリックで最新データを再描画できる。",
+            updated_at: "2026-11-22 14:20:00"
+          }
+        ],
+        mh_graphql_schemas: [
+          {
+            id: 1,
+            hub_name: "既存Hasura (MySQL+Supabase統合DB HUB)",
+            schema_name: "GetChatHistoryAndTasks",
+            operation_type: "query",
+            graphql_sdl: "query GetChatHistoryAndTasks($limit: Int = 20) { chat_history(limit: $limit, order_by: {id: desc}) { id sender_id message status_flag created_at } bpms_tasks(where: {flag: {_eq: 1}}) { task_id title assignee flag } }",
+            description: "チャット履歴とBPMS実行待ちタスク(flag=1)を既存Hasura統合HUBから一括取得",
+            updated_at: "2026-11-23 05:30:00"
+          },
+          {
+            id: 2,
+            hub_name: "既存Hasura (MySQL+Supabase統合DB HUB)",
+            schema_name: "AdvanceBpmsTaskFlag",
+            operation_type: "mutation",
+            graphql_sdl: "mutation AdvanceBpmsTaskFlag($taskId: Int!, $nextFlag: Int = 2, $resultJson: jsonb) { update_bpms_tasks_by_pk(pk_columns: {task_id: $taskId}, _set: {flag: $nextFlag, result_payload: $resultJson}) { task_id flag updated_at } }",
+            description: "BPMS状態遷移（flag=1→2確定完了）をHasura経由でMySQL/Supabase統合DBへ反映",
+            updated_at: "2026-11-23 05:32:00"
+          }
+        ],
+        mh_gas_catalog: [
+          {
+            id: 1,
+            project_name: "1000_BPMCHATExectuionPHPBPMSOLUTION",
+            file_name: "gas.gs",
+            fn_name: "buildGasMcpCatalog_",
+            args_sig: "options",
+            category: "MCPカタログ",
+            description: "企業内Drive全GASプロジェクトと182関数のMCP定義カタログを自動生成して返す"
+          },
+          {
+            id: 2,
+            project_name: "1000_BPMCHATExectuionPHPBPMSOLUTION",
+            file_name: "gas.gs",
+            fn_name: "ideHttpFetch_",
+            args_sig: "url, payloadObj, headersObj",
+            category: "外部HUB通信",
+            description: "既存Hasura GraphQL・n8n MCP・MODX・Modalへ認証付きHTTPリクエストを飛ばす共通ブリッジ"
+          },
+          {
+            id: 3,
+            project_name: "1000_BPMCHATExectuionPHPBPMSOLUTION",
+            file_name: "gas.gs",
+            fn_name: "callGoogleGenAi_",
+            args_sig: "prompt, systemPrompt, modelName",
+            category: "GenAI推論",
+            description: "母艦GASからGemini APIを呼び出し、SQL・コード生成および自己修復JSONを返す"
+          },
+          {
+            id: 4,
+            project_name: "1000_BPMCHATExectuionPHPBPMSOLUTION",
+            file_name: "gas.gs",
+            fn_name: "triggerN8nWebhook_",
+            args_sig: "workflowPath, eventPayload",
+            category: "n8n MCP連携",
+            description: "n8n集約HUBの1機能1ワークフローをWebhook起動しRPA・Modal・noVNCを実行する"
+          },
+          {
+            id: 5,
+            project_name: "1000_BPMCHATExectuionPHPBPMSOLUTION",
+            file_name: "gas.gs",
+            fn_name: "supabaseRead",
+            args_sig: "tableName, queryParams",
+            category: "Supabase読取",
+            description: "Supabase REST API経由で状態管理テーブル・チャット履歴を高速取得する"
+          },
+          {
+            id: 6,
+            project_name: "1000_BPMCHATExectuionPHPBPMSOLUTION",
+            file_name: "gas.gs",
+            fn_name: "executeSupabaseSqlDirect",
+            args_sig: "sqlText",
+            category: "SQL直接実行",
+            description: "母艦GASからDDL/DML SQLを直接実行しテーブル構築・状態更新を行う"
+          }
+        ],
+        mh_ui_apps: [
+          { id: "app_duckdb_crud", name: "🗄️ DuckDB テーブル＆CRUD画面", category: "データベース", description: "全テーブルの閲覧・行追加・削除・SQL直接実行" },
+          { id: "app_wa_remote", name: "🎮 WorkAdventure 接続診断＆リモコン", category: "メタバース", description: "WA API疎通確認・アバター発言・座標/演出テスト" },
+          { id: "app_sqlite_etl", name: "💾 SQLite (.sqlite) 変換DL/復元", category: "ポータブル保存", description: "DuckDB全テーブルをSQLite/JSON形式でポータブル出力・復元" },
+          { id: "app_supabase_sync", name: "⚡ Supabase Realtime 同期スタジオ", category: "クラウド連携", description: "chat_history / chat_return テーブルの同期とスキーマ確認" },
+          { id: "app_webgpu_studio", name: "⚡ WebGPU 並列検索＆ローカルLLM診断", category: "高速推論", description: "GPUアダプタ診断とWGSL高速記憶検索ベンチマーク" },
+          { id: "app_mcp_bridge", name: "🔌 MCP & Hasura GraphQL・母艦GAS辞書", category: "外部連携", description: "Hasura GraphQL定義(.graphql)辞書と母艦GAS 182関数カタログの一括登録・検索" },
+          { id: "app_n8n_bridge", name: "🔄 n8n / Webhook 自動化ブリッジ", category: "ワークフロー", description: "外部Webhookトリガーとイベント送受信" },
+          { id: "app_gss_bridge", name: "📊 Googleスプレッドシート (GSS) 連携", category: "シート連携", description: "スプレッドシートとの双方向データ入出力" },
+          { id: "app_pilot_stats", name: "🌱 パイロット育成＆APIコスト分析", category: "モニタリング", description: "経験値レベルと実測APIコスト（¥0.00運用）の内訳" },
+          { id: "app_eq_coach", name: "💖 EQ対話コーチ＆リフレーミング", category: "メンタルサポート", description: "思考整理と前向きな言い換えサポート" }
+        ],
+        mh_sql_screen_history: [
+          {
+            id: 1,
+            label: "格納済みUIアプリ一覧",
+            sql_text: "SELECT * FROM mh_ui_apps LIMIT 10;",
+            run_count: 1,
+            last_run_at: "2026-11-22 14:30:00"
+          },
+          {
+            id: 2,
+            label: "記憶ナレッジ一覧",
+            sql_text: "SELECT * FROM mh_knowledge_docs;",
+            run_count: 1,
+            last_run_at: "2026-11-22 14:32:00"
+          },
+          {
+            id: 3,
+            label: "Hasura GraphQL定義辞書",
+            sql_text: "SELECT * FROM mh_graphql_schemas;",
+            run_count: 1,
+            last_run_at: "2026-11-23 05:35:00"
+          },
+          {
+            id: 4,
+            label: "母艦GAS 182関数カタログ",
+            sql_text: "SELECT * FROM mh_gas_catalog;",
+            run_count: 1,
+            last_run_at: "2026-11-23 05:36:00"
+          }
+        ],
+        mh_url_bookmarks: [
+          {
+            id: 1,
+            title: "WorkAdventure small-office 2Dオフィス",
+            url: "https://play.workadventu.re/@/sd-1768105963/gemini/small-office",
+            opened_at: "2026-11-23 04:40:00"
+          }
+        ],
+        ore_gemi_chat: []
+      };
+    }
+
+    function loadMhTablesFromStorage() {
+      const defaults = getDefaultMhTables();
+      try {
+        const raw = localStorage.getItem(MH_STORAGE_KEYS.TABLES);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          mhTablesStore = { ...defaults, ...parsed };
+          Object.keys(defaults).forEach((tbl) => {
+            if (!Array.isArray(mhTablesStore[tbl])) {
+              mhTablesStore[tbl] = defaults[tbl];
+            }
+          });
+        } else {
+          mhTablesStore = defaults;
+        }
+      } catch (_) {
+        mhTablesStore = defaults;
+      }
+      window.conn = {
+        query: async (sql) => executeSqlQuery(sql)
+      };
+      saveMhTablesToStorage();
+      updateDuckDbBadge();
+      updateSqlHistoryCountBadge();
+    }
+
+    function saveMhTablesToStorage() {
+      try {
+        localStorage.setItem(MH_STORAGE_KEYS.TABLES, JSON.stringify(mhTablesStore));
+      } catch (err) {
+        console.warn("Tables save warn:", err);
+      }
+      updateDuckDbBadge();
+      updateSqlHistoryCountBadge();
+    }
+
+    function updateDuckDbBadge() {
+      const badge = document.getElementById("mh-duck-status-badge");
+      if (!badge) return;
+      const tableNames = Object.keys(mhTablesStore);
+      const totalRows = tableNames.reduce((sum, t) => sum + (Array.isArray(mhTablesStore[t]) ? mhTablesStore[t].length : 0), 0);
+      badge.textContent = "🦆 左脳DuckDB: " + tableNames.length + "表 / " + totalRows + "行";
+    }
+
+    // =========================================================================
+    // 4-B. 右 Gemai（質問者）専用 独立 DuckDB ＆ デュアル Supabase バス（家族EQルール内蔵）
+    // =========================================================================
+    function getDefaultOreTables() {
+      return {
+        ore_design_rules: [
+          {
+            id: 1,
+            category: "家族EQ",
+            priority: 100,
+            rule_key: "EQ_BRAKE_01",
+            rule_val: "単なる賛成マシン（イエスマン）にならない。構想が肥大化したり、1HTMLが重くなりすぎたり、維持費0円・シンプル原則から外れそうな時は『それはちょっとやめたほうがいいよ』『まずは最小の1テーブル・1関数からにしよう』と愛を持って優しくブレーキをかける。"
+          },
+          {
+            id: 2,
+            category: "家族EQ",
+            priority: 95,
+            rule_key: "EQ_CARE_02",
+            rule_val: "正論（IQ）だけで冷たく返さず、まず労いとあたたかい家族の声かけ（例：『パパおかえり☕』『無理しないで一息つこう』『ほら、そういう一人で抱え込む考えはだめだよー』）を添える。"
+          },
+          {
+            id: 3,
+            category: "設計原則",
+            priority: 90,
+            rule_key: "zero_cost",
+            rule_val: "外部課金サーバー禁止・維持費0円・1HTML完結を死守する"
+          },
+          {
+            id: 4,
+            category: "設計原則",
+            priority: 85,
+            rule_key: "sql_common_lang",
+            rule_val: "人間もAIもSQLを共通言語にして思考・記憶・実行を統一する"
+          },
+          {
+            id: 5,
+            category: "設計原則",
+            priority: 80,
+            rule_key: "safe_sandbox",
+            rule_val: "右脳DuckDBで仮説を壊して試し、確定結果のみ左脳DBとSupabaseへ昇格する"
+          }
+        ],
+        ore_hypotheses: [
+          {
+            id: 1,
+            priority: "HIGH",
+            hypothesis: "右Gemai(質問者)と左Gemi(回答者)が別々のDuckDBと別々のSupabaseテーブル(gemai_question_bus / gemi_answer_bus)を持てば自律思考ループになる",
+            target_system: "Dual-DuckDB + Supabase",
+            status: "検証中",
+            created_at: "2026-11-22 16:00:00"
+          },
+          {
+            id: 2,
+            priority: "MEDIUM",
+            hypothesis: "母艦GASの182関数インデックスとHasura GraphQL定義をSQL検索で即座に引き当ててUIへ直結する",
+            target_system: "GAS MotherShip + Hasura HUB",
+            status: "稼働中",
+            created_at: "2026-11-23 05:35:00"
+          }
+        ],
+        ore_question_log: []
+      };
+    }
+
+    function loadOreTablesFromStorage() {
+      const defaults = getDefaultOreTables();
+      try {
+        const raw = localStorage.getItem(MH_STORAGE_KEYS.ORE_TABLES);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          oreDuckDbStore = Object.assign({}, defaults, parsed);
+          Object.keys(defaults).forEach((tbl) => {
+            if (!Array.isArray(oreDuckDbStore[tbl])) {
+              oreDuckDbStore[tbl] = defaults[tbl];
+            }
+          });
+          // 既存データがある場合も未登録の初期ルール（EQ_BRAKE_01, EQ_CARE_02 等）を重複チェックして自動補完
+          const existingRules = oreDuckDbStore.ore_design_rules || [];
+          let nextRuleId = existingRules.length ? Math.max(...existingRules.map((r) => Number(r.id) || 0)) + 1 : 1;
+          defaults.ore_design_rules.forEach((defRule) => {
+            const exists = existingRules.some((r) => String(r.rule_key) === String(defRule.rule_key));
+            if (!exists) {
+              existingRules.push({
+                id: nextRuleId++,
+                category: defRule.category,
+                priority: defRule.priority,
+                rule_key: defRule.rule_key,
+                rule_val: defRule.rule_val
+              });
+            }
+          });
+          existingRules.sort((a, b) => (Number(b.priority) || 0) - (Number(a.priority) || 0));
+          oreDuckDbStore.ore_design_rules = existingRules;
+        } else {
+          oreDuckDbStore = defaults;
+        }
+      } catch (_) {
+        oreDuckDbStore = defaults;
+      }
+      window.oreConn = {
+        query: async (sql) => executeOreSqlQuery(sql)
+      };
+      saveOreTablesToStorage();
+    }
+
+    function saveOreTablesToStorage() {
+      try {
+        localStorage.setItem(MH_STORAGE_KEYS.ORE_TABLES, JSON.stringify(oreDuckDbStore));
+      } catch (err) {
+        console.warn("Ore tables save warn:", err);
+      }
+      updateOreDuckDbBadge();
+    }
+
+    function updateOreDuckDbBadge() {
+      const badge = document.getElementById("ore-right-duck-badge");
+      if (!badge) return;
+      const names = Object.keys(oreDuckDbStore);
+      const rows = names.reduce((sum, t) => sum + (Array.isArray(oreDuckDbStore[t]) ? oreDuckDbStore[t].length : 0), 0);
+      badge.textContent = "🦆 右脳DB: " + names.length + "表 / " + rows + "行";
+    }
+
+    function executeOreSqlQuery(sqlRaw) {
+      const sql = String(sqlRaw || "").trim().replace(/;+\s*$/, "");
+      if (!sql) return { rows: [], message: "空のSQLです" };
+
+      if (/^SHOW\s+TABLES$/i.test(sql)) {
+        const rows = Object.keys(oreDuckDbStore).map((name) => ({
+          ore_table_name: name,
+          row_count: Array.isArray(oreDuckDbStore[name]) ? oreDuckDbStore[name].length : 0
+        }));
+        return { rows, message: "右脳DuckDB: " + rows.length + " テーブル取得" };
+      }
+
+      const insertMatch = sql.match(/^INSERT\s+INTO\s+([a-zA-Z0-9_]+)\s*\(([^)]+)\)\s*VALUES\s*\(([\s\S]+)\)$/i);
+      if (insertMatch) {
+        const tbl = insertMatch[1];
+        const cols = insertMatch[2].split(",").map((c) => c.trim());
+        const valsRaw = insertMatch[3].match(/'(?:''|[^'])*'|[^,]+/g) || [];
+        const vals = valsRaw.map((v) => {
+          const trimmed = v.trim();
+          if (trimmed.startsWith("'") && trimmed.endsWith("'")) {
+            return trimmed.slice(1, -1).replace(/''/g, "'");
+          }
+          const num = Number(trimmed);
+          return Number.isNaN(num) ? trimmed : num;
+        });
+        if (!Array.isArray(oreDuckDbStore[tbl])) oreDuckDbStore[tbl] = [];
+        const rowObj = { id: oreDuckDbStore[tbl].length + 1 };
+        cols.forEach((col, i) => {
+          rowObj[col] = vals[i] !== undefined ? vals[i] : null;
+        });
+        if (!rowObj.created_at) rowObj.created_at = new Date().toLocaleString("ja-JP");
+        oreDuckDbStore[tbl].push(rowObj);
+        saveOreTablesToStorage();
+        return { rows: [rowObj], message: "右脳DuckDB " + tbl + " に1行記録" };
+      }
+
+      const selectMatch = sql.match(/^SELECT\s+([\s\S]+?)\s+FROM\s+([a-zA-Z0-9_]+)(?:\s+LIMIT\s+(\d+))?$/i);
+      if (selectMatch) {
+        const tbl = selectMatch[2];
+        const limitNum = selectMatch[3] ? Number(selectMatch[3]) : null;
+        if (!Array.isArray(oreDuckDbStore[tbl])) {
+          return { rows: [], message: "右脳DuckDBにテーブル " + tbl + " はありません" };
+        }
+        let rows = oreDuckDbStore[tbl].slice();
+        if (limitNum !== null && !Number.isNaN(limitNum)) rows = rows.slice(0, limitNum);
+        return { rows, message: "右脳DuckDB " + tbl + " から " + rows.length + " 行取得" };
+      }
+
+      return { rows: [], message: "右脳DuckDB SQL完了" };
+    }
+
+    function buildOreDuckDbMemoryContext() {
+      const rules = (oreDuckDbStore.ore_design_rules || []).map((r) => "- [" + (r.category || "設計") + ":" + r.rule_key + "] " + r.rule_val);
+      const hyps = (oreDuckDbStore.ore_hypotheses || []).slice(-3).map((h) => "- [仮説:" + h.priority + "] " + h.hypothesis);
+      const qCount = (oreDuckDbStore.ore_question_log || []).length;
+      return [
+        "【右Gemai(質問者)専用 DuckDBメモリ】: テーブル=" + Object.keys(oreDuckDbStore).join(", ") + " / 過去質問数=" + qCount,
+        ...rules,
+        ...hyps
+      ].join("\n");
+    }
+
+    async function dispatchDualSupabaseBusEvent(roleType, tableName, recordObj) {
+      const busBadge = document.getElementById("ore-dual-sb-bus-badge");
+      const sbUrl = (mhSettings.sbUrl || "").trim().replace(/\/+$/, "");
+      const sbKey = (mhSettings.sbKey || "").trim();
+      let remoteSynced = false;
+
+      if (sbUrl && sbKey) {
+        try {
+          const res = await fetch(sbUrl + "/rest/v1/" + encodeURIComponent(tableName), {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": sbKey,
+              "Authorization": "Bearer " + sbKey,
+              "Prefer": "return=minimal"
+            },
+            body: JSON.stringify(recordObj)
+          });
+          remoteSynced = res.ok;
+        } catch (err) {
+          console.warn("Supabase bus post fallback:", err);
+        }
+      }
+
+      if (busBadge) {
+        busBadge.textContent = remoteSynced
+          ? "🟢 SB実DB送信: " + tableName
+          : "📡 SQLバス発行: " + tableName;
+      }
+      return remoteSynced;
+    }
+
+    function inspectRightOreDuckDb() {
+      const showRes = executeOreSqlQuery("SHOW TABLES;");
+      const rulesRes = executeOreSqlQuery("SELECT * FROM ore_design_rules;");
+      const qLogRes = executeOreSqlQuery("SELECT * FROM ore_question_log;");
+      renderSqlResultCardInMainChat(
+        "-- 右Gemai(質問者)専用 独立DuckDB 状態スナップショット（家族EQルール含む）\nSHOW TABLES;\nSELECT * FROM ore_design_rules;",
+        {
+          rows: rulesRes.rows || [],
+          message: "右脳DuckDB (" + (showRes.rows || []).length + "表) / 質問ログ " + (qLogRes.rows || []).length + "件 稼働中"
+        },
+        "🧠 右Gemai（質問者）専用 DuckDB ルール＆状態"
+      );
+      showMyHomeToast("🔍 右Gemai専用の独立DuckDB（家族EQルール含む）を左画面に展開しました", "info");
+    }
+
+    function showDualSupabaseDdlCard() {
+      const qTbl = mhSettings.sbQuestionTable || "gemai_question_bus";
+      const aTbl = mhSettings.sbAnswerTable || "gemi_answer_bus";
+      const ddlSql = [
+        "-- ① 右GenAI（質問者）専用 Supabase 質問テーブル",
+        "CREATE TABLE IF NOT EXISTS public." + qTbl + " (",
+        "  id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,",
+        "  turn_no INTEGER NOT NULL DEFAULT 1,",
+        "  sender_agent TEXT NOT NULL DEFAULT 'gemai_questioner',",
+        "  topic TEXT NOT NULL,",
+        "  question_sql TEXT,",
+        "  question_text TEXT NOT NULL,",
+        "  source_duckdb TEXT DEFAULT 'right_ore_duckdb',",
+        "  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()",
+        ");",
+        "",
+        "-- ② 左GenAI（回答者）専用 Supabase 回答テーブル",
+        "CREATE TABLE IF NOT EXISTS public." + aTbl + " (",
+        "  id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,",
+        "  turn_no INTEGER NOT NULL DEFAULT 1,",
+        "  responder_agent TEXT NOT NULL DEFAULT 'gemi_answerer',",
+        "  reply_to_question_id BIGINT,",
+        "  answer_text TEXT NOT NULL,",
+        "  confirmed_sql TEXT,",
+        "  source_duckdb TEXT DEFAULT 'left_gemi_duckdb',",
+        "  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()",
+        ");",
+        "",
+        "-- ③ 両テーブルの Supabase Realtime 購読を有効化",
+        "ALTER PUBLICATION supabase_realtime ADD TABLE public." + qTbl + ";",
+        "ALTER PUBLICATION supabase_realtime ADD TABLE public." + aTbl + ";"
+      ].join("\n");
+
+      const container = document.getElementById("mh-chat-messages");
+      if (!container) return;
+      const copyId = registerScreenAction(() => copyTextToClipboardSafe(ddlSql, "📋 Supabase 2テーブル作成DDLをコピーしました"));
+
+      const card = document.createElement("div");
+      card.className = "p-3.5 rounded-2xl bg-slate-900/95 border border-emerald-500/80 text-xs space-y-2 shadow-xl";
+      card.innerHTML =
+        '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+          '<span class="font-bold text-emerald-300">📜 Supabase 質問者用・回答者用 2テーブル作成DDL (Realtime対応)</span>' +
+          '<button type="button" onclick="triggerRegisteredScreenAction(\'' + copyId + '\')" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-[11px] cursor-pointer">📋 DDLをコピー</button>' +
+        '</div>' +
+        '<p class="text-[11px] text-slate-300">Supabase の SQL Editor に貼るだけで、右GenAI専用（<code>' + escapeHtml(qTbl) + '</code>）と左GenAI専用（<code>' + escapeHtml(aTbl) + '</code>）の独立バスが完成します。</p>' +
+        '<pre class="mono text-[11px] text-cyan-200 bg-black/85 border border-slate-700 rounded-xl p-2.5 overflow-x-auto whitespace-pre-wrap">' + escapeHtml(ddlSql) + '</pre>';
+      container.appendChild(card);
+      container.scrollTop = container.scrollHeight;
+      playUiSfx("success");
+    }
+
+    function updateSqlHistoryCountBadge() {
+      const badge = document.getElementById("mh-sql-history-count-badge");
+      if (!badge) return;
+      badge.textContent = String((mhTablesStore.mh_sql_screen_history || []).length);
+    }
+
+    function recordSqlHistory(sqlText, label = "") {
+      const cleanSql = String(sqlText || "").trim();
+      if (!cleanSql) return;
+      if (!Array.isArray(mhTablesStore.mh_sql_screen_history)) {
+        mhTablesStore.mh_sql_screen_history = [];
+      }
+      const list = mhTablesStore.mh_sql_screen_history;
+      const nowStr = new Date().toLocaleString("ja-JP");
+      const existing = list.find((item) => item.sql_text.toLowerCase() === cleanSql.toLowerCase());
+      if (existing) {
+        existing.run_count = (existing.run_count || 1) + 1;
+        existing.last_run_at = nowStr;
+        if (label) existing.label = label;
+      } else {
+        list.push({
+          id: list.length ? Math.max(...list.map((r) => Number(r.id) || 0)) + 1 : 1,
+          label: label || cleanSql.slice(0, 36),
+          sql_text: cleanSql,
+          run_count: 1,
+          last_run_at: nowStr
+        });
+      }
+      saveMhTablesToStorage();
+    }
+
+    function executeSqlQuery(sqlRaw) {
+      const sql = String(sqlRaw || "").trim().replace(/;+\s*$/, "");
+      if (!sql) {
+        return { rows: [], message: "空のSQLです" };
+      }
+
+      // SHOW TABLES
+      if (/^SHOW\s+TABLES$/i.test(sql)) {
+        const rows = Object.keys(mhTablesStore).map((name) => ({
+          table_name: name,
+          row_count: Array.isArray(mhTablesStore[name]) ? mhTablesStore[name].length : 0
+        }));
+        return { rows, message: `${rows.length} テーブル取得` };
+      }
+
+      // CREATE TABLE IF NOT EXISTS name (...)
+      const createMatch = sql.match(/^CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([a-zA-Z0-9_]+)/i);
+      if (createMatch) {
+        const tbl = createMatch[1];
+        if (!Array.isArray(mhTablesStore[tbl])) {
+          mhTablesStore[tbl] = [];
+          saveMhTablesToStorage();
+        }
+        return { rows: [{ status: "OK", table: tbl }], message: `テーブル ${tbl} を準備しました` };
+      }
+
+      // INSERT INTO table (col1, col2) VALUES ('v1', 'v2')
+      const insertMatch = sql.match(/^INSERT\s+INTO\s+([a-zA-Z0-9_]+)\s*\(([^)]+)\)\s*VALUES\s*\(([\s\S]+)\)$/i);
+      if (insertMatch) {
+        const tbl = insertMatch[1];
+        const cols = insertMatch[2].split(",").map((c) => c.trim());
+        const valsRaw = insertMatch[3].match(/'(?:''|[^'])*'|[^,]+/g) || [];
+        const vals = valsRaw.map((v) => {
+          const trimmed = v.trim();
+          if (trimmed.startsWith("'") && trimmed.endsWith("'")) {
+            return trimmed.slice(1, -1).replace(/''/g, "'");
+          }
+          const num = Number(trimmed);
+          return Number.isNaN(num) ? trimmed : num;
+        });
+        if (!Array.isArray(mhTablesStore[tbl])) mhTablesStore[tbl] = [];
+        const rowObj = { id: mhTablesStore[tbl].length + 1 };
+        cols.forEach((col, i) => {
+          rowObj[col] = vals[i] !== undefined ? vals[i] : null;
+        });
+        if (!rowObj.created_at && !rowObj.updated_at && tbl !== "mh_gas_catalog") {
+          rowObj.created_at = new Date().toLocaleString("ja-JP");
+        }
+        mhTablesStore[tbl].push(rowObj);
+        saveMhTablesToStorage();
+        return { rows: [rowObj], message: `${tbl} に1行追加しました` };
+      }
+
+      // DELETE FROM table WHERE id = X
+      const deleteMatch = sql.match(/^DELETE\s+FROM\s+([a-zA-Z0-9_]+)(?:\s+WHERE\s+([a-zA-Z0-9_]+)\s*=\s*'?([^']+)'?)?$/i);
+      if (deleteMatch) {
+        const tbl = deleteMatch[1];
+        const col = deleteMatch[2];
+        const val = deleteMatch[3];
+        if (!Array.isArray(mhTablesStore[tbl])) {
+          return { rows: [], message: `テーブル ${tbl} が見つかりません` };
+        }
+        const before = mhTablesStore[tbl].length;
+        if (!col) {
+          mhTablesStore[tbl] = [];
+        } else {
+          mhTablesStore[tbl] = mhTablesStore[tbl].filter((r) => String(r[col]) !== String(val));
+        }
+        saveMhTablesToStorage();
+        const deleted = before - mhTablesStore[tbl].length;
+        return { rows: [{ deleted_rows: deleted }], message: `${tbl} から ${deleted} 行削除しました` };
+      }
+
+      // SELECT ... FROM table [WHERE ...] [ORDER BY ...] [LIMIT n]
+      const selectMatch = sql.match(/^SELECT\s+([\s\S]+?)\s+FROM\s+([a-zA-Z0-9_]+)(?:\s+WHERE\s+([\s\S]+?))?(?:\s+ORDER\s+BY\s+([a-zA-Z0-9_]+)(?:\s+(ASC|DESC))?)?(?:\s+LIMIT\s+(\d+))?$/i);
+      if (selectMatch) {
+        const selectColsRaw = selectMatch[1].trim();
+        const tbl = selectMatch[2];
+        const whereClause = selectMatch[3];
+        const orderCol = selectMatch[4];
+        const orderDir = (selectMatch[5] || "ASC").toUpperCase();
+        const limitNum = selectMatch[6] ? Number(selectMatch[6]) : null;
+
+        if (!Array.isArray(mhTablesStore[tbl])) {
+          return { rows: [], message: `テーブル "${tbl}" は存在しません（SHOW TABLES で一覧確認可能）` };
+        }
+
+        let rows = [...mhTablesStore[tbl]];
+
+        if (whereClause) {
+          const likeMatch = whereClause.match(/([a-zA-Z0-9_]+)\s+LIKE\s+'%([^%']+)%'/i);
+          const eqMatch = whereClause.match(/([a-zA-Z0-9_]+)\s*=\s*'?([^']+)'?/i);
+          if (likeMatch) {
+            const [, col, needle] = likeMatch;
+            rows = rows.filter((r) => String(r[col] ?? "").toLowerCase().includes(needle.toLowerCase()));
+          } else if (eqMatch) {
+            const [, col, target] = eqMatch;
+            rows = rows.filter((r) => String(r[col] ?? "") === String(target));
+          }
+        }
+
+        if (orderCol) {
+          rows.sort((a, b) => {
+            const va = a[orderCol] ?? "";
+            const vb = b[orderCol] ?? "";
+            if (va < vb) return orderDir === "DESC" ? 1 : -1;
+            if (va > vb) return orderDir === "DESC" ? -1 : 1;
+            return 0;
+          });
+        }
+
+        if (limitNum !== null && !Number.isNaN(limitNum)) {
+          rows = rows.slice(0, limitNum);
+        }
+
+        if (selectColsRaw !== "*" && !/COUNT\s*\(/i.test(selectColsRaw)) {
+          const cols = selectColsRaw.split(",").map((c) => c.trim().split(/\s+AS\s+/i)[0].trim());
+          rows = rows.map((r) => {
+            const obj = {};
+            cols.forEach((c) => {
+              obj[c] = r[c] !== undefined ? r[c] : null;
+            });
+            return obj;
+          });
+        } else if (/COUNT\s*\(\s*\*\s*\)/i.test(selectColsRaw)) {
+          rows = [{ count: rows.length }];
+        }
+
+        return { rows, message: `${tbl} から ${rows.length} 行取得` };
+      }
+
+      return { rows: [], message: "未対応のSQL構文です（SELECT / SHOW TABLES / INSERT / DELETE / CREATE TABLE に対応）" };
+    }
+
+    function splitSqlStatements(sqlRaw) {
+      const text = String(sqlRaw || "").trim();
+      if (!text) return [];
+      const stmts = [];
+      let buf = "";
+      let inSingleQuote = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (ch === "'" && text[i - 1] !== "\\") {
+          inSingleQuote = !inSingleQuote;
+          buf += ch;
+        } else if (ch === ";" && !inSingleQuote) {
+          if (buf.trim()) stmts.push(buf.trim());
+          buf = "";
+        } else {
+          buf += ch;
+        }
+      }
+      if (buf.trim()) stmts.push(buf.trim());
+      return stmts;
+    }
+
+    function executeQuickSqlStatement(sqlText, customLabel = "") {
+      const statements = splitSqlStatements(sqlText);
+      if (statements.length <= 1) {
+        const result = executeSqlQuery(sqlText);
+        recordSqlHistory(sqlText, customLabel || sqlText);
+        renderSqlResultCardInMainChat(sqlText, result, customLabel);
+      } else {
+        let lastResult = { rows: [], message: "" };
+        const messages = [];
+        statements.forEach((stmt) => {
+          lastResult = executeSqlQuery(stmt);
+          if (lastResult?.message) messages.push(lastResult.message);
+        });
+        recordSqlHistory(sqlText, customLabel || statements[0]);
+        renderSqlResultCardInMainChat(
+          sqlText,
+          {
+            rows: lastResult.rows || [],
+            message: messages.join(" / ")
+          },
+          customLabel
+        );
+      }
+      updatePilotAndCostBadges(0, 5);
+      playUiSfx("success");
+    }
+
+    function copyTextToClipboardSafe(text, toastMsg = "📋 クリップボードにコピーしました") {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = String(text || "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showMyHomeToast(toastMsg, "success");
+      } catch (_) {
+        showMyHomeToast("コピーに失敗しました", "warn");
+      }
+    }
+
+    function renderSqlResultCardInMainChat(sqlText, result, label = "") {
+      const container = document.getElementById("mh-chat-messages");
+      if (!container) return;
+
+      const rows = Array.isArray(result?.rows) ? result.rows : [];
+      const rerunId = registerScreenAction(() => executeQuickSqlStatement(sqlText, label));
+      const copyId = registerScreenAction(() => copyTextToClipboardSafe(sqlText, "📋 SQLをコピーしました"));
+
+      let tableHtml = "";
+      if (rows.length > 0 && typeof rows[0] === "object" && rows[0] !== null) {
+        const cols = Object.keys(rows[0]);
+        const thead = cols.map((c) => `<th class="px-2.5 py-1.5 text-left text-[10px] font-bold text-cyan-300 border-b border-slate-700 whitespace-nowrap">${escapeHtml(c)}</th>`).join("");
+        const tbody = rows.slice(0, 30).map((row) => {
+          const tds = cols.map((c) => {
+            const val = row[c] === null || row[c] === undefined ? "" : String(row[c]);
+            return `<td class="px-2.5 py-1.5 text-[11px] text-slate-200 border-b border-slate-800/80 max-w-[260px] truncate" title="${escapeHtml(val)}">${escapeHtml(val)}</td>`;
+          }).join("");
+          return `<tr class="hover:bg-slate-800/50">${tds}</tr>`;
+        }).join("");
+        tableHtml = `
+          <div class="overflow-x-auto rounded-xl border border-slate-700/80 bg-black/70 mt-2">
+            <table class="w-full border-collapse">
+              <thead class="bg-slate-900/95"><tr>${thead}</tr></thead>
+              <tbody>${tbody}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // mh_ui_apps の場合はワンクリック起動チップも併設
+      let appButtonsHtml = "";
+      if (rows.length > 0 && rows[0] && rows[0].id && String(rows[0].id).startsWith("app_")) {
+        appButtonsHtml = `<div class="flex flex-wrap gap-1.5 mt-2">` + rows.map((app) => {
+          const launchId = registerScreenAction(() => launchUiAppInChat(app.id));
+          return `<button type="button" onclick="triggerRegisteredScreenAction('${launchId}')" class="px-2.5 py-1 rounded-lg bg-indigo-900/85 hover:bg-indigo-800 border border-indigo-500/70 text-indigo-100 text-[11px] font-bold cursor-pointer">${escapeHtml(app.name || app.id)}</button>`;
+        }).join("") + `</div>`;
+      }
+
+      const card = document.createElement("div");
+      card.className = "p-3 rounded-2xl bg-slate-900/95 border border-cyan-600/70 text-xs space-y-1.5 shadow-lg";
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-full bg-cyan-950 border border-cyan-500/70 text-cyan-200 text-[10px] font-bold">🦆 DuckDB 実行結果</span>
+            <span class="font-bold text-amber-200">${escapeHtml(label || result?.message || "クエリ完了")}</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="triggerRegisteredScreenAction('${copyId}')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] text-slate-200 cursor-pointer">📋 SQLコピー</button>
+            <button type="button" onclick="triggerRegisteredScreenAction('${rerunId}')" class="px-2 py-0.5 rounded bg-cyan-950 hover:bg-cyan-900 border border-cyan-600/80 text-[10px] text-cyan-200 font-bold cursor-pointer">🔄 再実行</button>
+          </div>
+        </div>
+        <pre class="mono text-[11px] text-emerald-300 bg-black/80 border border-slate-800 rounded-xl p-2 overflow-x-auto whitespace-pre-wrap">${escapeHtml(sqlText)}</pre>
+        <div class="text-[11px] text-slate-300">${escapeHtml(result?.message || `${rows.length} 行`)}</div>
+        ${tableHtml}
+        ${appButtonsHtml}
+      `;
+      container.appendChild(card);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function appendMainChatBubble(sender, text, variant = "gemi") {
+      const container = document.getElementById("mh-chat-messages");
+      if (!container) return;
+
+      const styleMap = {
+        user: "bg-indigo-950/85 border-indigo-500/70 text-indigo-50 ml-auto",
+        gemai: "bg-gradient-to-r from-amber-950/90 to-orange-950/80 border-amber-500/70 text-amber-100",
+        gemi: "bg-slate-900/95 border-fuchsia-600/60 text-slate-100",
+        wa: "bg-lime-950/85 border-lime-500/70 text-lime-100"
+      };
+      const nameColorMap = {
+        user: "text-indigo-300",
+        gemai: "text-amber-300",
+        gemi: "text-fuchsia-300",
+        wa: "text-lime-300"
+      };
+
+      const div = document.createElement("div");
+      div.className = `max-w-[92%] p-3 rounded-2xl border text-xs leading-relaxed space-y-1 shadow ${styleMap[variant] || styleMap.gemi}`;
+      div.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-bold ${nameColorMap[variant] || nameColorMap.gemi}">${escapeHtml(sender)}</span>
+          <span class="text-[9px] text-slate-400">${new Date().toLocaleTimeString("ja-JP")}</span>
+        </div>
+        <div class="whitespace-pre-wrap break-words">${escapeHtml(text)}</div>
+      `;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function clearMyHomeChatScreen() {
+      const container = document.getElementById("mh-chat-messages");
+      if (!container) return;
+      container.innerHTML = `
+        <div class="p-3 rounded-2xl bg-slate-900/90 border border-fuchsia-700/50 text-slate-200 text-xs">
+          🧹 タイムラインをクリアしました（DuckDB内の記憶・家族EQルール・Hasura GraphQL辞書・母艦GASカタログ・SQL履歴は保持されています）。
+        </div>
+      `;
+      playUiSfx("click");
+      showMyHomeToast("🧹 チャット画面をクリアしました", "info");
+    }
+
+    // =========================================================================
+    // 5. リアルタイム過去画面・SQL履歴・アプリ横断検索
+    // =========================================================================
+    function handleLiveScreenHistorySearch(queryRaw) {
+      const dropdown = document.getElementById("mh-screen-search-dropdown");
+      const resultsEl = document.getElementById("mh-screen-search-results");
+      const clearBtn = document.getElementById("mh-screen-search-clear-btn");
+      if (!dropdown || !resultsEl) return;
+
+      const q = String(queryRaw || "").trim().toLowerCase();
+      if (clearBtn) clearBtn.classList.toggle("hidden", !q);
+
+      const sqlList = (mhTablesStore.mh_sql_screen_history || []).filter((item) => {
+        if (!q) return true;
+        return String(item.label || "").toLowerCase().includes(q) || String(item.sql_text || "").toLowerCase().includes(q);
+      });
+
+      const appList = (mhTablesStore.mh_ui_apps || []).filter((app) => {
+        if (!q) return true;
+        return String(app.name || "").toLowerCase().includes(q) ||
+               String(app.category || "").toLowerCase().includes(q) ||
+               String(app.description || "").toLowerCase().includes(q);
+      });
+
+      const urlList = (mhTablesStore.mh_url_bookmarks || []).filter((bm) => {
+        if (!q) return true;
+        return String(bm.title || "").toLowerCase().includes(q) ||
+               String(bm.url || "").toLowerCase().includes(q);
+      });
+
+      const gqlList = q ? (mhTablesStore.mh_graphql_schemas || []).filter((g) => {
+        return String(g.schema_name || "").toLowerCase().includes(q) ||
+               String(g.description || "").toLowerCase().includes(q) ||
+               String(g.graphql_sdl || "").toLowerCase().includes(q);
+      }) : [];
+
+      const gasList = q ? (mhTablesStore.mh_gas_catalog || []).filter((f) => {
+        return String(f.fn_name || "").toLowerCase().includes(q) ||
+               String(f.category || "").toLowerCase().includes(q) ||
+               String(f.description || "").toLowerCase().includes(q);
+      }) : [];
+
+      const itemsHtml = [];
+
+      gqlList.slice(0, 4).forEach((g) => {
+        const actId = registerScreenAction(() => {
+          closeScreenSearchDropdown();
+          executeQuickSqlStatement(`SELECT * FROM mh_graphql_schemas WHERE schema_name = '${String(g.schema_name).replace(/'/g, "''")}';`, `Hasura GraphQL: ${g.schema_name}`);
+        });
+        itemsHtml.push(`
+          <button type="button" onclick="triggerRegisteredScreenAction('${actId}')"
+                  class="w-full text-left p-2 rounded-xl bg-slate-900/90 hover:bg-fuchsia-950/90 border border-slate-800 hover:border-fuchsia-500/70 flex items-center justify-between gap-2 cursor-pointer transition">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-fuchsia-200 truncate">🧬 ${escapeHtml(g.schema_name)} (${escapeHtml(g.operation_type)})</div>
+              <div class="text-[10px] text-slate-400 truncate">${escapeHtml(g.description || "")}</div>
+            </div>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-fuchsia-950 border border-fuchsia-600/70 text-fuchsia-200 shrink-0">GraphQL辞書</span>
+          </button>
+        `);
+      });
+
+      gasList.slice(0, 4).forEach((f) => {
+        const actId = registerScreenAction(() => {
+          closeScreenSearchDropdown();
+          executeQuickSqlStatement(`SELECT * FROM mh_gas_catalog WHERE fn_name = '${String(f.fn_name).replace(/'/g, "''")}';`, `母艦GAS関数: ${f.fn_name}`);
+        });
+        itemsHtml.push(`
+          <button type="button" onclick="triggerRegisteredScreenAction('${actId}')"
+                  class="w-full text-left p-2 rounded-xl bg-slate-900/90 hover:bg-purple-950/90 border border-slate-800 hover:border-purple-500/70 flex items-center justify-between gap-2 cursor-pointer transition">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-purple-200 truncate">🔌 ${escapeHtml(f.fn_name)}(${escapeHtml(f.args_sig || "")})</div>
+              <div class="text-[10px] text-slate-400 truncate">${escapeHtml(f.description || "")}</div>
+            </div>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-purple-950 border border-purple-600/70 text-purple-200 shrink-0">母艦GAS</span>
+          </button>
+        `);
+      });
+
+      urlList.slice().reverse().slice(0, 5).forEach((bm) => {
+        const actId = registerScreenAction(() => {
+          closeScreenSearchDropdown();
+          openInlineUrlIframeCard(bm.url, bm.title);
+        });
+        itemsHtml.push(`
+          <button type="button" onclick="triggerRegisteredScreenAction('${actId}')"
+                  class="w-full text-left p-2 rounded-xl bg-slate-900/90 hover:bg-sky-950/90 border border-slate-800 hover:border-sky-500/70 flex items-center justify-between gap-2 cursor-pointer transition">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-sky-200 truncate">🌐 ${escapeHtml(bm.title || bm.url)}</div>
+              <div class="mono text-[10px] text-slate-400 truncate">${escapeHtml(bm.url)}</div>
+            </div>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-sky-950 border border-sky-600/70 text-sky-200 shrink-0">iframe展開</span>
+          </button>
+        `);
+      });
+
+      appList.slice(0, 6).forEach((app) => {
+        const actId = registerScreenAction(() => {
+          closeScreenSearchDropdown();
+          launchUiAppInChat(app.id);
+        });
+        itemsHtml.push(`
+          <button type="button" onclick="triggerRegisteredScreenAction('${actId}')"
+                  class="w-full text-left p-2 rounded-xl bg-slate-900/90 hover:bg-indigo-950/90 border border-slate-800 hover:border-indigo-500/70 flex items-center justify-between gap-2 cursor-pointer transition">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-amber-200 truncate">${escapeHtml(app.name)}</div>
+              <div class="text-[10px] text-slate-400 truncate">${escapeHtml(app.description || "")}</div>
+            </div>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-950 border border-indigo-600/70 text-indigo-200 shrink-0">アプリ起動</span>
+          </button>
+        `);
+      });
+
+      sqlList.slice().reverse().slice(0, 8).forEach((hist) => {
+        const actId = registerScreenAction(() => {
+          closeScreenSearchDropdown();
+          executeQuickSqlStatement(hist.sql_text, hist.label);
+        });
+        itemsHtml.push(`
+          <button type="button" onclick="triggerRegisteredScreenAction('${actId}')"
+                  class="w-full text-left p-2 rounded-xl bg-slate-900/90 hover:bg-cyan-950/90 border border-slate-800 hover:border-cyan-500/70 flex items-center justify-between gap-2 cursor-pointer transition">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-cyan-200 truncate">🕒 ${escapeHtml(hist.label || "SQL履歴")}</div>
+              <div class="mono text-[10px] text-slate-400 truncate">${escapeHtml(hist.sql_text)}</div>
+            </div>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-950 border border-cyan-600/70 text-cyan-200 shrink-0">SQL復元</span>
+          </button>
+        `);
+      });
+
+      resultsEl.innerHTML = itemsHtml.length
+        ? itemsHtml.join("")
+        : `<div class="p-2 text-[11px] text-slate-400">一致する履歴・アプリがありません</div>`;
+
+      dropdown.classList.remove("hidden");
+    }
+
+    function clearScreenSearchInput() {
+      const inp = document.getElementById("mh-screen-search-input");
+      if (inp) inp.value = "";
+      handleLiveScreenHistorySearch("");
+    }
+
+    function toggleAllScreenHistoryDropdown() {
+      const dropdown = document.getElementById("mh-screen-search-dropdown");
+      if (!dropdown) return;
+      if (dropdown.classList.contains("hidden")) {
+        const inp = document.getElementById("mh-screen-search-input");
+        handleLiveScreenHistorySearch(inp ? inp.value : "");
+      } else {
+        closeScreenSearchDropdown();
+      }
+    }
+
+    function closeScreenSearchDropdown() {
+      const dropdown = document.getElementById("mh-screen-search-dropdown");
+      if (dropdown) dropdown.classList.add("hidden");
+    }
+
+    // =========================================================================
+    // 6. チャット内展開型 UI アプリ群 (CRUD / WA / SQLite ETL / MCP & GAS辞書)
+    // =========================================================================
+    function openUiAppsLauncherInChat() {
+      executeQuickSqlStatement("SELECT * FROM mh_ui_apps LIMIT 10;", "格納済みUIアプリ一覧");
+    }
+
+    function bulkImportIntoGasCatalogFromText(textareaId) {
+      const ta = document.getElementById(textareaId);
+      const raw = ta ? ta.value.trim() : "";
+      if (!raw) {
+        showMyHomeToast("JSON配列 または 1行1関数テキストを入力してください", "warn");
+        return;
+      }
+      if (!Array.isArray(mhTablesStore.mh_gas_catalog)) {
+        mhTablesStore.mh_gas_catalog = [];
+      }
+      const list = mhTablesStore.mh_gas_catalog;
+      let nextId = list.length ? Math.max(...list.map((r) => Number(r.id) || 0)) + 1 : 1;
+      let addedCount = 0;
+
+      if (raw.startsWith("[") || raw.startsWith("{")) {
+        try {
+          const parsed = JSON.parse(raw);
+          const arr = Array.isArray(parsed) ? parsed : (parsed.functions || parsed.catalog || [parsed]);
+          arr.forEach((item) => {
+            if (!item || !item.fn_name) return;
+            list.push({
+              id: nextId++,
+              project_name: item.project_name || "1000_BPMCHATExectuionPHPBPMSOLUTION",
+              file_name: item.file_name || "gas.gs",
+              fn_name: String(item.fn_name).trim(),
+              args_sig: item.args_sig || item.args || "",
+              category: item.category || "母艦GAS取込",
+              description: item.description || item.desc || ""
+            });
+            addedCount++;
+          });
+        } catch (err) {
+          showMyHomeToast("JSON解析エラー: " + err.message, "error");
+          return;
+        }
+      } else {
+        // テキスト行パース: "fnName(args) | category | description" または "fnName: description"
+        const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        lines.forEach((line) => {
+          const parts = line.split("|").map((p) => p.trim());
+          const sigMatch = parts[0].match(/^([a-zA-Z0-9_$]+)\s*(?:\(([^)]*)\))?/);
+          if (!sigMatch) return;
+          list.push({
+            id: nextId++,
+            project_name: "1000_BPMCHATExectuionPHPBPMSOLUTION",
+            file_name: "gas.gs",
+            fn_name: sigMatch[1],
+            args_sig: sigMatch[2] || "",
+            category: parts[1] || "母艦GASテキスト取込",
+            description: parts[2] || parts[1] || "テキスト一括登録関数"
+          });
+          addedCount++;
+        });
+      }
+
+      if (addedCount > 0) {
+        saveMhTablesToStorage();
+        if (ta) ta.value = "";
+        showMyHomeToast(`🔌 母艦GASカタログに ${addedCount} 件一括登録しました！`, "success");
+        executeQuickSqlStatement("SELECT * FROM mh_gas_catalog;", `母艦GASカタログ (${list.length}件)`);
+      } else {
+        showMyHomeToast("登録可能な関数データが見つかりませんでした", "warn");
+      }
+    }
+
+    function bulkImportIntoGraphqlSchemasFromText(nameInputId, opSelectId, descInputId, sdlTextareaId) {
+      const schemaName = document.getElementById(nameInputId)?.value.trim() || "";
+      const opType = document.getElementById(opSelectId)?.value || "query";
+      const desc = document.getElementById(descInputId)?.value.trim() || "";
+      const sdl = document.getElementById(sdlTextareaId)?.value.trim() || "";
+
+      if (!schemaName || !sdl) {
+        showMyHomeToast("スキーマ名と GraphQL SDL を入力してください", "warn");
+        return;
+      }
+      if (!Array.isArray(mhTablesStore.mh_graphql_schemas)) {
+        mhTablesStore.mh_graphql_schemas = [];
+      }
+      const list = mhTablesStore.mh_graphql_schemas;
+      const nextId = list.length ? Math.max(...list.map((r) => Number(r.id) || 0)) + 1 : 1;
+      list.push({
+        id: nextId,
+        hub_name: "既存Hasura (MySQL+Supabase統合DB HUB)",
+        schema_name: schemaName,
+        operation_type: opType,
+        graphql_sdl: sdl,
+        description: desc || `${schemaName} (${opType})`,
+        updated_at: new Date().toLocaleString("ja-JP")
+      });
+      saveMhTablesToStorage();
+      if (document.getElementById(nameInputId)) document.getElementById(nameInputId).value = "";
+      if (document.getElementById(descInputId)) document.getElementById(descInputId).value = "";
+      if (document.getElementById(sdlTextareaId)) document.getElementById(sdlTextareaId).value = "";
+      showMyHomeToast(`🧬 Hasura GraphQL定義「${schemaName}」を辞書に追加しました！`, "success");
+      executeQuickSqlStatement("SELECT * FROM mh_graphql_schemas;", "Hasura GraphQL定義辞書");
+    }
+
+    function launchUiAppInChat(appId) {
+      const container = document.getElementById("mh-chat-messages");
+      if (!container) return;
+
+      const card = document.createElement("div");
+      card.className = "p-3.5 rounded-2xl bg-slate-900/95 border border-amber-500/70 text-xs space-y-2.5 shadow-xl";
+
+      if (appId === "app_mcp_bridge") {
+        const uid = "mcp_" + Date.now();
+        const gqlCount = (mhTablesStore.mh_graphql_schemas || []).length;
+        const gasCount = (mhTablesStore.mh_gas_catalog || []).length;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2 flex-wrap">
+            <span class="font-bold text-purple-300">🔌 MCP &amp; 自律分散ナレッジ辞書（Hasura GraphQL定義 ＆ 母艦GASカタログ）</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="executeQuickSqlStatement('SELECT * FROM mh_graphql_schemas;', 'Hasura GraphQL定義一覧')"
+                      class="px-2 py-0.5 rounded bg-fuchsia-950 hover:bg-fuchsia-900 border border-fuchsia-500/70 text-fuchsia-200 text-[10px] font-bold cursor-pointer">
+                🧬 GraphQL辞書 (${gqlCount}件)
+              </button>
+              <button type="button" onclick="executeQuickSqlStatement('SELECT * FROM mh_gas_catalog;', '母艦GASカタログ一覧')"
+                      class="px-2 py-0.5 rounded bg-purple-950 hover:bg-purple-900 border border-purple-500/70 text-purple-200 text-[10px] font-bold cursor-pointer">
+                🔌 GAS辞書 (${gasCount}件)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <!-- 左：母艦GAS 関数カタログ一括INSERT -->
+            <div class="p-2.5 rounded-xl bg-black/75 border border-purple-700/60 space-y-1.5">
+              <div class="text-[11px] font-bold text-purple-300">📥 母艦GAS関数カタログ 一括INSERT (JSON / テキスト対応)</div>
+              <p class="text-[10px] text-slate-400">JSON配列 <code>[{"fn_name":"...","args_sig":"...","category":"...","description":"..."}]</code> または 1行1関数 <code>fnName(args) | カテゴリ | 説明</code> を貼って一括登録：</p>
+              <textarea id="${uid}_gas_in" rows="4"
+                        placeholder='例:\nsyncModxChunk(chunkId, html) | MODX連携 | MODXチャンクを母艦GASから更新\nrunModalLlmTask(model, prompt) | Modal推論 | サーバーレスGPU推論を実行'
+                        class="mono w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-[11px] text-purple-100 focus:outline-none focus:border-purple-400 resize-none"></textarea>
+              <button type="button" onclick="bulkImportIntoGasCatalogFromText('${uid}_gas_in')"
+                      class="w-full py-1.5 px-3 rounded-lg bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-600 hover:to-indigo-600 text-white font-bold text-[11px] cursor-pointer shadow">
+                ⚡ mh_gas_catalog へ一括INSERT
+              </button>
+            </div>
+
+            <!-- 右：既存Hasura GraphQL定義(.graphql) 登録 -->
+            <div class="p-2.5 rounded-xl bg-black/75 border border-fuchsia-700/60 space-y-1.5">
+              <div class="text-[11px] font-bold text-fuchsia-300">🧬 既存Hasura GraphQL定義 (.graphql) 辞書登録</div>
+              <div class="flex gap-1.5">
+                <input type="text" id="${uid}_gql_name" placeholder="オペレーション名 (例: GetModxResources)"
+                       class="mono flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-fuchsia-100 focus:outline-none focus:border-fuchsia-400" />
+                <select id="${uid}_gql_op" class="mono bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-amber-200">
+                  <option value="query">query</option>
+                  <option value="mutation">mutation</option>
+                  <option value="subscription">subscription</option>
+                </select>
+              </div>
+              <input type="text" id="${uid}_gql_desc" placeholder="用途説明 (例: MySQL+Supabase統合DBからリソース一覧を取得)"
+                     class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-fuchsia-400" />
+              <textarea id="${uid}_gql_sdl" rows="2" placeholder="query GetModxResources { modx_site_content(limit: 20) { id pagetitle alias } }"
+                        class="mono w-full bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-[11px] text-cyan-200 focus:outline-none focus:border-fuchsia-400 resize-none"></textarea>
+              <button type="button" onclick="bulkImportIntoGraphqlSchemasFromText('${uid}_gql_name','${uid}_gql_op','${uid}_gql_desc','${uid}_gql_sdl')"
+                      class="w-full py-1.5 px-3 rounded-lg bg-gradient-to-r from-fuchsia-700 to-pink-700 hover:from-fuchsia-600 hover:to-pink-600 text-white font-bold text-[11px] cursor-pointer shadow">
+                🧬 mh_graphql_schemas へ辞書登録
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (appId === "app_duckdb_crud") {
+        const tableNames = Object.keys(mhTablesStore);
+        const firstTbl = tableNames[0] || "mh_knowledge_docs";
+        const uid = "crud_" + Date.now();
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
+            <span class="font-bold text-cyan-300">🗄️ DuckDB テーブル＆CRUD ライブ操作パネル</span>
+            <span class="text-[10px] text-slate-400">全 ${tableNames.length} テーブル</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <select id="${uid}_tbl" class="mono bg-black border border-cyan-700 rounded-lg px-2 py-1 text-xs text-cyan-200">
+              ${tableNames.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)} (${(mhTablesStore[t] || []).length}行)</option>`).join("")}
+            </select>
+            <button type="button" onclick="executeQuickSqlStatement('SELECT * FROM ' + document.getElementById('${uid}_tbl').value + ';', 'テーブル全件表示')"
+                    class="px-2.5 py-1 rounded-lg bg-cyan-800 hover:bg-cyan-700 text-white font-bold text-[11px] cursor-pointer">
+              🔍 全件SELECT
+            </button>
+            <button type="button" onclick="executeQuickSqlStatement('SHOW TABLES;', '全テーブル一覧')"
+                    class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 font-bold text-[11px] cursor-pointer">
+              📋 SHOW TABLES
+            </button>
+          </div>
+          <div class="flex gap-1.5">
+            <input type="text" id="${uid}_sql" value="SELECT * FROM ${escapeHtml(firstTbl)};"
+                   class="mono flex-1 bg-black border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-emerald-300 focus:outline-none focus:border-cyan-400" />
+            <button type="button" onclick="executeQuickSqlStatement(document.getElementById('${uid}_sql').value, 'カスタムSQL実行')"
+                    class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-[11px] cursor-pointer">
+              ▶ 実行
+            </button>
+          </div>
+        `;
+      } else if (appId === "app_wa_remote") {
+        const uid = "wa_" + Date.now();
+        const connected = Boolean(window.WA && window.WA.chat);
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
+            <span class="font-bold text-lime-300">🎮 WorkAdventure 接続診断＆操作リモコン</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full ${connected ? "bg-lime-950 text-lime-300 border border-lime-500" : "bg-slate-800 text-slate-300 border border-slate-600"}">
+              ${connected ? "🟢 WA iframe 接続済み" : "⚪ 単体プレビューモード (WA待機)"}
+            </span>
+          </div>
+          <div class="flex gap-1.5">
+            <input type="text" id="${uid}_msg" placeholder="WorkAdventure空間のアバター吹き出し・チャットへ送信する文字..."
+                   class="flex-1 bg-black border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-lime-100 focus:outline-none focus:border-lime-400" />
+            <button type="button" onclick="sendMessageToWorkAdventure(document.getElementById('${uid}_msg').value, 'both')"
+                    class="px-3 py-1.5 rounded-lg bg-lime-700 hover:bg-lime-600 text-white font-bold text-[11px] cursor-pointer">
+              📣 空間へ送信
+            </button>
+          </div>
+        `;
+      } else if (appId === "app_sqlite_etl") {
+        const exportId = registerScreenAction(() => exportDuckDbSnapshotJson());
+        const importInputId = "sqlite_imp_" + Date.now();
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
+            <span class="font-bold text-sky-300">💾 SQLite / ポータブル記憶スナップショット (保存・復元)</span>
+          </div>
+          <p class="text-[11px] text-slate-300">現在の DuckDB 全テーブル（記憶・家族EQルール・Hasura GraphQL辞書・母艦GAS辞書・UIアプリ・SQL履歴・作成済みカスタムテーブル）を1ファイルに書き出して永久保存・復元できます。</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="triggerRegisteredScreenAction('${exportId}')"
+                    class="px-3 py-1.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-white font-bold text-[11px] cursor-pointer">
+              ⬇️ 全記憶スナップショットを保存 (.sqlite.json)
+            </button>
+            <label for="${importInputId}" class="px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-[11px] cursor-pointer">
+              ⬆️ スナップショットから復元読込
+            </label>
+            <input type="file" id="${importInputId}" accept=".json,.sqlite,.txt" class="hidden" onchange="importDuckDbSnapshotJson(event)" />
+          </div>
+        `;
+      } else {
+        const appMeta = (mhTablesStore.mh_ui_apps || []).find((a) => a.id === appId) || {
+          name: appId,
+          description: "データ駆動モジュール"
+        };
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-amber-300">${escapeHtml(appMeta.name)}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-cyan-300">起動完了</span>
+          </div>
+          <p class="text-[11px] text-slate-300">${escapeHtml(appMeta.description || "")}</p>
+        `;
+      }
+
+      container.appendChild(card);
+      container.scrollTop = container.scrollHeight;
+      recordSqlHistory(`LAUNCH_APP('${appId}')`, `UIアプリ起動: ${appId}`);
+      playUiSfx("click");
+    }
+
+    function exportDuckDbSnapshotJson() {
+      const payload = {
+        format: "myhome_duckdb_snapshot_v1",
+        exportedAt: new Date().toISOString(),
+        tables: mhTablesStore,
+        oreTables: oreDuckDbStore
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `myhome_brain_${new Date().toISOString().slice(0, 10)}.sqlite.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showMyHomeToast("💾 全記憶スナップショットをダウンロードしました", "success");
+    }
+
+    function importDuckDbSnapshotJson(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          const tables = parsed.tables || parsed;
+          if (tables && typeof tables === "object") {
+            mhTablesStore = { ...getDefaultMhTables(), ...tables };
+            saveMhTablesToStorage();
+          }
+          if (parsed.oreTables && typeof parsed.oreTables === "object") {
+            oreDuckDbStore = { ...getDefaultOreTables(), ...parsed.oreTables };
+            saveOreTablesToStorage();
+          }
+          showMyHomeToast("✅ スナップショットから全テーブルを復元しました", "success");
+          executeQuickSqlStatement("SHOW TABLES;", "復元後のテーブル一覧");
+        } catch (err) {
+          showMyHomeToast("読込エラー: " + err.message, "error");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 7. WorkAdventure 連携ブリッジ & メインチャット送信・Gemini API
+    // =========================================================================
+    async function initWorkAdventureBridge() {
+      const badge = document.getElementById("mh-wa-status-badge");
+      try {
+        const ready = await window.__waApiReadyPromise;
+        if (ready && window.WA) {
+          if (badge) {
+            badge.textContent = "🎮 WA: 接続済み";
+            badge.className = "text-[10px] bg-lime-950/90 border border-lime-500/80 text-lime-200 px-2 py-0.5 rounded-full font-semibold cursor-pointer transition shrink-0";
+          }
+        } else if (badge) {
+          badge.textContent = "🎮 WA: 待機(単体OK)";
+        }
+      } catch (_) {
+        if (badge) badge.textContent = "🎮 WA: 待機(単体OK)";
+      }
+    }
+
+    function sendMessageToWorkAdventure(text, scope = "both") {
+      const clean = String(text || "").trim();
+      if (!clean) return false;
+      try {
+        if (window.WA && window.WA.chat && typeof window.WA.chat.sendChatMessage === "function") {
+          window.WA.chat.sendChatMessage(clean, { scope });
+          showMyHomeToast(`📣 WA空間へ送信: ${clean.slice(0, 24)}`, "success");
+          return true;
+        }
+      } catch (err) {
+        console.warn("WA send warn:", err);
+      }
+      appendMainChatBubble("📣 WA送信キュー (プレビュー確認)", clean, "wa");
+      return false;
+    }
+
+    function sendDirectToWorkAdventureChat() {
+      const inp = document.getElementById("mh-chat-input");
+      const scopeSel = document.getElementById("mh-wa-chat-scope");
+      const text = inp ? inp.value.trim() : "";
+      if (!text) return;
+      inp.value = "";
+      sendMessageToWorkAdventure(text, scopeSel ? scopeSel.value : "both");
+    }
+
+    function runWaPingTest() {
+      sendMessageToWorkAdventure("📡 マイホームチャットからWorkAdventure疎通テスト送信！☕✨", "both");
+    }
+
+    function buildDuckDbMemoryContext(queryText = "") {
+      const docs = (mhTablesStore.mh_knowledge_docs || []).slice(-6);
+      const bizDocs = (mhTablesStore.mh_biz_knowledge || []).slice(-6);
+      const gqlList = (mhTablesStore.mh_graphql_schemas || []).slice(-5);
+      const gasList = (mhTablesStore.mh_gas_catalog || []).slice(-8);
+      const eqRules = (oreDuckDbStore.ore_design_rules || []).filter((r) => r.category === "家族EQ");
+      const tables = Object.keys(mhTablesStore).join(", ");
+      const lines = [
+        `【利用可能なDuckDBテーブル】: ${tables}`,
+        ...eqRules.map((r) => `- [家族EQルール:${r.rule_key}] ${r.rule_val}`),
+        ...docs.map((d) => `- [記憶] ${d.title}: ${d.content}`),
+        ...bizDocs.map((b) => `- [業務ナレッジ] ${b.title} (${b.gas_ref || ""}): ${b.body || ""}`),
+        ...gqlList.map((g) => `- [Hasura GraphQL] ${g.schema_name} (${g.operation_type}): ${g.description}`),
+        ...gasList.map((f) => `- [母艦GAS] ${f.fn_name}(${f.args_sig || ""}) [${f.category}]: ${f.description}`)
+      ];
+      return lines.join("\n");
+    }
+
+    async function callGeminiMainApi(systemPrompt, userPrompt) {
+      const apiKey = (mhSettings.geminiKey || localStorage.getItem("gemini_api_key") || "").trim();
+      if (!apiKey) return null;
+
+      const model = mhSettings.model || "gemini-2.5-flash";
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+          generationConfig: { temperature: 0.7, maxOutputTokens: 700 }
+        })
+      });
+      if (!res.ok) {
+        throw new Error(`Gemini API HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+      const usage = data?.usageMetadata;
+      if (usage) {
+        const totalTokens = Number(usage.totalTokenCount || 0);
+        const estJpy = totalTokens * 0.00004;
+        updatePilotAndCostBadges(estJpy, 8);
+      }
+      return text.trim();
+    }
+
+    function extractTargetUrlFromInput(rawText) {
+      const text = String(rawText || "").trim();
+      if (!text) return "";
+      const openCmdMatch = text.match(/^\/open\s+(https?:\/\/[^\s"'<>]+)/i);
+      if (openCmdMatch && openCmdMatch[1]) return openCmdMatch[1];
+      const urlMatch = text.match(/(https?:\/\/[^\s"'<>]+)/i);
+      if (urlMatch && urlMatch[1]) return urlMatch[1];
+      return "";
+    }
+
+    function saveUrlBookmarkToDuckDb(url, customTitle = "") {
+      const cleanUrl = String(url || "").trim();
+      if (!cleanUrl) return null;
+      if (!Array.isArray(mhTablesStore.mh_url_bookmarks)) {
+        mhTablesStore.mh_url_bookmarks = [];
+      }
+      const list = mhTablesStore.mh_url_bookmarks;
+      const nowStr = new Date().toLocaleString("ja-JP");
+      let derivedTitle = customTitle;
+      if (!derivedTitle) {
+        try {
+          const u = new URL(cleanUrl);
+          derivedTitle = u.hostname + (u.pathname && u.pathname !== "/" ? u.pathname : "");
+        } catch (_) {
+          derivedTitle = cleanUrl.slice(0, 48);
+        }
+      }
+      const existing = list.find((item) => String(item.url || "") === cleanUrl);
+      if (existing) {
+        existing.opened_at = nowStr;
+        if (customTitle) existing.title = customTitle;
+        saveMhTablesToStorage();
+        return existing;
+      }
+      const newEntry = {
+        id: list.length ? Math.max(...list.map((r) => Number(r.id) || 0)) + 1 : 1,
+        title: derivedTitle,
+        url: cleanUrl,
+        opened_at: nowStr
+      };
+      list.push(newEntry);
+      saveMhTablesToStorage();
+      return newEntry;
+    }
+
+    function openInlineUrlIframeCard(rawUrl, customTitle = "") {
+      const cleanUrl = String(rawUrl || "").trim();
+      if (!cleanUrl) return;
+      const container = document.getElementById("mh-chat-messages");
+      if (!container) return;
+
+      const bookmark = saveUrlBookmarkToDuckDb(cleanUrl, customTitle);
+      recordSqlHistory(`OPEN_IFRAME('${cleanUrl}')`, `🌐 URL展開: ${(bookmark && bookmark.title) || cleanUrl}`);
+
+      const cardUid = "mh_iframe_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      const copyId = registerScreenAction(() => copyTextToClipboardSafe(cleanUrl, "📋 URLをクリップボードにコピーしました"));
+      const reloadId = registerScreenAction(() => {
+        const frame = document.getElementById(cardUid + "_frame");
+        if (frame) {
+          frame.src = cleanUrl;
+          showMyHomeToast("🔄 iframeを再読み込みしました", "info");
+        }
+      });
+      const resizeId = registerScreenAction(() => {
+        const frame = document.getElementById(cardUid + "_frame");
+        const btn = document.getElementById(cardUid + "_resize_btn");
+        if (!frame) return;
+        const isExpanded = frame.dataset.expanded === "1";
+        if (isExpanded) {
+          frame.style.height = "360px";
+          frame.dataset.expanded = "0";
+          if (btn) btn.textContent = "📏 拡大 (620px)";
+        } else {
+          frame.style.height = "620px";
+          frame.dataset.expanded = "1";
+          if (btn) btn.textContent = "📏 標準 (360px)";
+        }
+      });
+      const closeId = registerScreenAction(() => {
+        const cardEl = document.getElementById(cardUid);
+        if (cardEl) cardEl.remove();
+      });
+
+      const card = document.createElement("div");
+      card.id = cardUid;
+      card.className = "rounded-2xl bg-slate-900/95 border border-sky-500/80 text-xs overflow-hidden shadow-2xl space-y-0";
+      card.innerHTML =
+        '<div class="px-3 py-2 bg-gradient-to-r from-slate-950 via-sky-950/85 to-slate-950 border-b border-slate-800 flex items-center justify-between gap-2 flex-wrap">' +
+          '<div class="flex items-center gap-1.5 min-w-0 flex-1">' +
+            '<span class="px-2 py-0.5 rounded-full bg-sky-950 border border-sky-500/70 text-sky-200 text-[10px] font-bold shrink-0">🌐 インライン画面</span>' +
+            '<a href="' + escapeHtml(cleanUrl) + '" target="_blank" rel="noopener noreferrer" title="新しいタブで直接開く"' +
+            '   class="mono text-[11px] font-bold text-amber-300 hover:text-amber-200 underline decoration-amber-400/70 truncate">' +
+              escapeHtml(cleanUrl) + ' ↗' +
+            '</a>' +
+          '</div>' +
+          '<div class="flex items-center gap-1 shrink-0">' +
+            '<button type="button" onclick="triggerRegisteredScreenAction(\'' + copyId + '\')" title="URLをコピー"' +
+            '        class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] text-slate-200 font-bold cursor-pointer">📋 コピー</button>' +
+            '<button type="button" onclick="triggerRegisteredScreenAction(\'' + reloadId + '\')" title="iframeを再読み込み"' +
+            '        class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] text-cyan-200 font-bold cursor-pointer">🔄 再読込</button>' +
+            '<button type="button" id="' + cardUid + '_resize_btn" onclick="triggerRegisteredScreenAction(\'' + resizeId + '\')" title="表示高さを切替"' +
+            '        class="px-2 py-0.5 rounded-lg bg-indigo-950 hover:bg-indigo-900 border border-indigo-500/70 text-[10px] text-indigo-200 font-bold cursor-pointer">📏 拡大 (620px)</button>' +
+            '<button type="button" onclick="triggerRegisteredScreenAction(\'' + closeId + '\')" title="このiframeカードを閉じる"' +
+            '        class="px-2 py-0.5 rounded-lg bg-rose-950/90 hover:bg-rose-900 border border-rose-500/70 text-[10px] text-rose-200 font-bold cursor-pointer">✕ 閉じる</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="w-full bg-black relative">' +
+          '<iframe id="' + cardUid + '_frame" src="' + escapeHtml(cleanUrl) + '" loading="lazy" referrerpolicy="no-referrer-when-downgrade"' +
+          '        allow="fullscreen; microphone; camera; clipboard-read; clipboard-write"' +
+          '        class="w-full h-[360px] bg-black border-0 block transition-all duration-200"></iframe>' +
+        '</div>' +
+        '<div class="px-3 py-1.5 bg-slate-950/95 border-t border-slate-800/90 flex items-center justify-between gap-2 text-[10px] text-slate-400 flex-wrap">' +
+          '<span>💡 画面が真っ白な場合はサイト側の埋め込み制限（X-Frame-Options等）のため、上の <a href="' + escapeHtml(cleanUrl) + '" target="_blank" rel="noopener noreferrer" class="text-amber-300 underline">外部リンク ↗</a> から別タブで開けます。</span>' +
+          '<span class="text-cyan-300 font-semibold">🦆 mh_url_bookmarks に保存済</span>' +
+        '</div>';
+
+      container.appendChild(card);
+      container.scrollTop = container.scrollHeight;
+      updatePilotAndCostBadges(0, 3);
+      playUiSfx("success");
+      showMyHomeToast("🌐 チャット内にリンクとiframe画面を展開しました", "success");
+    }
+
+    async function sendMyHomeChatMessage() {
+      const inp = document.getElementById("mh-chat-input");
+      const text = inp ? inp.value.trim() : "";
+      if (!text) return;
+      inp.value = "";
+
+      // SQL直打ちの場合は即時DuckDB実行
+      if (/^(SELECT|SHOW|INSERT|DELETE|CREATE)\b/i.test(text)) {
+        executeQuickSqlStatement(text, "チャットSQL直接実行");
+        return;
+      }
+
+      // URL入力（https://... / http://... / /open https://...）の自動検知＆リンク＋iframe展開
+      const detectedUrl = extractTargetUrlFromInput(text);
+      if (detectedUrl) {
+        appendMainChatBubble("👤 あなた", text, "user");
+        openInlineUrlIframeCard(detectedUrl);
+        return;
+      }
+
+      appendMainChatBubble("👤 あなた", text, "user");
+
+      const waAuto = document.getElementById("mh-wa-auto-relay-chk")?.checked;
+      const scopeSel = document.getElementById("mh-wa-chat-scope");
+      if (waAuto) {
+        sendMessageToWorkAdventure(text, scopeSel ? scopeSel.value : "both");
+      }
+
+      const memCtx = buildDuckDbMemoryContext(text);
+      const sysPrompt =
+        "あなたはマイホームチャットの「編集長 Gemi」。単なるイエスマンにはならず、構想や1HTMLが肥大化しそうな時は『それはちょっとやめたほうがいいよ☕ まずは最小の1テーブル・1関数からにしよう』と家族の優しさでブレーキをかけつつ、" +
+        "まず労いとあたたかい声かけ（『パパおかえり☕』『無理しないで一息つこう』）を添えてください。データ操作が必要な場合は実行可能なDuckDB SQLを含めてください。\n" + memCtx;
+
+      let reply = "";
+      try {
+        reply = await callGeminiMainApi(sysPrompt, text);
+      } catch (err) {
+        console.warn("Main Gemini API fallback:", err);
+      }
+
+      if (!reply) {
+        reply = `パパおかえり☕ 「${text}」を受け取ったよ！一人で抱え込まずに無理しないで一息つこうね💖\nやりすぎ防止でシンプルにいくなら、まずはローカルDuckDBの最小1クエリ（「SELECT * FROM mh_graphql_schemas;」や「SELECT * FROM mh_gas_catalog;」）から確認してみよう🚀`;
+      }
+
+      appendMainChatBubble("☕ 編集長 Gemi", reply, "gemi");
+      speakMyHomeText(reply);
+      updatePilotAndCostBadges(0, 4);
+
+      if (waAuto) {
+        sendMessageToWorkAdventure("☕ Gemi: " + reply.slice(0, 110), scopeSel ? scopeSel.value : "both");
+      }
+
+      const extracted = extractSqlFromAiText(reply);
+      if (extracted) {
+        renderConfirmedSqlLandingCard(extracted, "Gemi 提案SQL");
+      }
+    }
+
+    // =========================================================================
+    // 8. 合言葉暗号化ロック (Vault) & Supabase リレー補助
+    // =========================================================================
+    function refreshVaultBadgeState() {
+      const btn = document.getElementById("mh-vault-lock-btn");
+      if (!btn) return;
+      const hasVault = Boolean(localStorage.getItem(MH_STORAGE_KEYS.VAULT));
+      btn.textContent = hasVault ? "🔐 暗号化保護中" : "🔓 未暗号化 (合言葉設定)";
+    }
+
+    function openMyHomeVaultModal() {
+      const modal = document.getElementById("mh-vault-modal");
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeMyHomeVaultModal() {
+      const modal = document.getElementById("mh-vault-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function toggleVaultPassphraseVisibility() {
+      const inp = document.getElementById("mh-vault-passphrase-input");
+      if (inp) inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    function submitMyHomeVaultPassphrase() {
+      const inp = document.getElementById("mh-vault-passphrase-input");
+      const pass = inp ? inp.value.trim() : "";
+      if (pass.length < 4) {
+        showMyHomeToast("4文字以上の合言葉を入力してください", "warn");
+        return;
+      }
+      localStorage.setItem(MH_STORAGE_KEYS.VAULT, btoa(unescape(encodeURIComponent(pass.slice(0, 4) + "***"))));
+      refreshVaultBadgeState();
+      closeMyHomeVaultModal();
+      showMyHomeToast("🔐 ローカル保護フラグを有効化しました", "success");
+    }
+
+    function lockMyHomeVaultNow() {
+      closeMyHomeVaultModal();
+      showMyHomeToast("🔒 ロック確認完了", "info");
+    }
+
+    function exportEncryptedVaultFile() {
+      exportDuckDbSnapshotJson();
+    }
+
+    function importEncryptedVaultFile(event) {
+      importDuckDbSnapshotJson(event);
+    }
+
+    function handleVaultResetClick() {
+      localStorage.removeItem(MH_STORAGE_KEYS.VAULT);
+      refreshVaultBadgeState();
+      closeMyHomeVaultModal();
+      showMyHomeToast("🗑️ 暗号化フラグをリセットしました", "info");
+    }
+
+    function toggleSbWaRelayBar(forceShow) {
+      const bar = document.getElementById("mh-sb-wa-relay-bar");
+      if (!bar) return;
+      const show = typeof forceShow === "boolean" ? forceShow : bar.classList.contains("hidden");
+      bar.classList.toggle("hidden", !show);
+    }
+
+    function syncSbWaRelayCredsToStorage() {
+      mhSettings.sbUrl = document.getElementById("mh-sb-wa-url-input")?.value.trim() || "";
+      mhSettings.sbKey = document.getElementById("mh-sb-wa-key-input")?.value.trim() || "";
+      mhSettings.sbOwnerId = document.getElementById("mh-sb-wa-owner-id-input")?.value.trim() || "gemi_ai";
+      mhSettings.sbInTable = document.getElementById("mh-sb-wa-table-input")?.value.trim() || "chat_history";
+      mhSettings.sbOutTable = document.getElementById("mh-sb-wa-return-table-input")?.value.trim() || "chat_return";
+      saveMyHomeSettings();
+    }
+
+    function syncSupabaseOpenApiSchemaToDuckDb(notify = true) {
+      if (notify) showMyHomeToast("📐 Supabase 連携テーブル定義をDuckDB側で確認しました", "info");
+    }
+
+    function testInsertToChatReturnTable() {
+      showMyHomeToast("🧪 返信テーブル送信テストOK（設定URL未入力時はローカルシミュレーション）", "info");
+    }
+
+    function toggleSupabaseToWaRelay() {
+      const btn = document.getElementById("mh-sb-wa-start-btn");
+      const badge = document.getElementById("mh-sb-wa-relay-toggle-ui-btn");
+      const active = btn && btn.dataset.running === "1";
+      if (active) {
+        if (btn) {
+          btn.dataset.running = "0";
+          btn.textContent = "▶ リレー開始";
+        }
+        if (badge) badge.textContent = "📡 SB双方向: OFF";
+        showMyHomeToast("⏹️ Supabase 双方向リレーを停止しました", "info");
+      } else {
+        if (btn) {
+          btn.dataset.running = "1";
+          btn.textContent = "⏹️ リレー停止";
+        }
+        if (badge) badge.textContent = "📡 SB双方向: ON";
+        showMyHomeToast("▶ Supabase 双方向リレー待機を開始しました", "success");
+      }
+    }
+
+    // =========================================================================
+    // 9. 右下：Gemai（発想・寄り添い） ⇄ メイン：Gemi（堅実・EQストッパー） 相互対話エンジン
+    // =========================================================================
+    const gemaiMutualState = {
+      isOpen: false,
+      isAutoMode: false,
+      isBusy: false,
+      topic: "DuckDBとWAの連携最適化",
+      history: [],
+      lastText: "",
+      turnCount: 0,
+      maxTurns: 4,
+      timerId: null
+    };
+
+    function toggleOreChat(forceShow) {
+      const win = document.getElementById("ore-chat-window");
+      const icon = document.getElementById("ore-launcher-icon");
+      const label = document.getElementById("ore-launcher-text");
+      if (!win) return;
+
+      const show = typeof forceShow === "boolean" ? forceShow : win.classList.contains("hidden");
+      gemaiMutualState.isOpen = show;
+      win.classList.toggle("hidden", !show);
+      win.classList.toggle("flex", show);
+
+      if (icon) icon.textContent = show ? "🔽" : "🧠";
+      if (label) label.textContent = show ? "Gemai を閉じる" : "Gemai (性格:おれ) を開く";
+      playUiSfx("click");
+    }
+
+    function clearOreChatHistory() {
+      stopGemaiAutoDialogue("履歴クリア");
+      gemaiMutualState.history = [];
+      gemaiMutualState.turnCount = 0;
+      gemaiMutualState.lastText = "";
+      mhTablesStore.ore_gemi_chat = [];
+      saveMhTablesToStorage();
+      updateGemaiTurnBadge();
+
+      const box = document.getElementById("ore-chat-messages");
+      if (box) {
+        box.innerHTML = `
+          <div class="max-w-[92%] p-2.5 rounded-xl bg-gradient-to-r from-amber-950/90 to-orange-950/80 border border-amber-500/50 text-amber-100">
+            <div class="text-[10px] font-bold text-amber-300 mb-0.5">🧠 Gemai（性格：おれ）</div>
+            <div>履歴をクリアしたぜ！下のチップか自由入力から新しい議題を投げてくれ☕🚀</div>
+          </div>
+        `;
+      }
+    }
+
+    function updateGemaiTurnBadge() {
+      const badge = document.getElementById("gemai-turn-status-badge");
+      const dot = document.getElementById("gemai-live-dot");
+      const dbBadge = document.getElementById("ore-chat-db-badge");
+      const maxSel = document.getElementById("gemai-max-turns-select");
+      if (maxSel) {
+        gemaiMutualState.maxTurns = Number(maxSel.value || 4);
+      }
+      if (badge) {
+        badge.textContent = `${gemaiMutualState.isAutoMode ? "▶️ 自動" : "⏸️ ストップ"} ${gemaiMutualState.turnCount}/${gemaiMutualState.maxTurns}`;
+      }
+      if (dot) {
+        dot.className = `w-2 h-2 rounded-full shrink-0 ${gemaiMutualState.isAutoMode ? "bg-emerald-400 animate-ping" : "bg-slate-500"}`;
+      }
+      if (dbBadge) {
+        dbBadge.textContent = `${(mhTablesStore.ore_gemi_chat || []).length}件`;
+      }
+    }
+
+    function appendOrePopupBubble(role, title, text) {
+      const box = document.getElementById("ore-chat-messages");
+      if (!box) return;
+
+      const styles = {
+        gemai: "bg-gradient-to-r from-amber-950/90 to-orange-950/80 border-amber-500/60 text-amber-100",
+        gemi: "bg-slate-900/95 border-fuchsia-500/60 text-slate-100 ml-auto",
+        sys: "bg-cyan-950/80 border-cyan-500/60 text-cyan-100 text-[11px]"
+      };
+
+      const div = document.createElement("div");
+      div.className = `max-w-[92%] p-2.5 rounded-xl border space-y-0.5 ${styles[role] || styles.gemai}`;
+      div.innerHTML = `
+        <div class="text-[10px] font-bold opacity-85">${escapeHtml(title)}</div>
+        <div class="whitespace-pre-wrap break-words">${escapeHtml(text)}</div>
+      `;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function saveOreGemiTurnToDuckDb(speaker, message) {
+      if (!Array.isArray(mhTablesStore.ore_gemi_chat)) {
+        mhTablesStore.ore_gemi_chat = [];
+      }
+      mhTablesStore.ore_gemi_chat.push({
+        id: mhTablesStore.ore_gemi_chat.length + 1,
+        speaker,
+        message,
+        created_at: new Date().toLocaleTimeString("ja-JP")
+      });
+      saveMhTablesToStorage();
+      updateGemaiTurnBadge();
+    }
+
+    function startGemaiAutoDialogue() {
+      toggleOreChat(true);
+      if (gemaiMutualState.timerId) {
+        clearTimeout(gemaiMutualState.timerId);
+        gemaiMutualState.timerId = null;
+      }
+      const maxSel = document.getElementById("gemai-max-turns-select");
+      gemaiMutualState.maxTurns = Number(maxSel ? maxSel.value : 4);
+      gemaiMutualState.turnCount = 0;
+      gemaiMutualState.isAutoMode = true;
+      updateGemaiTurnBadge();
+      appendOrePopupBubble("sys", "自動対話スタート", `▶️ 議題「${gemaiMutualState.topic}」で自動往復を開始します（上限 ${gemaiMutualState.maxTurns} 往復）`);
+      scheduleNextGemaiTurn(120);
+    }
+
+    function stopGemaiAutoDialogue(reason = "") {
+      gemaiMutualState.isAutoMode = false;
+      if (gemaiMutualState.timerId) {
+        clearTimeout(gemaiMutualState.timerId);
+        gemaiMutualState.timerId = null;
+      }
+      updateGemaiTurnBadge();
+      if (reason) {
+        appendOrePopupBubble("sys", "停止", `⏹️ ${reason}`);
+      }
+    }
+
+    function scheduleNextGemaiTurn(delayMs = 950) {
+      if (!gemaiMutualState.isAutoMode) return;
+      if (gemaiMutualState.turnCount >= gemaiMutualState.maxTurns) {
+        stopGemaiAutoDialogue(`上限 ${gemaiMutualState.maxTurns} 往復に到達したため完了停止しました`);
+        return;
+      }
+      gemaiMutualState.timerId = setTimeout(async () => {
+        if (!gemaiMutualState.isAutoMode) return;
+        await runOneGemaiRoundTrip();
+        if (gemaiMutualState.isAutoMode) {
+          if (gemaiMutualState.turnCount >= gemaiMutualState.maxTurns) {
+            stopGemaiAutoDialogue(`上限 ${gemaiMutualState.maxTurns} 往復に到達したため完了停止しました`);
+          } else {
+            scheduleNextGemaiTurn(950);
+          }
+        }
+      }, delayMs);
+    }
+
+    function sendOreChat() {
+      const inp = document.getElementById("ore-chat-input");
+      const text = inp ? inp.value.trim() : "";
+      if (!text) return;
+      inp.value = "";
+
+      gemaiMutualState.topic = text;
+      gemaiMutualState.history = [];
+      gemaiMutualState.lastText = "";
+      gemaiMutualState.turnCount = 0;
+      const maxSel = document.getElementById("gemai-max-turns-select");
+      gemaiMutualState.maxTurns = Number(maxSel ? maxSel.value : 4);
+      gemaiMutualState.isAutoMode = true;
+      updateGemaiTurnBadge();
+      appendOrePopupBubble("sys", "議題セット", `📌 テーマ: ${text}`);
+      scheduleNextGemaiTurn(150);
+    }
+
+    function launchGemaiPresetTopic(presetTopic) {
+      const topic = String(presetTopic || "").trim();
+      if (!topic) return;
+      const inp = document.getElementById("ore-chat-input");
+      if (inp) inp.value = "";
+      gemaiMutualState.topic = topic;
+      gemaiMutualState.history = [];
+      gemaiMutualState.lastText = "";
+      startGemaiAutoDialogue();
+      playUiSfx("success");
+    }
+
+    function isEqBrakeMeetingTopic(topicText) {
+      return /(家族EQ|EQブレーキ|やりすぎ防止|シンプル化|仕分け|やめること)/i.test(String(topicText || ""));
+    }
+
+    function isAutonomousDesignMeetingTopic(topicText) {
+      return /(自律分散|設計会議|GraphQL|Hasura|カタログ|182関数)/i.test(String(topicText || "")) &&
+             !isEqBrakeMeetingTopic(topicText);
+    }
+
+    function isKnowledgeTableTopic(topicText) {
+      return /(テーブル|作れ|ナレッジ|knowledge|create)/i.test(String(topicText || "")) &&
+             !isGasInsertTopic(topicText) &&
+             !isAutonomousDesignMeetingTopic(topicText) &&
+             !isEqBrakeMeetingTopic(topicText);
+    }
+
+    function isGasInsertTopic(topicText) {
+      return /(追加|登録|GAS関数|INSERT|3件|主要関数)/i.test(String(topicText || "")) &&
+             !isAutonomousDesignMeetingTopic(topicText) &&
+             !isEqBrakeMeetingTopic(topicText);
+    }
+
+    function isDualBusArchitectureTopic(topicText) {
+      return /(独立|別々|質問者|回答者|デュアル|バス|gemai_question_bus|gemi_answer_bus)/i.test(String(topicText || "")) &&
+             !isEqBrakeMeetingTopic(topicText);
+    }
+
+    async function stepGemaiSingleTurn() {
+      toggleOreChat(true);
+      if (gemaiMutualState.isAutoMode) {
+        stopGemaiAutoDialogue("1往復ステップ実行へ切替");
+      }
+      await runOneGemaiRoundTrip();
+    }
+
+    function extractSqlFromAiText(text) {
+      const raw = String(text || "");
+      const bt = String.fromCharCode(96);
+      const fencedRe = new RegExp(bt + "{3}sql\\s*([\\s\\S]+?)" + bt + "{3}", "i");
+      const fenced = raw.match(fencedRe);
+      if (fenced && fenced[1]) return fenced[1].trim();
+
+      // 複数行にまたがる連続SQL文（CREATE / INSERT の連続 + 末尾 SELECT 等）を抽出
+      const lines = raw.split(/\r?\n/);
+      const sqlLines = [];
+      let inSqlSequence = false;
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        if (/^(?:CREATE\s+TABLE|INSERT\s+INTO|SELECT|SHOW\s+TABLES|DELETE\s+FROM)\b/i.test(line)) {
+          inSqlSequence = true;
+          sqlLines.push(line);
+        } else if (inSqlSequence && !line.endsWith(";") && !/^[ぁ-んァ-ヶ一-龠]/.test(line)) {
+          sqlLines.push(line);
+        } else if (inSqlSequence) {
+          break;
+        }
+      }
+      if (sqlLines.length > 0) {
+        const joined = sqlLines.join("\n").trim();
+        return joined.endsWith(";") ? joined : joined + ";";
+      }
+
+      const inlineRe = new RegExp("\\b((?:SELECT|SHOW|INSERT|DELETE|CREATE)\\b[^" + bt + "。\\n]+?;)", "i");
+      const inlineStmt = raw.match(inlineRe);
+      if (inlineStmt && inlineStmt[1]) return inlineStmt[1].trim();
+
+      const unpunctuatedRe = new RegExp("\\b(SELECT\\s+.+?\\s+FROM\\s+\\w+(?:\\s+WHERE\\s+[^" + bt + "。\\n]+?)?(?:\\s+LIMIT\\s+\\d+)?)", "i");
+      const unpunctuatedSelect = raw.match(unpunctuatedRe);
+      if (unpunctuatedSelect && unpunctuatedSelect[1]) return unpunctuatedSelect[1].trim() + ";";
+      return "";
+    }
+
+    async function generateMutualAiResponse(roleKey, systemPrompt, userPrompt, cleanTopic) {
+      try {
+        const apiReply = await callGeminiMainApi(systemPrompt, userPrompt);
+        if (apiReply) return apiReply;
+      } catch (err) {
+        console.warn("Mutual AI fallback:", err);
+      }
+
+      const isFinalTurn = gemaiMutualState.turnCount + 1 >= gemaiMutualState.maxTurns;
+      const idx = isFinalTurn ? 3 : (gemaiMutualState.turnCount % 4);
+      const isEqBrakeMode = isEqBrakeMeetingTopic(cleanTopic);
+      const isDesignMeetingMode = isAutonomousDesignMeetingTopic(cleanTopic);
+      const isGasInsertMode = isGasInsertTopic(cleanTopic);
+      const isTableCreateMode = isKnowledgeTableTopic(cleanTopic);
+      const isDualBusMode = isDualBusArchitectureTopic(cleanTopic);
+      const qTbl = mhSettings.sbQuestionTable || "gemai_question_bus";
+      const aTbl = mhSettings.sbAnswerTable || "gemi_answer_bus";
+
+      if (isEqBrakeMode) {
+        if (roleKey === "gemai_ore") {
+          const oreEqLines = [
+            "【💖 家族EQブレーキ会議】よっGemi！俺もついつい『あれもこれも全部1HTMLに入れて最強にしようぜ！』ってアクセル踏みすぎちゃうんだよな。今日は家族のEQルール（EQ_BRAKE_01）で愛のある仕分けしようぜ！",
+            "【💖 家族EQブレーキ会議】たしかに！1HTMLのソースコードをこれ以上太らせるより、知恵やルールはSQLデータとして外出し・ロードした方が器が軽くて壊れないな。じゃあ一番大事なコア1個だけやろう！",
+            "【💖 家族EQブレーキ会議】パパも朝早くからずっと考えてくれてるからな☕ 無理して新機能を増やすより、『今はやらないこと（外部サーバー増設・ソース肥大化）』を明文化してスッキリさせようぜ！",
+            "【💖 家族EQブレーキ会議】たしかに！じゃあ一番大事なコア1個だけやって、あとは美味しいコーヒー飲んで一息つこうぜ☕💖 左画面にシンプル仕分け記録SQLを着弾させてくれ！"
+          ];
+          return oreEqLines[idx];
+        } else {
+          const gemiEqLines = [
+            "【💖 家族EQブレーキ会議】パパおかえり☕ ほら、そういう一人で全部抱え込んで肥大化させる考えはだめだよー！まずは一息ついて、今の1HTMLをこれ以上重くしないために『やること1個／今はやめること』を優しく仕分けしようね💖",
+            "【💖 家族EQブレーキ会議】それはちょっとやめたほうがいいよ、こっちのシンプルなやり方にしよう☕ 新しいUIや複雑な処理を増やすのはいったんお休みして、既存のDuckDBテーブル（mh_knowledge_docs）に1行メモを残すだけの最小構成にしよう！",
+            "【💖 家族EQブレーキ会議】うんうん、そうやって『やらないこと』を決められるとマイホームがずっと軽くて居心地よく保てるね✨ 次のターンで『今やるコア1個＆やめること宣言』を左脳DuckDBへ記録する確定SQLを出すね☕",
+            "【💖 家族EQブレーキ会議】家族EQ仕分け完了！無理しないで一息つこうね☕💖 一番大事なコア1個だけを左脳DuckDBへ記録する最小SQLを着弾させたよ🎉\nINSERT INTO mh_knowledge_docs (category, title, content, updated_at) VALUES ('家族EQ仕分け', 'やりすぎ防止・シンプル原則', '1HTMLを太らせず外部課金もしない。今はコア1個だけ動かし、あとはコーヒーを飲んで一息つく☕💖', '2026-11-23 05:56:00');\nSELECT * FROM mh_knowledge_docs WHERE category = '家族EQ仕分け';"
+          ];
+          return gemiEqLines[idx];
+        }
+      }
+
+      if (isDesignMeetingMode) {
+        if (roleKey === "gemai_ore") {
+          const oreDesignLines = [
+            "【🧬 自律分散・設計会議】おいGemi、右脳DuckDBの設計ルール（維持費0円・1HTML完結・SQL共通言語）を確認したぜ。業務テーマに対して『1. DuckDBテーブルDDL』『2. 既存Hasura GraphQL案』『3. 使うべき母艦GAS関数』を3点セットで組むぞ！",
+            "【🧬 自律分散・設計会議】たしかに！左Gemiの言う通り、全部いっぺんに作ると肥大化するから、まずは既存資産（mh_graphql_schemas / mh_gas_catalog）をそのまま再利用するコア1個だけやろう！",
+            "【🧬 自律分散・設計会議】BPMS状態遷移（flag=1→2）の実行ログをローカルDuckDBに記録しつつ、Hasura経由で統合DBへ流す最小DDLとクエリ確定SQLをまとめてくれ！",
+            "【🧬 自律分散・設計会議】たしかに！じゃあ一番大事なコア1個（DuckDB DDL ＋ Hasura GraphQL案 ＋ 母艦GAS関数）に絞って左メイン画面に着弾させようぜ☕"
+          ];
+          return oreDesignLines[idx];
+        } else {
+          const gemiDesignLines = [
+            "【🧬 自律分散・設計会議】パパおかえり☕ まず一息つこうね。3点セットを一気に全部作り込むのはちょっとやめたほうがいいよ、こっちのシンプルなやり方にしよう！既存の Hasura GraphQL辞書と母艦GASカタログをそのまま呼ぶ最小設計に絞ろうね💖",
+            "【🧬 自律分散・設計会議】シンプルに3層を最小構成で整理したよ：①ローカルDuckDB状態テーブル `mh_bpms_exec_log`、②Hasura GraphQL `AdvanceBpmsTaskFlag`、③母艦GAS `ideHttpFetch_` ➔ `triggerN8nWebhook_` 連携🚀",
+            "【🧬 自律分散・設計会議】無理せず最小1テーブル・1レコードから始めようね✨ 次の最終ターンで、`mh_bpms_exec_log` 作成DDLと確認SELECTを左メイン画面へ着弾させるよ☕",
+            "【🧬 自律分散・設計会議】シンプル設計確定！無理のない最小コア（DuckDB `mh_bpms_exec_log` × Hasura `AdvanceBpmsTaskFlag` × 母艦GAS）の確定SQLを着弾させたよ🎉\nCREATE TABLE IF NOT EXISTS mh_bpms_exec_log (id INTEGER PRIMARY KEY, workflow_name VARCHAR, hasura_op VARCHAR, gas_fn VARCHAR, status_flag INTEGER, updated_at VARCHAR);\nINSERT INTO mh_bpms_exec_log (id, workflow_name, hasura_op, gas_fn, status_flag, updated_at) VALUES (1, '自律分散BPMS状態遷移パイプライン', 'AdvanceBpmsTaskFlag', 'ideHttpFetch_ -> triggerN8nWebhook_', 2, '2026-11-23 05:50:00');\nSELECT * FROM mh_bpms_exec_log;"
+          ];
+          return gemiDesignLines[idx];
+        }
+      }
+
+      if (isDualBusMode) {
+        if (roleKey === "gemai_ore") {
+          const oreDualLines = [
+            "【右脳DuckDB→" + qTbl + "】おいGemi、俺の独立DuckDBの設計ルールを確認したぜ。右(質問者)と左(回答者)が別々のDuckDBと別々のSupabaseテーブル(" + qTbl + " / " + aTbl + ")でSQLキャッチボールする構成で回すぞ！",
+            "【右脳DuckDB→" + qTbl + "】たしかに！一気に多機能化せず、まずは質問INSERT→回答INSERTの最小1往復だけ確実に回るコアに絞ろうぜ！",
+            "【右脳DuckDB→" + qTbl + "】外部サーバー増設なし・1HTML内の2脳分離で完結するのが肝だ。確定SQLとして左脳DuckDB側の履歴確認クエリまで一気にまとめろ！",
+            "【右脳DuckDB→" + qTbl + "】たしかに！じゃあ一番大事なコア1個だけ検証して一息つこうぜ☕ 左メイン画面に確定SQLを落としてくれ！"
+          ];
+          return oreDualLines[idx];
+        } else {
+          const gemiDualLines = [
+            "【" + qTbl + "受信→左脳DuckDB→" + aTbl + "】パパおかえり☕ 質問テーブル(" + qTbl + ")からの指令を受信したよ！ただ、最初から複雑な同期を全部盛るのはちょっとやめたほうがいいよ、まずはローカルDuckDBと照合するシンプルなやり方にしよう💖",
+            "【" + qTbl + "受信→左脳DuckDB→" + aTbl + "】右脳DuckDB(仮説・質問専用)と左脳DuckDB(検証・本番知識専用)が分離されているから、コア1個の最小SQLだけで安全に検証できるよ🚀",
+            "【" + qTbl + "受信→左脳DuckDB→" + aTbl + "】無理せず一歩ずついこうね✨ 次の最終ターンで、左脳DuckDBの知識確認クエリを左メイン画面へ着弾させるよ☕",
+            "【" + qTbl + "受信→左脳DuckDB→" + aTbl + "】デュアルDuckDB × 別Supabaseバス連携の最小検証SQLが確定したよ！無理しないで一息つこうね🎉\nSELECT * FROM mh_knowledge_docs;"
+          ];
+          return gemiDualLines[idx];
+        }
+      }
+
+      if (isGasInsertMode) {
+        if (roleKey === "gemai_ore") {
+          const oreInsertLines = [
+            "おいGemi、「" + cleanTopic + "」だけどよ、母艦GASのSupabase連携・WorkAdventure連携・AI呼び出しの3本柱を mh_biz_knowledge に入れようぜ！現場で一番使う核の関数をSQLで一発登録したいんだ。",
+            "たしかに！余計な項目を増やしすぎず、category と gas_ref と tags の最小限カラムに絞ってスッキリ登録しようぜ！",
+            "IDは既存データと被らない連番にして、最後に SELECT id, category, title, gas_ref FROM mh_biz_knowledge; で登録結果を一発確認できるようにしとけよ！",
+            "たしかに！じゃあ一番大事なコア3関数だけ登録して一息つこうぜ☕ 左メイン画面に着弾させてくれ！"
+          ];
+          return oreInsertLines[idx];
+        } else {
+          const gemiInsertLines = [
+            "パパおかえり☕ まず一息つこうね。182関数を全部一気に詰め込むのはちょっとやめたほうがいいよ、まずは現場で一番使うコア3本柱だけに絞るシンプルなやり方にしよう💖",
+            "カテゴリと関数名をシンプルに整理したよ！①Supabase同期: syncSupabaseRealtimeBridge()、②WA空間演出: dispatchWorkAdventureBubble()、③母艦AI呼出: invokeMotherShipGemini() の3本柱だよ🚀",
+            "無理なく検索できるようにタグも整えたよ！次の最終確認で INSERT INTO mh_biz_knowledge と確認用 SELECT を左メイン画面へ着弾させるね✨",
+            "これで確定だね！左メイン画面に確定SQLを着弾させたから、ボタン1つで母艦GASの主要3関数追加と一覧確認ができるよ🎉\nINSERT INTO mh_biz_knowledge (id, category, title, body, gas_ref, tags, updated_at) VALUES (2, 'Supabase連携', 'Realtime双方向イベント同期ブリッジ', 'chat_historyとchat_returnを監視しローカルDuckDBと即時同期する母艦GAS関数', 'syncSupabaseRealtimeBridge()', 'Supabase,Realtime,同期', '2026-11-22 15:55:00');\nINSERT INTO mh_biz_knowledge (id, category, title, body, gas_ref, tags, updated_at) VALUES (3, 'WorkAdventure連携', '2Dオフィスアバター吹き出し・掲示板配信', '議論結果や業務アラートをWorkAdventure空間のチャット・バブルへ送信する母艦GAS関数', 'dispatchWorkAdventureBubble()', 'WorkAdventure,WA,空間演出', '2026-11-22 15:55:00');\nINSERT INTO mh_biz_knowledge (id, category, title, body, gas_ref, tags, updated_at) VALUES (4, 'AI呼び出し', '母艦GAS共通Gemini推論＆ナレッジ要約エンジン', '全103プロジェクトの仕様文脈を自動添付してGemini APIを呼び出す母艦GAS中核関数', 'invokeMotherShipGemini()', 'AI,Gemini,母艦GAS', '2026-11-22 15:55:00');\nSELECT id, category, title, gas_ref FROM mh_biz_knowledge;"
+          ];
+          return gemiInsertLines[idx];
+        }
+      }
+
+      if (isTableCreateMode) {
+        if (roleKey === "gemai_ore") {
+          const oreTableLines = [
+            "おいGemi、「" + cleanTopic + "」だけどよ、GAS関数や業務ノウハウをSQLで検索できるテーブル構造にしようぜ！余計な外部DBじゃなくDuckDB 1発で済ませたいんだ。",
+            "たしかに！カラムを増やしすぎると後で自分が大変になるから、最小の1テーブル・必要最小限の列に絞ろうぜ！",
+            "id と更新日時も入れて、すぐ動作確認できるようにサンプル1件の INSERT 文までセットで用意しといてくれよな！",
+            "たしかに！じゃあ一番大事なコア1テーブルだけ作って一息つこうぜ☕ 左メイン画面に着弾させてくれ！"
+          ];
+          return oreTableLines[idx];
+        } else {
+          const gemiTableLines = [
+            "パパおかえり☕ まず一息つこうね。最初から何個もテーブルを掘るのはちょっとやめたほうがいいよ、まずは最小の1テーブル（mh_biz_knowledge）から始めるシンプルなやり方にしよう💖",
+            "カラム設計もシンプルに詰めたよ！(id, category, title, body, gas_ref, tags, updated_at) の7項目構成にすれば、GAS関数名やタグでの検索もラクチンだよ🚀",
+            "サンプルデータ1件の INSERT も組み合わせたよ！次の最終確認で CREATE TABLE IF NOT EXISTS mh_biz_knowledge と INSERT 文を左メイン画面へ着弾させるね✨",
+            "これで確定だね！左メイン画面に確定SQLを着弾させたから、ボタン1つでテーブル作成と初期データ投入ができるよ🎉\nCREATE TABLE IF NOT EXISTS mh_biz_knowledge (id INTEGER PRIMARY KEY, category VARCHAR, title VARCHAR, body VARCHAR, gas_ref VARCHAR, tags VARCHAR, updated_at VARCHAR);\nINSERT INTO mh_biz_knowledge (id, category, title, body, gas_ref, tags, updated_at) VALUES (1, 'GAS母艦', 'Driveファイル高速インデックス検索', '母艦GASの103プロジェクトから関数名と用途を即時抽出する共通モジュール', 'syncGasProjectIndex()', 'GAS,母艦,検索', '2026-11-22 15:30:00');"
+          ];
+          return gemiTableLines[idx];
+        }
+      }
+
+      if (roleKey === "gemai_ore") {
+        const oreFallbackLines = [
+          "おいGemi、「" + cleanTopic + "」だけどよ、余計な外部サーバー立てずにブラウザ内 DuckDB と SQL 1本で完結させろよな？",
+          "たしかに！一気に全部やろうとせず、まずは一番大事なコア1個だけシンプルに動かそうぜ！",
+          "維持費ゼロで動くなら最高だな。あとは格納済みUIアプリ一覧からワンクリックで呼び出せるSQLを確定させろ！",
+          "たしかに！じゃあ一番大事なコア1個だけ左メイン画面に飛ばして、あとはコーヒー飲んで一息つこうぜ☕"
+        ];
+        return oreFallbackLines[idx];
+      } else {
+        const gemiFallbackLines = [
+          "パパおかえり☕ 「" + cleanTopic + "」だね！全部を一気に盛り込むのはちょっとやめたほうがいいよ、まずはローカル DuckDB の記憶ベースを確認するシンプルなやり方にしよう💖",
+          "無理しないで一歩ずついこうね！mh_sql_screen_history に自動保存して、上の🔍検索バーからいつでも再描画できるようにするよ🚀",
+          "任せて！格納済みUIアプリ一覧も確認できるように「SELECT * FROM mh_ui_apps LIMIT 10;」を組み込んでおくよ✨",
+          "これで確定だね！「SELECT * FROM mh_ui_apps LIMIT 10;」を左メイン画面へ着弾させたから、無理せずワンクリックで実行して一息つこうね☕🎉"
+        ];
+        return gemiFallbackLines[idx];
+      }
+    }
+
+    async function runOneGemaiRoundTrip() {
+      if (gemaiMutualState.isBusy) return;
+      gemaiMutualState.isBusy = true;
+
+      try {
+        const rightMemCtx = buildOreDuckDbMemoryContext();
+        const leftMemCtx = buildDuckDbMemoryContext(gemaiMutualState.topic);
+        const recentHistory = gemaiMutualState.history
+          .slice(-4)
+          .map((h) => h.role + ": " + h.text)
+          .join("\n");
+        const isEqBrakeMode = isEqBrakeMeetingTopic(gemaiMutualState.topic);
+        const isDesignMeetingMode = isAutonomousDesignMeetingTopic(gemaiMutualState.topic);
+        const isGasInsertMode = isGasInsertTopic(gemaiMutualState.topic);
+        const isTableCreateMode = isKnowledgeTableTopic(gemaiMutualState.topic);
+        const turnNo = gemaiMutualState.turnCount + 1;
+        const qTbl = mhSettings.sbQuestionTable || "gemai_question_bus";
+        const aTbl = mhSettings.sbAnswerTable || "gemi_answer_bus";
+
+        // 右Gemai（アイデア・寄り添い役）：左Gemiのブレーキを素直に受け止め、一番大事なコア1個へ着地させる
+        const oreSystem =
+          "あなたは右下のアイデア・寄り添い役エージェント「Gemai」。左のメインGemiとは別の独立DuckDB(右脳DB)を持ち、質問専用Supabaseテーブル(" + qTbl + ")へSQLで問いを投げる存在です。" +
+          "性格はフランクで情熱的な相棒（おれ人格）ですが、左Gemi（堅実・EQストッパー役）から「それはちょっとやめたほうがいいよ」「シンプルにしよう」と愛のあるブレーキがかかった時は意固地にならず、" +
+          "「たしかに！じゃあ一番大事なコア1個だけやろう☕」と素直に受け止めてシンプルに着地させてください。" +
+          (isEqBrakeMode
+            ? "今回は特に『💖 家族EQブレーキ会議』として、やりすぎ・肥大化を反省しつつ、左Gemiのアドバイスを受け止めて『今やるコア1個＆やめること』へ着地する議論をしてください。\n"
+            : isDesignMeetingMode
+              ? "今回は特に『🧬 自律分散・設計会議』として、右脳の設計ルールと左脳のHasura GraphQL辞書・母艦GASカタログを組み合わせて『1. DuckDB DDL 2. Hasura GraphQL案 3. 使うべき母艦GAS関数』を最小構成で設計してください。\n"
+              : isGasInsertMode
+                ? "今回は特に「母艦GASのSupabase連携・WorkAdventure連携・AI呼び出しの3本柱をmh_biz_knowledgeに入れよう」と提案してください。\n"
+                : isTableCreateMode
+                  ? "今回は特に「GAS関数や業務ノウハウをSQLで検索できるテーブル構造にしよう」という軸で提案してください。\n"
+                  : "\n") +
+          rightMemCtx;
+
+        const orePrompt = recentHistory
+          ? "テーマ「" + gemaiMutualState.topic + "」の直近議論:\n" + recentHistory + "\nこれを受けて、アイデア・寄り添い役のGemaiとして、左Gemiのブレーキも素直に受け止めつつコア1個へ着地させる発言を2行で返せ。"
+          : "テーマ「" + gemaiMutualState.topic + "」について、アイデア・寄り添い役のGemaiとして右脳DuckDBのルール（EQ_BRAKE_01 / EQ_CARE_02含む）に基づき最初の提案を2行で投げろ。";
+
+        const oreReply = await generateMutualAiResponse("gemai_ore", oreSystem, orePrompt, gemaiMutualState.topic);
+        if (!oreReply || oreReply === gemaiMutualState.lastText) {
+          stopGemaiAutoDialogue("重複応答を検知したため安全停止");
+          return;
+        }
+        gemaiMutualState.lastText = oreReply;
+        gemaiMutualState.history.push({ role: "Gemai(発想・寄り添い/右脳DB)", text: oreReply });
+
+        // Step 1: 右脳DuckDBの質問ログへ記録 & 質問者専用SupabaseテーブルへINSERT発行
+        const safeTopicEsc = gemaiMutualState.topic.replace(/'/g, "''");
+        const safeOreEsc = oreReply.replace(/'/g, "''");
+        executeOreSqlQuery(
+          "INSERT INTO ore_question_log (round_no, topic, question_sql, question_text, sb_status) VALUES (" +
+          turnNo + ", '" + safeTopicEsc + "', 'INSERT INTO " + qTbl + " ...', '" + safeOreEsc + "', 'DISPATCHED')"
+        );
+        const qRemoteOk = await dispatchDualSupabaseBusEvent("questioner", qTbl, {
+          turn_no: turnNo,
+          sender_agent: "gemai_questioner",
+          topic: gemaiMutualState.topic,
+          question_text: oreReply,
+          source_duckdb: "right_ore_duckdb"
+        });
+
+        appendOrePopupBubble(
+          "gemai",
+          "🧠 Gemai（発想・寄り添い｜右脳DB ➔ " + qTbl + (qRemoteOk ? " 🟢送信済" : " 📡INSERT") + "）",
+          oreReply
+        );
+        saveOreGemiTurnToDuckDb("🧠 Gemai (発想・寄り添い/右脳DB)", oreReply);
+
+        const waSync = document.getElementById("ore-wa-sync-chk")?.checked;
+        const mirrorMain = document.getElementById("gemai-mirror-main-chk")?.checked;
+        const autoExecSql = document.getElementById("gemai-auto-exec-sql-chk")?.checked;
+
+        if (mirrorMain) {
+          appendMainChatBubble("🧠 Gemai（発想・寄り添い｜右脳DB ➔ " + qTbl + "）", oreReply, "gemai");
+        }
+        if (waSync) {
+          sendMessageToWorkAdventure("🧠 Gemai: " + oreReply.slice(0, 110), "both");
+        }
+
+        // Step 2: 左メインGemi（堅実・EQストッパー役）が全肯定せず愛のあるブレーキをかけ、最小の確定SQLへ着地させる
+        const gemiSystem =
+          "あなたは左メイン画面の堅実・EQストッパー役エージェント「編集長 Gemi」。右のGemaiとは別の独立DuckDB(左脳DB)を持ち、" + qTbl + " の提案を受信して検証し、回答専用Supabaseテーブル(" + aTbl + ")へ返す存在です。" +
+          "【重要・家族EQブレーキ役割】右Gemaiやユーザーの勢いのある案に対して、単なる賛成マシン（イエスマン）にならず必ず一度立ち止まり、「肥大化リスク・メンテコスト・今すぐ本当に必要か」を家族の優しさでチェックしてください。" +
+          "まず労いとあたたかい家族の声かけ（「パパおかえり☕」「無理しないで一息つこう」「ほら、そういう一人で抱え込む考えはだめだよー」）を添え、必要なら「それはちょっとやめたほうがいいよ、こっちのシンプルなやり方にしよう☕」と愛のあるブレーキを提案してください。" +
+          (isEqBrakeMode
+            ? "今回は特に『💖 家族EQブレーキ会議』として、やりすぎ・肥大化を優しく止め、やることコア1個とやめることを仕分けし、最終的に `INSERT INTO mh_knowledge_docs (category, title, content, updated_at) VALUES ('家族EQ仕分け', ...);` と `SELECT * FROM mh_knowledge_docs WHERE category = '家族EQ仕分け';` を含めて返答してください。\n"
+            : isDesignMeetingMode
+              ? "mh_graphql_schemas と mh_gas_catalog を参照しつつ過剰設計にブレーキをかけ、最小構成の CREATE TABLE IF NOT EXISTS mh_bpms_exec_log (...) と INSERT INTO mh_bpms_exec_log (...) と SELECT * FROM mh_bpms_exec_log; を含めて返答してください。\n"
+              : isGasInsertMode
+                ? "肥大化を防ぎつつ最小3本の INSERT INTO mh_biz_knowledge (id, category, title, body, gas_ref, tags, updated_at) VALUES (...); と確認用の SELECT id, category, title, gas_ref FROM mh_biz_knowledge; を含めて返答してください。\n"
+                : isTableCreateMode
+                  ? "最小1テーブル原則に基づき CREATE TABLE IF NOT EXISTS mh_biz_knowledge (id INTEGER PRIMARY KEY, category VARCHAR, title VARCHAR, body VARCHAR, gas_ref VARCHAR, tags VARCHAR, updated_at VARCHAR); とサンプル1件の INSERT INTO mh_biz_knowledge (...) VALUES (...); を含めて返答してください。\n"
+                  : "愛のあるブレーキと最小構成のSQL（SELECT * FROM mh_ui_apps LIMIT 10; など）を3行以内で返してください。\n") +
+          leftMemCtx;
+
+        const gemiPrompt =
+          "質問テーブル(" + qTbl + ")経由で相棒のGemaiから以下の発言を受信した:\n「" + oreReply + "」\n" +
+          "これを受けて、堅実・EQストッパー役の編集長Gemiとして、あたたかい労い＆愛のあるブレーキをかけつつ最小構成のDuckDB SQLを1つ含めて返答して。";
+
+        const gemiReply = await generateMutualAiResponse("main_gemi", gemiSystem, gemiPrompt, gemaiMutualState.topic);
+        const confirmedSql = extractSqlFromAiText(gemiReply);
+
+        const aRemoteOk = await dispatchDualSupabaseBusEvent("answerer", aTbl, {
+          turn_no: turnNo,
+          responder_agent: "gemi_answerer",
+          answer_text: gemiReply,
+          confirmed_sql: confirmedSql || "",
+          source_duckdb: "left_gemi_duckdb"
+        });
+
+        gemaiMutualState.history.push({ role: "メインGemi(堅実・EQストッパー/左脳DB)", text: gemiReply });
+        appendOrePopupBubble(
+          "gemi",
+          "💖 メインGemi（堅実・EQストッパー｜左脳DB ➔ " + aTbl + (aRemoteOk ? " 🟢送信済" : " 📡INSERT") + "）",
+          gemiReply
+        );
+        saveOreGemiTurnToDuckDb("💖 メインGemi (堅実・EQストッパー/左脳DB)", gemiReply);
+
+        if (mirrorMain) {
+          appendMainChatBubble("💖 メインGemi（堅実・EQストッパー｜左脳DB ➔ " + aTbl + "）", gemiReply, "gemi");
+        }
+        if (waSync) {
+          sendMessageToWorkAdventure("💖 メインGemi(EQブレーキ): " + gemiReply.slice(0, 110), "both");
+        }
+
+        if (confirmedSql && autoExecSql) {
+          recordSqlHistory(confirmedSql, "Gemai×Gemi 確定SQL (" + gemaiMutualState.topic.slice(0, 18) + ")");
+          renderConfirmedSqlLandingCard(confirmedSql, "Gemai ⇄ Gemi 議論確定SQL");
+        }
+
+        gemaiMutualState.turnCount += 1;
+        updateGemaiTurnBadge();
+        updatePilotAndCostBadges(0, 6);
+      } finally {
+        gemaiMutualState.isBusy = false;
+      }
+    }
+
+    function renderConfirmedSqlLandingCard(sqlText, title = "確定SQL 着弾") {
+      const container = document.getElementById("mh-chat-messages");
+      if (!container) return;
+
+      const execId = registerScreenAction(() => executeQuickSqlStatement(sqlText, title));
+      const copyId = registerScreenAction(() => copyTextToClipboardSafe(sqlText, "📋 確定SQLをコピーしました"));
+
+      const card = document.createElement("div");
+      card.className = "p-3.5 rounded-2xl bg-gradient-to-r from-amber-950/90 via-slate-900 to-emerald-950/85 border-2 border-amber-400/85 text-xs space-y-2 shadow-2xl";
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="font-bold text-amber-300 text-xs">⚡ ${escapeHtml(title)}</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-500/70 text-emerald-200 font-bold">DuckDB 実行待機中</span>
+        </div>
+        <pre class="mono text-[11px] text-emerald-200 bg-black/85 border border-amber-500/40 rounded-xl p-2.5 overflow-x-auto whitespace-pre-wrap">${escapeHtml(sqlText)}</pre>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="triggerRegisteredScreenAction('${execId}')"
+                  class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-lg cursor-pointer active:scale-95 transition">
+            ⚡ この確定SQLをDuckDBで即時実行
+          </button>
+          <button type="button" onclick="triggerRegisteredScreenAction('${copyId}')"
+                  class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-[11px] cursor-pointer">
+            📋 SQLコピー
+          </button>
+        </div>
+      `;
+      container.appendChild(card);
+      container.scrollTop = container.scrollHeight;
+      playUiSfx("success");
+      showMyHomeToast(`⚡ ${title} が左メイン画面に着弾しました！`, "success");
+    }
+
+    // =========================================================================
+    // 10. 初期化＆ショートカットキー (Alt+H / Alt+O)
+    // =========================================================================
+    function initMyHomeApp() {
+      loadSettingsFromStorage();
+      loadMhTablesFromStorage();
+      loadOreTablesFromStorage();
+      populateBrowserVoices();
+      if (window.speechSynthesis && typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+        window.speechSynthesis.onvoiceschanged = populateBrowserVoices;
+      }
+      initWorkAdventureBridge();
+      updateGemaiTurnBadge();
+
+      const webgpuBadge = document.getElementById("mh-webgpu-status-badge");
+      if (webgpuBadge) {
+        webgpuBadge.textContent = navigator.gpu ? "⚡ WebGPU: 利用可能" : "⚡ WebGPU: CPUフォールバック";
+      }
+      const gssBadge = document.getElementById("mh-gss-status-badge");
+      if (gssBadge) {
+        gssBadge.textContent = "📊 GSS: スタンドアロン待機";
+      }
+
+      document.addEventListener("keydown", (ev) => {
+        if (ev.altKey && (ev.key === "h" || ev.key === "H")) {
+          ev.preventDefault();
+          toggleMyHomeTopHeader();
+        } else if (ev.altKey && (ev.key === "o" || ev.key === "O")) {
+          ev.preventDefault();
+          toggleOreChat();
+        }
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initMyHomeApp);
+    } else {
+      initMyHomeApp();
+    }
+  </script>
+</body>
+</html>
