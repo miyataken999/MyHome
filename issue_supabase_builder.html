@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyHome | GitHub Issue × Supabase 連携ビルダー</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      background-color: #0b0f19;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", sans-serif;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .glass-panel {
+      background: rgba(17, 24, 39, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="h-12 bg-gray-900 border-b border-gray-800 px-4 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-2">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span class="font-bold text-sm text-cyan-300">🔗 GitHub Issue × Actions × Supabase 連携ビルダー</span>
+    </div>
+    <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-950 border border-emerald-700 text-emerald-300">
+      Secrets隔離・鍵直書きゼロ
+    </span>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-2 gap-5">
+    <!-- Left: Builder & Secrets Guide -->
+    <div class="space-y-4">
+      <section class="glass-panel rounded-xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-cyan-300 border-b border-gray-800 pb-2">1. ワークフロー設定（.yml 自動生成）</h2>
+
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">トリガーイベント</label>
+          <div class="flex flex-wrap gap-3 text-xs">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="trg-issue" checked onchange="rebuildYaml()" class="accent-cyan-500" />
+              <span>Issue 新規作成・更新 (issues)</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="trg-comment" checked onchange="rebuildYaml()" class="accent-cyan-500" />
+              <span>コメント追加 (issue_comment)</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">送信先 Supabase テーブル</label>
+          <select id="target-table" onchange="rebuildYaml()" class="w-full bg-black border border-gray-700 rounded px-2.5 py-1.5 text-xs text-amber-300">
+            <option value="chat_messages">chat_messages（リアルタイム神経網・会話ログ向け）</option>
+            <option value="github_issues">github_issues（Issue一覧・ステータス管理向け）</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">スペース名プレフィックス (space_name)</label>
+          <input id="space-prefix" type="text" value="github_issue_" oninput="rebuildYaml()" class="w-full bg-black border border-gray-700 rounded px-2.5 py-1.5 text-xs text-cyan-200 mono" />
+        </div>
+      </section>
+
+      <!-- Secrets Checklist -->
+      <section class="glass-panel rounded-xl p-4 space-y-2.5 text-xs">
+        <h2 class="text-sm font-bold text-amber-300 border-b border-gray-800 pb-2">2. GitHub Secrets 登録チェックリスト</h2>
+        <p class="text-gray-300 leading-relaxed">
+          リポジトリの <strong>Settings ＞ Secrets and variables ＞ Actions</strong> に以下2つを登録します：
+        </p>
+        <div class="p-2.5 rounded bg-black border border-gray-800 space-y-1 mono text-[11px]">
+          <div><span class="text-emerald-400">SUPABASE_URL</span> = https://xxxx.supabase.co</div>
+          <div><span class="text-emerald-400">SUPABASE_KEY</span> = eyJhbG... (Service Role 等)</div>
+        </div>
+      </section>
+
+      <!-- Live Test Simulator -->
+      <section class="glass-panel rounded-xl p-4 space-y-2.5 text-xs">
+        <div class="flex items-center justify-between border-b border-gray-800 pb-2">
+          <h2 class="text-sm font-bold text-emerald-300">3. Supabase 疎通テスト送信（ブラウザ内一時保存）</h2>
+          <button onclick="saveLocalCreds()" class="px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-amber-300 cursor-pointer">💾 鍵を一時保存</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="test-url" type="text" placeholder="SUPABASE_URL" class="bg-black border border-gray-700 rounded px-2 py-1.5 text-cyan-200 mono" />
+          <input id="test-key" type="password" placeholder="SUPABASE_KEY" class="bg-black border border-gray-700 rounded px-2 py-1.5 text-amber-200 mono" />
+        </div>
+        <input id="test-msg" type="text" value="[Issue #5 テスト] Gemiとパパの連携テスト送信です！" class="w-full bg-black border border-gray-700 rounded px-2 py-1.5 text-gray-200" />
+        <button onclick="sendTestPost()" class="w-full py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold cursor-pointer">
+          🚀 Supabase へテストPOST送信
+        </button>
+        <pre id="test-output" class="p-2.5 rounded bg-black border border-gray-800 text-emerald-300 mono text-[11px] max-h-36 overflow-auto whitespace-pre-wrap">// テスト結果がここに表示されます</pre>
+      </section>
+    </div>
+
+    <!-- Right: Generated YAML Output -->
+    <div class="glass-panel rounded-xl p-4 flex flex-col">
+      <div class="flex items-center justify-between border-b border-gray-800 pb-2 mb-3">
+        <span class="text-sm font-bold text-orange-300">📄 .github/workflows/issue-to-supabase.yml</span>
+        <div class="flex gap-2 text-xs">
+          <button onclick="copyYaml()" class="px-2.5 py-1 rounded bg-gray-800 hover:bg-gray-700 text-cyan-300 font-bold cursor-pointer">📋 コピー</button>
+          <button onclick="downloadYaml()" class="px-2.5 py-1 rounded bg-orange-700 hover:bg-orange-600 text-white font-bold cursor-pointer">⬇ .yml 保存</button>
+        </div>
+      </div>
+      <textarea id="yaml-output" readonly spellcheck="false"
+                class="flex-1 min-h-[440px] w-full bg-[#090d16] text-emerald-300 p-3 rounded-lg border border-gray-800 mono text-[11px] leading-relaxed focus:outline-none resize-none"></textarea>
+    </div>
+  </main>
+
+  <script>
+    function rebuildYaml() {
+      const useIssue = document.getElementById("trg-issue").checked;
+      const useComment = document.getElementById("trg-comment").checked;
+      const table = document.getElementById("target-table").value;
+      const prefix = document.getElementById("space-prefix").value || "github_issue_";
+
+      const onLines = [];
+      if (useIssue) onLines.push("  issues:\n    types: [opened, edited, closed, reopened]");
+      if (useComment) onLines.push("  issue_comment:\n    types: [created]");
+      if (!onLines.length) onLines.push("  workflow_dispatch:");
+
+      const jqPayload = table === "github_issues"
+        ? [
+            'jq -n \\',
+            '            --argjson num "$ISSUE_NUMBER" \\',
+            '            --arg title "$ISSUE_TITLE" \\',
+            '            --arg body "$BODY_TEXT" \\',
+            '            --arg creator "$SENDER" \\',
+            '            --arg status "$ISSUE_STATE" \\',
+            '            --arg url "$HTML_URL" \\',
+            "            '{",
+            '              issue_number: $num,',
+            '              title: $title,',
+            '              body: $body,',
+            '              creator: $creator,',
+            '              status: $status,',
+            '              metadata: { source: "github_actions", url: $url, hop_count: 1 }',
+            "            }'"
+          ].join("\n")
+        : [
+            'jq -n \\',
+            '            --arg space "' + prefix + '${ISSUE_NUMBER}" \\',
+            '            --arg sender "$SENDER" \\',
+            '            --arg msg "[Issue #${ISSUE_NUMBER} (${EVENT_NAME}): ${ISSUE_TITLE}] ${BODY_TEXT}" \\',
+            '            --arg url "$HTML_URL" \\',
+            '            --argjson num "$ISSUE_NUMBER" \\',
+            "            '{",
+            '              space_name: $space,',
+            '              sender_name: $sender,',
+            '              message_text: $msg,',
+            '              metadata: { source: "github_actions", issue_number: $num, url: $url, hop_count: 1 }',
+            "            }'"
+          ].join("\n");
+
+      const yml = [
+        "name: Sync GitHub Issue to Supabase",
+        "",
+        "on:",
+        ...onLines,
+        "",
+        "jobs:",
+        "  sync-to-supabase:",
+        "    runs-on: ubuntu-latest",
+        "    steps:",
+        `      - name: Post to Supabase ${table}`,
+        "        env:",
+        "          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}",
+        "          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}",
+        "          EVENT_NAME: ${{ github.event_name }}",
+        "          ISSUE_NUMBER: ${{ github.event.issue.number }}",
+        "          ISSUE_TITLE: ${{ github.event.issue.title }}",
+        "          ISSUE_STATE: ${{ github.event.issue.state }}",
+        "          SENDER: ${{ github.event.comment.user.login || github.event.issue.user.login }}",
+        "          BODY_TEXT: ${{ github.event.comment.body || github.event.issue.body }}",
+        "          HTML_URL: ${{ github.event.comment.html_url || github.event.issue.html_url }}",
+        "        run: |",
+        `          ${jqPayload} | curl -fsS -X POST "\${SUPABASE_URL%/}/rest/v1/${table}" \\`,
+        '            -H "apikey: ${SUPABASE_KEY}" \\',
+        '            -H "Authorization: Bearer ${SUPABASE_KEY}" \\',
+        '            -H "Content-Type: application/json" \\',
+        '            -H "Prefer: return=minimal" \\',
+        "            -d @-"
+      ].join("\n");
+
+      document.getElementById("yaml-output").value = yml;
+    }
+
+    function copyYaml() {
+      navigator.clipboard?.writeText(document.getElementById("yaml-output").value);
+    }
+
+    function downloadYaml() {
+      const text = document.getElementById("yaml-output").value;
+      const blob = new Blob([text], { type: "text/yaml" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "issue-to-supabase.yml";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function saveLocalCreds() {
+      localStorage.setItem("myhome_sb_url", document.getElementById("test-url").value.trim());
+      localStorage.setItem("myhome_sb_key", document.getElementById("test-key").value.trim());
+    }
+
+    async function sendTestPost() {
+      const base = document.getElementById("test-url").value.trim().replace(/\/+$/, "");
+      const key = document.getElementById("test-key").value.trim();
+      const table = document.getElementById("target-table").value;
+      const msg = document.getElementById("test-msg").value.trim();
+      const out = document.getElementById("test-output");
+
+      if (!base || !key) {
+        out.textContent = "// SUPABASE_URL と SUPABASE_KEY を入力してください";
+        return;
+      }
+      out.textContent = "// 送信中...";
+
+      const payload = table === "github_issues"
+        ? { issue_number: 5, title: "Test Issue", body: msg, creator: "gemi-canvas", status: "open", metadata: { source: "canvas_test", hop_count: 1 } }
+        : { space_name: "github_issue_5", sender_name: "gemi-canvas", message_text: msg, metadata: { source: "canvas_test", hop_count: 1 } };
+
+      try {
+        const res = await fetch(`${base}/rest/v1/${table}`, {
+          method: "POST",
+          headers: {
+            "apikey": key,
+            "Authorization": `Bearer ${key}`,
+            "Content-Type": "application/json",
+            "Prefer": "return=representation"
+          },
+          body: JSON.stringify(payload)
+        });
+        out.textContent = `// HTTP ${res.status}\n` + await res.text();
+      } catch (err) {
+        out.textContent = `// エラー: ${err.message}`;
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("test-url").value = localStorage.getItem("myhome_sb_url") || "";
+      document.getElementById("test-key").value = localStorage.getItem("myhome_sb_key") || "";
+      rebuildYaml();
+    });
+  </script>
+</body>
+</html>
