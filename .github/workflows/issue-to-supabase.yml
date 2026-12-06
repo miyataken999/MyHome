@@ -10,7 +10,7 @@ jobs:
   sync-to-supabase:
     runs-on: ubuntu-latest
     steps:
-      - name: Post to Supabase chat_messages
+      - name: Post to Supabase chat_history
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
@@ -29,24 +29,10 @@ jobs:
           fi
 
           jq -n \
-            --arg space "github_issue_${ISSUE_NUMBER}" \
-            --arg sender "$SENDER" \
-            --arg msg "[Issue #${ISSUE_NUMBER} (${EVENT_NAME}/${ACTION_NAME}): ${ISSUE_TITLE}] ${BODY_TEXT}" \
-            --arg url "$HTML_URL" \
-            --arg state "$ISSUE_STATE" \
-            --argjson num "$ISSUE_NUMBER" \
+            --arg content "[Issue #${ISSUE_NUMBER} (${EVENT_NAME}/${ACTION_NAME}): ${ISSUE_TITLE}] ${BODY_TEXT}" \
             '{
-              space_name: $space,
-              sender_name: $sender,
-              message_text: $msg,
-              metadata: {
-                source: "github_actions",
-                issue_number: $num,
-                state: $state,
-                url: $url,
-                hop_count: 1
-              }
-            }' | curl -fsS -X POST "${SUPABASE_URL%/}/rest/v1/chat_messages" \
+              content: $content
+            }' | curl -fsS -X POST "${SUPABASE_URL%/}/rest/v1/chat_history" \
             -H "apikey: ${SUPABASE_KEY}" \
             -H "Authorization: Bearer ${SUPABASE_KEY}" \
             -H "Content-Type: application/json" \
