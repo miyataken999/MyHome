@@ -1,0 +1,13 @@
+[data-page="newsreplyfriend_add"][data-itemid="page_image_ash8f23hr"] {
+  width: 400px;
+}
+
+/* Put  your custom CSS code here */
+
+[data-cellid="grid_c3"][data-page="newsreplyfriend_add"][data-cellid="grid_c3"][data-page="newsreplyfriend_add"][data-cellid="grid_c3"][data-page="newsreplyfriend_add"] .r-edit-field {
+  width: auto !important;
+  margin-left: 0px;
+}
+[data-cellid="grid_c3"][data-page="newsreplyfriend_add"][data-cellid="grid_c3"][data-page="newsreplyfriend_add"][data-cellid="grid_c3"][data-page="newsreplyfriend_add"] .r-edit-label{
+   margin-left: 0px; 
+}

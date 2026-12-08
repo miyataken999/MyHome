@@ -1,0 +1,22 @@
+[data-page="newsmain_list"][data-itemid="simple_grid_field4"] {
+  font-style: italic;
+}
+[data-page="newsmain_list"][data-itemid="header_category"] {
+  font-weight: bold;
+}
+[data-page="newsmain_list"][data-itemid="page_image_ash8f23hr"] {
+  width: 400px;
+}
+
+/* Put  your custom CSS code here */
+
+[data-cellid="grid_cell_top"][data-page="newsmain_list"][data-cellid="grid_cell_top"][data-page="newsmain_list"][data-cellid="grid_cell_top"][data-page="newsmain_list"] {
+  display:none;
+}
+
+/* Put  your custom CSS code here */
+
+[data-cellid="grid_cell_dpreview"][data-page="newsmain_list"][data-cellid="grid_cell_dpreview"][data-page="newsmain_list"][data-cellid="grid_cell_dpreview"][data-page="newsmain_list"] {
+  display:none;
+}
+

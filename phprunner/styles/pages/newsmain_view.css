@@ -1,0 +1,65 @@
+[data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"] > * > input,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"] > * > textarea,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"] > * > select,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"] > * > * > select,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"] > .form-control-static,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"] > [id^=view],
+[data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"] label,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"][data-page="newsmain_view"][data-itemid="integrated_edit_field"] > * > .r-readonly-control {
+  font-weight: bold;
+  font-size: 18px;
+}
+[data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"] > * > input,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"] > * > textarea,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"] > * > select,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"] > * > * > select,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"] > .form-control-static,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"] > [id^=view],
+[data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"] label,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"][data-page="newsmain_view"][data-itemid="integrated_edit_field1"] > * > .r-readonly-control {
+  font-size: 17px;
+}
+[data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"] > * > input,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"] > * > textarea,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"] > * > select,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"] > * > * > select,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"] > .form-control-static,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"] > [id^=view],
+[data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"] label,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"][data-page="newsmain_view"][data-itemid="integrated_edit_field2"] > * > .r-readonly-control {
+  font-weight: bold;
+  font-size: 22px;
+}
+[data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"] > * > input,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"] > * > textarea,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"] > * > select,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"] > * > * > select,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"] > .form-control-static,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"] > [id^=view],
+[data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"] label,
+[data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"][data-page="newsmain_view"][data-itemid="integrated_edit_field3"] > * > .r-readonly-control {
+  font-style: italic;
+}
+[data-page="newsmain_view"][data-itemid="page_image_ash8f23hr"] {
+  width: 400px;
+}
+
+@media (max-width: 768px) {
+    [data-cellid="grid_c10"][data-page="newsmain_view"][data-cellid="grid_c10"][data-page="newsmain_view"][data-cellid="grid_c10"][data-page="newsmain_view"] {
+        width:100%;
+    }
+}
+
+/* Put  your custom CSS code here */
+
+[data-cellid="grid_c1"][data-page="newsmain_view"][data-cellid="grid_c1"][data-page="newsmain_view"][data-cellid="grid_c1"][data-page="newsmain_view"] .clearfix{
+  padding-top:10px;
+  padding-bottom:10px;
+  flex-direction: row;
+  align-items: center;
+  
+}
+/*[data-cellid="grid_c1"][data-page="newsmain_view"][data-cellid="grid_c1"][data-page="newsmain_view"][data-cellid="grid_c1"][data-page="newsmain_view"] .clearfix .r-view-field{
+    flex:auto;
+}*/
+

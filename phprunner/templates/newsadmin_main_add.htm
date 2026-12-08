@@ -1,0 +1,325 @@
+<!doctype html>
+<html  {$html_attrs}>
+	<head>
+						<meta http-equiv="X-UA-Compatible" content="IE=Edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>{$pagetitle}</title>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<base href="{$projectPath}">
+		{BEGIN styleCSSFiles}
+<link REL="stylesheet" href="{$stylepath}" type="text/css">
+{END styleCSSFiles}
+			
+	</head>
+
+	<body class="{$stylename} function-add" >
+	{BEGIN body}
+		{$header}
+		<style>
+			{$containerCss}
+		</style>
+		{$locking}
+		<div class="r-small-page" 
+			data-body-align="center"
+			data-body-width="standard"
+		>
+							{BEGIN top_block}
+<div class="r-form" data-location="top" id="form_top_{$pageid}" data-makeup="small" {$form_top} data-pageid="{$pageid}"
+		data-v-width="4"
+	data-v-margin="1"
+	
+>		
+	 
+		<div class="row">
+			 
+				<div 
+	data-cellId="top_c1" data-pageid="{$pageid}"	{$cell_top_c1}
+	class=" r-ori-vert			col-md-12
+	">
+	 
+		<h2 data-itemtype="add_header" data-itemid="add_header" {$item_add_header} data-pageid="{$pageid}" >{$pagetitlelabel newsadmin_main add}</h2>
+	</div>					</div>
+	</div>		
+{END top_block}
+									{BEGIN above-grid_block}
+<div class="r-form" data-location="above-grid" id="form_above-grid_{$pageid}" data-makeup="small" {$form_above-grid} data-pageid="{$pageid}"
+		data-v-width="4"
+	data-v-margin="1"
+	
+>		
+	 
+		<div class="row">
+			 
+				<div 
+	data-cellId="above-grid_c1" data-pageid="{$pageid}"	{$cell_above-grid_c1}
+	class=" r-ori-vert			col-md-12
+	">
+	 
+		{BEGIN message_block}
+<div data-itemtype="add_message" data-itemid="add_message" {$item_add_message} data-pageid="{$pageid}" class="alert {$message_class}" role="alert">
+<h5>{$message}</h5>
+<div>
+{BEGIN message_back_button}
+		
+	<button class="btn btn-sm btn-default" {$backbutton_attrs}>{mlang_message BACK_TO_LIST}</button>
+	{END message_back_button}
+{BEGIN view_page_button}
+	<button class="btn btn-sm btn-default" {$view_page_button_attrs}>{mlang_message VIEW}</button>
+{END view_page_button}
+{BEGIN edit_page_button}
+	<button class="btn btn-sm btn-default" {$edit_page_button_attrs}>{mlang_message EDIT}</button>
+{END edit_page_button}
+</div>
+</div>
+{END message_block}	</div>					</div>
+	</div>		
+{END above-grid_block}
+									{BEGIN grid_block}
+
+
+
+
+ 
+	 
+												<table 
+	data-body-align="center"
+	data-location="grid" id="form_grid_{$pageid}" data-makeup="small" {$form_grid} data-pageid="{$pageid}" 
+	class="r-edit-form" cellpadding="0" cellspacing="0" 
+	{$grid_hiddenattr} 
+		data-form-width="1"
+		
+		data-v-width="4"
+	>
+	<tbody>
+										<tr {$row_grid_0} >
+										
+
+{BEGIN cellblock_grid_c3}
+<td
+	{$cell_grid_c3}
+	class=" r-ori-vert"
+	
+				data-fullwidth
+		
+			data-cellId="grid_c3" data-pageid="{$pageid}"
+		data-v-cell="4"
+		
+>
+	<div edit-form-cell class="clearfix">
+				
+{BEGIN Title_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_Title}  r-vertical-field" 
+	data-signal-error-for="Title{$id}" {$required_attr_Title}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field" {$item_integrated_edit_field} data-pageid="{$pageid}" data-field="Title" data-fieldname="Title" >
+
+	<label class="r-edit-label control-label {$Title_label_class}" for="{$labelfor_Title}">
+		{BEGIN Title_label}
+			{$Title_forward_control}
+			{$label newsadmin_main Title }			{END Title_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$Title_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="Title" {$tooltipAttr newsadmin_main Title } >
+		<div class="text-muted" >
+		{$tooltip newsadmin_main Title }		</div>
+	</div>
+	</div>
+
+
+{END Title_fieldblock}
+											
+{BEGIN Category_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_Category}  r-vertical-field" 
+	data-signal-error-for="Category{$id}" {$required_attr_Category}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field1" {$item_integrated_edit_field1} data-pageid="{$pageid}" data-field="Category" data-fieldname="Category" >
+
+	<label class="r-edit-label control-label {$Category_label_class}" for="{$labelfor_Category}">
+		{BEGIN Category_label}
+			{$Category_forward_control}
+			{$label newsadmin_main Category }			{END Category_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$Category_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="Category" {$tooltipAttr newsadmin_main Category } >
+		<div class="text-muted" >
+		{$tooltip newsadmin_main Category }		</div>
+	</div>
+	</div>
+
+
+{END Category_fieldblock}
+											
+{BEGIN Subcategory_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_Subcategory}  r-vertical-field" 
+	data-signal-error-for="Subcategory{$id}" {$required_attr_Subcategory}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field2" {$item_integrated_edit_field2} data-pageid="{$pageid}" data-field="Subcategory" data-fieldname="Subcategory" >
+
+	<label class="r-edit-label control-label {$Subcategory_label_class}" for="{$labelfor_Subcategory}">
+		{BEGIN Subcategory_label}
+			{$Subcategory_forward_control}
+			{$label newsadmin_main Subcategory }			{END Subcategory_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$Subcategory_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="Subcategory" {$tooltipAttr newsadmin_main Subcategory } >
+		<div class="text-muted" >
+		{$tooltip newsadmin_main Subcategory }		</div>
+	</div>
+	</div>
+
+
+{END Subcategory_fieldblock}
+											
+{BEGIN SmallDescription_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_SmallDescription}  r-vertical-field" 
+	data-signal-error-for="SmallDescription{$id}" {$required_attr_SmallDescription}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field3" {$item_integrated_edit_field3} data-pageid="{$pageid}" data-field="SmallDescription" data-fieldname="SmallDescription" >
+
+	<label class="r-edit-label control-label {$SmallDescription_label_class}" for="{$labelfor_SmallDescription}">
+		{BEGIN SmallDescription_label}
+			{$SmallDescription_forward_control}
+			{$label newsadmin_main SmallDescription }			{END SmallDescription_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$SmallDescription_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="SmallDescription" {$tooltipAttr newsadmin_main SmallDescription } >
+		<div class="text-muted" >
+		{$tooltip newsadmin_main SmallDescription }		</div>
+	</div>
+	</div>
+
+
+{END SmallDescription_fieldblock}
+											
+{BEGIN FullDescription_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_FullDescription}  r-vertical-field" 
+	data-signal-error-for="FullDescription{$id}" {$required_attr_FullDescription}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field4" {$item_integrated_edit_field4} data-pageid="{$pageid}" data-field="FullDescription" data-fieldname="FullDescription" >
+
+	<label class="r-edit-label control-label {$FullDescription_label_class}" for="{$labelfor_FullDescription}">
+		{BEGIN FullDescription_label}
+			{$FullDescription_forward_control}
+			{$label newsadmin_main FullDescription }			{END FullDescription_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$FullDescription_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="FullDescription" {$tooltipAttr newsadmin_main FullDescription } >
+		<div class="text-muted" >
+		{$tooltip newsadmin_main FullDescription }		</div>
+	</div>
+	</div>
+
+
+{END FullDescription_fieldblock}
+											
+{BEGIN Posted_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_Posted}  r-vertical-field" 
+	data-signal-error-for="Posted{$id}" {$required_attr_Posted}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field5" {$item_integrated_edit_field5} data-pageid="{$pageid}" data-field="Posted" data-fieldname="Posted" >
+
+	<label class="r-edit-label control-label {$Posted_label_class}" for="{$labelfor_Posted}">
+		{BEGIN Posted_label}
+			{$Posted_forward_control}
+			{$label newsadmin_main Posted }			{END Posted_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$Posted_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="Posted" {$tooltipAttr newsadmin_main Posted } >
+		<div class="text-muted" >
+		{$tooltip newsadmin_main Posted }		</div>
+	</div>
+	</div>
+
+
+{END Posted_fieldblock}
+											
+{BEGIN news_image_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_news_image}  r-vertical-field" 
+	data-signal-error-for="news_image{$id}" {$required_attr_news_image}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field6" {$item_integrated_edit_field6} data-pageid="{$pageid}" data-field="news_image" data-fieldname="news_image" >
+
+	<label class="r-edit-label control-label {$news_image_label_class}" for="{$labelfor_news_image}">
+		{BEGIN news_image_label}
+			{$news_image_forward_control}
+			{$label newsadmin_main news_image }			{END news_image_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$news_image_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="news_image" {$tooltipAttr newsadmin_main news_image } >
+		<div class="text-muted" >
+		{$tooltip newsadmin_main news_image }		</div>
+	</div>
+	</div>
+
+
+{END news_image_fieldblock}
+	
+								</td>
+			{END cellblock_grid_c3}
+								</tr>
+			</tbody></table>
+{END grid_block}
+									{BEGIN below-grid_block}
+<div class="r-form" data-location="below-grid" id="form_below-grid_{$pageid}" data-makeup="small" {$form_below-grid} data-pageid="{$pageid}"
+		data-v-width="4"
+	data-v-margin="1"
+	
+>		
+	 
+		<div class="row">
+			 
+				<div 
+	data-cellId="below-grid_c1" data-pageid="{$pageid}"	{$cell_below-grid_c1}
+	class="			col-md-12
+	">
+	 
+		<span data-itemtype="add_save" data-itemid="add_save" {$item_add_save} data-pageid="{$pageid}" data-small data-button-item>
+	<a type="button" title="" class="btn btn-primary   
+	" {$savebutton_attrs} >
+							{mlang_message SAVE}			</a>
+</span>
+	 
+		{BEGIN back_button}
+<span data-itemtype="add_back_list" data-itemid="add_back_list" {$item_add_back_list} data-pageid="{$pageid}" data-small data-button-item>
+	<a type="button" title="" class="btn btn-default   
+	" id="backButton{$id}" >
+							{mlang_message BACK_TO_LIST}			</a>
+</span>
+{END back_button}
+	 
+		{BEGIN cancel_button}
+<span data-itemtype="add_cancel" data-itemid="add_cancel" {$item_add_cancel} data-pageid="{$pageid}" data-small data-button-item>
+	<a type="button" title="" class="btn btn-default   
+	" id="cancelButton{$id}" >
+							{mlang_message CANCEL}			</a>
+</span>
+{END cancel_button}
+	</div>					</div>
+	</div>		
+{END below-grid_block}
+			</div>
+		{$footer}
+	{END body}
+	</body>
+</html>
