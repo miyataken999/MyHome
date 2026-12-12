@@ -21,3 +21,6 @@ GitHub Issue の作成やコメント投稿をトリガーに、自動で Supaba
 3. **Issue にコメントして確認する**
    任意の Issue にコメントを書くと、数秒後に GitHub Actions が走り、Supabase 側の `chat_messages` テーブルに自動でレコードが追加されます。
    カスタマイズしたい場合は `issue_supabase_builder.html` をブラウザで開いて YAML を再生成できます。
+
+
+https://gemini.google.com/app/a33c900899b9c90a
