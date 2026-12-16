@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🏠 Myホーム コンソール (GSS公開デモ &amp; Chrome拡張 同一UI)</title>
+  <style>
+    :root {
+      --bg: #fffaf5;
+      --card: #ffffff;
+      --text: #2d2622;
+      --muted: #7a6f68;
+      --accent: #e76f51;
+      --accent-dark: #c8553d;
+      --teal: #2a9d8f;
+      --teal-dark: #1f7a6f;
+      --border: #eadfd5;
+      --code-bg: #1e1e24;
+      --code-text: #e8eef5;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Header (Chrome拡張と同一デザイン) */
+    .app-header {
+      background: linear-gradient(135deg, #fff4eb, #ffe8d6);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px 6px;
+      flex-shrink: 0;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .status-pills {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #f2ebe4;
+      color: var(--muted);
+    }
+    .pill.ok { background: #e1f4f1; color: var(--teal-dark); }
+    .pill.warn { background: #fef3c7; color: #b45309; }
+
+    .page-bar {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+
+    .page-meta { min-width: 0; flex: 1; }
+    .page-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .page-url { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 6px 10px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #fffaf5;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Main Panels */
+    .workspace-main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tab-panel { display: none; flex-direction: column; gap: 10px; height: 100%; }
+    .tab-panel.active { display: flex; }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: 0 1px 3px rgba(45, 38, 34, 0.04);
+    }
+
+    .card-title {
+      font-weight: 800;
+      font-size: 12.5px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: 0.15s;
+    }
+    .btn-xs { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-teal:hover { background: var(--teal-dark); }
+    .btn-sub { background: #f2ebe4; color: var(--text); border: 1px solid var(--border); }
+    .btn-sub:hover { background: #e8ded4; }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea.mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+    }
+
+    /* Chat */
+    .chat-log {
+      flex: 1;
+      min-height: 170px;
+      max-height: 300px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 6px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .msg {
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      max-width: 92%;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: #ffe8d6;
+      border: 1px solid #f5cbb0;
+    }
+    .msg.ai {
+      align-self: flex-start;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+    th, td {
+      padding: 5px 7px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: #fff4eb;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    /* Badges for comparison */
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .badge-ok { background: #e1f4f1; color: #1f7a6f; }
+    .badge-demo { background: #fef3c7; color: #b45309; }
+    .badge-ext { background: #ffe8d6; color: #c8553d; }
+
+    /* Extension Promo Banner */
+    .ext-banner {
+      background: linear-gradient(90deg, #e1f4f1, #fff4eb);
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .row { display: flex; gap: 6px; align-items: center; }
+    .status-line { font-size: 11px; color: var(--teal-dark); font-weight: 600; min-height: 16px; }
+
+    /* Bottom-Right POPUP GenAI Chat Widget */
+    .genai-fab {
+      position: fixed;
+      right: 12px;
+      bottom: 12px;
+      z-index: 9990;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 14px;
+      background: linear-gradient(135deg, var(--accent), var(--teal));
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(45, 38, 34, 0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .genai-fab:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(45, 38, 34, 0.32);
+    }
+    .genai-popup {
+      position: fixed;
+      right: 10px;
+      bottom: 58px;
+      width: min(350px, calc(100vw - 20px));
+      height: min(430px, calc(100vh - 74px));
+      z-index: 9995;
+      background: var(--card);
+      border: 1.5px solid var(--teal);
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .genai-popup.open {
+      display: flex;
+    }
+    .genai-popup-head {
+      background: linear-gradient(135deg, #fff4eb, #e1f4f1);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .genai-popup-chips {
+      display: flex;
+      gap: 4px;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      background: #fffaf5;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .genai-popup-log {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: #fff;
+    }
+    .genai-popup-foot {
+      border-top: 1px solid var(--border);
+      padding: 7px 8px;
+      background: #fffaf5;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <span>🏠</span>
+        <span>Myホーム コンソール</span>
+      </div>
+      <div class="status-pills">
+        <span id="envPill" class="pill ok">🌐 Webデモ稼働</span>
+        <span id="tblPill" class="pill">📊 テーブル: 2件</span>
+      </div>
+    </div>
+    <div class="page-bar">
+      <div class="page-meta">
+        <div id="envTitle" class="page-title">GSS公開・1HTML体験版（インストール不要）</div>
+        <div id="envSub" class="page-url">Chrome拡張版を入れると別タブ撮影・RPA・GAS直結まで全開放！</div>
+      </div>
+      <button type="button" class="btn btn-teal btn-xs" onclick="switchTab('ext')">🚀 拡張版と比較</button>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <nav class="tabs">
+    <button type="button" class="tab-btn active" data-tab="chat" onclick="switchTab('chat')">💬 チャット &amp; 撮影</button>
+    <button type="button" class="tab-btn" data-tab="sql" onclick="switchTab('sql')">⚡ SQL / GSS集計</button>
+    <button type="button" class="tab-btn" data-tab="gas" onclick="switchTab('gas')">📜 GAS ScriptID登録</button>
+    <button type="button" class="tab-btn" data-tab="ext" onclick="switchTab('ext')">🧩 GSS版 vs 拡張版</button>
+  </nav>
+
+  <main class="workspace-main">
+    <!-- Tab 1: Chat & WebRTC Slide -->
+    <section id="panel-chat" class="tab-panel active">
+      <div class="ext-banner">
+        <span>📸 WebRTC撮影 → Googleスライド追加もこの画面で体験できるよ！</span>
+        <button type="button" class="btn btn-primary btn-xs" onclick="toggleCaptureBox()">📷 カメラ/画面</button>
+      </div>
+
+      <div id="captureBox" class="card" style="display:none;">
+        <div class="card-title">
+          <span>🎬 WebRTC → Googleスライド追加デモ</span>
+          <button type="button" class="btn btn-sub btn-xs" onclick="toggleCaptureBox()">✕</button>
+        </div>
+        <div class="row" style="flex-wrap:wrap; margin-bottom:6px;">
+          <button type="button" class="btn btn-teal btn-xs" onclick="startRtc('screen')">🖥️ 画面共有</button>
+          <button type="button" class="btn btn-primary btn-xs" onclick="startRtc('camera')">📷 カメラ</button>
+          <button type="button" class="btn btn-sub btn-xs" onclick="stopRtc()">⏹ 停止</button>
+        </div>
+        <video id="rtcVideo" autoplay playsinline muted style="display:none; width:100%; max-height:150px; background:#0f172a; border-radius:6px; margin-bottom:6px;"></video>
+        <div class="row" style="margin-bottom:6px;">
+          <input id="slideIdInput" type="text" placeholder="スライドID（空欄なら新規作成 / GSS連携時）" />
+          <input id="slideTitleInput" type="text" placeholder="ステップ名（例: 1. 画面説明）" />
+        </div>
+        <textarea id="slideCaptionInput" rows="2" placeholder="解説メモ（省略可・スライド右側に自動配置）" style="margin-bottom:6px;"></textarea>
+        <div class="row" style="justify-content:space-between;">
+          <span id="rtcStatus" class="status-line">待機中...</span>
+          <div class="row" style="gap:4px;">
+            <button type="button" class="btn btn-teal btn-xs" onclick="snapAndAddSlide()">🎞️ 撮ってスライド追加</button>
+            <button type="button" class="btn btn-sub btn-xs" onclick="exportSlideStoryFromBox()">📖 ストーリーJSON化</button>
+          </div>
+        </div>
+        <img id="snapPreview" alt="preview" style="display:none; width:100%; max-height:120px; object-fit:contain; margin-top:6px; border:1px solid var(--border); border-radius:6px;" />
+      </div>
+
+      <div id="chatLog" class="chat-log">
+        <div class="msg ai">こんにちは！私は <strong>Gemi</strong> だよ💕
+この画面は <strong>Chrome拡張とまったく同じUIの1HTML版</strong> だから、スプレッドシートのサイドバーでもWebデモでもそのまま触れるよ！
+
+まずは下のボタンで「EQ判定」や「シート読込」、右上の「🚀 拡張版と比較」を見てみてね👇</div>
+      </div>
+
+      <div class="row" style="flex-wrap:wrap;">
+        <button type="button" class="btn btn-sub btn-xs" onclick="quickAsk('eq_good')">✅ 誠実な案件のEQ判定</button>
+        <button type="button" class="btn btn-sub btn-xs" onclick="quickAsk('eq_bad')">⚠️ 丸投げ案件のEQ判定</button>
+        <button type="button" class="btn btn-sub btn-xs" onclick="quickAsk('gss_sync')">📊 GSSシート読込テスト</button>
+      </div>
+
+      <div class="row">
+        <textarea id="chatInput" rows="2" placeholder="Gemiに質問（例: この案件大丈夫？ / SELECT ...）"></textarea>
+        <button type="button" class="btn btn-primary" onclick="sendChat()">送信</button>
+      </div>
+    </section>
+
+    <!-- Tab 2: SQL / GSS -->
+    <section id="panel-sql" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>⚡ ブラウザ内 SQL / GSS データ集計</span>
+          <button type="button" class="btn btn-teal btn-xs" onclick="pullActiveSheetOrDemo()">📥 シート読込</button>
+        </div>
+        <div class="row" style="margin-bottom:6px;">
+          <select id="tableSelect" onchange="renderSelectedTable()">
+            <option value="anken_list">anken_list (案件・EQ判定サンプル)</option>
+            <option value="gas_projects">gas_projects (GASプロジェクト一覧)</option>
+          </select>
+          <button type="button" class="btn btn-primary btn-xs" onclick="runMiniSqlFilter()">▶ 抽出実行</button>
+        </div>
+        <input id="sqlFilterInput" type="text" class="mono" value="status = 'いい'" placeholder="簡易フィルタ (例: status = 'いい' / すべて表示は空欄)" />
+        <div id="sqlStatus" class="status-line" style="margin-top:4px;"></div>
+      </div>
+
+      <div class="table-wrap" id="sqlTableWrap"></div>
+    </section>
+
+    <!-- Tab 3: GAS Script ID Register -->
+    <section id="panel-gas" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>📜 コンテナスクリプト Script ID 登録 → テーブル一覧保存</span>
+        </div>
+        <p style="margin:0 0 6px; font-size:11px; color:var(--muted);">
+          スプレッドシートに紐づくコンテナスクリプトはDrive検索に出ないため、Script ID（またはURL）を直接指定して <code>gas_projects</code> テーブルへ登録します。
+        </p>
+        <input id="gasIdInput" type="text" placeholder="Script ID または https://script.google.com/d/.../edit" style="margin-bottom:6px;" />
+        <input id="gasNameInput" type="text" placeholder="プロジェクト名（例: 営業管理GSS連携）" style="margin-bottom:6px;" />
+        <div class="row" style="justify-content:space-between;">
+          <span id="gasStatus" class="status-line"></span>
+          <button type="button" class="btn btn-teal btn-xs" onclick="registerGasToLocalTable()">💾 テーブル一覧へ保存</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>📋 登録済み GAS プロジェクト一覧</span></div>
+        <div id="gasTablePreview" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Extension Comparison -->
+    <section id="panel-ext" class="tab-panel">
+      <div class="card">
+        <div class="card-title"><span>🏠 GSS公開デモ版 × 🚀 Chrome拡張版 比較</span></div>
+        <p style="margin:0 0 8px; font-size:11.5px;">
+          いま触っている <strong>GSS / 1HTML版</strong> は、インストール不要で画面と基本フローを体験できる入り口だよ！<br />
+          気に入ったら <strong>Chrome拡張版（v4.0.79）</strong> を入れると、同じ画面・同じ操作感のまま <strong>ブラウザ全タブ対応のフル機能</strong> が動き出すよ✨
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>できること</th><th>GSS / 1HTMLデモ</th><th>Chrome拡張版</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>画面デザイン・操作感</td>
+                <td><span class="badge badge-ok">◎ 同一UIで体験</span></td>
+                <td><span class="badge badge-ok">◎ 同一UIで常駐</span></td>
+              </tr>
+              <tr>
+                <td>導入の手軽さ</td>
+                <td><span class="badge badge-ok">◎ URLを開くだけ</span></td>
+                <td><span class="badge badge-ext">🚀 拡張ZIP読込</span></td>
+              </tr>
+              <tr>
+                <td>GSSシート読込・抽出</td>
+                <td><span class="badge badge-ok">◎ GAS経由で稼働</span></td>
+                <td><span class="badge badge-ok">◎ DuckDB高速SQL</span></td>
+              </tr>
+              <tr>
+                <td>WebRTC撮影 → スライド追加</td>
+                <td><span class="badge badge-ok">◎ GAS SlidesApp</span></td>
+                <td><span class="badge badge-ext">🚀 OAuth直結＋AI解説</span></td>
+              </tr>
+              <tr>
+                <td>他社Web・別タブの一発撮影</td>
+                <td><span class="badge badge-demo">△ 画面共有のみ</span></td>
+                <td><span class="badge badge-ext">🚀 1クリック撮影</span></td>
+              </tr>
+              <tr>
+                <td>Webフォームへの自動入力</td>
+                <td><span class="badge badge-demo">－ 対象外</span></td>
+                <td><span class="badge badge-ext">🚀 Mermaid RPA稼働</span></td>
+              </tr>
+              <tr>
+                <td>コンテナGASコード直読・編集</td>
+                <td><span class="badge badge-demo">△ Script ID台帳</span></td>
+                <td><span class="badge badge-ext">🚀 CodeMirror直結</span></td>
+              </tr>
+              <tr>
+                <td>Supabase・GitHub・Drive IDE</td>
+                <td><span class="badge badge-demo">－ 簡易デモ</span></td>
+                <td><span class="badge badge-ext">🚀 フル連携稼働</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="background:linear-gradient(135deg,#fff4eb,#f0fdfa);">
+        <div class="card-title"><span>✨ 導入ステップ（2段階）</span></div>
+        <ol style="margin:0; padding-left:18px; font-size:11.5px;">
+          <li><strong>まずこのGSSデモで体験</strong>：インストール不要で「どんな画面か」「自分のシートとどう繋がるか」を確認！</li>
+          <li><strong>もっと自動化したいなら拡張版へ</strong>：同じUIのまま、普段使っている業務サイト（クラウドソーシング・管理画面・GAS）の横に常駐してフル稼働！</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+
+  <!-- 右下 POPUP GenAI チャットウィジェット (GSSサイドバー / Webデモ両対応) -->
+  <button id="genaiFabBtn" type="button" class="genai-fab" onclick="toggleGenAiPopup()" title="Gemi GenAIチャットを開く">
+    <span>💬</span>
+    <span>Gemiと話す</span>
+  </button>
+
+  <div id="genaiPopupBox" class="genai-popup" role="dialog" aria-label="Gemi GenAI ポップアップチャット">
+    <div class="genai-popup-head">
+      <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+        <span style="font-size:15px;">🤖</span>
+        <div style="min-width:0;">
+          <div style="font-weight:800; font-size:12px; color:var(--text);">Gemi GenAI ポップアップ</div>
+          <div id="genaiPopupModeLabel" style="font-size:10px; color:var(--teal-dark);">GSSサイドバー / デモ連携</div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-sub btn-xs" onclick="toggleGenAiPopup(false)" title="閉じる">✕</button>
+    </div>
+
+    <div class="genai-popup-chips">
+      <button type="button" class="btn btn-sub btn-xs" onclick="askGenAiQuick('いま開いているシートを分析して！')">📊 シート分析</button>
+      <button type="button" class="btn btn-sub btn-xs" onclick="askGenAiQuick('このテーブル構造に合うSQLを作って！')">⚡ SQL作成</button>
+      <button type="button" class="btn btn-sub btn-xs" onclick="askGenAiQuick('丸投げ案件のEQ判定ポイントを教えて')">🛡️ EQ判定</button>
+    </div>
+
+    <div id="genaiPopupLog" class="genai-popup-log">
+      <div class="msg ai">やっほー！右下の <strong>Gemi GenAI ポップアップ</strong> だよ💕
+どのタブを見ていても、ここからすぐシートの分析やSQL相談ができるよ✨</div>
+    </div>
+
+    <div class="genai-popup-foot">
+      <label style="display:flex; align-items:center; gap:5px; font-size:10.5px; color:var(--muted); cursor:pointer;">
+        <input id="genaiIncludeContext" type="checkbox" checked style="width:auto; margin:0;" />
+        <span>現在のテーブル/シート情報を添えて相談する</span>
+      </label>
+      <div class="row">
+        <textarea id="genaiPopupInput" rows="2" placeholder="Gemiに質問 (Enter送信 / Shift+Enter改行)" style="flex:1; font-size:11.5px;"></textarea>
+        <button id="genaiPopupSendBtn" type="button" class="btn btn-primary btn-xs" style="height:100%; padding:0 10px;" onclick="sendGenAiPopup()">送信</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const isGasEnv = !!(window.google && google.script && google.script.run);
+    let rtcStream = null;
+
+    const dbTables = {
+      anken_list: {
+        columns: ["id", "title", "budget", "eq_status", "note"],
+        rows: [
+          { id: "101", title: "GAS×GSS 請求書自動化", budget: "月60万", eq_status: "いい", note: "仕様明確・担当者誠実" },
+          { id: "102", title: "ECサイト丸投げ構築", budget: "要相談(低)", eq_status: "わるい", note: "要件未定・短納期リスク" },
+          { id: "103", title: "DuckDBデータ分析基盤", budget: "月90万", eq_status: "いい", note: "Python/SQL強み一致" },
+          { id: "104", title: "Google Chat × AI自動応答", budget: "月75万", eq_status: "いい", note: "既存MyHome構成で即対応可" }
+        ]
+      },
+      gas_projects: {
+        columns: ["script_id", "name", "source_type", "updated_at"],
+        rows: [
+          { script_id: "1abcDemoContainerScript001", name: "MyHome 案件管理GSS", source_type: "container_direct", updated_at: "2026-12-15" }
+        ]
+      }
+    };
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const envPill = document.getElementById("envPill");
+      const envTitle = document.getElementById("envTitle");
+      if (isGasEnv) {
+        envPill.textContent = "📊 GSSサイドバー稼働";
+        envTitle.textContent = "Googleスプレッドシート サイドバー実行中";
+      }
+      renderSelectedTable();
+      renderGasTablePreview();
+    });
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-tab") === name);
+      });
+      document.querySelectorAll(".tab-panel").forEach((p) => {
+        p.classList.toggle("active", p.id === "panel-" + name);
+      });
+    }
+
+    function appendChat(role, text) {
+      const log = document.getElementById("chatLog");
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function sendChat() {
+      const inp = document.getElementById("chatInput");
+      const text = inp.value.trim();
+      if (!text) return;
+      appendChat("user", text);
+      inp.value = "";
+      setTimeout(() => {
+        if (text.toUpperCase().startsWith("SELECT")) {
+          switchTab("sql");
+          appendChat("ai", "⚡ SQLモードに切り替えたよ！テーブル一覧からデータを確認してね✨");
+        } else {
+          appendChat("ai", `「${text}」だね！\nGSS版では基本デモが、Chrome拡張版（v4.0.79）なら別タブのWeb画面を直接読み取って即答できるよ💕`);
+        }
+      }, 250);
+    }
+
+    function quickAsk(type) {
+      if (type === "eq_good") {
+        appendChat("user", "【案件】GAS×GSS業務自動化（仕様書あり・予算明記）をEQ判定して！");
+        appendChat("ai", "✅ EQ判定：いい（誠実・安全）\n・仕様と予算が明確で丸投げリスクが低いよ！\n・そのまま一次返信案を作って応募しよう🚀");
+      } else if (type === "eq_bad") {
+        appendChat("user", "【案件】とにかくいい感じのAIシステムを来週までに安く作って！");
+        appendChat("ai", "⚠️ EQ判定：わるい（丸投げ・搾取リスク）\n・要件曖昧＆短納期＆低予算の危険サイン！\n・まずは要件定義フェーズの切り出しを提案して防衛しよう🛡️");
+      } else {
+        pullActiveSheetOrDemo();
+      }
+    }
+
+    function exportSlideStoryFromBox() {
+      const presId = document.getElementById("slideIdInput").value.trim();
+      const status = document.getElementById("rtcStatus");
+      if (isGasEnv && typeof google.script.run.exportSlideToStoryJson === "function") {
+        if (!presId) {
+          status.textContent = "⚠️ ストーリーJSON化するスライドIDを入れてね";
+          return;
+        }
+        status.textContent = "⏳ スライドからストーリーJSONを生成中...";
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (res && res.ok) {
+              status.innerHTML = `✅ ${esc(res.stageCount)}話のJSONを生成！ <a href="${esc(res.fileUrl)}" target="_blank" style="color:#0f766e;">Driveを開く↗</a>`;
+              if (res.storyJson && navigator.clipboard) {
+                navigator.clipboard.writeText(res.storyJson).catch(() => {});
+              }
+            } else {
+              status.textContent = "❌ 生成失敗: " + ((res && res.error) || "");
+            }
+          })
+          .withFailureHandler((err) => { status.textContent = "❌ " + err.message; })
+          .exportSlideToStoryJson(presId);
+      } else {
+        const sample = {
+          storyId: "demo_slide_story",
+          title: "Webデモ：スライド変換サンプル",
+          description: "GSSに貼ると実スライドから自動生成＆Drive保存できるよ♡",
+          stages: [
+            { level: 1, requiredLove: 0, mode: "シーン 1", title: "第1話：手順の撮影", furi: "「まずこの画面を撮るね！」", ochi: "（WebRTCでGoogleスライドへ自動挿入）", photoLabel: "スライド 1", defaultImage: "", customImage: "" }
+          ]
+        };
+        if (navigator.clipboard) navigator.clipboard.writeText(JSON.stringify(sample, null, 2)).catch(() => {});
+        status.textContent = "✅ サンプルストーリーJSONをコピーしたよ（GSS環境では実スライドから生成＆Drive保存！）";
+      }
+    }
+
+    function toggleCaptureBox() {
+      const box = document.getElementById("captureBox");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+
+    async function startRtc(mode) {
+      stopRtc();
+      const status = document.getElementById("rtcStatus");
+      const video = document.getElementById("rtcVideo");
+      try {
+        rtcStream = mode === "screen"
+          ? await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false })
+          : await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        video.srcObject = rtcStream;
+        video.style.display = "block";
+        status.textContent = "🟢 映像取得中！いつでも撮影できるよ";
+      } catch (e) {
+        status.textContent = "❌ 起動できませんでした: " + e.message;
+      }
+    }
+
+    function stopRtc() {
+      if (rtcStream) {
+        rtcStream.getTracks().forEach((t) => t.stop());
+        rtcStream = null;
+      }
+      const video = document.getElementById("rtcVideo");
+      if (video) { video.srcObject = null; video.style.display = "none"; }
+    }
+
+    function snapAndAddSlide() {
+      const video = document.getElementById("rtcVideo");
+      const status = document.getElementById("rtcStatus");
+      const imgEl = document.getElementById("snapPreview");
+      if (!rtcStream || !video.videoWidth) {
+        status.textContent = "⚠️ 先に「画面共有」か「カメラ」を押してね";
+        return;
+      }
+      const c = document.createElement("canvas");
+      c.width = video.videoWidth;
+      c.height = video.videoHeight;
+      c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
+      const dataUrl = c.toDataURL("image/png");
+      imgEl.src = dataUrl;
+      imgEl.style.display = "block";
+
+      if (isGasEnv && typeof google.script.run.appendWebRtcCaptureToSlide === "function") {
+        status.textContent = "⏳ GAS経由でGoogleスライドに追加中...";
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (res && res.ok) {
+              document.getElementById("slideIdInput").value = res.presentationId;
+              status.innerHTML = `✅ ${esc(res.slideCount)}枚目を追加！ <a href="${esc(res.presentationUrl)}" target="_blank" style="color:#0f766e;">開く↗</a>`;
+            } else {
+              status.textContent = "❌ 追加失敗: " + ((res && res.error) || "");
+            }
+          })
+          .withFailureHandler((err) => { status.textContent = "❌ " + err.message; })
+          .appendWebRtcCaptureToSlide({
+            presentationId: document.getElementById("slideIdInput").value.trim(),
+            title: document.getElementById("slideTitleInput").value.trim(),
+            caption: document.getElementById("slideCaptionInput").value.trim(),
+            imageBase64: dataUrl
+          });
+      } else {
+        status.textContent = "✅ キャプチャ成功！（GSSに貼るとこのままGoogleスライドへ自動挿入されるよ✨）";
+      }
+    }
+
+    function renderSelectedTable(filteredRows = null) {
+      const name = document.getElementById("tableSelect").value;
+      const tbl = dbTables[name];
+      const wrap = document.getElementById("sqlTableWrap");
+      if (!tbl) return;
+      const rows = filteredRows || tbl.rows;
+      let html = "<table><thead><tr>" + tbl.columns.map((c) => `<th>${esc(c)}</th>`).join("") + "</tr></thead><tbody>";
+      rows.forEach((r) => {
+        html += "<tr>" + tbl.columns.map((c) => `<td>${esc(r[c])}</td>`).join("") + "</tr>";
+      });
+      html += "</tbody></table>";
+      wrap.innerHTML = html;
+      document.getElementById("tblPill").textContent = `📊 テーブル: ${Object.keys(dbTables).length}件`;
+    }
+
+    function runMiniSqlFilter() {
+      const name = document.getElementById("tableSelect").value;
+      const tbl = dbTables[name];
+      const cond = document.getElementById("sqlFilterInput").value.trim();
+      if (!cond) {
+        renderSelectedTable(tbl.rows);
+        document.getElementById("sqlStatus").textContent = `✅ 全 ${tbl.rows.length}件を表示`;
+        return;
+      }
+      const m = cond.match(/^(\w+)\s*=\s*['"]?(.+?)['"]?$/);
+      if (!m) {
+        document.getElementById("sqlStatus").textContent = "⚠️ 例: status = 'いい' の形式で入力してね";
+        return;
+      }
+      const key = m[1] === "status" && name === "anken_list" ? "eq_status" : m[1];
+      const val = m[2];
+      const filtered = tbl.rows.filter((r) => String(r[key] ?? "").includes(val));
+      renderSelectedTable(filtered);
+      document.getElementById("sqlStatus").textContent = `✅ 抽出結果: ${filtered.length}件`;
+    }
+
+    function pullActiveSheetOrDemo() {
+      switchTab("sql");
+      if (isGasEnv && typeof google.script.run.getActiveSheetAsJson === "function") {
+        document.getElementById("sqlStatus").textContent = "⏳ アクティブシートを読み込み中...";
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (res && res.ok && res.columns && res.rows) {
+              dbTables.active_sheet = { columns: res.columns, rows: res.rows };
+              const sel = document.getElementById("tableSelect");
+              if (!Array.from(sel.options).some((o) => o.value === "active_sheet")) {
+                const opt = document.createElement("option");
+                opt.value = "active_sheet";
+                opt.textContent = `active_sheet (${res.sheetName || "現在のシート"})`;
+                sel.insertBefore(opt, sel.firstChild);
+              }
+              sel.value = "active_sheet";
+              renderSelectedTable();
+              document.getElementById("sqlStatus").textContent = `✅ シート「${res.sheetName}」(${res.rows.length}行) を読み込んだよ！`;
+            } else {
+              document.getElementById("sqlStatus").textContent = "⚠️ " + ((res && res.error) || "シート読込に失敗しました");
+            }
+          })
+          .withFailureHandler((err) => {
+            document.getElementById("sqlStatus").textContent = "❌ " + err.message;
+          })
+          .getActiveSheetAsJson();
+      } else {
+        document.getElementById("sqlStatus").textContent = "🧪 Webデモのためサンプルシートを表示中（GSSに貼ると実シートを読み込むよ！）";
+      }
+    }
+
+    function registerGasToLocalTable() {
+      const rawId = document.getElementById("gasIdInput").value.trim();
+      const name = document.getElementById("gasNameInput").value.trim();
+      if (!rawId) {
+        document.getElementById("gasStatus").textContent = "⚠️ Script ID を入れてね";
+        return;
+      }
+      const m = rawId.match(/\/d\/([a-zA-Z0-9_-]{20,})/) || rawId.match(/projects\/([a-zA-Z0-9_-]{20,})/);
+      const scriptId = m ? m[1] : rawId;
+      const row = {
+        script_id: scriptId,
+        name: name || `コンテナGAS (${scriptId.slice(0, 8)}...)`,
+        source_type: "container_direct",
+        updated_at: new Date().toISOString().slice(0, 10)
+      };
+      const idx = dbTables.gas_projects.rows.findIndex((r) => r.script_id === scriptId);
+      if (idx >= 0) dbTables.gas_projects.rows[idx] = row;
+      else dbTables.gas_projects.rows.unshift(row);
+
+      renderGasTablePreview();
+      if (document.getElementById("tableSelect").value === "gas_projects") renderSelectedTable();
+
+      if (isGasEnv && typeof google.script.run.registerGasProjectToSheet === "function") {
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (res && res.ok) {
+              document.getElementById("gasStatus").textContent = `✅ gas_projects シート＆一覧に保存したよ！（計 ${dbTables.gas_projects.rows.length}件）`;
+            } else {
+              document.getElementById("gasStatus").textContent = `✅ 一覧に登録したよ（シート保存: ${(res && res.error) || ""}）`;
+            }
+          })
+          .registerGasProjectToSheet(row);
+      } else {
+        document.getElementById("gasStatus").textContent = `✅ テーブル gas_projects に登録したよ！（計 ${dbTables.gas_projects.rows.length}件）`;
+      }
+    }
+
+    function renderGasTablePreview() {
+      const tbl = dbTables.gas_projects;
+      let html = "<table><thead><tr>" + tbl.columns.map((c) => `<th>${esc(c)}</th>`).join("") + "</tr></thead><tbody>";
+      tbl.rows.forEach((r) => {
+        html += "<tr>" + tbl.columns.map((c) => `<td>${esc(r[c])}</td>`).join("") + "</tr>";
+      });
+      html += "</tbody></table>";
+      document.getElementById("gasTablePreview").innerHTML = html;
+    }
+
+    /* -------------------- 右下 POPUP GenAI チャット -------------------- */
+    function toggleGenAiPopup(forceState) {
+      const box = document.getElementById("genaiPopupBox");
+      if (!box) return;
+      const nextOpen = typeof forceState === "boolean" ? forceState : !box.classList.contains("open");
+      box.classList.toggle("open", nextOpen);
+      if (nextOpen) {
+        const inp = document.getElementById("genaiPopupInput");
+        if (inp) setTimeout(() => inp.focus(), 50);
+      }
+    }
+
+    function appendPopupMsg(role, text) {
+      const log = document.getElementById("genaiPopupLog");
+      if (!log) return null;
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+      return div;
+    }
+
+    function buildPopupContextSummary() {
+      const includeCtx = document.getElementById("genaiIncludeContext");
+      if (includeCtx && !includeCtx.checked) return "";
+      const sel = document.getElementById("tableSelect");
+      const tblName = sel ? sel.value : "anken_list";
+      const tbl = dbTables[tblName];
+      if (!tbl) return "";
+      return `選択中テーブル: ${tblName} / 列: [${tbl.columns.join(", ")}] / 行数: ${tbl.rows.length} / 先頭3件: ${JSON.stringify(tbl.rows.slice(0, 3))}`;
+    }
+
+    function askGenAiQuick(promptText) {
+      const inp = document.getElementById("genaiPopupInput");
+      if (inp) inp.value = promptText;
+      sendGenAiPopup();
+    }
+
+    function sendGenAiPopup() {
+      const inp = document.getElementById("genaiPopupInput");
+      const sendBtn = document.getElementById("genaiPopupSendBtn");
+      const modeLbl = document.getElementById("genaiPopupModeLabel");
+      if (!inp) return;
+      const text = inp.value.trim();
+      if (!text) return;
+
+      appendPopupMsg("user", text);
+      inp.value = "";
+      const ctx = buildPopupContextSummary();
+      const thinkingEl = appendPopupMsg("ai", "⏳ Gemiが考え中...");
+      if (sendBtn) sendBtn.disabled = true;
+
+      if (isGasEnv && typeof google.script.run.askGemiInGss === "function") {
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (sendBtn) sendBtn.disabled = false;
+            if (thinkingEl) thinkingEl.textContent = (res && res.reply) ? res.reply : "✅ 完了";
+            if (modeLbl && res && res.mode) {
+              modeLbl.textContent = res.mode === "gemini_api"
+                ? `🟢 Gemini API接続中 (${res.sheetName || "GSS"})`
+                : `🧪 GSSデモ応答 (${res.sheetName || "GSS"})`;
+            }
+          })
+          .withFailureHandler((err) => {
+            if (sendBtn) sendBtn.disabled = false;
+            if (thinkingEl) thinkingEl.textContent = "❌ 通信エラー: " + err.message;
+          })
+          .askGemiInGss({ message: text, contextSummary: ctx });
+        return;
+      }
+
+      // Webデモモード時の即時応答
+      setTimeout(() => {
+        if (sendBtn) sendBtn.disabled = false;
+        const lower = text.toLowerCase();
+        let reply = "";
+        if (lower.includes("sql") || lower.includes("抽出") || lower.includes("集計")) {
+          reply = "⚡ 現在のテーブル構造に合わせた SQL 案だよ！\n\nSELECT id, title, budget, eq_status\nFROM anken_list\nWHERE eq_status = 'いい';";
+        } else if (lower.includes("eq") || lower.includes("判定")) {
+          reply = "🛡️ EQ判定ポイント：\n1. 予算と納期が現実的か\n2. 仕様が明文化されているか\n3. 責任の丸投げがないか\nこの3つをサッとチェックするだけでも地雷を防げるよ！";
+        } else if (lower.includes("分析") || lower.includes("シート")) {
+          reply = ctx
+            ? `📊 いま見ているデータ概要だよ！\n${ctx}\n\nGSSサイドバーに貼ると、このポップアップから Gemini API 経由で実シートを直接相談できるよ✨`
+            : "📊 「⚡ SQL / GSS集計」タブで『📥 シート読込』を押すと、いま開いているシートをすぐ分析できるよ！";
+        } else {
+          reply = `「${text}」だね！💕\nこの右下ポップアップは GSS サイドバー用にもそのまま動くから、スプレッドシートで作業しながらいつでもここから話しかけてね✨`;
+        }
+        if (thinkingEl) thinkingEl.textContent = reply;
+      }, 220);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const inp = document.getElementById("genaiPopupInput");
+      if (inp) {
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            sendGenAiPopup();
+          }
+        });
+      }
+      const modeLbl = document.getElementById("genaiPopupModeLabel");
+      if (modeLbl && isGasEnv) {
+        modeLbl.textContent = "🟢 GSSサイドバー直結モード";
+      }
+    });
+
+  </script>
+</body>
+</html>
