@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <base target="_top" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --accent: #059669;
+      --warn: #d97706;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .header {
+      background: linear-gradient(135deg, #1e3a8a, #0f766e);
+      color: #fff;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .header h1 { margin: 0; font-size: 15px; }
+    .header p { margin: 4px 0 0; font-size: 11px; opacity: 0.9; }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 7px 4px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      margin: 8px 0 4px;
+      color: #334155;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .btn {
+      width: 100%;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .status-box {
+      margin-top: 10px;
+      padding: 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      display: none;
+      white-space: pre-wrap;
+    }
+    .rule-item {
+      padding: 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+    }
+    .rule-item:last-child { border-bottom: none; }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      font-size: 10px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🏠 MYHOME サイドバー</h1>
+    <p>いつものGSSの横で、登録・EQ判定・Colab連携を完結</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('entry', this)">📝 登録</button>
+    <button class="tab-btn" onclick="switchTab('eq', this)">🛡️ EQ判定</button>
+    <button class="tab-btn" onclick="switchTab('colab', this)">🐍 辞書・Colab</button>
+  </div>
+
+  <!-- Tab 1: 登録 -->
+  <div id="tab-entry" class="panel active">
+    <div class="card">
+      <label for="title">タイトル / 案件名</label>
+      <input id="title" type="text" placeholder="例: 社内マニュアルRAG検証" />
+
+      <label for="category">カテゴリ</label>
+      <select id="category">
+        <option value="業務支援">生成AI 業務支援</option>
+        <option value="LLMアプリ">LLMアプリ開発</option>
+        <option value="社内RAG">社内文書RAG</option>
+        <option value="RPA自動化">RPA・入力支援</option>
+      </select>
+
+      <label for="status">BPMSステータス</label>
+      <select id="status">
+        <option value="1_受付(PENDING)">1_受付 (PENDING)</option>
+        <option value="2_EQ確認(GATE)">2_EQ確認 (GATE)</option>
+        <option value="3_実行中(RUNNING)">3_実行中 (RUNNING)</option>
+        <option value="4_完了(DONE)">4_完了 (DONE)</option>
+      </select>
+
+      <label for="detail">詳細・メモ</label>
+      <textarea id="detail" placeholder="依頼内容や確認事項を入力してください"></textarea>
+
+      <button class="btn btn-primary" onclick="submitTask()">📥 GSSへ登録＆自動EQ判定</button>
+      <div id="entryResult" class="status-box"></div>
+    </div>
+  </div>
+
+  <!-- Tab 2: EQゲート -->
+  <div id="tab-eq" class="panel">
+    <div class="card">
+      <label for="eqInput">相手の文面・依頼内容を貼り付け</label>
+      <textarea id="eqInput" placeholder="例: 仕様書はないので、いい感じに無料でまず作ってください。"></textarea>
+      <button class="btn btn-accent" onclick="checkEq()">🛡️ EQゲートでリスク診断</button>
+      <div id="eqResult" class="status-box"></div>
+    </div>
+  </div>
+
+  <!-- Tab 3: 辞書＆Colab -->
+  <div id="tab-colab" class="panel">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:12px;">📚 02_AI辞書ルール</strong>
+        <button class="btn-outline" style="padding:4px 8px; border-radius:6px; font-size:11px; cursor:pointer;" onclick="loadRules()">再読込</button>
+      </div>
+      <div id="rulesList" style="margin-top:8px; max-height:180px; overflow-y:auto;">読み込み中...</div>
+    </div>
+
+    <div class="card">
+      <strong style="font-size:12px;">🐍 重い処理は Colab へバトンタッチ</strong>
+      <p style="font-size:11px; color:var(--muted); margin:6px 0;">大量データ整形やPython推論が必要なときだけ外部エンドポイントへ送信します。</p>
+      <button class="btn btn-outline" onclick="sendToColab()">🚀 Colab連携テストを実行</button>
+      <div id="colabResult" class="status-box"></div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(name, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+      if (name === 'colab') loadRules();
+    }
+
+    function showBox(id, msg) {
+      const el = document.getElementById(id);
+      el.style.display = 'block';
+      el.textContent = msg;
+    }
+
+    function submitTask() {
+      const payload = {
+        title: document.getElementById('title').value.trim(),
+        category: document.getElementById('category').value,
+        status: document.getElementById('status').value,
+        detail: document.getElementById('detail').value.trim()
+      };
+      if (!payload.title) {
+        showBox('entryResult', 'タイトルを入力してください。');
+        return;
+      }
+      showBox('entryResult', '⏳ 登録しています...');
+      google.script.run
+        .withSuccessHandler(res => {
+          showBox('entryResult', `✅ 登録完了 (${res.id})\n判定: ${res.eqResult.verdict}\n推奨: ${res.eqResult.reply}`);
+          document.getElementById('title').value = '';
+          document.getElementById('detail').value = '';
+        })
+        .withFailureHandler(err => showBox('entryResult', '❌ エラー: ' + err.message))
+        .appendTaskRow(payload);
+    }
+
+    function checkEq() {
+      const txt = document.getElementById('eqInput').value.trim();
+      if (!txt) {
+        showBox('eqResult', '診断したい文面を入力してください。');
+        return;
+      }
+      showBox('eqResult', '⏳ 診断中...');
+      google.script.run
+        .withSuccessHandler(res => {
+          showBox('eqResult', `判定: ${res.verdict}\n理由: ${res.reason}\n\n推奨切り返し:\n${res.reply}`);
+        })
+        .withFailureHandler(err => showBox('eqResult', '❌ エラー: ' + err.message))
+        .runEqGateCheck(txt);
+    }
+
+    function loadRules() {
+      const listEl = document.getElementById('rulesList');
+      listEl.textContent = '⏳ 読み込み中...';
+      google.script.run
+        .withSuccessHandler(rules => {
+          if (!rules || !rules.length) {
+            listEl.textContent = 'ルールがまだありません（「🛠️ 標準3シートを初期化」を実行してください）。';
+            return;
+          }
+          listEl.innerHTML = rules.map(r => `
+            <div class="rule-item">
+              <span class="badge">${escapeHtml(r.keyword)}</span>
+              <span style="margin-left:4px; font-weight:700;">${escapeHtml(r.type)}</span>
+              <div style="color:#475569; margin-top:3px;">${escapeHtml(r.reply)}</div>
+            </div>
+          `).join('');
+        })
+        .withFailureHandler(err => { listEl.textContent = '❌ 読込エラー: ' + err.message; })
+        .getDictionaryRules();
+    }
+
+    function sendToColab() {
+      showBox('colabResult', '⏳ 連携テスト中...');
+      google.script.run
+        .withSuccessHandler(res => {
+          showBox('colabResult', `[${res.mode}] ${res.message || res.body || '完了'}`);
+        })
+        .withFailureHandler(err => showBox('colabResult', '❌ エラー: ' + err.message))
+        .dispatchToColabSample({ action: 'ping', source: 'myhome_sidebar', ts: new Date().toISOString() });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
