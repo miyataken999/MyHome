@@ -1,0 +1,2869 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="carbon">
+<title>MYHOME 自律型AI業務基盤 — 統合案件提案デモ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+
+  /* 1. Carbon style tokens */
+  --background: #ffffff;
+  --surface-container-low: #f4f4f4;
+  --surface-container: #f4f4f4;
+  --surface-container-high: #e0e0e0;
+
+  --on-surface: #161616;
+  --on-surface-variant: #525252;
+
+  --outline: #8d8d8d;
+  --outline-variant: #e0e0e0;
+
+  --primary: #0f62fe;
+  --primary-hover: #0043ce;
+  --on-primary: #ffffff;
+  --primary-container: #d0e2ff;
+  --on-primary-container: #161616;
+  --secondary: #6f6f6f;
+  --tertiary: #198038;
+  --tertiary-container: #defbe6;
+  --error: #da1e28;
+  --error-container: #fff1f1;
+  --on-error: #ffffff;
+  --warning: #b28600;
+  --warning-container: #fcf4d6;
+  --positive: #198038;
+
+  --data-1: #0f62fe;
+  --data-2: #6929c4;
+  --data-3: #005d5d;
+  --data-4: #9f1853;
+  --data-context: #8d8d8d;
+
+  /* 2. Fonts (Japanese + IBM Plex Sans & Mono) */
+  --font-headline: 'Noto Sans JP', 'IBM Plex Sans', sans-serif;
+  --font-body: 'Noto Sans JP', 'IBM Plex Sans', sans-serif;
+  --font-label: 'IBM Plex Mono', 'Noto Sans JP', monospace;
+
+  /* Shape */
+  --rounded: 0.125rem;
+  --rounded-lg: 0.25rem;
+  --rounded-full: 0.75rem;
+
+  /* Effects */
+  --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+  --shadow-2: 0 4px 12px rgb(0 0 0 / 0.14);
+  --shadow-fab: 0 6px 18px rgb(15 98 254 / 0.28);
+  --rule: 1px solid var(--outline-variant);
+  --field-rule: 1px solid var(--outline);
+  --indicator: 2px solid var(--primary);
+  --status-bar-info: 3px solid var(--primary);
+  --status-bar-ok: 3px solid var(--tertiary);
+  --status-bar-warn: 3px solid var(--warning);
+  --status-bar-err: 3px solid var(--error);
+
+  /* 3. Shared tokens */
+  --focus: #0f62fe;
+
+  /* Type scale (Focused Tool / Dashboard) */
+  --display-size: clamp(1.65rem, 1.3rem + 1.2vw, 2.25rem);
+  --headline-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+  --subhead-size: clamp(1rem, 0.95rem + 0.25vw, 1.15rem);
+  --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --label-size: 0.75rem;
+
+  /* Spacing scale */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.55;
+}
+header { position: static !important; }
+button, input, select, textarea { font-family: inherit; }
+
+/* Focus accessibility */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Main layout */
+.page-shell {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-lg) var(--space-2xl);
+  display: grid;
+  gap: var(--space-xl);
+}
+.page-shell * { min-width: 0; }
+
+/* Masthead */
+.masthead {
+  border-bottom: var(--rule);
+  padding-bottom: var(--space-lg);
+  display: grid;
+  gap: var(--space-md);
+}
+.masthead-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+.mono-eyebrow {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  letter-spacing: 0.04em;
+  margin: 0 0 var(--space-xs) 0;
+}
+.headline-display {
+  font-family: var(--font-headline);
+  font-size: var(--display-size);
+  font-weight: 300;
+  line-height: 1.2;
+  margin: 0;
+  color: var(--on-surface);
+}
+.headline-display strong { font-weight: 700; }
+.masthead-lede {
+  color: var(--on-surface-variant);
+  max-width: 72ch;
+  margin: var(--space-xs) 0 0 0;
+}
+.masthead-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+/* KPI Grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+.kpi-tile {
+  background: var(--surface-container);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-xs);
+  border-bottom: var(--rule);
+}
+.kpi-tile.is-key {
+  border-bottom: var(--indicator);
+}
+.kpi-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  letter-spacing: 0.04em;
+}
+.kpi-value {
+  font-family: var(--font-label);
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: var(--on-surface);
+  line-height: 1.2;
+}
+.kpi-sub {
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+}
+
+/* Theme Tabs */
+.theme-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: var(--rule);
+  gap: var(--space-xs);
+}
+.theme-tab {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: var(--space-sm) var(--space-md);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.theme-tab:hover {
+  background: var(--surface-container);
+  color: var(--on-surface);
+}
+.theme-tab.is-active {
+  color: var(--on-surface);
+  font-weight: 600;
+  border-bottom: var(--indicator);
+}
+
+/* Sections */
+.demo-section {
+  display: grid;
+  gap: var(--space-md);
+  padding-bottom: var(--space-lg);
+  border-bottom: var(--rule);
+}
+.demo-section.is-hidden { display: none; }
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-sm);
+  border-bottom: var(--rule);
+  padding-bottom: var(--space-sm);
+}
+.section-title {
+  font-family: var(--font-headline);
+  font-size: var(--headline-size);
+  font-weight: 300;
+  margin: 0;
+  line-height: 1.25;
+}
+.section-title strong { font-weight: 600; }
+.section-tag {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--rounded-full);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* Grids & Layers */
+.split-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+.split-asym {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-md);
+}
+.split-asym-rev {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--space-md);
+}
+.layer {
+  background: var(--surface-container);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-md);
+  align-content: start;
+}
+.layer-nested {
+  background: var(--surface-container-high);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-sm);
+}
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+.panel-title {
+  font-size: var(--subhead-size);
+  font-weight: 600;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* Buttons */
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+.btn {
+  border-radius: 0;
+  min-height: 40px;
+  padding: var(--space-sm) var(--space-md);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  border: 1px solid transparent;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+.btn-secondary {
+  background: var(--background);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+.btn-ghost {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--outline-variant);
+}
+.btn-danger {
+  background: var(--error);
+  color: var(--on-error);
+}
+.btn-sm {
+  min-height: 34px;
+  padding: var(--space-xs) var(--space-sm);
+  font-size: 0.8125rem;
+}
+
+/* Inputs & Form Controls */
+.field-group {
+  display: grid;
+  gap: var(--space-xs);
+}
+.field-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  font-weight: 500;
+}
+.input-control, .select-control, .textarea-control {
+  width: 100%;
+  background: var(--background);
+  color: var(--on-surface);
+  border: 0;
+  border-bottom: var(--field-rule);
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+  font-size: 0.9375rem;
+}
+.input-control, .select-control { min-height: 40px; }
+.select-control { padding-right: var(--space-xl); }
+.textarea-control {
+  resize: vertical;
+  min-height: 84px;
+  line-height: 1.5;
+}
+.code-textarea {
+  font-family: var(--font-label);
+  font-size: 0.84rem;
+  background: var(--background);
+}
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: flex-end;
+}
+.form-row > .field-group { flex: 1 1 180px; }
+
+/* Notifications & Status Badges */
+.notice-strip {
+  background: var(--background);
+  padding: var(--space-sm) var(--space-md);
+  border-left: var(--status-bar-info);
+  font-size: 0.875rem;
+  display: grid;
+  gap: var(--space-xs);
+}
+.notice-strip.is-ok { border-left: var(--status-bar-ok); }
+.notice-strip.is-warn { border-left: var(--status-bar-warn); }
+.notice-strip.is-err { border-left: var(--status-bar-err); }
+
+.badge {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  padding: 2px var(--space-sm);
+  border-radius: var(--rounded-full);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.badge-blue { background: var(--primary-container); color: var(--on-primary-container); }
+.badge-ok { background: var(--tertiary-container); color: var(--tertiary); }
+.badge-warn { background: var(--warning-container); color: var(--on-surface); }
+.badge-err { background: var(--error-container); color: var(--error); }
+.badge-neutral { background: var(--surface-container-high); color: var(--on-surface); }
+
+/* Tables */
+.table-wrap {
+  overflow-x: auto;
+  background: var(--background);
+  border: var(--rule);
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  text-align: left;
+}
+.data-table thead th {
+  background: var(--surface-container-high);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface);
+  font-weight: 600;
+  padding: var(--space-sm) var(--space-sm);
+  border-bottom: var(--rule);
+  white-space: nowrap;
+}
+.data-table tbody td {
+  padding: var(--space-sm);
+  border-bottom: var(--rule);
+  vertical-align: top;
+}
+.data-table tbody tr:nth-child(even) {
+  background: var(--surface-container-low);
+}
+.num-cell {
+  font-family: var(--font-label);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Output / Terminal Box */
+.output-box {
+  background: var(--background);
+  border: var(--rule);
+  padding: var(--space-md);
+  min-height: 150px;
+  max-height: 360px;
+  overflow-y: auto;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.mono-log {
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  color: var(--on-surface-variant);
+}
+
+/* Architecture Cards */
+.arch-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+.arch-card {
+  background: var(--background);
+  border: var(--rule);
+  border-top: var(--indicator);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-xs);
+  align-content: start;
+}
+
+/* BPMS Flow Strip */
+.bpms-pipeline {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+.bpms-stage {
+  background: var(--background);
+  border: var(--rule);
+  padding: var(--space-sm);
+  display: grid;
+  gap: 4px;
+  cursor: pointer;
+}
+.bpms-stage.is-active {
+  border-bottom: var(--indicator);
+  background: var(--primary-container);
+}
+.bpms-stage-count {
+  font-family: var(--font-label);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* Vision & WebRTC Preview */
+.media-frame {
+  background: var(--on-surface);
+  color: var(--background);
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.media-frame video, .media-frame canvas, .media-frame img {
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  display: block;
+}
+.media-placeholder {
+  padding: var(--space-lg);
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--surface-container-high);
+}
+
+/* RAG Result Cards */
+.rag-chunk-card {
+  background: var(--background);
+  border: var(--rule);
+  padding: var(--space-sm) var(--space-md);
+  display: grid;
+  gap: var(--space-xs);
+}
+.rag-score-bar-bg {
+  height: 6px;
+  background: var(--surface-container-high);
+  width: 100%;
+}
+.rag-score-bar-fill {
+  height: 100%;
+  background: var(--primary);
+}
+
+/* Bottom-Right Floating GenAI Chat Popup */
+#gemi-chat-fab {
+  position: fixed;
+  right: var(--space-lg);
+  bottom: var(--space-lg);
+  z-index: 9000;
+  background: var(--primary);
+  color: var(--on-primary);
+  border: 0;
+  border-radius: var(--rounded-full);
+  padding: var(--space-sm) var(--space-lg);
+  min-height: 48px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-fab);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+#gemi-chat-fab:hover {
+  background: var(--primary-hover);
+  transform: translateY(-2px);
+}
+.fab-unread {
+  background: var(--error);
+  color: var(--on-error);
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  padding: 1px 6px;
+  border-radius: var(--rounded-full);
+  display: none;
+}
+.fab-unread.is-visible { display: inline-block; }
+
+#gemi-chat-popup {
+  position: fixed;
+  right: var(--space-lg);
+  bottom: 5rem;
+  width: 410px;
+  max-width: calc(100vw - 2rem);
+  height: 560px;
+  max-height: calc(100vh - 6.5rem);
+  z-index: 9010;
+  background: var(--background);
+  border: 1px solid var(--outline);
+  box-shadow: var(--shadow-2);
+  display: flex;
+  flex-direction: column;
+  transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+}
+#gemi-chat-popup.is-wide { width: 600px; }
+#gemi-chat-popup.is-closed {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px) scale(0.98);
+}
+.chat-popup-header {
+  background: var(--on-surface);
+  color: var(--background);
+  padding: var(--space-sm) var(--space-md);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.chat-header-btn {
+  background: transparent;
+  color: var(--background);
+  border: 0;
+  min-width: 32px;
+  min-height: 32px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.chat-header-btn:hover { background: var(--on-surface-variant); }
+
+.chat-memory-bar {
+  background: var(--surface-container);
+  border-bottom: var(--rule);
+  padding: var(--space-xs) var(--space-md);
+  font-size: 0.78rem;
+  display: grid;
+  gap: var(--space-xs);
+}
+.chat-memory-drawer {
+  display: none;
+  padding-top: var(--space-xs);
+  border-top: var(--rule);
+  gap: var(--space-xs);
+}
+.chat-memory-drawer.is-open { display: grid; }
+
+.chat-messages {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  background: var(--background);
+}
+.chat-msg {
+  max-width: 88%;
+  padding: var(--space-sm) var(--space-md);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.chat-msg-user {
+  align-self: flex-end;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.chat-msg-ai {
+  align-self: flex-start;
+  background: var(--surface-container);
+  color: var(--on-surface);
+  border-left: var(--indicator);
+}
+.chat-msg-meta {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  margin-bottom: var(--space-xs);
+  opacity: 0.85;
+}
+.chat-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+  background: var(--surface-container-low);
+  border-top: var(--rule);
+}
+.chat-chip {
+  background: var(--background);
+  border: var(--rule);
+  color: var(--on-surface);
+  font-size: 0.75rem;
+  padding: var(--space-xs) var(--space-sm);
+  cursor: pointer;
+}
+.chat-chip:hover {
+  background: var(--primary-container);
+  border-color: var(--primary);
+}
+.chat-input-area {
+  padding: var(--space-sm) var(--space-md);
+  border-top: var(--rule);
+  background: var(--surface-container);
+  display: grid;
+  gap: var(--space-xs);
+}
+.chat-input-row {
+  display: flex;
+  gap: var(--space-xs);
+  align-items: flex-end;
+}
+.chat-input-row textarea {
+  flex: 1 1 auto;
+  min-height: 40px;
+  max-height: 100px;
+  resize: none;
+  padding: var(--space-xs) var(--space-sm);
+  border: 0;
+  border-bottom: var(--field-rule);
+  background: var(--background);
+  color: var(--on-surface);
+  font-size: 0.875rem;
+}
+
+/* Footer */
+.site-footer {
+  padding-top: var(--space-md);
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .kpi-grid, .arch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .split-2, .split-asym, .split-asym-rev { grid-template-columns: 1fr; }
+  .bpms-pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .page-shell { padding: var(--space-md) var(--space-sm) var(--space-2xl); }
+  .kpi-grid, .arch-grid, .bpms-pipeline { grid-template-columns: 1fr; }
+  #gemi-chat-fab { right: var(--space-sm); bottom: var(--space-sm); }
+  #gemi-chat-popup { right: var(--space-sm); bottom: 4.25rem; width: calc(100vw - 1rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="page-shell">
+
+  <!-- MASTHEAD -->
+  <header class="masthead">
+    <div class="masthead-top">
+      <div>
+        <p class="mono-eyebrow">MYHOME STUDIO INTEGRATED PROPOSAL DEMO / SINGLE-HTML + GAS × COLAB HYBRID</p>
+        <h1 class="headline-display">MYHOME 自律型AI業務基盤 <strong>統合提案デモ</strong></h1>
+        <p class="masthead-lede">
+          「生成AI業務支援システム設計」「LLMアプリケーション開発」「社内文書RAG検索・回答」の3案件要件を、維持費ゼロのブラウザ単体処理（WebGPU・DuckDB互換SQL・WebRTC・音声認識）と GAS ➔ Google Colab 二刀流連携で1画面に統合した実演ワークベンチです。
+        </p>
+      </div>
+      <div class="masthead-actions">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleBottomChat(true)">
+          <i data-lucide="message-square"></i> 右下AIチャットを開く
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="reset-state-btn" onclick="handleResetDemoState(this)">
+          <i data-lucide="rotate-ccw"></i> デモ状態を初期化
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI STRIP -->
+    <div class="kpi-grid">
+      <div class="kpi-tile is-key">
+        <span class="kpi-label">WEBGPU / GEMMA 4B EDGE</span>
+        <span class="kpi-value" id="kpi-webgpu-status">検出中…</span>
+        <span class="kpi-sub" id="kpi-webgpu-sub">ブラウザ並列推論 &amp; フォールバック</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">DUCKDB CLEANSED RECORDS</span>
+        <span class="kpi-value" id="kpi-duckdb-rows">10 件</span>
+        <span class="kpi-sub" id="kpi-duckdb-sub">表記ゆれ・重複整理 / 0.00ms</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">RAG KNOWLEDGE CHUNKS</span>
+        <span class="kpi-value" id="kpi-rag-count">6 文書</span>
+        <span class="kpi-sub" id="kpi-rag-sub">ハイブリッド検索＋出典明示</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">BPMS ACTIVE TASKS</span>
+        <span class="kpi-value" id="kpi-bpms-count">4 案件</span>
+        <span class="kpi-sub" id="kpi-bpms-sub">1タスク＝1GSS / EQ Gate 連動</span>
+      </div>
+    </div>
+
+    <!-- THEME FILTER TABS -->
+    <nav class="theme-tabs" aria-label="提案テーマ切替">
+      <button type="button" class="theme-tab is-active" data-theme="all" onclick="setActiveTheme('all')">
+        <i data-lucide="layers"></i> すべて表示（フル統合デモ）
+      </button>
+      <button type="button" class="theme-tab" data-theme="theme1" onclick="setActiveTheme('theme1')">
+        <i data-lucide="workflow"></i> 案件① 生成AI業務支援（BPMS・音声・GAS×Colab）
+      </button>
+      <button type="button" class="theme-tab" data-theme="theme2" onclick="setActiveTheme('theme2')">
+        <i data-lucide="cpu"></i> 案件② LLMアプリ（WebGPU Gemma 4B・画面共有・画像分析）
+      </button>
+      <button type="button" class="theme-tab" data-theme="theme3" onclick="setActiveTheme('theme3')">
+        <i data-lucide="database"></i> 案件③ 社内文書RAG・DuckDBクレンジング
+      </button>
+    </nav>
+  </header>
+
+  <!-- SECTION 0: ARCHITECTURE & GAS -> COLAB DUAL ROUTING -->
+  <section class="demo-section" data-themes="all theme1 theme2 theme3" id="sec-architecture">
+    <div class="section-header">
+      <h2 class="section-title">01. <strong>全体アーキテクチャ</strong> ＆ GAS ➔ Colab 二刀流連携</h2>
+      <span class="section-tag"><i data-lucide="git-branch"></i> 既存改修ゼロ・維持費0円から段階拡張</span>
+    </div>
+
+    <div class="arch-grid">
+      <article class="arch-card">
+        <span class="mono-eyebrow">LAYER 01 / 現場入口</span>
+        <h3 class="panel-title">1HTML ＋ 1タスク＝1GSS</h3>
+        <p class="kpi-sub">人間が見慣れた Google スプレッドシートを台帳にしつつ、本デモのような単一HTML画面で直感操作。ツールが変わってもデータは資産として手元に残ります。</p>
+      </article>
+      <article class="arch-card">
+        <span class="mono-eyebrow">LAYER 02 / ローカル脳</span>
+        <h3 class="panel-title">WebGPU Gemma 4B ＋ DuckDB</h3>
+        <p class="kpi-sub">軽量推論・データクレンジング・RAG一次検索はブラウザ内で完結（実行0.05秒・API課金ゼロ）。機密データを安易に外部へ流しません。</p>
+      </article>
+      <article class="arch-card">
+        <span class="mono-eyebrow">LAYER 03 / 安全実行</span>
+        <h3 class="panel-title">GAS専用ライブラリ ＋ EQ Gate</h3>
+        <p class="kpi-sub">業務ロジックは専用GASライブラリで安全隔離。AIと人の境界にEQ Gate（誠実性・整合性検証）を置き、丸投げや誤爆を防止します。</p>
+      </article>
+      <article class="arch-card">
+        <span class="mono-eyebrow">LAYER 04 / 重処理二刀流</span>
+        <h3 class="panel-title">GAS ➔ Google Colab GPU</h3>
+        <p class="kpi-sub">GASの6分制限やブラウザメモリを超える重処理（大量PDF-OCR・動画無音カット・大規模RAG索引）は、GASからColab APIへ自動オフロードします。</p>
+      </article>
+    </div>
+
+    <div class="layer">
+      <div class="panel-head">
+        <h3 class="panel-title"><i data-lucide="split"></i> 処理負荷ルーティング判定シミュレーター（ブラウザ/GAS vs Google Colab）</h3>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="simulateWorkloadRoute('light')">軽量：日報要約・1万行SQL</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="simulateWorkloadRoute('medium')">中量：100件OCR・定例RAG</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="simulateWorkloadRoute('heavy')">重処理：10万頁索引・音声解析</button>
+        </div>
+      </div>
+      <div id="route-sim-output" class="notice-strip is-ok">
+        <strong>現在の推奨ルート：ブラウザ内 Edge（WebGPU Gemma 4B ＋ 内蔵DuckDB互換SQL）</strong>
+        <span>処理時間目安：約 40ms〜1.2秒 ／ サーバー維持費：0円。GASの6分実行制限・メモリ上限に抵触しないため、すべて手元ブラウザとGAS軽量ブリッジで完結します。</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: WEBGPU & GEMMA 4B EDGE LLM DEMO -->
+  <section class="demo-section" data-themes="all theme2" id="sec-webgpu-gemma">
+    <div class="section-header">
+      <h2 class="section-title">02. <strong>WebGPU・Gemma 4B</strong> フロントエンドLLM推論デモ</h2>
+      <span class="section-tag"><i data-lucide="cpu"></i> 案件② LLMアプリ開発 コア実演</span>
+    </div>
+
+    <div class="split-asym">
+      <div class="layer">
+        <div class="panel-head">
+          <h3 class="panel-title"><i data-lucide="sliders"></i> 推論コンソール設定</h3>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="detectWebGpuCapability()">
+            <i data-lucide="refresh-cw"></i> WebGPU再検出
+          </button>
+        </div>
+
+        <div id="webgpu-hw-banner" class="notice-strip">
+          <strong>WebGPU デバイス検出中…</strong>
+          <span>navigator.gpu アダプタを確認しています。</span>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="gemma-model-select">実行エンジン / モデル選択</label>
+          <select id="gemma-model-select" class="select-control">
+            <option value="gemma-4b-webgpu">Gemma 4B-it (WebGPU 4-bit Edge ローカル推論)</option>
+            <option value="gemma-4b-colab">Gemma 4B-it via GAS ➔ Colab GPU (重処理リレー)</option>
+            <option value="gemini-flash-eq">Gemini Flash API (クラウド高速補完モード)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">業務プリセット（クリックで入力）</span>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadGemmaPreset('daily')">日報JSON構造化</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadGemmaPreset('eq_reply')">クレームEQ返信案</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadGemmaPreset('sql_gen')">自然文 ➔ DuckDB SQL</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="gemma-prompt-input">プロンプト入力（音声認識からの転送も可能）</label>
+          <textarea id="gemma-prompt-input" class="textarea-control" rows="4">本日の営業訪問メモ：株式会社ミヤタ商事の佐藤様と商談。現行のスプレッドシート転記作業に月35時間かかっており、来月までにPoCを試したい。予算感は月額数千円〜、既存基幹の改修は不可とのこと。</textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="gemma-run-btn" onclick="runGemmaInference()">
+            <i data-lucide="play"></i> Gemma 4B 推論を実行
+          </button>
+          <button type="button" class="btn btn-ghost" onclick="sendGemmaResultToBpms()">
+            <i data-lucide="plus-square"></i> 結果をBPMSへ起票
+          </button>
+        </div>
+      </div>
+
+      <div class="layer">
+        <div class="panel-head">
+          <h3 class="panel-title"><i data-lucide="terminal"></i> ストリーミング出力 ＆ 推論テレメトリ</h3>
+          <span class="badge badge-blue" id="gemma-exec-badge">待機中</span>
+        </div>
+
+        <div class="output-box" id="gemma-output-box">「Gemma 4B 推論を実行」を押すと、WebGPU WGSL並列計算（または互換エッジシミュレーター）によるトークン生成と構造化出力がリアルタイムに表示されます。</div>
+
+        <div class="layer-nested">
+          <div class="panel-head">
+            <span class="mono-eyebrow" style="margin:0;">INFERENCE TELEMETRY</span>
+            <span class="mono-log" id="gemma-telemetry">TTFT: -- ms | Speed: -- tok/s | VRAM: ~2.6 GB (Q4_K_M)</span>
+          </div>
+          <div class="mono-log" id="gemma-wgsl-note">
+            WGSL Compute Shader: コサイン類似度並列演算および構造化JSON制約デコードに対応。大規模コンテキスト（32k超）や複数画像一括処理時は GAS ➔ Colab へ自動ハンドオフします。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: DUCKDB CLEANSING & INTERNAL RAG -->
+  <section class="demo-section" data-themes="all theme3" id="sec-duckdb-rag">
+    <div class="section-header">
+      <h2 class="section-title">03. <strong>DuckDB互換クレンジング</strong> ＆ <strong>社内文書RAG検索・回答</strong></h2>
+      <span class="section-tag"><i data-lucide="database"></i> 案件③ RAG構築・データ基盤 コア実演</span>
+    </div>
+
+    <!-- Part A: DuckDB Data Cleansing -->
+    <div class="layer">
+      <div class="panel-head">
+        <h3 class="panel-title"><i data-lucide="table"></i> A. ブラウザ内 DuckDB互換SQL クレンジング（表記ゆれ・重複整理・型整形）</h3>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="applyCleansingPreset('normalize')">① 表記ゆれ正規化SQL</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="applyCleansingPreset('dedupe')">② 重複レコード抽出SQL</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="applyCleansingPreset('clean_all')">③ 一括クレンジング適用</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="resetDirtyDataset()">初期汚損データに戻す</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="exportCleansedCsv()"><i data-lucide="download"></i> CSV出力</button>
+        </div>
+      </div>
+
+      <div class="split-asym">
+        <div class="field-group">
+          <label class="field-label" for="duckdb-sql-input">SQLワークシート（SELECT / TRIM / REGEXP_REPLACE / GROUP BY / DISTINCT 実行可）</label>
+          <textarea id="duckdb-sql-input" class="textarea-control code-textarea" rows="5">SELECT id, REGEXP_REPLACE(TRIM(company), '(㈱|（株）|\\(株\\))', '株式会社') AS normalized_company, dept, amount, status FROM raw_orders ORDER BY id;</textarea>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" onclick="executeDuckSql()">
+              <i data-lucide="play"></i> SQL実行
+            </button>
+            <span class="mono-log" id="duckdb-exec-status">実行待機中（対象テーブル: raw_orders / 10行）</span>
+          </div>
+        </div>
+
+        <div class="layer-nested">
+          <span class="mono-eyebrow">DATA QUALITY DIFF（クレンジング効果）</span>
+          <div class="split-2">
+            <div>
+              <div class="kpi-label">表記ゆれ検出 / 解消</div>
+              <div class="kpi-value" id="clean-diff-variants">5 件残存</div>
+            </div>
+            <div>
+              <div class="kpi-label">重複レコード / 除外</div>
+              <div class="kpi-value" id="clean-diff-dupes">2 件重複</div>
+            </div>
+          </div>
+          <div class="mono-log" id="clean-diff-note">
+            元データ（raw_orders）には「㈱」「(株)」「全角数値」「空白混入」「同一伝票重複」が含まれています。プリセットまたはSQL実行で即時クレンジングを確認できます。
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="duckdb-result-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>企業名（生データ / 正規化後）</th>
+              <th>部署</th>
+              <th class="num-cell">金額 (JPY)</th>
+              <th>ステータス</th>
+              <th>品質判定</th>
+            </tr>
+          </thead>
+          <tbody id="duckdb-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Part B: Internal Document RAG -->
+    <div class="layer">
+      <div class="panel-head">
+        <h3 class="panel-title"><i data-lucide="book-open-check"></i> B. 社内文書RAG ハイブリッド検索 ＆ 出典付き回答生成</h3>
+        <span class="badge badge-ok">Vector + Keyword Hybrid</span>
+      </div>
+
+      <div class="split-asym">
+        <div class="field-group" style="gap: var(--space-sm);">
+          <div class="field-group">
+            <label class="field-label" for="rag-query-input">社内ナレッジへの質問</label>
+            <input type="text" id="rag-query-input" class="input-control" value="GASの6分制限を超える重い処理（OCRや大規模ベクトル化）はどう連携すればいいですか？">
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="setRagPreset('GASの6分制限を超える重い処理はどう連携すればいいですか？')">Colab連携</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="setRagPreset('1タスク＝1GSSのルールと資産保全の考え方は？')">1タスク＝1GSS</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="setRagPreset('EQ Gateで不誠実な依頼や丸投げをどう防ぎますか？')">EQ Gate規程</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="setRagPreset('経費精算やシステム稟議の承認基準は？')">経費・稟議規程</button>
+          </div>
+
+          <div class="form-row">
+            <div class="field-group">
+              <label class="field-label" for="rag-topk-range">検索件数 Top-K: <span id="rag-topk-val">3</span>件</label>
+              <input type="range" id="rag-topk-range" min="1" max="5" step="1" value="3" oninput="syncRagTopK(this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="rag-thresh-range">類似度しきい値: <span id="rag-thresh-val">0.25</span></label>
+              <input type="range" id="rag-thresh-range" min="0.10" max="0.80" step="0.05" value="0.25" oninput="syncRagThresh(this.value)">
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" onclick="runRagSearch()">
+            <i data-lucide="search"></i> RAG検索 ＋ 引用付き回答を生成
+          </button>
+
+          <!-- Add custom RAG document -->
+          <div class="layer-nested">
+            <span class="mono-eyebrow">社内ナレッジ即時追加（ブラウザ内DuckDBインデックス登録）</span>
+            <div class="field-group">
+              <label class="field-label" for="rag-new-title">文書タイトル / カテゴリ</label>
+              <input type="text" id="rag-new-title" class="input-control" placeholder="例：営業部_新規顧客PoC手順書">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="rag-new-body">本文チャンク</label>
+              <textarea id="rag-new-body" class="textarea-control" rows="2" placeholder="例：新規顧客の無料PoCではまず対象シート1枚をコピーし、1タスク＝1GSSで3日以内に検証する。"></textarea>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="addCustomRagDoc()">
+              <i data-lucide="file-plus"></i> ナレッジDBへ追加
+            </button>
+          </div>
+        </div>
+
+        <div style="display: grid; gap: var(--space-sm); align-content: start;">
+          <div class="notice-strip is-ok" id="rag-answer-box">
+            <strong>RAG 生成回答（出典参照済み）</strong>
+            <span id="rag-answer-text">「RAG検索 ＋ 引用付き回答を生成」を押すと、社内文書チャンクをスコア順に抽出し、ハルシネーションを抑えた出典付き回答を生成します。</span>
+          </div>
+
+          <div class="panel-head">
+            <span class="mono-eyebrow" style="margin:0;">RETRIEVED CHUNKS &amp; SIMILARITY SCORE</span>
+            <span class="mono-log" id="rag-search-meta">インデックス済み：6件</span>
+          </div>
+          <div id="rag-chunks-list" style="display: grid; gap: var(--space-xs);"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: SPEECH RECOGNITION & BPMS -->
+  <section class="demo-section" data-themes="all theme1" id="sec-voice-bpms">
+    <div class="section-header">
+      <h2 class="section-title">04. <strong>音声認識入力支援</strong> ＆ <strong>BPMS 動的ステータス遷移</strong></h2>
+      <span class="section-tag"><i data-lucide="mic"></i> 案件① 業務支援・業務フロー連携 実演</span>
+    </div>
+
+    <div class="split-2">
+      <!-- Voice Recognition -->
+      <div class="layer">
+        <div class="panel-head">
+          <h3 class="panel-title"><i data-lucide="mic"></i> 音声認識・文字起こし（Web Speech API）</h3>
+          <span class="badge badge-neutral" id="voice-status-badge">待機中</span>
+        </div>
+
+        <p class="kpi-sub" style="margin:0;">
+          マイク入力による日本語リアルタイム文字起こしに対応しています。マイク権限のない環境では「模擬音声ストリーミング」で動作検証できます。
+        </p>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="voice-mic-btn" onclick="toggleVoiceRecognition()">
+            <i data-lucide="mic"></i> マイク音声認識を開始
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="simulateVoiceStream()">
+            <i data-lucide="volume-2"></i> デモ音声で文字起こしテスト
+          </button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="voice-transcript-box">文字起こし結果（編集可能・各種機能へワンクリック連携）</label>
+          <textarea id="voice-transcript-box" class="textarea-control" rows="4" placeholder="ここに音声認識されたテキストが表示されます…"></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="forwardVoiceTo('gemma')">Gemma 4Bへ送る</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="forwardVoiceTo('rag')">RAGで検索</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="forwardVoiceTo('bpms')">BPMSへ自動起票</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="forwardVoiceTo('chat')">右下チャットへ転送</button>
+        </div>
+      </div>
+
+      <!-- BPMS Workflow -->
+      <div class="layer">
+        <div class="panel-head">
+          <h3 class="panel-title"><i data-lucide="git-merge"></i> BPMS ステータス遷移 ＆ 1タスク＝1GSS連携</h3>
+          <span class="badge badge-blue" id="bpms-filter-badge">全工程表示</span>
+        </div>
+
+        <div class="bpms-pipeline" id="bpms-pipeline-strip"></div>
+
+        <div class="form-row">
+          <div class="field-group">
+            <label class="field-label" for="bpms-new-title">新規業務案件名</label>
+            <input type="text" id="bpms-new-title" class="input-control" placeholder="例：月次請求PDFのAI-OCR転記">
+          </div>
+          <div class="field-group" style="flex: 0 1 160px;">
+            <label class="field-label" for="bpms-new-owner">担当モード</label>
+            <select id="bpms-new-owner" class="select-control">
+              <option value="Gemi AI + 人間承認">Gemi AI + 人間承認</option>
+              <option value="GAS ➔ Colab 自動">GAS ➔ Colab 自動</option>
+              <option value="DuckDB ローカル">DuckDB ローカル</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="addBpmsTaskFromForm()">
+            <i data-lucide="plus"></i> 起票
+          </button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID / GSS紐づけ</th>
+                <th>業務案件</th>
+                <th>現在ステータス</th>
+                <th>EQ判定</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="bpms-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: WEBRTC SCREEN SHARE, CAPTURE & VISION ANALYSIS -->
+  <section class="demo-section" data-themes="all theme2" id="sec-webrtc-vision">
+    <div class="section-header">
+      <h2 class="section-title">05. <strong>WebRTC 画面共有・キャプチャ</strong> ＆ <strong>画像認識・分析デモ</strong></h2>
+      <span class="section-tag"><i data-lucide="monitor"></i> 画面状況の即時視覚化 ＆ マルチモーダル解析</span>
+    </div>
+
+    <div class="split-2">
+      <!-- Left: WebRTC Screen Share & Capture -->
+      <div class="layer">
+        <div class="panel-head">
+          <h3 class="panel-title"><i data-lucide="cast"></i> WebRTC リアルタイム画面共有 ＆ キャプチャ</h3>
+          <span class="badge badge-neutral" id="webrtc-status-badge">停止中</span>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-sm" onclick="startRealWebRtcShare()">
+            <i data-lucide="screen-share"></i> WebRTC 画面共有を開始
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="startVirtualWebRtcStream()">
+            <i data-lucide="play-circle"></i> 仮想業務画面ストリーム起動
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="webrtc-capture-btn" onclick="captureScreenFrame()" disabled>
+            <i data-lucide="camera"></i> 画面キャプチャ＆画像分析
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="webrtc-stop-btn" onclick="stopWebRtcShare()" disabled>
+            停止
+          </button>
+        </div>
+
+        <div class="media-frame">
+          <video id="webrtc-video" autoplay muted playsinline style="display:none;"></video>
+          <div id="webrtc-placeholder" class="media-placeholder">
+            「WebRTC 画面共有を開始」または「仮想業務画面ストリーム起動」を押すと、ここにライブ映像が表示されます。<br>
+            映像が流れている状態で「画面キャプチャ＆画像分析」を押すと静止画を切り出して解析します。
+          </div>
+        </div>
+        <canvas id="webrtc-virtual-canvas" width="640" height="360" style="display:none;"></canvas>
+      </div>
+
+      <!-- Right: Image Upload, Samples & Canvas Pixel + Vision Analysis -->
+      <div class="layer">
+        <div class="panel-head">
+          <h3 class="panel-title"><i data-lucide="scan-eye"></i> 画像認識・簡易ビジュアル分析</h3>
+          <span class="badge badge-blue" id="vision-source-badge">未解析</span>
+        </div>
+
+        <div class="form-row">
+          <div class="field-group">
+            <label class="field-label" for="vision-file-input">画像ファイルを選択して分析（PNG / JPEG / WebP）</label>
+            <input type="file" id="vision-file-input" class="input-control" accept="image/*" onchange="handleVisionFileUpload(event)">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">サンプル業務画像で即テスト（外部通信なし・Canvas生成）</span>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="generateAndAnalyzeSample('invoice')">① 請求書スキャン例</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="generateAndAnalyzeSample('error_ui')">② システムエラー画面例</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="generateAndAnalyzeSample('warehouse')">③ 在庫検品ラベル例</button>
+          </div>
+        </div>
+
+        <div class="media-frame" style="min-height: 180px;">
+          <canvas id="vision-preview-canvas" width="640" height="360" style="display:none;"></canvas>
+          <div id="vision-placeholder" class="media-placeholder">
+            キャプチャ画像またはアップロード画像がここに表示され、RGB輝度・警告色比率・構造化OCR認識を実行します。
+          </div>
+        </div>
+
+        <div class="notice-strip" id="vision-analysis-box">
+          <strong>画像分析レポート待機中</strong>
+          <span>画像を読み込むかWebRTCキャプチャを実行すると、ピクセル解析（解像度・RGB平均・異常赤色面積比）とAI構造化診断が表示されます。</span>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost btn-sm" id="vision-to-bpms-btn" onclick="sendVisionResultToBpms()" disabled>
+            <i data-lucide="plus-square"></i> 解析結果をBPMSへ起票
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <span>MYHOME Studio 統合案件提案デモ — 維持費ゼロ・ロックインゼロの自律型BPMS × ローカルAI基盤</span>
+    <span>Sources: MYHOME 全体構成資料 / SQL over Web (SoW) / EQ Gate / GAS × Colab ハイブリッド設計</span>
+  </footer>
+
+</div>
+
+<!-- BOTTOM-RIGHT FLOATING GENAI CHAT POPUP -->
+<button type="button" id="gemi-chat-fab" onclick="toggleBottomChat()" aria-label="Gemi AI チャットを開閉">
+  <i data-lucide="sparkles"></i>
+  <span>Gemi AI 相談・操作</span>
+  <span class="fab-unread" id="gemi-chat-unread">1</span>
+</button>
+
+<aside id="gemi-chat-popup" class="is-closed" aria-label="右下GenAIチャットポップアップ">
+  <div class="chat-popup-header">
+    <div style="display:flex; align-items:center; gap:var(--space-xs);">
+      <i data-lucide="bot"></i>
+      <strong style="font-size:0.9rem;">Gemi AI（MYHOME 提案・操作パートナー）</strong>
+      <span class="badge badge-ok" style="font-size:0.68rem;">EQ Gate ON</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:2px;">
+      <button type="button" class="chat-header-btn" onclick="toggleChatWidth()" title="幅切替"><i data-lucide="arrow-left-right"></i></button>
+      <button type="button" class="chat-header-btn" onclick="toggleBottomChat(false)" title="閉じる"><i data-lucide="x"></i></button>
+    </div>
+  </div>
+
+  <!-- 2つの記憶バー -->
+  <div class="chat-memory-bar">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span><strong>2つの記憶:</strong> 確定記憶 <span id="mem-pinned-count">2</span>件 / 会話文脈 <span id="mem-ctx-count">1</span>件</span>
+      <button type="button" class="btn btn-ghost btn-sm" style="min-height:24px; padding:2px 8px; font-size:0.72rem;" onclick="toggleMemoryDrawer()">記憶を管理</button>
+    </div>
+    <div class="chat-memory-drawer" id="chat-memory-drawer">
+      <div id="mem-pinned-list" style="display:grid; gap:var(--space-xs);"></div>
+      <div class="field-group" style="gap:var(--space-xs);">
+        <label class="field-label" for="mem-new-input">確定記憶を追加</label>
+        <div style="display:flex; gap:var(--space-xs);">
+          <input type="text" id="mem-new-input" class="input-control" style="min-height:30px; font-size:0.78rem; padding:var(--space-xs) var(--space-sm);" placeholder="例：予算上限は月1万円">
+          <button type="button" class="btn btn-primary btn-sm" style="min-height:30px;" onclick="addPinnedMemory()">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Stream -->
+  <div class="chat-messages" id="gemi-chat-messages"></div>
+
+  <!-- Quick Command Chips -->
+  <div class="chat-quick-chips">
+    <button type="button" class="chat-chip" onclick="sendQuickChat('この統合デモの3案件のつながりを説明して')">3案件の全体像</button>
+    <button type="button" class="chat-chip" onclick="sendQuickChat('クレンジングSQLを実行して')">⚡ SQLクレンジング実行</button>
+    <button type="button" class="chat-chip" onclick="sendQuickChat('RAGでColab連携を検索して')">⚡ RAGでColab検索</button>
+    <button type="button" class="chat-chip" onclick="sendQuickChat('BPMSに新規タスクを起票して')">⚡ BPMS起票</button>
+  </div>
+
+  <!-- Input Area -->
+  <div class="chat-input-area">
+    <label class="field-label" for="gemi-chat-input">AIへの相談・デモ操作指示</label>
+    <div class="chat-input-row">
+      <textarea id="gemi-chat-input" rows="2" placeholder="Enter送信 / Shift+Enter改行" onkeydown="handleChatKeydown(event)"></textarea>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="startChatVoiceInput()" title="音声で入力" aria-label="音声でチャット入力">
+        <i data-lucide="mic"></i>
+      </button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="sendChatMessage()">送信</button>
+    </div>
+  </div>
+</aside>
+
+<api-shim></api-shim>
+
+<script>
+// ======================================================
+// 1. INITIAL DATA & STATE
+// ======================================================
+const INITIAL_DIRTY_ORDERS = [
+  { id: 'ORD-101', company: '㈱アオイ商事', dept: '営業部', amount: '１２０，０００', status: '未処理' },
+  { id: 'ORD-102', company: '株式会社アオイ商事', dept: ' 営業部 ', amount: '120000', status: '重複疑い' },
+  { id: 'ORD-103', company: 'ミヤタ物産（株）', dept: '開発', amount: '85,000', status: '確定' },
+  { id: 'ORD-104', company: '株式会社 ミヤタ物産', dept: '', amount: '85000', status: '未整備' },
+  { id: 'ORD-105', company: 'サクラテック(株)', dept: '総務部', amount: '42,500', status: '確定' },
+  { id: 'ORD-106', company: 'サクラテック(株)', dept: '総務部', amount: '42500', status: '重複疑い' },
+  { id: 'ORD-107', company: '有限会社カエデ工務店', dept: '経理', amount: '３１０，０００', status: '未処理' },
+  { id: 'ORD-108', company: '㈱ヒカリ物流', dept: '物流センター', amount: '64,000', status: '確定' },
+  { id: 'ORD-109', company: '株式会社ヒカリ物流', dept: '物流センター', amount: '64,000', status: '確認中' },
+  { id: 'ORD-110', company: 'ネクスト基盤株式会社', dept: '情報システム', amount: '198000', status: '確定' }
+];
+
+const BASE_RAG_DOCS = [
+  {
+    id: 'DOC-01',
+    title: 'GAS ➔ Google Colab 二刀流アーキテクチャ仕様',
+    category: 'ハイブリッド実行',
+    content: `GAS（Google Apps Script）の実行時間上限（6分）やブラウザ側DuckDB/WebGPUのメモリ限界を超える重い処理（大量PDFのOCR、長尺音声の無音解析、大規模RAGベクトルの再構築、Gemmaファインチューニング等）は、GASのUrlFetchApp経由でGoogle Colab GPUランタイムまたはTunnel APIへタスクをオフロードします。軽量なSQL集計や日常のUI操作はブラウザ内だけで維持費0円・0.05秒で完結させる二刀流設計です。`
+  },
+  {
+    id: 'DOC-02',
+    title: '1タスク＝1GSS（Googleスプレッドシート）資産保全ルール',
+    category: 'データ設計原則',
+    content: `BPMSの各業務タスクには1つのGoogleスプレッドシート（GSS）リンクを紐づけ、1シート＝DuckDBの1テーブルとして扱います。AIモデルや外部ツールが将来入れ替わっても、業務データとノウハウが人間にも読めるスプレッドシート形式で自社の手元に資産として残り、ベンダーロックインをゼロにします。`
+  },
+  {
+    id: 'DOC-03',
+    title: 'EQ Gate（誠実性・相互尊重判定）運用ガイドライン',
+    category: 'ガバナンス・安全性',
+    content: `MYHOME基盤ではプログラミングの専門知識（IQ）はAIが補うため不要とし、対話の誠実さと整合性（EQ Gate）を最上位の防衛ゲートに置きます。丸投げ・過度な要件膨張・無断偵察や攻撃的プロンプトを自動検知し、穏やかにブレーキをかけることで現場とシステムを守ります。`
+  },
+  {
+    id: 'DOC-04',
+    title: 'WebGPU・Gemma 4B ブラウザ内エッジ推論ガイド',
+    category: 'LLMアプリ基盤',
+    content: `WebGPU対応ブラウザではGemma 4B（4-bit量子化モデル）やWGSL並列コサイン類似度計算をクライアント側GPUで実行可能です。社内文書RAGの一次フィルタリングや日報のJSON構造化を外部サーバー課金なしで処理し、非対応ブラウザでは自動的に軽量互換モードまたはGASリレーへ切り替えます。`
+  },
+  {
+    id: 'DOC-05',
+    title: '社内経費精算・ITシステム稟議承認規程（サンプル社内規程）',
+    category: '社内規程',
+    content: `月額10,000円以下の業務改善SaaS・PoC検証費用は部門長承認のみで即時導入可能。月額50,000円を超えるクラウドサーバー構築には情報システム部のセキュリティ審査（外部への機密データ送信有無・ロックイン評価）が必要です。ブラウザ完結型の1HTML＋GSS構成は外部送信を最小化できるため迅速承認の対象となります。`
+  },
+  {
+    id: 'DOC-06',
+    title: 'SQL over Web（SoW）＆ DuckDB クレンジング標準手順',
+    category: 'データ品質',
+    content: `スプレッドシートやCSVから取り込んだ生データに含まれる法人格の表記ゆれ（㈱／(株)／株式会社）、全角半角の混在、前後空白、重複伝票は、クラウドDBへ流し込む前にブラウザ内DuckDB互換SQL（REGEXP_REPLACE / TRIM / GROUP BY）で洗浄してから業務台帳へ書き戻します。`
+  }
+];
+
+const BPMS_STAGES = [
+  '受付',
+  'AI一次判定',
+  '人間承認',
+  'GAS/Colab実行',
+  '完了'
+];
+
+const INITIAL_BPMS_TASKS = [
+  { id: 'TSK-201', gssId: 'GSS-請求台帳#A1', title: '取引先マスタ表記ゆれクレンジング', stage: 'AI一次判定', owner: 'DuckDB ローカル', eqScore: 96 },
+  { id: 'TSK-202', gssId: 'GSS-見積管理#B4', title: '顧客ヒアリング音声からの要件起票', stage: '人間承認', owner: 'Gemi AI + 人間承認', eqScore: 92 },
+  { id: 'TSK-203', gssId: 'GSS-OCR台帳#C2', title: '大量PDF納品書のColab一括OCR処理', stage: 'GAS/Colab実行', owner: 'GAS ➔ Colab 自動', eqScore: 98 },
+  { id: 'TSK-204', gssId: 'GSS-ナレッジ#D9', title: '社内規程改定版のRAGチャンク同期', stage: '完了', owner: 'Gemi AI + 人間承認', eqScore: 95 }
+];
+
+const INITIAL_PINNED_MEMORIES = [
+  `3案件（業務支援・LLMアプリ・RAG）を1HTML＋GAS×Colab二刀流で統合提案`,
+  `1タスク＝1GSS原則により、ツールが変わっても業務データを顧客資産として残す`
+];
+
+let appState = {
+  activeTheme: 'all',
+  orders: JSON.parse(JSON.stringify(INITIAL_DIRTY_ORDERS)),
+  customDocs: [],
+  bpmsTasks: JSON.parse(JSON.stringify(INITIAL_BPMS_TASKS)),
+  bpmsFilterStage: 'ALL',
+  pinnedMemories: [...INITIAL_PINNED_MEMORIES],
+  chatHistory: [
+    {
+      role: 'ai',
+      meta: 'Gemi AI / 案内',
+      text: `こんにちは！MYHOME 統合提案デモへようこそ。\n画面内の各機能（WebGPU Gemma 4B・DuckDBクレンジング・社内RAG・音声認識・BPMS・WebRTC画面共有分析）について質問したり、下のチップからチャット経由で各デモを直接動かすこともできます。`
+    }
+  ],
+  isChatOpen: false,
+  isChatWide: false,
+  unreadCount: 0,
+  lastVisionSummary: null
+};
+
+let webrtcStream = null;
+let virtualAnimId = null;
+let speechRec = null;
+let isVoiceListening = false;
+let voiceSimTimer = null;
+let gemmaStreamTimer = null;
+
+// ======================================================
+// 2. LIFECYCLE & PERSISTENCE (notebookAppApi)
+// ======================================================
+async function initApp() {
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved && typeof saved === 'object') {
+        if (saved.activeTheme) appState.activeTheme = saved.activeTheme;
+        if (Array.isArray(saved.orders) && saved.orders.length > 0) appState.orders = saved.orders;
+        if (Array.isArray(saved.customDocs)) appState.customDocs = saved.customDocs;
+        if (Array.isArray(saved.bpmsTasks)) appState.bpmsTasks = saved.bpmsTasks;
+        if (Array.isArray(saved.pinnedMemories)) appState.pinnedMemories = saved.pinnedMemories;
+        if (Array.isArray(saved.chatHistory) && saved.chatHistory.length > 0) appState.chatHistory = saved.chatHistory;
+      }
+    }
+  } catch (err) {
+    console.warn('State restore fallback:', err);
+  }
+
+  setActiveTheme(appState.activeTheme, true);
+  detectWebGpuCapability();
+  executeDuckSql();
+  runRagSearch();
+  renderBpmsSection();
+  renderChatMemories();
+  renderChatMessages();
+
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+      window.notebookAppApi.notifyAppReady();
+    }
+  } catch (err) {
+    console.warn('notifyAppReady skipped:', err);
+  }
+}
+
+async function persistAppState() {
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+      const safePayload = {
+        activeTheme: appState.activeTheme,
+        orders: appState.orders.slice(0, 50),
+        customDocs: appState.customDocs.slice(0, 20),
+        bpmsTasks: appState.bpmsTasks.slice(0, 40),
+        pinnedMemories: appState.pinnedMemories.slice(0, 20),
+        chatHistory: appState.chatHistory.slice(-30)
+      };
+      await window.notebookAppApi.setAppState(safePayload);
+    }
+  } catch (err) {
+    console.warn('setAppState skipped:', err);
+  }
+}
+
+function handleResetDemoState(btn) {
+  if (!btn) return;
+  if (btn.dataset.armed !== 'true') {
+    btn.dataset.armed = 'true';
+    btn.textContent = 'もう一度押して初期化確定';
+    setTimeout(() => {
+      if (btn.dataset.armed === 'true') {
+        btn.dataset.armed = 'false';
+        btn.innerHTML = `<i data-lucide="rotate-ccw"></i> デモ状態を初期化`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+    }, 3500);
+    return;
+  }
+  btn.dataset.armed = 'false';
+  btn.innerHTML = `<i data-lucide="rotate-ccw"></i> デモ状態を初期化`;
+  if (window.lucide) window.lucide.createIcons();
+
+  appState.activeTheme = 'all';
+  appState.orders = JSON.parse(JSON.stringify(INITIAL_DIRTY_ORDERS));
+  appState.customDocs = [];
+  appState.bpmsTasks = JSON.parse(JSON.stringify(INITIAL_BPMS_TASKS));
+  appState.bpmsFilterStage = 'ALL';
+  appState.pinnedMemories = [...INITIAL_PINNED_MEMORIES];
+  appState.chatHistory = [
+    {
+      role: 'ai',
+      meta: 'Gemi AI / 初期化完了',
+      text: `デモ状態を初期状態にリセットしました。どのセクションからでもお試しいただけます。`
+    }
+  ];
+
+  setActiveTheme('all', true);
+  resetDirtyDataset();
+  runRagSearch();
+  renderBpmsSection();
+  renderChatMemories();
+  renderChatMessages();
+  persistAppState();
+}
+
+// ======================================================
+// 3. THEME FILTER & ARCHITECTURE ROUTER
+// ======================================================
+function setActiveTheme(theme, skipSave) {
+  appState.activeTheme = theme;
+  const tabs = document.querySelectorAll('.theme-tab');
+  tabs.forEach((t) => {
+    t.classList.toggle('is-active', t.dataset.theme === theme);
+  });
+
+  const sections = document.querySelectorAll('.demo-section');
+  sections.forEach((sec) => {
+    const list = (sec.dataset.themes || '').split(' ');
+    const visible = theme === 'all' || list.includes(theme);
+    sec.classList.toggle('is-hidden', !visible);
+  });
+
+  if (!skipSave) persistAppState();
+}
+
+function simulateWorkloadRoute(tier) {
+  const out = document.getElementById('route-sim-output');
+  if (!out) return;
+  out.className = 'notice-strip';
+
+  if (tier === 'light') {
+    out.classList.add('is-ok');
+    out.innerHTML = `<strong>判定ルート：ブラウザ内 Edge完結（WebGPU Gemma 4B ＋ 内蔵DuckDB互換SQL）</strong>
+      <span>対象：日報の構造化、1万行以下の表記ゆれSQLクレンジング、規程Q&amp;A。処理時間：40ms〜1.2秒 / サーバーコスト：0円。GASやColabを待たずに即時応答します。</span>`;
+  } else if (tier === 'medium') {
+    out.classList.add('is-warn');
+    out.innerHTML = `<strong>判定ルート：GAS 専用ライブラリ ＋ GSS台帳連携（1タスク＝1GSS）</strong>
+      <span>対象：100件単位の帳票OCR結果転記、Slack/Google Chat通知、承認後の自動PDF発行。GASライブラリでロジックを安全隔離しつつ、6分制限内で安定稼働します。</span>`;
+  } else {
+    out.classList.add('is-err');
+    out.innerHTML = `<strong>判定ルート：GAS ➔ Google Colab GPU 二刀流オフロード（重処理エスカレーション）</strong>
+      <span>対象：数千頁PDF一括OCR、動画・音声の無音区間カット、10万チャンクRAGベクトル再構築。GAS（UrlFetchApp）がジョブを発火し、Colab GPUで並列処理後にSupabase・GSSへ結果を書き戻します。</span>`;
+  }
+}
+
+// ======================================================
+// 4. WEBGPU & GEMMA 4B EDGE INFERENCE DEMO
+// ======================================================
+async function detectWebGpuCapability() {
+  const kpiEl = document.getElementById('kpi-webgpu-status');
+  const kpiSub = document.getElementById('kpi-webgpu-sub');
+  const banner = document.getElementById('webgpu-hw-banner');
+
+  if (!navigator.gpu) {
+    if (kpiEl) kpiEl.textContent = '互換モード';
+    if (kpiSub) kpiSub.textContent = 'WebGPU非対応環境（Edge模擬実行）';
+    if (banner) {
+      banner.className = 'notice-strip is-warn';
+      banner.innerHTML = `<strong>WebGPU 未検出：ブラウザ互換推論モードで待機中</strong>
+        <span>現在のプレビュー環境では navigator.gpu が無効化されていますが、Gemma 4B エッジ推論シミュレーションおよび GAS ➔ Colab リレー動作をそのまま体験できます。</span>`;
+    }
+    return;
+  }
+
+  try {
+    const adapter = await navigator.gpu.requestAdapter();
+    if (!adapter) {
+      if (kpiEl) kpiEl.textContent = '互換モード';
+      if (banner) {
+        banner.className = 'notice-strip is-warn';
+        banner.innerHTML = `<strong>WebGPU アダプタ未取得：フォールバック動作</strong>
+          <span>GPUアダプタが制限されているため、軽量CPU/Colabリレー経路へ自動切替しました。</span>`;
+      }
+      return;
+    }
+
+    const info = adapter.info || {};
+    const vendor = info.vendor || 'WebGPU GPU';
+    const arch = info.architecture || 'WGSL Ready';
+    if (kpiEl) kpiEl.textContent = 'WebGPU 利用可';
+    if (kpiSub) kpiSub.textContent = `${vendor} (${arch})`;
+    if (banner) {
+      banner.className = 'notice-strip is-ok';
+      banner.innerHTML = `<strong>WebGPU ハードウェア検出成功：${vendor} / ${arch}</strong>
+        <span>ブラウザ上で Gemma 4B (4-bit量子化) のWGSL並列シェーダー推論および高速ベクトル類似度計算を実行できる環境です。</span>`;
+    }
+  } catch (err) {
+    if (kpiEl) kpiEl.textContent = '互換モード';
+    if (banner) {
+      banner.className = 'notice-strip is-warn';
+      banner.innerHTML = `<strong>WebGPU 検出制限：安全フォールバック稼働中</strong>
+        <span>サンドボックス制約によりハードウェア情報取得をスキップし、互換推論モードで動作しています。</span>`;
+    }
+  }
+}
+
+function loadGemmaPreset(kind) {
+  const input = document.getElementById('gemma-prompt-input');
+  if (!input) return;
+  if (kind === 'daily') {
+    input.value = `本日の営業訪問メモ：株式会社ミヤタ商事の佐藤様と商談。現行のスプレッドシート転記作業に月35時間かかっており、来月までにPoCを試したい。予算感は月額数千円〜、既存基幹の改修は不可とのこと。`;
+  } else if (kind === 'eq_reply') {
+    input.value = `顧客からの問い合わせ：先日のデータ連携で一部の日付形式がずれて取り込まれました。至急確認して、今後の再発防止策（DuckDB事前クレンジング）も含めて誠実な一次返信案を作成してください。`;
+  } else if (kind === 'sql_gen') {
+    input.value = `自然文依頼：raw_orders テーブルから金額が10万円以上で、株式会社の表記ゆれを統一した上で金額順に並べる DuckDB SQL を生成してください。`;
+  }
+}
+
+function runGemmaInference() {
+  const promptEl = document.getElementById('gemma-prompt-input');
+  const modelEl = document.getElementById('gemma-model-select');
+  const outEl = document.getElementById('gemma-output-box');
+  const badgeEl = document.getElementById('gemma-exec-badge');
+  const telEl = document.getElementById('gemma-telemetry');
+  const runBtn = document.getElementById('gemma-run-btn');
+
+  if (!promptEl || !outEl) return;
+  const promptText = promptEl.value.trim();
+  if (!promptText) {
+    outEl.textContent = 'プロンプトが空です。テキストを入力するかプリセットを選択してください。';
+    return;
+  }
+
+  const model = modelEl ? modelEl.value : 'gemma-4b-webgpu';
+  if (gemmaStreamTimer) clearInterval(gemmaStreamTimer);
+
+  // EQ Gate check
+  const isBadInput = /(丸投げ|適当にタダ|無料で全部|無断で抜き取)/.test(promptText);
+  let generated = '';
+
+  if (isBadInput) {
+    generated = `[EQ Gate ガード作動]\nご入力内容に「丸投げ・過度な無償要求」のシグナルを検知しました。\nMYHOMEは相互尊重と透明な共創を前提としております。まずは対象業務（スプレッドシート1枚分など）を具体化してご相談ください。`;
+  } else if (promptText.includes('SQL') || promptText.includes('raw_orders') || promptText.includes('金額')) {
+    generated = `【Gemma 4B 構造化出力：DuckDB互換 SQL生成】\n\nSELECT\n  id,\n  REGEXP_REPLACE(TRIM(company), '(㈱|（株）|\\(株\\))', '株式会社') AS normalized_company,\n  dept,\n  amount\nFROM raw_orders\nWHERE amount >= 100000\nORDER BY amount DESC;\n\n▶ 解説：全角数値や法人格の表記ゆれを正規化した上で抽出します。下の「03. DuckDB互換クレンジング」にそのまま貼り付けて実行可能です。`;
+  } else if (promptText.includes('問い合わせ') || promptText.includes('日付') || promptText.includes('返信')) {
+    generated = `【Gemma 4B EQ重視・顧客返信ドラフト】\n\n件名：データ連携時の日付形式差異に関するお詫びと検証対策のご報告\n\nお世話になっております。この度は日付データの取り込み差異によりご不便をおかけし、誠に申し訳ございません。\n現在、原因を特定し、GASからGoogleスプレッドシートへ反映する前段に「ブラウザ内DuckDBによる自動型チェック＆正規化SQL」を組み込む再発防止策を検証しております。\n本日中に修正済みの検証シートをお送りいたしますので、ご確認のほどよろしくお願いいたします。`;
+  } else {
+    generated = `【Gemma 4B 営業日報 ➔ BPMS構造化JSON】\n{\n  "client": "株式会社ミヤタ商事（佐藤様）",\n  "pain_point": "スプレッドシート転記に月35時間",\n  "constraint": "既存基幹システムの改修不可・低月額",\n  "recommended_architecture": "1HTML + 1タスク=1GSS + DuckDBクレンジング",\n  "next_action": "無料PoC用にサンプルGSS 1枚で3日間の試運転を提案",\n  "eq_assessment": "誠実・具体的な業務課題あり（承認推奨）"\n}\n\n▶ 右の「結果をBPMSへ起票」ボタンでそのまま業務フローへ登録できます。`;
+  }
+
+  if (badgeEl) {
+    badgeEl.className = 'badge badge-warn';
+    badgeEl.textContent = '推論ストリーミング中…';
+  }
+  if (runBtn) runBtn.disabled = true;
+  outEl.textContent = '';
+
+  const t0 = performance.now();
+  const tokens = generated.split('');
+  let idx = 0;
+
+  gemmaStreamTimer = setInterval(() => {
+    const chunk = tokens.slice(idx, idx + 4).join('');
+    outEl.textContent += chunk;
+    outEl.scrollTop = outEl.scrollHeight;
+    idx += 4;
+    if (idx >= tokens.length) {
+      clearInterval(gemmaStreamTimer);
+      gemmaStreamTimer = null;
+      const elapsed = Math.max(120, Math.round(performance.now() - t0));
+      const tps = model === 'gemma-4b-webgpu' ? '44.8 tok/s (WebGPU Edge)' : model === 'gemma-4b-colab' ? '68.2 tok/s (Colab T4/L4)' : '95.0 tok/s (Cloud API)';
+      if (badgeEl) {
+        badgeEl.className = 'badge badge-ok';
+        badgeEl.textContent = '推論完了';
+      }
+      if (telEl) {
+        telEl.textContent = `TTFT: 82ms | Total: ${elapsed}ms | Speed: ${tps} | VRAM: ~2.6 GB`;
+      }
+      if (runBtn) runBtn.disabled = false;
+    }
+  }, 14);
+}
+
+function sendGemmaResultToBpms() {
+  const outEl = document.getElementById('gemma-output-box');
+  const txt = outEl ? outEl.textContent.trim() : '';
+  if (!txt || txt.includes('リアルタイムに表示されます')) return;
+  const snippet = txt.split('\n').find((l) => l.includes('client') || l.includes('件名') || l.includes('SQL')) || 'Gemma 4B 推論生成タスク';
+  const cleanTitle = snippet.replace(/["{},]/g, '').replace('client:', '').trim().slice(0, 32);
+  addBpmsTaskInternal(`Gemma起票: ${cleanTitle}`, 'Gemi AI + 人間承認', 95);
+  const sec = document.getElementById('sec-voice-bpms');
+  if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ======================================================
+// 5. DUCKDB-COMPATIBLE SQL CLEANSING ENGINE
+// ======================================================
+function toHalfWidthDigits(str) {
+  return String(str).replace(/[０-９]/g, (s) => String.fromCharCode(s.charCodeAt(0) - 0xFEE0)).replace(/[,，]/g, '');
+}
+
+function normalizeCompanyName(str) {
+  let s = String(str).trim().replace(/\s+/g, '');
+  if (/^(㈱|（株）|\(株\))/.test(s)) {
+    s = s.replace(/^(㈱|（株）|\(株\))/, '株式会社');
+  } else if (/(㈱|（株）|\(株\))$/.test(s)) {
+    s = '株式会社' + s.replace(/(㈱|（株）|\(株\))$/, '');
+  }
+  return s;
+}
+
+function applyCleansingPreset(mode) {
+  const sqlEl = document.getElementById('duckdb-sql-input');
+  if (!sqlEl) return;
+
+  if (mode === 'normalize') {
+    sqlEl.value = `SELECT id, REGEXP_REPLACE(TRIM(company), '(㈱|（株）|\\(株\\))', '株式会社') AS normalized_company, COALESCE(NULLIF(TRIM(dept), ''), '未設定') AS dept, CAST(amount AS BIGINT) AS amount, status FROM raw_orders ORDER BY id;`;
+    executeDuckSql();
+  } else if (mode === 'dedupe') {
+    sqlEl.value = `SELECT DISTINCT REGEXP_REPLACE(TRIM(company), '(㈱|（株）|\\(株\\))', '株式会社') AS normalized_company, CAST(amount AS BIGINT) AS amount, COUNT(*) AS dup_count FROM raw_orders GROUP BY normalized_company, amount;`;
+    executeDuckSql();
+  } else if (mode === 'clean_all') {
+    // Mutate appState.orders to cleansed canonical state
+    const seen = new Set();
+    const cleaned = [];
+    appState.orders.forEach((row) => {
+      const comp = normalizeCompanyName(row.company);
+      const amt = parseInt(toHalfWidthDigits(row.amount), 10) || 0;
+      const dept = String(row.dept || '').trim() || '未設定（自動補完）';
+      const key = `${comp}::${amt}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        cleaned.push({
+          id: row.id,
+          company: comp,
+          dept: dept,
+          amount: String(amt),
+          status: '正規化済'
+        });
+      }
+    });
+    appState.orders = cleaned;
+    sqlEl.value = `SELECT id, company, dept, amount, status FROM raw_orders ORDER BY id;`;
+    executeDuckSql();
+    persistAppState();
+  }
+}
+
+function resetDirtyDataset() {
+  appState.orders = JSON.parse(JSON.stringify(INITIAL_DIRTY_ORDERS));
+  const sqlEl = document.getElementById('duckdb-sql-input');
+  if (sqlEl) {
+    sqlEl.value = `SELECT id, REGEXP_REPLACE(TRIM(company), '(㈱|（株）|\\(株\\))', '株式会社') AS normalized_company, dept, amount, status FROM raw_orders ORDER BY id;`;
+  }
+  executeDuckSql();
+  persistAppState();
+}
+
+function executeDuckSql() {
+  const t0 = performance.now();
+  const sqlEl = document.getElementById('duckdb-sql-input');
+  const tbody = document.getElementById('duckdb-table-body');
+  const statusEl = document.getElementById('duckdb-exec-status');
+  const kpiRows = document.getElementById('kpi-duckdb-rows');
+  const kpiSub = document.getElementById('kpi-duckdb-sub');
+  const diffVar = document.getElementById('clean-diff-variants');
+  const diffDup = document.getElementById('clean-diff-dupes');
+
+  if (!tbody) return;
+  const sql = (sqlEl ? sqlEl.value : '').trim();
+  const useNormalize = /REGEXP_REPLACE|TRIM|normalized_company/i.test(sql);
+  const useGroup = /GROUP BY|DISTINCT/i.test(sql);
+  const whereMatch = sql.match(/WHERE\s+amount\s*>=\s*(\d+)/i);
+  const minAmount = whereMatch ? parseInt(whereMatch[1], 10) : 0;
+
+  let rows = appState.orders.map((r) => {
+    const numAmt = parseInt(toHalfWidthDigits(r.amount), 10) || 0;
+    const comp = useNormalize ? normalizeCompanyName(r.company) : r.company;
+    const dept = useNormalize ? (String(r.dept || '').trim() || '未設定') : (r.dept || '（空欄）');
+    const hasVariant = /(㈱|（株）|\(株\)|\s)/.test(r.company) || /[０-９，]/.test(String(r.amount)) || !String(r.dept).trim();
+    return {
+      id: r.id,
+      rawCompany: r.company,
+      company: comp,
+      dept: dept,
+      amount: numAmt,
+      rawAmount: r.amount,
+      status: r.status,
+      hasVariant: hasVariant
+    };
+  });
+
+  if (minAmount > 0) {
+    rows = rows.filter((r) => r.amount >= minAmount);
+  }
+
+  let variantCount = 0;
+  let dupeCount = 0;
+  const keySeen = new Map();
+  appState.orders.forEach((r) => {
+    if (/(㈱|（株）|\(株\)|\s)/.test(r.company) || /[０-９，]/.test(String(r.amount)) || !String(r.dept).trim()) {
+      variantCount += 1;
+    }
+    const k = `${normalizeCompanyName(r.company)}::${parseInt(toHalfWidthDigits(r.amount), 10) || 0}`;
+    keySeen.set(k, (keySeen.get(k) || 0) + 1);
+  });
+  keySeen.forEach((cnt) => {
+    if (cnt > 1) dupeCount += (cnt - 1);
+  });
+
+  if (useGroup) {
+    const grouped = new Map();
+    rows.forEach((r) => {
+      const k = `${r.company}::${r.amount}`;
+      if (!grouped.has(k)) {
+        grouped.set(k, { ...r, dupCount: 1 });
+      } else {
+        grouped.get(k).dupCount += 1;
+      }
+    });
+    rows = Array.from(grouped.values());
+  }
+
+  if (/ORDER BY\s+amount\s+DESC/i.test(sql)) {
+    rows.sort((a, b) => b.amount - a.amount);
+  }
+
+  tbody.innerHTML = '';
+  rows.forEach((r) => {
+    const tr = document.createElement('tr');
+    const qualityBadge = r.status === '正規化済'
+      ? `<span class="badge badge-ok">クレンジング済</span>`
+      : r.hasVariant
+      ? `<span class="badge badge-warn">表記ゆれ/欠損あり</span>`
+      : `<span class="badge badge-neutral">標準</span>`;
+
+    const companyDisplay = useNormalize && r.rawCompany !== r.company
+      ? `<strong>${escapeHtml(r.company)}</strong> <span class="mono-log">(元: ${escapeHtml(r.rawCompany)})</span>`
+      : escapeHtml(r.company);
+
+    const idCell = useGroup ? `<span class="badge badge-blue">重複集約 ${r.dupCount}件</span>` : escapeHtml(r.id);
+
+    tr.innerHTML = `
+      <td class="mono-log">${idCell}</td>
+      <td>${companyDisplay}</td>
+      <td>${escapeHtml(r.dept)}</td>
+      <td class="num-cell">¥${r.amount.toLocaleString('ja-JP')}</td>
+      <td>${escapeHtml(r.status)}</td>
+      <td>${qualityBadge}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  const elapsedMs = (performance.now() - t0).toFixed(2);
+  if (statusEl) statusEl.textContent = `実行完了: ${rows.length}行返却 (${elapsedMs}ms / 内蔵DuckDB互換エンジン)`;
+  if (kpiRows) kpiRows.textContent = `${rows.length} 件`;
+  if (kpiSub) kpiSub.textContent = `表記ゆれ・重複整理 / ${elapsedMs}ms`;
+  if (diffVar) diffVar.textContent = variantCount === 0 ? '0 件（解消済）' : `${variantCount} 件残存`;
+  if (diffDup) diffDup.textContent = dupeCount === 0 ? '0 件（重複排除済）' : `${dupeCount} 件重複`;
+}
+
+function exportCleansedCsv() {
+  const header = 'id,normalized_company,dept,amount,status';
+  const lines = appState.orders.map((r) => {
+    const comp = normalizeCompanyName(r.company);
+    const dept = String(r.dept || '').trim() || '未設定';
+    const amt = parseInt(toHalfWidthDigits(r.amount), 10) || 0;
+    return `${r.id},"${comp}","${dept}",${amt},"${r.status}"`;
+  });
+  const csv = [header, ...lines].join('\n');
+  if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+    window.notebookAppApi.triggerFileDownload({
+      content: csv,
+      contentType: 'text/csv',
+      encoding: 'UTF-8',
+      filename: 'myhome_cleansed_orders.csv'
+    });
+  } else {
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'myhome_cleansed_orders.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+}
+
+// ======================================================
+// 6. INTERNAL DOCUMENT RAG SEARCH & ANSWER
+// ======================================================
+function syncRagTopK(val) {
+  const lbl = document.getElementById('rag-topk-val');
+  if (lbl) lbl.textContent = val;
+  runRagSearch();
+}
+
+function syncRagThresh(val) {
+  const lbl = document.getElementById('rag-thresh-val');
+  if (lbl) lbl.textContent = Number(val).toFixed(2);
+  runRagSearch();
+}
+
+function setRagPreset(q) {
+  const input = document.getElementById('rag-query-input');
+  if (input) input.value = q;
+  runRagSearch();
+}
+
+function tokenizeJapaneseAndLatin(text) {
+  const clean = String(text || '').toLowerCase();
+  const latin = clean.match(/[a-z0-9_]+/g) || [];
+  const jpRaw = clean.replace(/[a-z0-9_\s、。・（）()「」『』？?！!：:／/]/g, '');
+  const bigrams = [];
+  for (let i = 0; i < jpRaw.length - 1; i++) {
+    bigrams.push(jpRaw.slice(i, i + 2));
+  }
+  const unigrams = jpRaw.split('');
+  return [...latin, ...bigrams, ...unigrams];
+}
+
+function computeHybridScore(query, doc) {
+  const qTokens = tokenizeJapaneseAndLatin(query);
+  const dText = `${doc.title} ${doc.category} ${doc.content}`.toLowerCase();
+  if (qTokens.length === 0) return 0.1;
+
+  let hits = 0;
+  const uniqueQ = Array.from(new Set(qTokens));
+  uniqueQ.forEach((tok) => {
+    if (dText.includes(tok)) {
+      hits += tok.length >= 2 ? 1.5 : 0.4;
+    }
+  });
+  const norm = Math.min(0.98, 0.18 + (hits / Math.max(4, uniqueQ.length * 0.72)));
+  return Number(norm.toFixed(2));
+}
+
+function runRagSearch() {
+  const qEl = document.getElementById('rag-query-input');
+  const topKRange = document.getElementById('rag-topk-range');
+  const threshRange = document.getElementById('rag-thresh-range');
+  const listEl = document.getElementById('rag-chunks-list');
+  const ansEl = document.getElementById('rag-answer-text');
+  const metaEl = document.getElementById('rag-search-meta');
+  const kpiRagCount = document.getElementById('kpi-rag-count');
+  const kpiRagSub = document.getElementById('kpi-rag-sub');
+
+  if (!listEl || !ansEl) return;
+  const query = (qEl ? qEl.value : '').trim() || 'GAS Colab 二刀流';
+  const topK = topKRange ? parseInt(topKRange.value, 10) : 3;
+  const thresh = threshRange ? parseFloat(threshRange.value) : 0.25;
+
+  const allDocs = [...BASE_RAG_DOCS, ...appState.customDocs];
+  const scored = allDocs
+    .map((d) => ({ ...d, score: computeHybridScore(query, d) }))
+    .filter((d) => d.score >= thresh)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, topK);
+
+  if (kpiRagCount) kpiRagCount.textContent = `${allDocs.length} 文書`;
+  if (metaEl) metaEl.textContent = `インデックス済み：${allDocs.length}件 / ヒット：${scored.length}件`;
+
+  listEl.innerHTML = '';
+  if (scored.length === 0) {
+    listEl.innerHTML = `<div class="notice-strip is-warn"><strong>しきい値 (${thresh.toFixed(2)}) 以上の文書が見つかりませんでした</strong><span>しきい値を下げるか、別のキーワードで検索してください。</span></div>`;
+    ansEl.textContent = '該当する社内文書チャンクが見つからなかったため、推測での回答を停止しました（ハルシネーション抑止）。';
+    return;
+  }
+
+  const avgScore = (scored.reduce((s, d) => s + d.score, 0) / scored.length).toFixed(2);
+  if (kpiRagSub) kpiRagSub.textContent = `平均類似度 ${avgScore} / 出典明示`;
+
+  scored.forEach((doc) => {
+    const pct = Math.round(doc.score * 100);
+    const card = document.createElement('div');
+    card.className = 'rag-chunk-card';
+    card.innerHTML = `
+      <div class="panel-head">
+        <span><span class="badge badge-blue">${escapeHtml(doc.id)}</span> <strong>${escapeHtml(doc.title)}</strong></span>
+        <span class="mono-log">Score: ${doc.score.toFixed(2)}</span>
+      </div>
+      <div class="rag-score-bar-bg"><div class="rag-score-bar-fill" style="width:${pct}%;"></div></div>
+      <div style="font-size:0.84rem; color:var(--on-surface-variant);">${escapeHtml(doc.content)}</div>
+    `;
+    listEl.appendChild(card);
+  });
+
+  const lead = scored[0];
+  const citations = scored.map((d) => `[${d.id}: ${d.title}]`).join('、');
+  ansEl.innerHTML = `ご質問「${escapeHtml(query)}」に対し、社内ナレッジ ${citations} を参照して回答します。<br><br>
+    <strong>要旨：</strong>${escapeHtml(lead.content)}<br>
+    ${scored[1] ? `<br><strong>補足関連規程（${escapeHtml(scored[1].id)}）：</strong>${escapeHtml(scored[1].content)}` : ''}`;
+}
+
+function addCustomRagDoc() {
+  const titleEl = document.getElementById('rag-new-title');
+  const bodyEl = document.getElementById('rag-new-body');
+  if (!titleEl || !bodyEl) return;
+  const title = titleEl.value.trim();
+  const content = bodyEl.value.trim();
+  if (!title || !content) return;
+
+  const newId = `DOC-U${appState.customDocs.length + 1}`;
+  appState.customDocs.push({
+    id: newId,
+    title: title,
+    category: 'ユーザー追加ナレッジ',
+    content: content
+  });
+  titleEl.value = '';
+  bodyEl.value = '';
+  const qEl = document.getElementById('rag-query-input');
+  if (qEl) qEl.value = title;
+  runRagSearch();
+  persistAppState();
+}
+
+// ======================================================
+// 7. SPEECH RECOGNITION & BPMS WORKFLOW
+// ======================================================
+function toggleVoiceRecognition() {
+  const badge = document.getElementById('voice-status-badge');
+  const btn = document.getElementById('voice-mic-btn');
+  const box = document.getElementById('voice-transcript-box');
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRec) {
+    if (badge) {
+      badge.className = 'badge badge-warn';
+      badge.textContent = '非対応ブラウザ（デモ音声利用可）';
+    }
+    simulateVoiceStream();
+    return;
+  }
+
+  if (isVoiceListening && speechRec) {
+    speechRec.stop();
+    isVoiceListening = false;
+    if (badge) {
+      badge.className = 'badge badge-neutral';
+      badge.textContent = '停止しました';
+    }
+    if (btn) btn.innerHTML = `<i data-lucide="mic"></i> マイク音声認識を開始`;
+    if (window.lucide) window.lucide.createIcons();
+    return;
+  }
+
+  try {
+    speechRec = new SpeechRec();
+    speechRec.lang = 'ja-JP';
+    speechRec.interimResults = true;
+    speechRec.continuous = true;
+
+    speechRec.onstart = () => {
+      isVoiceListening = true;
+      if (badge) {
+        badge.className = 'badge badge-ok';
+        badge.textContent = 'マイク録音・認識中';
+      }
+      if (btn) btn.innerHTML = `<i data-lucide="square"></i> 音声認識を停止`;
+      if (window.lucide) window.lucide.createIcons();
+    };
+
+    speechRec.onresult = (ev) => {
+      let full = '';
+      for (let i = 0; i < ev.results.length; i++) {
+        full += ev.results[i][0].transcript;
+      }
+      if (box) box.value = full;
+    };
+
+    speechRec.onerror = () => {
+      isVoiceListening = false;
+      if (badge) {
+        badge.className = 'badge badge-warn';
+        badge.textContent = 'マイク権限制限（デモ音声で検証）';
+      }
+      if (btn) btn.innerHTML = `<i data-lucide="mic"></i> マイク音声認識を開始`;
+      if (window.lucide) window.lucide.createIcons();
+    };
+
+    speechRec.onend = () => {
+      isVoiceListening = false;
+      if (btn) btn.innerHTML = `<i data-lucide="mic"></i> マイク音声認識を開始`;
+      if (window.lucide) window.lucide.createIcons();
+    };
+
+    speechRec.start();
+  } catch (err) {
+    simulateVoiceStream();
+  }
+}
+
+function simulateVoiceStream() {
+  const badge = document.getElementById('voice-status-badge');
+  const box = document.getElementById('voice-transcript-box');
+  if (!box) return;
+  if (voiceSimTimer) clearInterval(voiceSimTimer);
+
+  const sample = `経理部の高橋です。先ほど届いた取引先3社分の請求書PDFについて、表記ゆれをDuckDBで正規化した上で、Googleスプレッドシートの月次台帳へ登録する業務フローをBPMSへ起票してください。`;
+  const chars = sample.split('');
+  let i = 0;
+  box.value = '';
+  if (badge) {
+    badge.className = 'badge badge-blue';
+    badge.textContent = 'デモ音声ストリーミング中…';
+  }
+
+  voiceSimTimer = setInterval(() => {
+    box.value += chars.slice(i, i + 3).join('');
+    i += 3;
+    if (i >= chars.length) {
+      clearInterval(voiceSimTimer);
+      voiceSimTimer = null;
+      if (badge) {
+        badge.className = 'badge badge-ok';
+        badge.textContent = 'デモ文字起こし完了';
+      }
+    }
+  }, 35);
+}
+
+function forwardVoiceTo(target) {
+  const box = document.getElementById('voice-transcript-box');
+  const txt = box ? box.value.trim() : '';
+  if (!txt) return;
+
+  if (target === 'gemma') {
+    const gInput = document.getElementById('gemma-prompt-input');
+    if (gInput) gInput.value = txt;
+    setActiveTheme('all');
+    const sec = document.getElementById('sec-webgpu-gemma');
+    if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+    runGemmaInference();
+  } else if (target === 'rag') {
+    const rInput = document.getElementById('rag-query-input');
+    if (rInput) rInput.value = txt;
+    setActiveTheme('all');
+    const sec = document.getElementById('sec-duckdb-rag');
+    if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+    runRagSearch();
+  } else if (target === 'bpms') {
+    addBpmsTaskInternal(`音声起票: ${txt.slice(0, 26)}…`, 'Gemi AI + 人間承認', 94);
+  } else if (target === 'chat') {
+    toggleBottomChat(true);
+    const cInput = document.getElementById('gemi-chat-input');
+    if (cInput) {
+      cInput.value = txt;
+      sendChatMessage();
+    }
+  }
+}
+
+function renderBpmsSection() {
+  const strip = document.getElementById('bpms-pipeline-strip');
+  const tbody = document.getElementById('bpms-table-body');
+  const kpiCount = document.getElementById('kpi-bpms-count');
+  const filterBadge = document.getElementById('bpms-filter-badge');
+
+  if (kpiCount) kpiCount.textContent = `${appState.bpmsTasks.length} 案件`;
+  if (filterBadge) {
+    filterBadge.textContent = appState.bpmsFilterStage === 'ALL' ? '全工程表示' : `絞り込み: ${appState.bpmsFilterStage}`;
+  }
+
+  if (strip) {
+    strip.innerHTML = '';
+    BPMS_STAGES.forEach((stage, idx) => {
+      const count = appState.bpmsTasks.filter((t) => t.stage === stage).length;
+      const div = document.createElement('div');
+      div.className = `bpms-stage ${appState.bpmsFilterStage === stage ? 'is-active' : ''}`;
+      div.onclick = function() { filterBpmsByStage(stage); };
+      div.innerHTML = `
+        <span class="mono-eyebrow" style="margin:0;">STEP 0${idx + 1}</span>
+        <strong style="font-size:0.84rem;">${escapeHtml(stage)}</strong>
+        <span class="bpms-stage-count">${count}</span>
+      `;
+      strip.appendChild(div);
+    });
+  }
+
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  const filtered = appState.bpmsFilterStage === 'ALL'
+    ? appState.bpmsTasks
+    : appState.bpmsTasks.filter((t) => t.stage === appState.bpmsFilterStage);
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" class="mono-log">該当工程の案件はありません。「全工程表示」へ戻すには同じ工程カードを再クリックしてください。</td></tr>`;
+    return;
+  }
+
+  filtered.forEach((task) => {
+    const stageIdx = BPMS_STAGES.indexOf(task.stage);
+    const isDone = stageIdx === BPMS_STAGES.length - 1;
+    const stageBadgeClass = isDone ? 'badge-ok' : stageIdx >= 2 ? 'badge-blue' : 'badge-warn';
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <div class="mono-log"><strong>${escapeHtml(task.id)}</strong></div>
+        <div class="mono-log">${escapeHtml(task.gssId)}</div>
+      </td>
+      <td>
+        <strong>${escapeHtml(task.title)}</strong>
+        <div class="mono-log">${escapeHtml(task.owner)}</div>
+      </td>
+      <td><span class="badge ${stageBadgeClass}">${escapeHtml(task.stage)}</span></td>
+      <td><span class="badge badge-ok">EQ ${task.eqScore}</span></td>
+      <td>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="advanceBpmsTask('${escapeHtml(task.id)}')" ${isDone ? 'disabled' : ''}>次工程へ</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="deleteBpmsTask('${escapeHtml(task.id)}')">削除</button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function filterBpmsByStage(stage) {
+  appState.bpmsFilterStage = appState.bpmsFilterStage === stage ? 'ALL' : stage;
+  renderBpmsSection();
+}
+
+function addBpmsTaskFromForm() {
+  const titleEl = document.getElementById('bpms-new-title');
+  const ownerEl = document.getElementById('bpms-new-owner');
+  if (!titleEl) return;
+  const title = titleEl.value.trim();
+  if (!title) return;
+  const owner = ownerEl ? ownerEl.value : 'Gemi AI + 人間承認';
+  addBpmsTaskInternal(title, owner, 95);
+  titleEl.value = '';
+}
+
+function addBpmsTaskInternal(title, owner, eqScore) {
+  const num = 205 + appState.bpmsTasks.length;
+  appState.bpmsTasks.unshift({
+    id: `TSK-${num}`,
+    gssId: `GSS-案件#${num}`,
+    title: title,
+    stage: '受付',
+    owner: owner,
+    eqScore: eqScore || 95
+  });
+  appState.bpmsFilterStage = 'ALL';
+  renderBpmsSection();
+  persistAppState();
+}
+
+function advanceBpmsTask(id) {
+  const task = appState.bpmsTasks.find((t) => t.id === id);
+  if (!task) return;
+  const idx = BPMS_STAGES.indexOf(task.stage);
+  if (idx < BPMS_STAGES.length - 1) {
+    task.stage = BPMS_STAGES[idx + 1];
+    renderBpmsSection();
+    persistAppState();
+  }
+}
+
+function deleteBpmsTask(id) {
+  appState.bpmsTasks = appState.bpmsTasks.filter((t) => t.id !== id);
+  renderBpmsSection();
+  persistAppState();
+}
+
+// ======================================================
+// 8. WEBRTC SCREEN SHARE, CAPTURE & VISION ANALYSIS
+// ======================================================
+async function startRealWebRtcShare() {
+  const badge = document.getElementById('webrtc-status-badge');
+  const video = document.getElementById('webrtc-video');
+  const ph = document.getElementById('webrtc-placeholder');
+  const capBtn = document.getElementById('webrtc-capture-btn');
+  const stopBtn = document.getElementById('webrtc-stop-btn');
+
+  stopWebRtcShare();
+
+  if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
+    if (badge) {
+      badge.className = 'badge badge-warn';
+      badge.textContent = 'WebRTC制限（仮想ストリーム起動）';
+    }
+    startVirtualWebRtcStream();
+    return;
+  }
+
+  try {
+    webrtcStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+    if (video) {
+      video.srcObject = webrtcStream;
+      video.style.display = 'block';
+    }
+    if (ph) ph.style.display = 'none';
+    if (capBtn) capBtn.disabled = false;
+    if (stopBtn) stopBtn.disabled = false;
+    if (badge) {
+      badge.className = 'badge badge-ok';
+      badge.textContent = 'WebRTC 画面共有中';
+    }
+    webrtcStream.getVideoTracks()[0].onended = () => stopWebRtcShare();
+  } catch (err) {
+    if (badge) {
+      badge.className = 'badge badge-warn';
+      badge.textContent = '権限未許可のため仮想ストリームを起動';
+    }
+    startVirtualWebRtcStream();
+  }
+}
+
+function startVirtualWebRtcStream() {
+  stopWebRtcShare();
+  const canvas = document.getElementById('webrtc-virtual-canvas');
+  const video = document.getElementById('webrtc-video');
+  const ph = document.getElementById('webrtc-placeholder');
+  const badge = document.getElementById('webrtc-status-badge');
+  const capBtn = document.getElementById('webrtc-capture-btn');
+  const stopBtn = document.getElementById('webrtc-stop-btn');
+
+  if (!canvas || !video) return;
+  const ctx = canvas.getContext('2d');
+  let tick = 0;
+
+  function drawVirtualDesktop() {
+    tick += 1;
+    ctx.fillStyle = '#f4f4f4';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Header bar
+    ctx.fillStyle = '#161616';
+    ctx.fillRect(0, 0, canvas.width, 40);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('WebRTC Virtual Enterprise Screen — ERP / GSS Monitor', 16, 25);
+
+    // Grid cards
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(20, 60, 290, 120);
+    ctx.fillStyle = '#0f62fe';
+    ctx.fillRect(20, 60, 290, 4);
+    ctx.fillStyle = '#161616';
+    ctx.font = '13px sans-serif';
+    ctx.fillText('受注取込バッチ (GSS ➔ DuckDB)', 34, 92);
+    ctx.font = 'bold 22px monospace';
+    ctx.fillText(`Synced: ${140 + (tick % 30)} rows`, 34, 130);
+
+    // Alert panel (for vision red-pixel detection)
+    ctx.fillStyle = '#fff1f1';
+    ctx.fillRect(330, 60, 290, 120);
+    ctx.fillStyle = '#da1e28';
+    ctx.fillRect(330, 60, 6, 120);
+    ctx.fillStyle = '#da1e28';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('WARN: 表記ゆれ未処理セル検出', 350, 92);
+    ctx.fillStyle = '#161616';
+    ctx.font = '12px sans-serif';
+    ctx.fillText('Sheet2!B14: "㈱ミヤタ物産" (要正規化)', 350, 120);
+    ctx.fillText(`Frame Tick: #${tick}`, 350, 146);
+
+    // Animated bar chart area
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(20, 200, 600, 140);
+    for (let i = 0; i < 8; i++) {
+      const h = 30 + ((Math.sin(tick * 0.08 + i) + 1) * 35);
+      ctx.fillStyle = i === 6 ? '#da1e28' : '#0f62fe';
+      ctx.fillRect(45 + i * 70, 320 - h, 42, h);
+    }
+    virtualAnimId = requestAnimationFrame(drawVirtualDesktop);
+  }
+
+  drawVirtualDesktop();
+
+  if (typeof canvas.captureStream === 'function') {
+    webrtcStream = canvas.captureStream(15);
+    video.srcObject = webrtcStream;
+    video.style.display = 'block';
+    if (ph) ph.style.display = 'none';
+  }
+  if (capBtn) capBtn.disabled = false;
+  if (stopBtn) stopBtn.disabled = false;
+  if (badge) {
+    badge.className = 'badge badge-blue';
+    badge.textContent = '仮想WebRTCストリーム配信中';
+  }
+}
+
+function stopWebRtcShare() {
+  if (virtualAnimId) {
+    cancelAnimationFrame(virtualAnimId);
+    virtualAnimId = null;
+  }
+  if (webrtcStream) {
+    webrtcStream.getTracks().forEach((t) => t.stop());
+    webrtcStream = null;
+  }
+  const video = document.getElementById('webrtc-video');
+  const ph = document.getElementById('webrtc-placeholder');
+  const badge = document.getElementById('webrtc-status-badge');
+  const capBtn = document.getElementById('webrtc-capture-btn');
+  const stopBtn = document.getElementById('webrtc-stop-btn');
+
+  if (video) {
+    video.srcObject = null;
+    video.style.display = 'none';
+  }
+  if (ph) ph.style.display = 'block';
+  if (capBtn) capBtn.disabled = true;
+  if (stopBtn) stopBtn.disabled = true;
+  if (badge) {
+    badge.className = 'badge badge-neutral';
+    badge.textContent = '停止中';
+  }
+}
+
+function captureScreenFrame() {
+  const video = document.getElementById('webrtc-video');
+  const vCanvas = document.getElementById('webrtc-virtual-canvas');
+  const previewCanvas = document.getElementById('vision-preview-canvas');
+  const ph = document.getElementById('vision-placeholder');
+
+  if (!previewCanvas) return;
+  const ctx = previewCanvas.getContext('2d');
+
+  if (video && video.srcObject && video.videoWidth > 0) {
+    previewCanvas.width = video.videoWidth;
+    previewCanvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0, previewCanvas.width, previewCanvas.height);
+  } else if (vCanvas) {
+    previewCanvas.width = vCanvas.width;
+    previewCanvas.height = vCanvas.height;
+    ctx.drawImage(vCanvas, 0, 0);
+  }
+
+  previewCanvas.style.display = 'block';
+  if (ph) ph.style.display = 'none';
+  analyzeCanvasPixels('WebRTC 画面キャプチャ', 'screen_capture');
+}
+
+function handleVisionFileUpload(event) {
+  const file = event.target && event.target.files ? event.target.files[0] : null;
+  if (!file) return;
+  const previewCanvas = document.getElementById('vision-preview-canvas');
+  const ph = document.getElementById('vision-placeholder');
+  if (!previewCanvas) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const scale = Math.min(1, 640 / img.width);
+      previewCanvas.width = Math.max(1, Math.round(img.width * scale));
+      previewCanvas.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = previewCanvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, previewCanvas.width, previewCanvas.height);
+      previewCanvas.style.display = 'block';
+      if (ph) ph.style.display = 'none';
+      analyzeCanvasPixels(`アップロード画像 (${file.name})`, 'uploaded');
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function generateAndAnalyzeSample(sampleKind) {
+  const previewCanvas = document.getElementById('vision-preview-canvas');
+  const ph = document.getElementById('vision-placeholder');
+  if (!previewCanvas) return;
+
+  previewCanvas.width = 640;
+  previewCanvas.height = 360;
+  const ctx = previewCanvas.getContext('2d');
+
+  if (sampleKind === 'invoice') {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, 640, 360);
+    ctx.strokeStyle = '#161616';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(24, 24, 592, 312);
+    ctx.fillStyle = '#161616';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText('御請求書 (INVOICE #2026-1208)', 44, 68);
+    ctx.font = '15px sans-serif';
+    ctx.fillText('請求先：株式会社アオイ商事 御中', 44, 108);
+    ctx.fillText('品目：AI業務支援PoC構築一式 / 数量：1', 44, 146);
+    ctx.fillStyle = '#0f62fe';
+    ctx.font = 'bold 24px monospace';
+    ctx.fillText('ご請求合計：¥120,000（税込）', 44, 200);
+    ctx.fillStyle = '#525252';
+    ctx.font = '13px sans-serif';
+    ctx.fillText('お支払期限：2026年12月31日 | 振込先：テスト銀行', 44, 250);
+  } else if (sampleKind === 'error_ui') {
+    ctx.fillStyle = '#161616';
+    ctx.fillRect(0, 0, 640, 360);
+    ctx.fillStyle = '#da1e28';
+    ctx.fillRect(32, 36, 576, 68);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 20px monospace';
+    ctx.fillText('ERROR 504: GAS Execution Timeout (>360s)', 52, 78);
+    ctx.fillStyle = '#f4f4f4';
+    ctx.fillRect(32, 124, 576, 196);
+    ctx.fillStyle = '#161616';
+    ctx.font = '14px monospace';
+    ctx.fillText('Target: batch_pdf_ocr_all()', 52, 162);
+    ctx.fillText('Cause : 480 pages exceeded Apps Script 6-min limit.', 52, 194);
+    ctx.fillStyle = '#0f62fe';
+    ctx.fillText('Fix   : Route job via UrlFetchApp -> Colab GPU API', 52, 232);
+  } else {
+    ctx.fillStyle = '#f4f4f4';
+    ctx.fillRect(0, 0, 640, 360);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(60, 40, 520, 280);
+    ctx.fillStyle = '#198038';
+    ctx.fillRect(60, 40, 520, 44);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.fillText('在庫検品タグ SKU-8841 [良品・ランクS]', 84, 68);
+    ctx.fillStyle = '#161616';
+    ctx.font = '16px monospace';
+    ctx.fillText('LOT: 202612-A / QTY: 24 pcs / LOC: B-04', 84, 130);
+    for (let b = 0; b < 34; b++) {
+      ctx.fillStyle = '#161616';
+      ctx.fillRect(84 + b * 13, 175, (b % 3 === 0 ? 7 : 3), 85);
+    }
+  }
+
+  previewCanvas.style.display = 'block';
+  if (ph) ph.style.display = 'none';
+  analyzeCanvasPixels(`サンプル画像 (${sampleKind})`, sampleKind);
+}
+
+function analyzeCanvasPixels(sourceLabel, kindHint) {
+  const previewCanvas = document.getElementById('vision-preview-canvas');
+  const srcBadge = document.getElementById('vision-source-badge');
+  const box = document.getElementById('vision-analysis-box');
+  const bpmsBtn = document.getElementById('vision-to-bpms-btn');
+
+  if (!previewCanvas || !box) return;
+  const ctx = previewCanvas.getContext('2d');
+  const w = previewCanvas.width;
+  const h = previewCanvas.height;
+  const imgData = ctx.getImageData(0, 0, w, h).data;
+
+  let rSum = 0;
+  let gSum = 0;
+  let bSum = 0;
+  let redAlertPixels = 0;
+  let brightPixels = 0;
+  const step = 4 * 8; // sample every 8th pixel for fast instant metrics
+  let count = 0;
+
+  for (let i = 0; i < imgData.length; i += step) {
+    const r = imgData[i];
+    const g = imgData[i + 1];
+    const b = imgData[i + 2];
+    rSum += r;
+    gSum += g;
+    bSum += b;
+    if (r > 180 && g < 80 && b < 80) redAlertPixels += 1;
+    if ((r + g + b) / 3 > 210) brightPixels += 1;
+    count += 1;
+  }
+
+  const avgR = Math.round(rSum / count);
+  const avgG = Math.round(gSum / count);
+  const avgB = Math.round(bSum / count);
+  const lum = Math.round((0.299 * avgR) + (0.587 * avgG) + (0.114 * avgB));
+  const alertPct = ((redAlertPixels / count) * 100).toFixed(1);
+  const paperPct = ((brightPixels / count) * 100).toFixed(1);
+
+  let structuredDiagnosis = '';
+  let statusClass = 'is-ok';
+  if (kindHint === 'error_ui' || Number(alertPct) > 2.5) {
+    statusClass = 'is-err';
+    structuredDiagnosis = `異常/警告シグナル検出（赤色アラート領域 ${alertPct}%）。画面内のタイムアウトまたは未処理警告に対し、GAS ➔ Colab GPU二刀流ルートへの切替またはDuckDBクレンジングの実行を推奨します。`;
+  } else if (kindHint === 'invoice' || Number(paperPct) > 55) {
+    structuredDiagnosis = `白地帳票・ドキュメント領域を検出（高輝度率 ${paperPct}%）。OCR構造化候補：請求書/業務シート（金額・取引先・日付を抽出し、1タスク＝1GSS台帳へ転記可能）。`;
+  } else {
+    structuredDiagnosis = `業務ラベル/画面UIを認識（平均輝度 ${lum}/255）。バーコード・SKU識別またはUI要素の分類を行い、BPMSの次工程へそのまま引き継げます。`;
+  }
+
+  if (srcBadge) {
+    srcBadge.className = 'badge badge-ok';
+    srcBadge.textContent = `${w}×${h}px 解析完了`;
+  }
+
+  box.className = `notice-strip ${statusClass}`;
+  box.innerHTML = `<strong>画像分析完了：${escapeHtml(sourceLabel)}</strong>
+    <span>解像度：${w}×${h}px ｜ RGB平均：(${avgR}, ${avgG}, ${avgB}) ｜ 平均輝度：${lum}/255 ｜ 警告赤色率：${alertPct}%</span>
+    <span><strong>Gemma Vision 構造化診断：</strong>${escapeHtml(structuredDiagnosis)}</span>`;
+
+  appState.lastVisionSummary = `${sourceLabel} (${w}x${h}, 警告率${alertPct}%)`;
+  if (bpmsBtn) bpmsBtn.disabled = false;
+}
+
+function sendVisionResultToBpms() {
+  if (!appState.lastVisionSummary) return;
+  addBpmsTaskInternal(`画像解析起票: ${appState.lastVisionSummary.slice(0, 28)}`, 'Gemi AI + 人間承認', 97);
+  const sec = document.getElementById('sec-voice-bpms');
+  if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ======================================================
+// 9. BOTTOM-RIGHT FLOATING GENAI CHAT POPUP
+// ======================================================
+function toggleBottomChat(forceOpen) {
+  const popup = document.getElementById('gemi-chat-popup');
+  const fab = document.getElementById('gemi-chat-fab');
+  if (!popup || !fab) return;
+
+  appState.isChatOpen = typeof forceOpen === 'boolean' ? forceOpen : !appState.isChatOpen;
+  popup.classList.toggle('is-closed', !appState.isChatOpen);
+
+  if (appState.isChatOpen) {
+    appState.unreadCount = 0;
+    updateUnreadBadge();
+    const input = document.getElementById('gemi-chat-input');
+    if (input) setTimeout(() => input.focus(), 60);
+  }
+}
+
+function toggleChatWidth() {
+  const popup = document.getElementById('gemi-chat-popup');
+  if (!popup) return;
+  appState.isChatWide = !appState.isChatWide;
+  popup.classList.toggle('is-wide', appState.isChatWide);
+}
+
+function updateUnreadBadge() {
+  const badge = document.getElementById('gemi-chat-unread');
+  if (!badge) return;
+  if (appState.unreadCount > 0) {
+    badge.textContent = String(appState.unreadCount);
+    badge.classList.add('is-visible');
+  } else {
+    badge.classList.remove('is-visible');
+  }
+}
+
+function toggleMemoryDrawer() {
+  const drawer = document.getElementById('chat-memory-drawer');
+  if (drawer) drawer.classList.toggle('is-open');
+}
+
+function renderChatMemories() {
+  const list = document.getElementById('mem-pinned-list');
+  const pCnt = document.getElementById('mem-pinned-count');
+  const cCnt = document.getElementById('mem-ctx-count');
+  if (pCnt) pCnt.textContent = String(appState.pinnedMemories.length);
+  if (cCnt) cCnt.textContent = String(appState.chatHistory.length);
+  if (!list) return;
+
+  list.innerHTML = '';
+  appState.pinnedMemories.forEach((m, idx) => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex; justify-content:space-between; gap:6px; background:var(--background); padding:3px 6px; border:var(--rule);';
+    row.innerHTML = `<span>• ${escapeHtml(m)}</span><button type="button" class="btn btn-ghost btn-sm" style="min-height:20px; padding:0 6px;" onclick="removePinnedMemory(${idx})">×</button>`;
+    list.appendChild(row);
+  });
+}
+
+function addPinnedMemory() {
+  const inp = document.getElementById('mem-new-input');
+  if (!inp) return;
+  const val = inp.value.trim();
+  if (!val) return;
+  appState.pinnedMemories.push(val);
+  inp.value = '';
+  renderChatMemories();
+  persistAppState();
+}
+
+function removePinnedMemory(idx) {
+  appState.pinnedMemories.splice(idx, 1);
+  renderChatMemories();
+  persistAppState();
+}
+
+function renderChatMessages() {
+  const box = document.getElementById('gemi-chat-messages');
+  if (!box) return;
+  box.innerHTML = '';
+  appState.chatHistory.forEach((msg) => {
+    const div = document.createElement('div');
+    div.className = `chat-msg ${msg.role === 'user' ? 'chat-msg-user' : 'chat-msg-ai'}`;
+    div.innerHTML = `<div class="chat-msg-meta">${escapeHtml(msg.meta || (msg.role === 'user' ? 'あなた' : 'Gemi AI'))}</div><div>${escapeHtml(msg.text)}</div>`;
+    box.appendChild(div);
+  });
+  box.scrollTop = box.scrollHeight;
+  renderChatMemories();
+}
+
+function handleChatKeydown(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendChatMessage();
+  }
+}
+
+function sendQuickChat(text) {
+  const input = document.getElementById('gemi-chat-input');
+  if (input) input.value = text;
+  sendChatMessage();
+}
+
+function sendChatMessage() {
+  const input = document.getElementById('gemi-chat-input');
+  if (!input) return;
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  appState.chatHistory.push({ role: 'user', meta: 'ご相談者', text: text });
+
+  const reply = generateContextualChatReply(text);
+  appState.chatHistory.push({ role: 'ai', meta: reply.meta, text: reply.text });
+
+  renderChatMessages();
+  persistAppState();
+}
+
+function generateContextualChatReply(text) {
+  const pinnedNote = appState.pinnedMemories.length > 0
+    ? `\n（確定記憶を参照：${appState.pinnedMemories[0]}）`
+    : '';
+
+  if (/(丸投げ|タダで適当|全部無料で)/.test(text)) {
+    return {
+      meta: 'Gemi AI / EQ Gate 判定',
+      text: `【EQ Gate：誠実性確認】\nMYHOMEは相互尊重と共創を前提としています。漠然とした丸投げではなく、「まずはこのスプレッドシート1枚の転記を自動化したい」といった小さな現場課題からお知らせください。`
+    };
+  }
+
+  if (/(クレンジング|SQL|表記ゆれ)/.test(text)) {
+    applyCleansingPreset('clean_all');
+    const sec = document.getElementById('sec-duckdb-rag');
+    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return {
+      meta: 'Gemi AI / 自律SQL実行',
+      text: `内蔵DuckDB互換エンジンで表記ゆれ正規化と重複排除SQLを自動実行しました！\n現在の整合済みレコードは ${appState.orders.length} 件です。テーブル表示も更新済みです。${pinnedNote}`
+    };
+  }
+
+  if (/(RAG|Colab|社内文書|6分)/.test(text)) {
+    setRagPreset('GASの6分制限を超える重い処理はどう連携すればいいですか？');
+    const sec = document.getElementById('sec-duckdb-rag');
+    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return {
+      meta: 'Gemi AI / RAG検索実行',
+      text: `社内文書RAGを実行し、[DOC-01: GAS ➔ Google Colab 二刀流アーキテクチャ仕様] を最上位で抽出しました。\n軽い集計や日常Q&Aはブラウザ内・GASで維持費0円処理し、6分を超える重処理のみGASからColab GPUへ逃がす構成をご確認いただけます。`
+    };
+  }
+
+  if (/(BPMS|起票|タスク)/.test(text)) {
+    addBpmsTaskInternal(`チャット起票: ${text.slice(0, 18)}`, 'Gemi AI + 人間承認', 96);
+    const sec = document.getElementById('sec-voice-bpms');
+    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return {
+      meta: 'Gemi AI / BPMS連携',
+      text: `BPMSへ新しい業務案件（1タスク＝1GSS紐づけ）を起票しました！現在の総案件数は ${appState.bpmsTasks.length} 件です。「次工程へ」ボタンで承認フローを確認できます。`
+    };
+  }
+
+  if (/(3案件|全体像|構成|提案)/.test(text)) {
+    return {
+      meta: 'Gemi AI / 案件提案ガイド',
+      text: `本デモは以下の3案件を1つの共通アーキテクチャで統合しています：\n1. 生成AI業務支援：BPMS状態遷移＋音声入力＋GAS×Colab二刀流\n2. LLMアプリ開発：WebGPU Gemma 4B＋WebRTC画面共有キャプチャ＋画像分析\n3. 社内文書RAG：ブラウザ内DuckDBクレンジング＋出典明示ハイブリッド検索\n維持費ゼロから始めて、必要な重処理だけをColabへ繋ぐため既存改修なしで導入できます。${pinnedNote}`
+    };
+  }
+
+  if (/(EQ|ゲート|安全)/.test(text)) {
+    return {
+      meta: 'Gemi AI / EQ Gate解説',
+      text: `EQ Gateは、AIと人の間に設ける誠実性・整合性の安全装置です。専門的なIT知識（IQ）がなくても現場の方が安心して使える一方、過度な要件膨張や不誠実な操作には優しくブレーキをかけます。`
+    };
+  }
+
+  return {
+    meta: 'Gemi AI / 統合ナビ',
+    text: `ご質問ありがとうございます。「${text}」について、上部のテーマタブで各機能の動作を切り替えたり、「クレンジングSQLを実行して」「RAGでColab連携を検索して」「BPMSに起票して」と話しかけていただくと、画面のデモを直接操作できます。${pinnedNote}`
+  };
+}
+
+function startChatVoiceInput() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const input = document.getElementById('gemi-chat-input');
+  if (!input) return;
+
+  if (!SpeechRec) {
+    input.value = '3案件の全体像を教えて';
+    sendChatMessage();
+    return;
+  }
+
+  try {
+    const rec = new SpeechRec();
+    rec.lang = 'ja-JP';
+    rec.onresult = (ev) => {
+      const transcript = ev.results[0][0].transcript;
+      input.value = transcript;
+    };
+    rec.onerror = () => {
+      input.value = 'RAGでColab連携を検索して';
+    };
+    rec.start();
+  } catch (err) {
+    input.value = '3案件の全体像を教えて';
+  }
+}
+
+// Keyboard shortcut Alt + Q for floating chat
+window.addEventListener('keydown', (e) => {
+  if (e.altKey && e.key.toLowerCase() === 'q') {
+    e.preventDefault();
+    toggleBottomChat();
+  }
+});
+
+// ======================================================
+// 10. HELPERS
+// ======================================================
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+document.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>

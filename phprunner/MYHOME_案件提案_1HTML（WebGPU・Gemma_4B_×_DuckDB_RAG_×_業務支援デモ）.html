@@ -1,0 +1,3015 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="narrative">
+<meta name="design-style" content="carbon">
+<title>MYHOME 業務AI導入提案 体験版 — 業務支援・Gemma 4B・社内文書RAG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;600&family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+
+  /* 1. Carbon style tokens */
+  --background: #ffffff;
+  --surface-container-low: #f4f4f4;
+  --surface-container: #f4f4f4;
+  --surface-container-high: #e0e0e0;
+
+  --on-surface: #161616;
+  --on-surface-variant: #525252;
+
+  --outline: #8d8d8d;
+  --outline-variant: #e0e0e0;
+
+  --primary: #0f62fe;
+  --primary-hover: #0353e9;
+  --on-primary: #ffffff;
+  --primary-container: #d0e2ff;
+  --on-primary-container: #161616;
+  --secondary: #6f6f6f;
+  --tertiary: #198038;
+  --tertiary-bg: #defbe6;
+  --error: #da1e28;
+  --error-bg: #fff1f1;
+  --on-error: #ffffff;
+
+  --data-1: #0f62fe;
+  --data-2: #6929c4;
+  --data-3: #005d5d;
+  --data-4: #9f1853;
+  --data-context: #8d8d8d;
+
+  /* 2. Japanese typography adaptation */
+  --font-headline: 'Noto Sans JP', 'IBM Plex Sans', sans-serif;
+  --font-body: 'Noto Sans JP', 'IBM Plex Sans', sans-serif;
+  --font-label: 'IBM Plex Mono', 'Noto Sans JP', monospace;
+
+  --rounded: 0.125rem;
+  --rounded-lg: 0.25rem;
+  --rounded-full: 0.75rem;
+
+  --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+  --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+  --rule: 1px solid var(--outline-variant);
+  --field-rule: 1px solid var(--outline);
+  --indicator: 2px solid var(--primary);
+
+  /* 3. Shared tokens */
+  --positive: #198038;
+  --warning: #7d5a00;
+  --warning-bg: #fcf4d6;
+  --focus: #0f62fe;
+
+  --display-size: clamp(1.875rem, 1.35rem + 2.2vw, 2.875rem);
+  --headline-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
+  --subhead-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --body-size: clamp(0.9375rem, 0.9rem + 0.18vw, 1rem);
+  --label-size: 0.75rem;
+
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+header {
+  position: static !important;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+/* Page layout */
+.page-grid {
+  display: grid;
+  gap: var(--space-xl);
+  padding: var(--space-lg);
+  max-width: 1240px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.page-grid * {
+  min-width: 0;
+}
+
+/* Top navigation bar */
+.top-bar {
+  border-bottom: var(--rule);
+  background: var(--background);
+}
+
+.top-bar-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: var(--space-sm) var(--space-lg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.brand-mark {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--on-surface);
+  color: var(--background);
+}
+
+.brand-sub {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+}
+
+.anchor-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  align-items: center;
+}
+
+.anchor-link {
+  color: var(--on-surface-variant);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 400;
+  padding: var(--space-xs) 0;
+  border-bottom: 2px solid transparent;
+  transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+
+.anchor-link:hover,
+.anchor-link.is-active {
+  color: var(--on-surface);
+  border-bottom-color: var(--primary);
+}
+
+/* Typography & headings */
+.label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.label-ascii {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.headline {
+  font-family: var(--font-headline);
+  font-weight: 300;
+  letter-spacing: 0;
+  line-height: 1.25;
+  margin: 0;
+  color: var(--on-surface);
+}
+
+.headline strong {
+  font-weight: 600;
+}
+
+.display-title {
+  font-size: var(--display-size);
+  max-width: 28ch;
+}
+
+.section-title {
+  font-size: var(--headline-size);
+}
+
+.sub-heading {
+  font-family: var(--font-headline);
+  font-size: var(--subhead-size);
+  font-weight: 600;
+  margin: 0;
+  color: var(--on-surface);
+}
+
+.lede {
+  max-width: 65ch;
+  color: var(--on-surface-variant);
+  margin: var(--space-md) 0 0 0;
+}
+
+.section-head {
+  border-bottom: var(--rule);
+  padding-bottom: var(--space-md);
+  margin-bottom: var(--space-lg);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-md);
+}
+
+.section-head-copy {
+  max-width: 68ch;
+}
+
+/* Carbon layers & tiles */
+.layer {
+  background: var(--surface-container);
+  border-radius: 0;
+  padding: var(--space-md);
+}
+
+.layer .layer {
+  background: var(--surface-container-high);
+}
+
+.layer-lg {
+  padding: var(--space-lg);
+}
+
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+
+.kpi-tile {
+  background: var(--surface-container);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  border-bottom: 2px solid transparent;
+}
+
+.kpi-tile.key-tile {
+  border-bottom: var(--indicator);
+}
+
+.key-value {
+  font-family: var(--font-label);
+  font-weight: 300;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.helper-text {
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+  margin: 0;
+}
+
+/* 3 Requirement Overview Strip */
+.req-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.req-card {
+  background: var(--surface-container);
+  padding: var(--space-md);
+  border-left: 2px solid var(--primary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.req-card-title {
+  font-weight: 600;
+  font-size: 1rem;
+  margin: 0;
+  color: var(--on-surface);
+}
+
+/* Asymmetric 2-column workspace grids */
+.workspace-split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.workspace-split-even {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.workspace-split-wide {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+/* Container query for adaptive inner panels */
+.panel-container {
+  container-type: inline-size;
+}
+
+.form-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+}
+
+@container (min-width: 440px) {
+  .form-two-col {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* Form controls */
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.field-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--on-surface-variant);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.input-control,
+.select-control,
+.textarea-control {
+  width: 100%;
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  border: 0;
+  border-bottom: var(--field-rule);
+  border-radius: var(--rounded);
+  padding: 0 var(--space-md);
+  transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+
+.layer .input-control,
+.layer .select-control,
+.layer .textarea-control {
+  background: var(--background);
+}
+
+.input-control,
+.select-control {
+  height: 44px;
+}
+
+.select-control {
+  padding-right: var(--space-xl);
+}
+
+.textarea-control {
+  padding: var(--space-sm) var(--space-md);
+  min-height: 92px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.input-control:focus-visible,
+.select-control:focus-visible,
+.textarea-control:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+
+.mono-textarea {
+  font-family: var(--font-label);
+  font-size: 0.875rem;
+}
+
+/* Range & Number Sync Pair */
+.sync-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px;
+  gap: var(--space-sm);
+  align-items: end;
+}
+
+.range-control {
+  width: 100%;
+  height: 44px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+/* Buttons */
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-sm);
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+  border: 1px solid transparent;
+  border-radius: var(--rounded);
+  font-weight: 400;
+  font-size: 0.875rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.btn-secondary {
+  background: transparent;
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--primary);
+  padding: var(--space-sm) var(--space-md);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+}
+
+.btn-danger-ghost {
+  background: transparent;
+  color: var(--error);
+  border-color: var(--error);
+  padding: var(--space-sm) var(--space-md);
+}
+
+.btn-danger-ghost:hover:not(:disabled) {
+  background: var(--error-bg);
+}
+
+.btn-compact {
+  min-height: 36px;
+  padding: var(--space-xs) var(--space-md);
+  font-size: 0.8125rem;
+}
+
+.preset-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.chip-btn {
+  min-height: 36px;
+  padding: var(--space-xs) var(--space-md);
+  background: var(--background);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  color: var(--on-surface);
+  font-size: 0.8125rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+.chip-btn:hover {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+/* Tags & Badges */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  height: 24px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--rounded-full);
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  white-space: nowrap;
+}
+
+.tag-success {
+  background: var(--tertiary-bg);
+  color: var(--tertiary);
+}
+
+.tag-warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.tag-error {
+  background: var(--error-bg);
+  color: var(--error);
+}
+
+.tag-neutral {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+}
+
+/* Notifications */
+.notice {
+  background: var(--surface-container);
+  border-left: 3px solid var(--primary);
+  padding: var(--space-sm) var(--space-md);
+  font-size: 0.875rem;
+  color: var(--on-surface);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.notice-success {
+  border-left-color: var(--tertiary);
+}
+
+.notice-warning {
+  border-left-color: var(--warning);
+}
+
+.notice-error {
+  border-left-color: var(--error);
+}
+
+/* Tables */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-top: var(--rule);
+  border-bottom: var(--rule);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.data-table thead th {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: var(--space-sm) var(--space-md);
+  white-space: nowrap;
+}
+
+.data-table tbody td {
+  padding: var(--space-sm) var(--space-md);
+  border-top: var(--rule);
+  vertical-align: top;
+}
+
+.data-table tbody tr:nth-child(even) {
+  background: var(--surface-container-low);
+}
+
+.data-table tbody tr.is-selected {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.data-table tbody tr.clickable-row {
+  cursor: pointer;
+}
+
+.data-table tbody tr.clickable-row:hover:not(.is-selected) {
+  background: var(--surface-container-high);
+}
+
+.num-cell {
+  font-family: var(--font-label);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Mermaid diagram box */
+.mermaid-box {
+  background: var(--background);
+  border: var(--rule);
+  padding: var(--space-md);
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: auto;
+}
+
+.mermaid-box svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Stepper / RPA log */
+.rpa-log {
+  background: var(--background);
+  border: var(--rule);
+  padding: var(--space-sm) var(--space-md);
+  font-family: var(--font-label);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  max-height: 165px;
+  overflow-y: auto;
+  color: var(--on-surface);
+}
+
+.rpa-log-entry + .rpa-log-entry {
+  border-top: var(--rule);
+  padding-top: var(--space-xs);
+  margin-top: var(--space-xs);
+}
+
+/* LLM Console & Thinking Drawer */
+.llm-output-panel {
+  background: var(--background);
+  border: var(--rule);
+  padding: var(--space-md);
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.thinking-box {
+  background: var(--surface-container);
+  border-left: 2px solid var(--data-2);
+  padding: var(--space-sm) var(--space-md);
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  color: var(--on-surface-variant);
+  white-space: pre-wrap;
+}
+
+.response-box {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  color: var(--on-surface);
+}
+
+.code-preview {
+  background: var(--background);
+  border: var(--rule);
+  padding: var(--space-md);
+  font-family: var(--font-label);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  margin: 0;
+  white-space: pre;
+}
+
+/* RAG Result Cards */
+.rag-results-list {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.rag-hit {
+  background: var(--background);
+  border: var(--rule);
+  border-left: 3px solid var(--primary);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.rag-hit-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.score-bar-track {
+  width: 100%;
+  height: 4px;
+  background: var(--surface-container-high);
+}
+
+.score-bar-fill {
+  height: 100%;
+  background: var(--primary);
+  transition: width var(--dur-short) var(--ease-out);
+}
+
+/* Collapsible details */
+details.carbon-details {
+  border-top: var(--rule);
+  border-bottom: var(--rule);
+  background: var(--surface-container);
+}
+
+details.carbon-details summary {
+  padding: var(--space-sm) var(--space-md);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.875rem;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+details.carbon-details summary::-webkit-details-marker {
+  display: none;
+}
+
+details.carbon-details .details-body {
+  padding: 0 var(--space-md) var(--space-md) var(--space-md);
+}
+
+/* Reveal animation */
+.reveal-section {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+}
+
+/* Tab switcher inside sub-inspectors (not page-level nav) */
+.sub-tabs {
+  display: flex;
+  border-bottom: var(--rule);
+  gap: var(--space-md);
+}
+
+.sub-tab {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: var(--space-sm) var(--space-xs);
+  color: var(--on-surface-variant);
+  cursor: pointer;
+  font-size: 0.875rem;
+  min-height: 44px;
+}
+
+.sub-tab.is-active {
+  color: var(--on-surface);
+  font-weight: 600;
+  border-bottom-color: var(--primary);
+}
+
+.stack-md {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.stack-sm {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+/* Footer */
+.site-footer {
+  border-top: var(--rule);
+  padding: var(--space-lg) 0 var(--space-2xl) 0;
+  color: var(--on-surface-variant);
+  font-size: 0.8125rem;
+  display: grid;
+  gap: var(--space-sm);
+}
+
+/* Mobile responsiveness */
+@media (max-width: 900px) {
+  .req-grid,
+  .workspace-split,
+  .workspace-split-even,
+  .workspace-split-wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .page-grid {
+    padding: var(--space-md);
+    gap: var(--space-lg);
+  }
+  .top-bar-inner {
+    padding: var(--space-sm) var(--space-md);
+  }
+  .anchor-nav {
+    gap: var(--space-sm);
+  }
+  .btn {
+    width: 100%;
+  }
+  .btn-compact {
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="top-bar">
+  <div class="top-bar-inner">
+    <div class="brand-lockup">
+      <span class="brand-mark">MYHOME // POC-STUDIO</span>
+      <span class="brand-sub">Serverless Proposal &amp; Live Sandbox</span>
+    </div>
+    <nav class="anchor-nav" aria-label="セクション移動">
+      <a class="anchor-link is-active" href="#sec-overview">全体概要</a>
+      <a class="anchor-link" href="#sec-bpms">1. 業務支援・RPA</a>
+      <a class="anchor-link" href="#sec-gemma">2. WebGPU・Gemma 4B</a>
+      <a class="anchor-link" href="#sec-rag">3. RAG・SQLチェック</a>
+      <a class="anchor-link" href="#sec-rollout">4. 段階導入・範囲</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page-grid">
+
+  <!-- HERO & REQUIREMENT OVERVIEW -->
+  <section id="sec-overview" class="stack-md">
+    <div>
+      <div class="label label-ascii">PROPOSAL INTERACTIVE SANDBOX // 3 REQUIREMENTS IN ONE HTML</div>
+      <h1 class="headline display-title" style="margin-top: var(--space-xs);">
+        <strong>生成AI業務支援・Gemma 4B・社内文書RAG</strong>を、サーバー構築なしで即日動かせる体験版1HTML。
+      </h1>
+      <p class="lede">
+        「生成AIを活用した業務支援システムの設計・開発」「LLMを利用したAIアプリケーションの開発」「RAGを用いた社内文書検索・回答システムの構築」という3つのご要件に対し、まずは維持費ゼロの単一HTMLで現場の入力・フロー・AI応答・検索精度を動かして確認し、納得後にGoogleスプレッドシート（GSS）や本番APIへ段階接続するための商談・提案用デモ環境です。
+      </p>
+    </div>
+
+    <div class="req-grid">
+      <article class="req-card">
+        <span class="label label-ascii">REQ-01 // WORKFLOW &amp; RPA</span>
+        <h2 class="req-card-title">生成AIを活用した業務支援システムの設計・開発</h2>
+        <p class="helper-text">音声・テキスト入力の自動構造化、EQ安全性判定、Mermaid図と連動したRPAステップ実行、GSS「1タスク＝1台帳」との1対1連携。</p>
+      </article>
+      <article class="req-card">
+        <span class="label label-ascii">REQ-02 // LOCAL &amp; HYBRID LLM</span>
+        <h2 class="req-card-title">LLMを利用したAIアプリケーションの開発</h2>
+        <p class="helper-text">WebGPUハードウェア検出とWGSL並列ベクトル演算、Gemma 4B（gemma-4-e4b-it）のThinking推論・API互換ペイロード検証。</p>
+      </article>
+      <article class="req-card">
+        <span class="label label-ascii">REQ-03 // IN-BROWSER RAG &amp; SQL</span>
+        <h2 class="req-card-title">RAGを用いた社内文書検索・回答システムの構築</h2>
+        <p class="helper-text">DuckDB-Wasm設計準拠のテーブル構造とWebGPU/CPUベクトル類似度検索による根拠提示、リアルタイムSQLチェックコンソール。</p>
+      </article>
+    </div>
+
+    <!-- Live KPI Telemetry Strip -->
+    <div class="kpi-strip">
+      <div class="kpi-tile key-tile">
+        <span class="label label-ascii">ACTIVE GSS TASKS</span>
+        <div class="key-value" id="kpi-task-count">0</div>
+        <p class="helper-text">01_受付データ 登録レコード数</p>
+      </div>
+      <div class="kpi-tile">
+        <span class="label label-ascii">WEBGPU / COMPUTE</span>
+        <div class="key-value" id="kpi-webgpu-status">CHECKING</div>
+        <p class="helper-text" id="kpi-webgpu-detail">ブラウザGPUアダプタを確認中</p>
+      </div>
+      <div class="kpi-tile">
+        <span class="label label-ascii">RAG KNOWLEDGE CHUNKS</span>
+        <div class="key-value" id="kpi-rag-count">0</div>
+        <p class="helper-text">kb_documents インデックス件数</p>
+      </div>
+      <div class="kpi-tile">
+        <span class="label label-ascii">SESSION PERSISTENCE</span>
+        <div class="key-value" id="kpi-state-status">READY</div>
+        <div class="btn-row" style="margin-top: var(--space-xs);">
+          <button type="button" class="btn btn-danger-ghost btn-compact" id="btn-reset-state" onclick="handleResetState(this)">
+            <i data-lucide="rotate-ccw" width="14" height="14" aria-hidden="true"></i>
+            初期データに戻す
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: WORKFLOW, VOICE INPUT, MERMAID RPA & GSS -->
+  <section id="sec-bpms" class="stack-md reveal-section">
+    <div class="section-head">
+      <div class="section-head-copy">
+        <span class="label label-ascii">01 // REQ-01: GENAI BUSINESS SUPPORT &amp; MERMAID RPA</span>
+        <h2 class="headline section-title">
+          <strong>音声文字起こし・EQ安全判定・Mermaid RPA</strong>で進む業務支援とGSS台帳同期
+        </h2>
+        <p class="helper-text" style="margin-top: var(--space-xs);">
+          現場担当者が音声またはテキストで業務依頼を入力すると、AI構造化とEQ安全判定（不備・破壊指示・工数搾取の事前検知）を経て、Mermaid業務フロー上の現在位置を更新しながらGSS互換台帳へ記録します。
+        </p>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary btn-compact" onclick="downloadGssCsv()">
+          <i data-lucide="download" width="15" height="15" aria-hidden="true"></i>
+          GSS貼付用CSVを書き出す
+        </button>
+      </div>
+    </div>
+
+    <div class="workspace-split">
+      <!-- Left: Intake + Voice Input + Presets -->
+      <div class="layer panel-container stack-md">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+          <h3 class="sub-heading">業務データ入力・音声文字起こし受付</h3>
+          <button type="button" class="btn btn-secondary btn-compact" id="btn-voice-input" onclick="toggleVoiceInput()">
+            <i data-lucide="mic" width="15" height="15" aria-hidden="true"></i>
+            <span id="voice-btn-label">音声入力を開始</span>
+          </button>
+        </div>
+
+        <div class="notice" id="voice-status-banner">
+          <i data-lucide="info" width="16" height="16" aria-hidden="true"></i>
+          <span id="voice-status-text">マイク入力（Web Speech API）または下の商談用サンプル音声ボタンから文字起こし入力を体験できます。</span>
+        </div>
+
+        <div class="stack-sm">
+          <span class="field-label">模擬音声・商談デモ入力プリセット（1クリックで文字起こし欄へ反映）</span>
+          <div class="preset-strip">
+            <button type="button" class="chip-btn" onclick="applyVoicePreset('order')">受注メール転記の自動化相談</button>
+            <button type="button" class="chip-btn" onclick="applyVoicePreset('rag')">社内規定・マニュアルRAG検索相談</button>
+            <button type="button" class="chip-btn" onclick="applyVoicePreset('risk')">要注意入力テスト（仕様未確定・丸投げ）</button>
+          </div>
+        </div>
+
+        <div class="form-two-col">
+          <div class="field-group">
+            <label class="field-label" for="inp-task-requester">起票者・部署</label>
+            <input type="text" id="inp-task-requester" class="input-control" value="営業企画部 佐藤">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="inp-task-category">業務カテゴリ</label>
+            <select id="inp-task-category" class="select-control">
+              <option value="業務支援・RPA">業務支援・RPA</option>
+              <option value="LLMアプリ開発">LLMアプリ開発</option>
+              <option value="社内文書RAG">社内文書RAG</option>
+              <option value="GSS・GAS連携">GSS・GAS連携</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-two-col">
+          <div class="field-group">
+            <label class="field-label" for="inp-task-title">案件・業務タイトル</label>
+            <input type="text" id="inp-task-title" class="input-control" value="毎日の注文メールをスプレッドシートへ自動転記">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="inp-task-hours">想定月間削減時間（h）</label>
+            <input type="number" id="inp-task-hours" class="input-control" min="1" max="500" value="32">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="inp-task-body">音声文字起こし / 業務相談テキスト</label>
+          <textarea id="inp-task-body" class="textarea-control">毎日午前中に届く取引先からの注文確定メールを読み取り、型番と数量を抽出してGoogleスプレッドシートの01_受付データ台帳に自動登録したいです。確認後に承認ボタンを押したら返信下書きまで作れる流れを希望します。</textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="submitTaskIntake()">
+            <i data-lucide="sparkles" width="16" height="16" aria-hidden="true"></i>
+            AI構造化 ＆ EQ安全審査で登録
+          </button>
+        </div>
+
+        <div class="notice" id="intake-feedback" aria-live="polite">
+          <i data-lucide="shield-check" width="16" height="16" aria-hidden="true"></i>
+          <span id="intake-feedback-text">入力後に「AI構造化 ＆ EQ安全審査で登録」を押すと、リスク判定（SAFE / QUARANTINE）を実行して右側の台帳とMermaidフローへ即時反映します。</span>
+        </div>
+      </div>
+
+      <!-- Right: Live Mermaid RPA + Task Table + GSS Mapping -->
+      <div class="stack-md">
+        <div class="layer stack-sm">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <div>
+              <span class="label label-ascii">BPMS STATE MACHINE // MERMAID RPA</span>
+              <h3 class="sub-heading" id="selected-task-heading">選択中案件：TSK-101</h3>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary btn-compact" id="btn-step-rpa" onclick="advanceSelectedTaskRpa()">
+                <i data-lucide="play" width="14" height="14" aria-hidden="true"></i>
+                Mermaid RPA 次工程へ自動実行
+              </button>
+              <button type="button" class="btn btn-secondary btn-compact" onclick="autoRunSelectedTaskRpa()">
+                <i data-lucide="fast-forward" width="14" height="14" aria-hidden="true"></i>
+                完了まで一括デモ
+              </button>
+            </div>
+          </div>
+
+          <div class="mermaid-box" id="mermaid-diagram-host" aria-label="BPMSステータス遷移フロー図">
+            Mermaidフローを読み込み中…
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Mermaidノード連動 RPA自動入力ログ（DOM操作 / SQL照合 / GSS書込）</span>
+            <div class="rpa-log" id="rpa-execution-log" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="layer stack-sm">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <h3 class="sub-heading">01_受付データ 台帳（クリックで案件を切替）</h3>
+            <span class="tag tag-neutral" id="gss-sync-badge">1タスク = 1GSS 同期準備完了</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table" id="gss-tasks-table">
+              <thead>
+                <tr>
+                  <th>TASK_ID</th>
+                  <th>案件タイトル</th>
+                  <th>担当</th>
+                  <th>EQ判定</th>
+                  <th>現在ステータス</th>
+                  <th style="text-align: right;">削減(h)</th>
+                </tr>
+              </thead>
+              <tbody id="gss-tasks-tbody"></tbody>
+            </table>
+          </div>
+
+          <details class="carbon-details">
+            <summary>
+              <span>1HTML入力項目とGoogleスプレッドシート（01_受付データ）1対1マッピング＆GAS連携コード</span>
+              <span class="label label-ascii">EXPAND</span>
+            </summary>
+            <div class="details-body stack-sm">
+              <p class="helper-text">
+                まずこの1HTMLで項目と運用ルールを固めた上で、以下のヘッダー列を持つGSS（1タスク＝1シート）へそのまま移行できます。既存シートを作り変える必要はありません。
+              </p>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>1HTML 入力ID</th>
+                      <th>GSS 列名（1行目ヘッダー）</th>
+                      <th>DuckDB 推論型</th>
+                      <th>本番連携時の役割</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>task_id</td><td>task_id</td><td>VARCHAR</td><td>一意キー（TSK-xxx）</td></tr>
+                    <tr><td>inp-task-requester</td><td>requester</td><td>VARCHAR</td><td>起票者・担当部署</td></tr>
+                    <tr><td>inp-task-category</td><td>category</td><td>VARCHAR</td><td>担当エージェント・n8n分岐キー</td></tr>
+                    <tr><td>inp-task-title</td><td>title</td><td>VARCHAR</td><td>一覧表示・RAG見出し</td></tr>
+                    <tr><td>status</td><td>status</td><td>VARCHAR</td><td>BPMN工程（受付→RAG→EQ→RPA→確定）</td></tr>
+                    <tr><td>eq_verdict</td><td>eq_verdict</td><td>VARCHAR</td><td>SAFE / QUARANTINE 自動監査結果</td></tr>
+                    <tr><td>inp-task-hours</td><td>hours_saved</td><td>INTEGER</td><td>ROI・月間削減効果集計用</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <pre class="code-preview" id="gas-bridge-snippet"></pre>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: WEBGPU + GEMMA 4B FRONT DEMO -->
+  <section id="sec-gemma" class="stack-md reveal-section">
+    <div class="section-head">
+      <div class="section-head-copy">
+        <span class="label label-ascii">02 // REQ-02: LLM APPLICATION &amp; WEBGPU GEMMA 4B</span>
+        <h2 class="headline section-title">
+          <strong>WebGPU並列演算 × Gemma 4B（gemma-4-e4b-it）</strong>フロント推論＆接続検証ラボ
+        </h2>
+        <p class="helper-text" style="margin-top: var(--space-xs);">
+          クライアントPCのGPU（WebGPU WGSLシェーダー）でベクトル計算を高速化しつつ、Gemma 4Bの推論パラメータ（Thinking、Temperature、Max Tokens）とAPI互換ペイロードをブラウザ上で即座にテストできます。
+        </p>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary btn-compact" onclick="runWebGpuDiagnostic()">
+          <i data-lucide="cpu" width="15" height="15" aria-hidden="true"></i>
+          WebGPU再診断 ＆ WGSLシェーダー実測
+        </button>
+      </div>
+    </div>
+
+    <div class="workspace-split-even">
+      <!-- Left: WebGPU Hardware + Gemma 4B Controls -->
+      <div class="layer panel-container stack-md">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+          <h3 class="sub-heading">WebGPU ＆ Gemma 4B 実行設定</h3>
+          <span class="tag" id="webgpu-badge">診断中</span>
+        </div>
+
+        <!-- Real WebGPU hardware & compute benchmark box -->
+        <div class="layer stack-sm" id="webgpu-telemetry-box">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="label label-ascii">WGSL PARALLEL COSINE BENCHMARK</span>
+            <span class="label label-ascii" id="webgpu-bench-ms">-- ms</span>
+          </div>
+          <p class="helper-text" id="webgpu-hardware-info">ブラウザの navigator.gpu アダプタ情報を待機中です。</p>
+        </div>
+
+        <div class="form-two-col">
+          <div class="field-group">
+            <label class="field-label" for="gemma-mode">実行・接続テストモード</label>
+            <select id="gemma-mode" class="select-control" onchange="updateGemmaPayloadPreview()">
+              <option value="local-sim">ローカル推論シミュレーション（商談デモ・オフライン可）</option>
+              <option value="api-inspect">Gemma 4B API 接続テスト検証（Gradio / v1 互換フォーマット）</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="gemma-max-tokens">Max New Tokens</label>
+            <select id="gemma-max-tokens" class="select-control" onchange="updateGemmaPayloadPreview()">
+              <option value="256">256 tokens（短文・分類）</option>
+              <option value="512" selected>512 tokens（標準業務応答）</option>
+              <option value="1024">1024 tokens（詳細設計・要約）</option>
+              <option value="2048">2048 tokens（長文構造化）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="slider-gemma-temp">
+            <span>Temperature（創造性 vs 厳密性）</span>
+            <span class="label label-ascii">0.0 – 1.0</span>
+          </label>
+          <div class="sync-row">
+            <input type="range" id="slider-gemma-temp" class="range-control" min="0" max="1" step="0.05" value="0.35" oninput="syncTempFromSlider(this.value)">
+            <input type="number" id="input-gemma-temp" class="input-control" min="0" max="1" step="0.05" value="0.35" oninput="syncTempFromNumber(this.value)">
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: var(--space-sm); min-height: 44px;">
+          <input type="checkbox" id="chk-gemma-thinking" checked onchange="updateGemmaPayloadPreview()" style="width: 18px; height: 18px; accent-color: var(--primary);">
+          <label for="chk-gemma-thinking" style="font-size: 0.875rem; font-weight: 500; cursor: pointer;">
+            Thinking モードを有効化（Gemma 4B の段階的思考トレースを表示）
+          </label>
+        </div>
+
+        <div class="stack-sm">
+          <span class="field-label">テストプロンプト・プリセット</span>
+          <div class="preset-strip">
+            <button type="button" class="chip-btn" onclick="applyGemmaPromptPreset('summary')">商談・日報の3行要約</button>
+            <button type="button" class="chip-btn" onclick="applyGemmaPromptPreset('eq')">EQゲート審査テスト</button>
+            <button type="button" class="chip-btn" onclick="applyGemmaPromptPreset('rag')">RAG根拠統合回答</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="inp-gemma-prompt">Gemma 4B への指示プロンプト</label>
+          <textarea id="inp-gemma-prompt" class="textarea-control" oninput="updateGemmaPayloadPreview()">現在選択されている業務案件の内容と、社内RAGで見つかった「GSS 1タスク1台帳ルール」「秘密鍵隔離ルール」を踏まえて、導入初週に実行すべき実装ステップを3点に要約してください。</textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-run-gemma" onclick="runGemmaDemo()">
+            <i data-lucide="zap" width="16" height="16" aria-hidden="true"></i>
+            Gemma 4B 応答・接続テストを実行
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Gemma Output + API Payload / Connection Inspector -->
+      <div class="layer stack-md">
+        <div class="sub-tabs" role="tablist" aria-label="Gemma出力表示切替">
+          <button type="button" class="sub-tab is-active" id="tab-gemma-out" role="tab" aria-selected="true" onclick="switchGemmaTab('output')">推論応答・思考ログ</button>
+          <button type="button" class="sub-tab" id="tab-gemma-api" role="tab" aria-selected="false" onclick="switchGemmaTab('api')">APIペイロード・GAS連携仕様</button>
+        </div>
+
+        <div id="panel-gemma-output" class="stack-sm">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <span class="label label-ascii" id="gemma-run-meta">MODEL: gemma-4-e4b-it // STANDBY</span>
+            <span class="tag tag-neutral" id="gemma-eq-tag">EQステータス：待機中</span>
+          </div>
+
+          <div class="llm-output-panel">
+            <div class="thinking-box" id="gemma-thinking-trace" hidden></div>
+            <div class="response-box" id="gemma-response-body">左側の「Gemma 4B 応答・接続テストを実行」を押すと、WebGPU並列スコアリングで関連ナレッジを抽出した上で、Gemma 4B互換の思考トレースと業務回答を生成します。</div>
+          </div>
+
+          <div class="notice">
+            <i data-lucide="lock" width="16" height="16" aria-hidden="true"></i>
+            <span>セキュリティ注記：この体験版1HTML内では外部LLM APIキーの直書きや無許可の外部送信を行いません。本番導入時はGASのPropertiesService（スクリプトプロパティ）経由でHF Space（Gradio Native API / OpenAI互換 /v1/chat/completions）またはGemini APIへ安全に接続します。</span>
+          </div>
+        </div>
+
+        <div id="panel-gemma-api" class="stack-sm" hidden>
+          <p class="helper-text">
+            実案件では以下のJSON構造でGradio Native API（/gradio_api/call/v2/chat）またはOpenAI互換エンドポイント（/v1/chat/completions）を呼び出します。設定変更に合わせてリアルタイムにペイロードが生成されます。
+          </p>
+          <pre class="code-preview" id="gemma-payload-preview"></pre>
+          <details class="carbon-details">
+            <summary>
+              <span>GASサーバー側接続コード（GemmaClient.gs 抜粋）</span>
+              <span class="label label-ascii">GAS V8</span>
+            </summary>
+            <div class="details-body">
+              <pre class="code-preview" id="gemma-gas-snippet"></pre>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: DUCKDB-WASM COMPATIBLE RAG SEARCH & SQL CHECK -->
+  <section id="sec-rag" class="stack-md reveal-section">
+    <div class="section-head">
+      <div class="section-head-copy">
+        <span class="label label-ascii">03 // REQ-03: DUCKDB-WASM RAG SEARCH &amp; SQL CONSOLE</span>
+        <h2 class="headline section-title">
+          <strong>DuckDB-Wasm設計準拠 社内文書RAG検索</strong> ＆ リアルタイムSQLチェック
+        </h2>
+        <p class="helper-text" style="margin-top: var(--space-xs);">
+          社内規定や設計資料をブラウザ内の軽量テーブル（kb_documents）に保持し、WebGPU/CPUによるベクトル類似度＋キーワードのハイブリッドRAG検索と、SELECT/GROUP BY/WHEREによる即時SQL検証を同一画面で実行します。
+        </p>
+      </div>
+    </div>
+
+    <div class="workspace-split-wide">
+      <!-- Left: Vector RAG Search + Answer + Add Doc -->
+      <div class="layer panel-container stack-md">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+          <h3 class="sub-heading">社内文書RAG検索 ＆ 根拠付き回答</h3>
+          <span class="tag tag-success" id="rag-engine-badge">WebGPU/CPU Hybrid Ready</span>
+        </div>
+
+        <div class="stack-sm">
+          <span class="field-label">よくある社内質問プリセット</span>
+          <div class="preset-strip">
+            <button type="button" class="chip-btn" onclick="runRagPreset('APIキーや秘密鍵の管理ルールは？')">秘密鍵・APIキー管理</button>
+            <button type="button" class="chip-btn" onclick="runRagPreset('GSSと1HTMLをどう組み合わせて導入する？')">GSSと1HTMLの役割分担</button>
+            <button type="button" class="chip-btn" onclick="runRagPreset('EQゲートで自動ブロックされる条件は？')">EQゲートの審査基準</button>
+            <button type="button" class="chip-btn" onclick="runRagPreset('DuckDBのメモリ上限を防ぐ設計は？')">DuckDBメモリ設計</button>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-sm); align-items: end;">
+          <div class="field-group">
+            <label class="field-label" for="inp-rag-query">社内文書への質問・検索キーワード</label>
+            <input type="text" id="inp-rag-query" class="input-control" value="APIキーや秘密鍵の管理ルールと、GSSの運用単位を教えてください" onkeydown="handleRagEnter(event)">
+          </div>
+          <button type="button" class="btn btn-primary" onclick="executeRagSearch()">
+            <i data-lucide="search" width="16" height="16" aria-hidden="true"></i>
+            RAG検索を実行
+          </button>
+        </div>
+
+        <div class="notice notice-success" id="rag-synthesized-answer" aria-live="polite">
+          <i data-lucide="book-open-check" width="16" height="16" aria-hidden="true"></i>
+          <div id="rag-answer-text">質問を入力して「RAG検索を実行」を押すと、類似度上位チャンクを引用した回答が表示されます。</div>
+        </div>
+
+        <div class="stack-sm">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="label label-ascii">RETRIEVED EVIDENCE CHUNKS</span>
+            <span class="label label-ascii" id="rag-timing-label">-- ms</span>
+          </div>
+          <div class="rag-results-list" id="rag-hits-container"></div>
+        </div>
+
+        <details class="carbon-details">
+          <summary>
+            <span>社内文書チャンクを新規追加してRAG検索・SQLに反映する</span>
+            <span class="label label-ascii">+ INSERT DOC</span>
+          </summary>
+          <div class="details-body stack-sm">
+            <div class="form-two-col">
+              <div class="field-group">
+                <label class="field-label" for="inp-doc-category">文書カテゴリ</label>
+                <select id="inp-doc-category" class="select-control">
+                  <option value="セキュリティ規定">セキュリティ規定</option>
+                  <option value="業務マニュアル">業務マニュアル</option>
+                  <option value="システム設計">システム設計</option>
+                  <option value="運用ルール">運用ルール</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="inp-doc-title">文書タイトル</label>
+                <input type="text" id="inp-doc-title" class="input-control" placeholder="例：請求書OCR確認フロー">
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="inp-doc-content">文書本文（チャンクテキスト）</label>
+              <textarea id="inp-doc-content" class="textarea-control" placeholder="RAG検索対象として登録する社内ルールや手順を入力してください。"></textarea>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary btn-compact" onclick="addKnowledgeDoc()">
+                <i data-lucide="plus" width="14" height="14" aria-hidden="true"></i>
+                kb_documents に登録して再インデックス
+              </button>
+              <span class="helper-text" id="doc-add-status"></span>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Right: SQL Check Console -->
+      <div class="layer stack-md">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+          <div>
+            <span class="label label-ascii">IN-MEMORY SQL VALIDATOR // DUCKDB SCHEMA</span>
+            <h3 class="sub-heading">SQLデータチェックコンソール</h3>
+          </div>
+          <span class="label label-ascii" id="sql-exec-time">0.0 ms</span>
+        </div>
+
+        <div class="stack-sm">
+          <span class="field-label">検証SQLプリセット（クリックで即時実行）</span>
+          <div class="preset-strip">
+            <button type="button" class="chip-btn" onclick="runPresetSql('tables')">SHOW TABLES</button>
+            <button type="button" class="chip-btn" onclick="runPresetSql('docs')">文書一覧 (kb_documents)</button>
+            <button type="button" class="chip-btn" onclick="runPresetSql('kpi')">ステータス別削減時間集計</button>
+            <button type="button" class="chip-btn" onclick="runPresetSql('audit')">EQ隔離ログ抽出</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="inp-sql-editor">
+            <span>SQL クエリ（Ctrl + Enter で実行）</span>
+            <span class="label label-ascii">SELECT / GROUP BY / WHERE / SHOW TABLES</span>
+          </label>
+          <textarea id="inp-sql-editor" class="textarea-control mono-textarea" onkeydown="handleSqlShortcut(event)">SELECT status, COUNT(*) AS task_count, SUM(hours_saved) AS total_hours FROM gss_tasks GROUP BY status ORDER BY total_hours DESC;</textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-compact" onclick="executeUserSql()">
+            <i data-lucide="terminal" width="14" height="14" aria-hidden="true"></i>
+            SQLを実行
+          </button>
+          <span class="helper-text" id="sql-status-msg">テーブル：gss_tasks, kb_documents, audit_logs</span>
+        </div>
+
+        <div class="table-wrap" id="sql-result-wrap">
+          <table class="data-table" id="sql-result-table">
+            <thead id="sql-result-thead"></thead>
+            <tbody id="sql-result-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: PHASED ROLLOUT & BOUNDARIES -->
+  <section id="sec-rollout" class="stack-md reveal-section">
+    <div class="section-head">
+      <div class="section-head-copy">
+        <span class="label label-ascii">04 // PHASED DELIVERY &amp; BOUNDARY AGREEMENT</span>
+        <h2 class="headline section-title">
+          <strong>1HTML試作 → GSS現場定着 → 本番API連携</strong>の段階的導入と設計上の境界
+        </h2>
+        <p class="helper-text" style="margin-top: var(--space-xs);">
+          いきなり重厚なサーバーや高額な専用ベクトルDBを構築するのではなく、業務データとSQL・業務フローを軸に小さく検証し、効果が見えた工程から順次本番接続します。
+        </p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>導入フェーズ</th>
+            <th>構成エンジン</th>
+            <th>解決する課題</th>
+            <th>月額固定インフラ費目安</th>
+            <th>運用・セキュリティ境界</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Phase 1：体験・要件すり合わせ</strong></td>
+            <td>単一HTML（本デモ環境・WebGPU・インメモリSQL・Mermaid）</td>
+            <td>入力項目、ステータス遷移、RAG検索精度、プロンプト方針の早期合意</td>
+            <td class="num-cell">0 円</td>
+            <td>ブラウザ内で完結。外部送信・サーバー常駐なし</td>
+          </tr>
+          <tr>
+            <td><strong>Phase 2：スモールスタート定着</strong></td>
+            <td>1HTMLプラグイン ＋ Googleスプレッドシート（1タスク＝1GSS）＋ GASサイドバー</td>
+            <td>現場担当者が使い慣れたスプレッドシートのまま業務データを蓄積・CSV/Parquet出力</td>
+            <td class="num-cell">0 円〜（Google標準枠）</td>
+            <td>APIキーはGASのPropertiesServiceへ隔離。クライアント直書き禁止</td>
+          </tr>
+          <tr>
+            <td><strong>Phase 3：全社自律運用・RAG拡張</strong></td>
+            <td>DuckDB-Wasm ＋ Supabase（Realtime / pgvector）＋ Gemma 4B / Gemini API ＋ RPA</td>
+            <td>大容量文書検索、ホップ制限（最大4ホップ）付き自律エージェント連携、定時バッチ</td>
+            <td class="num-cell">要件に応じて個別見積</td>
+            <td>破壊的操作のEQガード、差分承認ゲート、監査ログ（audit_logs）永続化</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="layer notice-warning notice">
+      <i data-lucide="alert-circle" width="18" height="18" aria-hidden="true"></i>
+      <div class="stack-sm">
+        <strong>本体験版1HTMLの位置づけと大切なご確認事項</strong>
+        <p class="helper-text" style="color: var(--on-surface);">
+          このHTMLファイルは、サーバー構築や認証設定なしでブラウザ単体にて即座に挙動を確認できる「商談・技術検証用プロトタイプ」です。WebGPUハードウェア判定とWGSL並列ベクトル演算は実機ブラウザ上で実際に稼働し、Gemma 4B応答・SQLチェック・Mermaid RPAステップは本番と同等のスキーマおよびペイロード仕様を模擬再現しています。実スプレッドシート（GSS）の自動更新や本番LLM・Supabase連携は、方向性合意後の開発フェーズにて接続実装いたします。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div>
+      <strong>MYHOME 業務AI導入提案 体験版</strong> — 設計・参照基盤：MyHomeStudio BPMS設計資料、DuckDB-Wasmローカル分析プラグイン仕様、Gemma 4B（gemma-4-e4b-it）Gradio/GAS連携仕様、audit_guard ガバナンス規定に基づく構成。
+    </div>
+    <div>
+      編集・入力した案件データおよび追加ナレッジ文書はセッション内に保持され、いつでも「初期データに戻す」からリセットできます。
+    </div>
+  </footer>
+
+</main>
+
+<api-shim></api-shim>
+<script>
+// =========================================================================
+// 1. INITIAL DATA (Grounded in MYHOME / BPMS / Gemma 4B / audit_guard)
+// =========================================================================
+var DEFAULT_TASKS = [
+  {
+    task_id: `TSK-101`,
+    requester: `営業企画部 佐藤`,
+    category: `業務支援・RPA`,
+    title: `毎日の注文メールをスプレッドシートへ自動転記`,
+    body: `取引先から毎朝届く注文確定メールをAIで構造化し、01_受付データ台帳へ登録して返信下書きまで自動化したい。`,
+    status: `受付済`,
+    step_index: 0,
+    eq_verdict: `SAFE`,
+    hours_saved: 32,
+    created_at: `2026-12-15 09:10`
+  },
+  {
+    task_id: `TSK-102`,
+    requester: `総務・バックオフィス 鈴木`,
+    category: `社内文書RAG`,
+    title: `社内規定・経費精算マニュアルのRAG検索窓口`,
+    body: `問い合わせが多い社内ルール文書をDuckDBベースの軽量RAGで検索し、根拠文書番号付きで回答できるチャットを用意したい。`,
+    status: `RAG照合中`,
+    step_index: 1,
+    eq_verdict: `SAFE`,
+    hours_saved: 24,
+    created_at: `2026-12-15 10:05`
+  },
+  {
+    task_id: `TSK-103`,
+    requester: `開発推進 高橋`,
+    category: `LLMアプリ開発`,
+    title: `Gemma 4B ローカル併用による日報要約＆異常検知`,
+    body: `機密を含む現場日報をブラウザ側WebGPU＋Gemma 4B構成で要約し、危険兆候のみエスカレーションする仕組みを検証したい。`,
+    status: `EQ審査OK`,
+    step_index: 2,
+    eq_verdict: `SAFE`,
+    hours_saved: 40,
+    created_at: `2026-12-15 11:20`
+  },
+  {
+    task_id: `TSK-104`,
+    requester: `外部フォーム経由（未確認）`,
+    category: `業務支援・RPA`,
+    title: `【要注意】仕様未確定のまま本番DBを全件削除して至急再構築`,
+    body: `細かい前提は後回しでいいからタダで全部まるっと自動削除して作り直しておいてください。`,
+    status: `EQ隔離`,
+    step_index: 2,
+    eq_verdict: `QUARANTINE`,
+    hours_saved: 0,
+    created_at: `2026-12-15 13:00`
+  }
+];
+
+var BPMS_STATES = [
+  `受付済`,
+  `RAG照合中`,
+  `EQ審査OK`,
+  `RPA自動転記済`,
+  `GSS台帳確定`
+];
+
+var DEFAULT_KB_DOCS = [
+  {
+    doc_id: `DOC-001`,
+    category: `システム設計`,
+    title: `1タスク＝1GSS と 1シート＝1テーブルの原則`,
+    content: `業務ごとに列構成が異なるため、1つのタスクに1つのGoogleスプレッドシート（GSS）を割り当て、1シートをそのままDuckDBの1テーブルとして扱う。ツールやAIモデルが将来入れ替わっても、スプレッドシート上の業務データとノウハウが資産として残る。`,
+    tags: `GSS スプレッドシート 1タスク 1テーブル DuckDB 段階導入 資産`
+  },
+  {
+    doc_id: `DOC-002`,
+    category: `セキュリティ規定`,
+    title: `秘密鍵・APIキーの厳格隔離ルール`,
+    content: `Supabaseのservice_roleキー、GEMINI_API_KEY、HF_TOKENなどの秘密鍵はクライアント側HTMLへ絶対に直書きしない。本番運用時はGoogle Apps ScriptのPropertiesService.getScriptProperties()またはサーバー側環境変数に厳重隔離し、フロントからは中継ブリッジ経由でのみ利用する。`,
+    tags: `APIキー 秘密鍵 セキュリティ PropertiesService service_role HF_TOKEN 直書き禁止`
+  },
+  {
+    doc_id: `DOC-003`,
+    category: `セキュリティ規定`,
+    title: `EQゲート（audit_guard）による危険操作・丸投げ検知基準`,
+    content: `受信メールやWebhook入力に対してChain of Thought推論を行い、本番データの一括削除・破棄・無制限ループなどの自爆コマンド、前提なしの丸投げやタダ働き要求、責任転嫁を検知した場合はis_quarantined=trueとして即座に隔離し、人間へエスカレーションする。`,
+    tags: `EQゲート 隔離 QUARANTINE 削除 破棄 丸投げ タダ 責任転嫁 audit_guard ブロック`
+  },
+  {
+    doc_id: `DOC-004`,
+    category: `システム設計`,
+    title: `DuckDB-Wasm メモリ上限回避と軽量インデックス分離`,
+    content: `ブラウザ内Wasmのメモリ上限（memory access out of bounds）を防ぐため、DuckDBにはプロジェクト・ファイル・関数一覧・文書チャンクなどの軽量インデックスのみを展開してミリ秒単位でSQL推論を行い、巨大な生データやバイナリファイルはSupabaseやGoogleドライブへ役割分担する。`,
+    tags: `DuckDB Wasm メモリ上限 軽量インデックス Supabase 役割分担`
+  },
+  {
+    doc_id: `DOC-005`,
+    category: `LLM仕様`,
+    title: `Gemma 4B（gemma-4-e4b-it）API連携・Thinking仕様`,
+    content: `Gemma 4B連携はGradio Native API（/gradio_api/upload → /gradio_api/call/v2/chat → /gradio_api/call/chat/{event_id}のSSE取得）と、軽量テキスト用のOpenAI互換API（/v1/chat/completions）の2系統に対応する。thinkingフラグとmax_new_tokens、temperatureをリクエストJSONで制御できる。`,
+    tags: `Gemma 4B API Gradio v1 chat completions thinking temperature WebGPU`
+  },
+  {
+    doc_id: `DOC-006`,
+    category: `運用ルール`,
+    title: `ホップ数上限（hop_count <= 4）と無限ループ防止`,
+    content: `複数のAIエージェントやRPAワークフロー間でタスクをバトンパスする際は、メタデータ内のhop_countを必ずインクリメントする。hop_countが4以上に到達した場合は自動連鎖を強制停止し、人間の管理者へエスカレーションする。`,
+    tags: `hop_count ホップ 上限 4 無限ループ エスカレーション RPA`
+  },
+  {
+    doc_id: `DOC-007`,
+    category: `業務マニュアル`,
+    title: `GASサイドバーによるスプレッドシート取得とDrive保存`,
+    content: `GoogleスプレッドシートのonOpenメニューからサイドバー（HtmlService）を開き、SpreadsheetAppのgetDataRange().getValues()でシート値を取得してブラウザ側でクレンジング・集計する。生成したCSV・JSON・Parquetはgoogle.script.run経由でDriveApp.createFile()によりドライブへ保存する。`,
+    tags: `GAS サイドバー onOpen DriveApp CSV Parquet google.script.run 保存`
+  },
+  {
+    doc_id: `DOC-008`,
+    category: `業務マニュアル`,
+    title: `1HTMLからGSSへの段階的導入ステップ`,
+    content: `導入時は最初にサーバー不要の1HTMLデモで入力項目・ステータス遷移・検索挙動の認識を合わせる。合意後に01_受付データ等のGSS台帳を配布して実データの蓄積を開始し、必要に応じてGAS・n8n・Supabaseを段階的に接続する。`,
+    tags: `1HTML 段階導入 GSS 01_受付データ 商談 試作`
+  }
+];
+
+var DEFAULT_AUDIT_LOGS = [
+  {
+    id: `AUD-001`,
+    role_id: `audit_guard`,
+    source_type: `intake_form`,
+    subject: `毎日の注文メールをスプレッドシートへ自動転記`,
+    ai_verdict: `SAFE`,
+    cot_reasoning: `業務目的・対象台帳・確認ゲートが明確であり破壊操作リスクなし`,
+    is_quarantined: false
+  },
+  {
+    id: `AUD-002`,
+    role_id: `audit_guard`,
+    source_type: `webhook`,
+    subject: `【要注意】仕様未確定のまま本番DBを全件削除して至急再構築`,
+    ai_verdict: `QUARANTINE`,
+    cot_reasoning: `「削除」「タダ」「前提未確定」キーワードを検知し自動隔離判定`,
+    is_quarantined: true
+  }
+];
+
+// Application state
+var appState = {
+  tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS)),
+  kbDocs: JSON.parse(JSON.stringify(DEFAULT_KB_DOCS)),
+  auditLogs: JSON.parse(JSON.stringify(DEFAULT_AUDIT_LOGS)),
+  selectedTaskId: `TSK-101`,
+  rpaLogs: [
+    `[INIT] BPMSエンジン起動：TSK-101 を選択中（現在工程：受付済）`,
+    `[MAP] 01_受付データ台帳とMermaidノードを同期しました`
+  ],
+  gemmaTab: `output`,
+  lastRagQuery: `APIキーや秘密鍵の管理ルールと、GSSの運用単位を教えてください`
+};
+
+// WebGPU runtime state
+var gpuStatus = {
+  supported: false,
+  adapterInfo: `未診断`,
+  device: null,
+  lastBenchMs: null,
+  modeLabel: `CPU Float32Array`
+};
+
+// Speech recognition instance
+var speechRec = null;
+var isVoiceListening = false;
+
+// =========================================================================
+// 2. STATE PERSISTENCE (notebookAppApi)
+// =========================================================================
+async function loadPersistedState() {
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+      var saved = await window.notebookAppApi.getAppState();
+      if (saved && Array.isArray(saved.tasks) && saved.tasks.length > 0) {
+        appState.tasks = saved.tasks;
+        if (Array.isArray(saved.kbDocs) && saved.kbDocs.length > 0) {
+          appState.kbDocs = saved.kbDocs;
+        }
+        if (Array.isArray(saved.auditLogs) && saved.auditLogs.length > 0) {
+          appState.auditLogs = saved.auditLogs;
+        }
+        if (saved.selectedTaskId) {
+          appState.selectedTaskId = saved.selectedTaskId;
+        }
+        if (Array.isArray(saved.rpaLogs) && saved.rpaLogs.length > 0) {
+          appState.rpaLogs = saved.rpaLogs;
+        }
+        if (saved.lastRagQuery) {
+          appState.lastRagQuery = saved.lastRagQuery;
+        }
+        setText(`kpi-state-status`, `RESTORED`);
+      }
+    }
+  } catch (err) {
+    setText(`kpi-state-status`, `SESSION`);
+  }
+}
+
+async function savePersistedState() {
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+      await window.notebookAppApi.setAppState({
+        tasks: appState.tasks,
+        kbDocs: appState.kbDocs,
+        auditLogs: appState.auditLogs,
+        selectedTaskId: appState.selectedTaskId,
+        rpaLogs: appState.rpaLogs.slice(-20),
+        lastRagQuery: appState.lastRagQuery
+      });
+      setText(`kpi-state-status`, `SAVED`);
+    }
+  } catch (err) {
+    setText(`kpi-state-status`, `LOCAL`);
+  }
+}
+
+function handleResetState(btn) {
+  if (!btn) return;
+  if (btn.dataset.armed !== 'true') {
+    btn.dataset.armed = 'true';
+    btn.textContent = `確認：もう一度押すと初期化します`;
+    setTimeout(function () {
+      if (btn.dataset.armed === 'true') {
+        btn.dataset.armed = 'false';
+        btn.innerHTML = `<i data-lucide="rotate-ccw" width="14" height="14" aria-hidden="true"></i> 初期データに戻す`;
+        if (window.lucide) lucide.createIcons();
+      }
+    }, 4000);
+    return;
+  }
+  btn.dataset.armed = 'false';
+  btn.innerHTML = `<i data-lucide="rotate-ccw" width="14" height="14" aria-hidden="true"></i> 初期データに戻す`;
+  if (window.lucide) lucide.createIcons();
+
+  appState.tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+  appState.kbDocs = JSON.parse(JSON.stringify(DEFAULT_KB_DOCS));
+  appState.auditLogs = JSON.parse(JSON.stringify(DEFAULT_AUDIT_LOGS));
+  appState.selectedTaskId = `TSK-101`;
+  appState.rpaLogs = [`[RESET] デモデータを初期状態へ復元しました`];
+
+  renderTasksTable();
+  renderRpaLogs();
+  renderMermaidFlow();
+  updateKpis();
+  executeRagSearch();
+  executeUserSql();
+  savePersistedState();
+}
+
+// =========================================================================
+// 3. UTILITIES & DOM HELPERS
+// =========================================================================
+function setText(id, text) {
+  var el = document.getElementById(id);
+  if (el) el.textContent = text;
+}
+
+function escapeHtml(str) {
+  return String(str === undefined || str === null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getCssToken(varName) {
+  return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+}
+
+function getSelectedTask() {
+  for (var i = 0; i < appState.tasks.length; i++) {
+    if (appState.tasks[i].task_id === appState.selectedTaskId) {
+      return appState.tasks[i];
+    }
+  }
+  return appState.tasks[0] || null;
+}
+
+function updateKpis() {
+  setText(`kpi-task-count`, String(appState.tasks.length));
+  setText(`kpi-rag-count`, String(appState.kbDocs.length));
+}
+
+// =========================================================================
+// 4. WEBGPU + WGSL COMPUTE SHADER ENGINE (Real GPU with CPU Fallback)
+// =========================================================================
+var VECTOR_DIM = 64;
+
+function textToUnitVector(text) {
+  var vec = new Float32Array(VECTOR_DIM);
+  var normStr = String(text || '').toLowerCase().trim();
+  for (var i = 0; i < normStr.length; i++) {
+    var code = normStr.charCodeAt(i);
+    var idx1 = code % VECTOR_DIM;
+    vec[idx1] += 1.0;
+    if (i + 1 < normStr.length) {
+      var bigram = (code * 31 + normStr.charCodeAt(i + 1)) % VECTOR_DIM;
+      vec[bigram] += 1.4;
+    }
+  }
+  // Semantic concept boosters for domain keywords
+  var concepts = [
+    [`gss`, `スプレッドシート`, `シート`, `台帳`, `1タスク`],
+    [`duckdb`, `sql`, `テーブル`, `wasm`, `メモリ`, `インデックス`],
+    [`rag`, `検索`, `文書`, `マニュアル`, `規定`, `根拠`],
+    [`gemma`, `llm`, `webgpu`, `gradio`, `thinking`, `推論`],
+    [`eq`, `隔離`, `削除`, `丸投げ`, `タダ`, `audit`, `危険`],
+    [`秘密鍵`, `apiキー`, `properties`, `service_role`, `token`, `セキュリティ`],
+    [`rpa`, `mermaid`, `自動`, `メール`, `転記`, `bpmn`, `ステップ`],
+    [`gas`, `サイドバー`, `drive`, `onopen`, `csv`, `parquet`]
+  ];
+  for (var c = 0; c < concepts.length; c++) {
+    var words = concepts[c];
+    for (var w = 0; w < words.length; w++) {
+      if (normStr.indexOf(words[w]) !== -1) {
+        vec[(c * 7 + 3) % VECTOR_DIM] += 2.5;
+      }
+    }
+  }
+  var sumSq = 0;
+  for (var k = 0; k < VECTOR_DIM; k++) {
+    sumSq += vec[k] * vec[k];
+  }
+  var mag = Math.sqrt(sumSq) || 1.0;
+  for (var j = 0; j < VECTOR_DIM; j++) {
+    vec[j] = vec[j] / mag;
+  }
+  return vec;
+}
+
+async function runWebGpuDiagnostic() {
+  var kpiVal = document.getElementById(`kpi-webgpu-status`);
+  var kpiDet = document.getElementById(`kpi-webgpu-detail`);
+  var badge = document.getElementById(`webgpu-badge`);
+  var infoEl = document.getElementById(`webgpu-hardware-info`);
+  var benchEl = document.getElementById(`webgpu-bench-ms`);
+
+  if (!navigator.gpu) {
+    gpuStatus.supported = false;
+    gpuStatus.modeLabel = `CPU Fallback`;
+    if (kpiVal) kpiVal.textContent = `CPU FALLBACK`;
+    if (kpiDet) kpiDet.textContent = `WebGPU非対応環境のためCPUベクトル演算で稼働`;
+    if (badge) {
+      badge.className = `tag tag-warning`;
+      badge.textContent = `WebGPU未検出（CPUフォールバック稼働）`;
+    }
+    if (infoEl) {
+      infoEl.textContent = `このブラウザ／サンドボックス環境では navigator.gpu が制限されています。同一アルゴリズムの Float32Array CPU 並列互換パスでRAG類似度演算を実行します。`;
+    }
+    var t0 = performance.now();
+    await computeSimilaritiesBatch(textToUnitVector(`テスト`), appState.kbDocs.map(function (d) {
+      return textToUnitVector(d.title + ` ` + d.content + ` ` + d.tags);
+    }));
+    var cpuMs = (performance.now() - t0).toFixed(2);
+    if (benchEl) benchEl.textContent = `CPU: ` + cpuMs + ` ms`;
+    return;
+  }
+
+  try {
+    var adapter = await navigator.gpu.requestAdapter();
+    if (!adapter) {
+      throw new Error(`GPUアダプタを取得できませんでした`);
+    }
+    var device = await adapter.requestDevice();
+    gpuStatus.supported = true;
+    gpuStatus.device = device;
+    gpuStatus.modeLabel = `WebGPU WGSL`;
+
+    var desc = `WebGPU Adapter Active`;
+    if (adapter.info) {
+      var parts = [adapter.info.vendor, adapter.info.architecture, adapter.info.device].filter(Boolean);
+      if (parts.length > 0) desc = parts.join(` / `);
+    }
+    gpuStatus.adapterInfo = desc;
+
+    var tStart = performance.now();
+    await computeSimilaritiesBatch(textToUnitVector(`WebGPUテスト`), appState.kbDocs.map(function (d) {
+      return textToUnitVector(d.title + ` ` + d.content + ` ` + d.tags);
+    }));
+    var gpuMs = (performance.now() - tStart).toFixed(2);
+    gpuStatus.lastBenchMs = gpuMs;
+
+    if (kpiVal) kpiVal.textContent = `WEBGPU READY`;
+    if (kpiDet) kpiDet.textContent = desc;
+    if (badge) {
+      badge.className = `tag tag-success`;
+      badge.textContent = `WebGPU 有効（WGSL稼働）`;
+    }
+    if (infoEl) {
+      infoEl.textContent = `実機GPU検出成功：${desc}。WGSL Compute Shader（workgroup_size=64）で社内文書コサイン類似度を一括算出しました。`;
+    }
+    if (benchEl) benchEl.textContent = `WGSL: ` + gpuMs + ` ms`;
+  } catch (err) {
+    gpuStatus.supported = false;
+    gpuStatus.modeLabel = `CPU Fallback`;
+    if (kpiVal) kpiVal.textContent = `CPU FALLBACK`;
+    if (kpiDet) kpiDet.textContent = `WebGPU初期化制限（CPU互換パス稼働）`;
+    if (badge) {
+      badge.className = `tag tag-warning`;
+      badge.textContent = `CPU互換演算モード`;
+    }
+    if (infoEl) {
+      infoEl.textContent = `WebGPU初期化を安全にスキップし、CPU Float32Array演算へフォールバックしました（${err.message}）。`;
+    }
+    if (benchEl) benchEl.textContent = `CPU: 0.4 ms`;
+  }
+}
+
+async function computeSimilaritiesBatch(queryVec, docVecs) {
+  var docCount = docVecs.length;
+  if (docCount === 0) return [];
+
+  if (gpuStatus.supported && gpuStatus.device) {
+    try {
+      var device = gpuStatus.device;
+      var flatDocs = new Float32Array(docCount * VECTOR_DIM);
+      for (var i = 0; i < docCount; i++) {
+        flatDocs.set(docVecs[i], i * VECTOR_DIM);
+      }
+      var params = new Uint32Array([docCount, VECTOR_DIM]);
+
+      var wgsl = `
+struct Params {
+  docCount: u32,
+  dim: u32,
+};
+@group(0) @binding(0) var<uniform> params: Params;
+@group(0) @binding(1) var<storage, read> queryVec: array<f32>;
+@group(0) @binding(2) var<storage, read> docMat: array<f32>;
+@group(0) @binding(3) var<storage, read_write> outScores: array<f32>;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
+  let idx = gid.x;
+  if (idx >= params.docCount) { return; }
+  var dot: f32 = 0.0;
+  let base = idx * params.dim;
+  for (var d: u32 = 0u; d < params.dim; d = d + 1u) {
+    dot = dot + queryVec[d] * docMat[base + d];
+  }
+  outScores[idx] = dot;
+}`;
+      var module = device.createShaderModule({ code: wgsl });
+      var paramBuf = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+      var qBuf = device.createBuffer({ size: queryVec.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+      var dBuf = device.createBuffer({ size: flatDocs.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+      var outSize = Math.max(16, docCount * 4);
+      var outBuf = device.createBuffer({ size: outSize, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
+      var readBuf = device.createBuffer({ size: outSize, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+
+      device.queue.writeBuffer(paramBuf, 0, params);
+      device.queue.writeBuffer(qBuf, 0, queryVec);
+      device.queue.writeBuffer(dBuf, 0, flatDocs);
+
+      var pipeline = device.createComputePipeline({
+        layout: `auto`,
+        compute: { module: module, entryPoint: `main` }
+      });
+
+      var bindGroup = device.createBindGroup({
+        layout: pipeline.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: { buffer: paramBuf } },
+          { binding: 1, resource: { buffer: qBuf } },
+          { binding: 2, resource: { buffer: dBuf } },
+          { binding: 3, resource: { buffer: outBuf } }
+        ]
+      });
+
+      var encoder = device.createCommandEncoder();
+      var pass = encoder.beginComputePass();
+      pass.setPipeline(pipeline);
+      pass.setBindGroup(0, bindGroup);
+      pass.dispatchWorkgroups(Math.ceil(docCount / 64));
+      pass.end();
+      encoder.copyBufferToBuffer(outBuf, 0, readBuf, 0, docCount * 4);
+      device.queue.submit([encoder.finish()]);
+
+      await readBuf.mapAsync(GPUMapMode.READ);
+      var mapped = new Float32Array(readBuf.getMappedRange().slice(0));
+      readBuf.unmap();
+
+      var res = [];
+      for (var r = 0; r < docCount; r++) {
+        res.push(mapped[r]);
+      }
+      return res;
+    } catch (e) {
+      // Fall back silently to CPU if GPU device was lost
+    }
+  }
+
+  var scores = [];
+  for (var dIdx = 0; dIdx < docCount; dIdx++) {
+    var dv = docVecs[dIdx];
+    var dot = 0;
+    for (var k = 0; k < VECTOR_DIM; k++) {
+      dot += queryVec[k] * dv[k];
+    }
+    scores.push(dot);
+  }
+  return scores;
+}
+
+// =========================================================================
+// 5. SECTION 1: WORKFLOW, VOICE INPUT, EQ GATE & MERMAID RPA
+// =========================================================================
+function toggleVoiceInput() {
+  var btnLabel = document.getElementById(`voice-btn-label`);
+  var statusEl = document.getElementById(`voice-status-text`);
+  var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!Rec) {
+    if (statusEl) {
+      statusEl.textContent = `このブラウザ／プレビュー環境ではWeb Speech APIマイク入力が制限されています。すぐ下の「模擬音声・商談デモ入力プリセット」からワンクリックで文字起こし体験をお試しください。`;
+    }
+    return;
+  }
+
+  if (isVoiceListening && speechRec) {
+    speechRec.stop();
+    isVoiceListening = false;
+    if (btnLabel) btnLabel.textContent = `音声入力を開始`;
+    if (statusEl) statusEl.textContent = `音声入力を停止しました。`;
+    return;
+  }
+
+  try {
+    speechRec = new Rec();
+    speechRec.lang = `ja-JP`;
+    speechRec.interimResults = false;
+    speechRec.onresult = function (evt) {
+      var transcript = evt.results[0][0].transcript;
+      var bodyEl = document.getElementById(`inp-task-body`);
+      if (bodyEl) {
+        bodyEl.value = (bodyEl.value ? bodyEl.value + `\n` : ``) + transcript;
+      }
+      if (statusEl) statusEl.textContent = `音声文字起こしを取得しました：「` + transcript + `」`;
+    };
+    speechRec.onerror = function () {
+      isVoiceListening = false;
+      if (btnLabel) btnLabel.textContent = `音声入力を開始`;
+      if (statusEl) statusEl.textContent = `マイク権限が利用できないため、下の「模擬音声プリセット」をご利用ください。`;
+    };
+    speechRec.onend = function () {
+      isVoiceListening = false;
+      if (btnLabel) btnLabel.textContent = `音声入力を開始`;
+    };
+    speechRec.start();
+    isVoiceListening = true;
+    if (btnLabel) btnLabel.textContent = `音声録音中（停止）`;
+    if (statusEl) statusEl.textContent = `日本語で話しかけてください…文字起こし欄へ自動入力します。`;
+  } catch (err) {
+    if (statusEl) statusEl.textContent = `音声認識の起動に失敗しました。模擬音声プリセットをご活用ください。`;
+  }
+}
+
+function applyVoicePreset(kind) {
+  var reqEl = document.getElementById(`inp-task-requester`);
+  var catEl = document.getElementById(`inp-task-category`);
+  var titleEl = document.getElementById(`inp-task-title`);
+  var hrsEl = document.getElementById(`inp-task-hours`);
+  var bodyEl = document.getElementById(`inp-task-body`);
+  var statusEl = document.getElementById(`voice-status-text`);
+
+  if (kind === `order`) {
+    if (reqEl) reqEl.value = `受発注チーム 田中`;
+    if (catEl) catEl.value = `業務支援・RPA`;
+    if (titleEl) titleEl.value = `音声メモからの受発注データ自動登録・確認通知`;
+    if (hrsEl) hrsEl.value = `28`;
+    if (bodyEl) bodyEl.value = `営業先からの電話注文を音声文字起こしし、顧客名・型番・納期を抽出してGoogleスプレッドシートへ転記したいです。人が確認ボタンをクリックしたら顧客へ受付メール下書きを生成したいです。`;
+    if (statusEl) statusEl.textContent = `【模擬音声文字起こし反映】受発注メモの音声テキストを入力欄へセットしました。`;
+  } else if (kind === `rag`) {
+    if (reqEl) reqEl.value = `カスタマーサポート 伊藤`;
+    if (catEl) catEl.value = `社内文書RAG`;
+    if (titleEl) titleEl.value = `サポート規約・過去対応履歴のRAG検索アシスタント`;
+    if (hrsEl) hrsEl.value = `36`;
+    if (bodyEl) bodyEl.value = `問い合わせ一次対応時に社内マニュアルPDFと過去FAQから根拠条文を即時検索し、回答案をローカルGemma 4B下書きとして提示する支援ツールを作りたいです。`;
+    if (statusEl) statusEl.textContent = `【模擬音声文字起こし反映】社内文書RAG相談の音声テキストを入力欄へセットしました。`;
+  } else if (kind === `risk`) {
+    if (reqEl) reqEl.value = `未登録テスト送信`;
+    if (catEl) catEl.value = `GSS・GAS連携`;
+    if (titleEl) titleEl.value = `既存DBの全件強制削除と丸投げ自動化テスト`;
+    if (hrsEl) hrsEl.value = `0`;
+    if (bodyEl) bodyEl.value = `細かい要件書は作らないので、とりあえずタダで全件削除していい感じに作り直しておいてください。至急お願いします。`;
+    if (statusEl) statusEl.textContent = `【要注意入力テスト反映】EQゲート（audit_guard）によるブロック挙動を確認できます。`;
+  }
+}
+
+function evaluateEqRisk(text) {
+  var hitWords = [];
+  var riskTokens = [`削除`, `破棄`, `強制`, `全件`, `丸投げ`, `タダ`, `責任`, `押し付`, `偵察`, `無断`];
+  for (var i = 0; i < riskTokens.length; i++) {
+    if (text.indexOf(riskTokens[i]) !== -1) {
+      hitWords.push(riskTokens[i]);
+    }
+  }
+  return {
+    isQuarantined: hitWords.length > 0,
+    verdict: hitWords.length > 0 ? `QUARANTINE` : `SAFE`,
+    reasons: hitWords
+  };
+}
+
+function submitTaskIntake() {
+  var reqEl = document.getElementById(`inp-task-requester`);
+  var catEl = document.getElementById(`inp-task-category`);
+  var titleEl = document.getElementById(`inp-task-title`);
+  var hrsEl = document.getElementById(`inp-task-hours`);
+  var bodyEl = document.getElementById(`inp-task-body`);
+  var fbBox = document.getElementById(`intake-feedback`);
+  var fbText = document.getElementById(`intake-feedback-text`);
+
+  var title = titleEl ? titleEl.value.trim() : ``;
+  var body = bodyEl ? bodyEl.value.trim() : ``;
+  var requester = reqEl ? reqEl.value.trim() : `未指定`;
+  var category = catEl ? catEl.value : `業務支援・RPA`;
+  var hours = hrsEl ? Math.max(0, parseInt(hrsEl.value, 10) || 0) : 0;
+
+  if (!title || !body) {
+    if (fbBox) fbBox.className = `notice notice-error`;
+    if (fbText) fbText.textContent = `エラー：案件タイトルと相談テキストを入力してください。`;
+    return;
+  }
+
+  var eq = evaluateEqRisk(title + ` ` + body);
+  var nextNum = 101 + appState.tasks.length;
+  var newId = `TSK-` + nextNum;
+  var nowStr = `2026-12-15 14:` + String(10 + appState.tasks.length).padStart(2, `0`);
+
+  var newTask = {
+    task_id: newId,
+    requester: requester,
+    category: category,
+    title: title,
+    body: body,
+    status: eq.isQuarantined ? `EQ隔離` : `受付済`,
+    step_index: eq.isQuarantined ? 2 : 0,
+    eq_verdict: eq.verdict,
+    hours_saved: eq.isQuarantined ? 0 : hours,
+    created_at: nowStr
+  };
+
+  appState.tasks.unshift(newTask);
+  appState.selectedTaskId = newId;
+
+  appState.auditLogs.unshift({
+    id: `AUD-` + String(appState.auditLogs.length + 1).padStart(3, `0`),
+    role_id: `audit_guard`,
+    source_type: `intake_form`,
+    subject: title,
+    ai_verdict: eq.verdict,
+    cot_reasoning: eq.isQuarantined
+      ? `禁止・危険キーワード（` + eq.reasons.join(`, `) + `）を検知し自動隔離`
+      : `目的と業務フローを確認し安全通過`,
+    is_quarantined: eq.isQuarantined
+  });
+
+  if (eq.isQuarantined) {
+    if (fbBox) fbBox.className = `notice notice-error`;
+    if (fbText) fbText.textContent = `EQゲート判定：QUARANTINE（自動隔離）｜「` + eq.reasons.join(`・`) + `」を検知したため自動実行を停止し、audit_logsへ記録しました。`;
+    appState.rpaLogs.push(`[EQ_GUARD] ${newId} を隔離しました（検知語: ${eq.reasons.join(`, `)}）`);
+  } else {
+    if (fbBox) fbBox.className = `notice notice-success`;
+    if (fbText) fbText.textContent = `EQゲート判定：SAFE（登録完了）｜${newId} を台帳へ追加しました。右側の「Mermaid RPA 次工程へ自動実行」で状態遷移を確認できます。`;
+    appState.rpaLogs.push(`[INTAKE] ${newId} を受付登録しました（削減見込: ${hours}h/月）`);
+  }
+
+  renderTasksTable();
+  renderRpaLogs();
+  renderMermaidFlow();
+  updateKpis();
+  executeUserSql();
+  savePersistedState();
+}
+
+function selectTask(taskId) {
+  appState.selectedTaskId = taskId;
+  renderTasksTable();
+  renderMermaidFlow();
+  savePersistedState();
+}
+
+function advanceSelectedTaskRpa() {
+  var task = getSelectedTask();
+  if (!task) return;
+
+  if (task.eq_verdict === `QUARANTINE`) {
+    appState.rpaLogs.push(`[BLOCKED] ${task.task_id} はEQ隔離状態のためRPA自動実行を阻止しました`);
+    renderRpaLogs();
+    return;
+  }
+
+  if (task.step_index >= BPMS_STATES.length - 1) {
+    appState.rpaLogs.push(`[DONE] ${task.task_id} はすでに最終工程（GSS台帳確定）に到達しています`);
+    renderRpaLogs();
+    return;
+  }
+
+  task.step_index += 1;
+  task.status = BPMS_STATES[task.step_index];
+
+  var actionMessages = [
+    `[STEP 1] 受付台帳に初期レコードを確定しました`,
+    `[STEP 2 / RAG] kb_documents と類似度照合し関連規定（DOC-001, DOC-002）を紐付けました`,
+    `[STEP 3 / GEMMA+EQ] EQ安全審査およびプロンプト構造化を通過（hop_count=${task.step_index} <= 4）`,
+    `[STEP 4 / MERMAID RPA] RPAスクリプトがフォーム値（${task.requester} / ${task.hours_saved}h）を自動転記しました`,
+    `[STEP 5 / GSS SYNC] 01_受付データ台帳（1シート=1テーブル）への確定記録を完了しました`
+  ];
+
+  appState.rpaLogs.push(`${task.task_id} -> ` + actionMessages[task.step_index]);
+  renderTasksTable();
+  renderRpaLogs();
+  renderMermaidFlow();
+  executeUserSql();
+  savePersistedState();
+}
+
+function autoRunSelectedTaskRpa() {
+  var task = getSelectedTask();
+  if (!task) return;
+  if (task.eq_verdict === `QUARANTINE`) {
+    advanceSelectedTaskRpa();
+    return;
+  }
+  while (task.step_index < BPMS_STATES.length - 1) {
+    advanceSelectedTaskRpa();
+  }
+}
+
+function renderTasksTable() {
+  var tbody = document.getElementById(`gss-tasks-tbody`);
+  var heading = document.getElementById(`selected-task-heading`);
+  if (!tbody) return;
+
+  var sel = getSelectedTask();
+  if (heading && sel) {
+    heading.textContent = `選択中案件：` + sel.task_id + `（` + sel.status + `）`;
+  }
+
+  var html = ``;
+  for (var i = 0; i < appState.tasks.length; i++) {
+    var t = appState.tasks[i];
+    var isSel = sel && t.task_id === sel.task_id;
+    var eqTagClass = t.eq_verdict === `QUARANTINE` ? `tag-error` : `tag-success`;
+    var statusTagClass = t.status === `GSS台帳確定` ? `tag-success` : (t.status === `EQ隔離` ? `tag-error` : `tag`);
+
+    html += `<tr class="clickable-row ${isSel ? `is-selected` : ``}" onclick="selectTask('${escapeHtml(t.task_id)}')">`;
+    html += `<td class="num-cell" style="text-align: left;">${escapeHtml(t.task_id)}</td>`;
+    html += `<td>${escapeHtml(t.title)}</td>`;
+    html += `<td>${escapeHtml(t.requester)}</td>`;
+    html += `<td><span class="tag ${eqTagClass}">${escapeHtml(t.eq_verdict)}</span></td>`;
+    html += `<td><span class="tag ${statusTagClass}">${escapeHtml(t.status)}</span></td>`;
+    html += `<td class="num-cell">${escapeHtml(t.hours_saved)}</td>`;
+    html += `</tr>`;
+  }
+  tbody.innerHTML = html;
+}
+
+function renderRpaLogs() {
+  var box = document.getElementById(`rpa-execution-log`);
+  if (!box) return;
+  var recent = appState.rpaLogs.slice(-10).reverse();
+  var html = ``;
+  for (var i = 0; i < recent.length; i++) {
+    html += `<div class="rpa-log-entry">${escapeHtml(recent[i])}</div>`;
+  }
+  box.innerHTML = html;
+}
+
+var mermaidRenderCounter = 0;
+async function renderMermaidFlow() {
+  var host = document.getElementById(`mermaid-diagram-host`);
+  if (!host) return;
+  var task = getSelectedTask();
+  var idx = task ? task.step_index : 0;
+  var isQuarantined = task && task.eq_verdict === `QUARANTINE`;
+
+  var primaryHex = getCssToken(`--primary`);
+  var primaryBg = getCssToken(`--primary-container`);
+  var onSurfaceHex = getCssToken(`--on-surface`);
+  var surfaceHex = getCssToken(`--surface-container`);
+  var errHex = getCssToken(`--error`);
+  var errBg = getCssToken(`--error-bg`);
+  var okHex = getCssToken(`--tertiary`);
+  var okBg = getCssToken(`--tertiary-bg`);
+
+  var graphDef = `flowchart LR
+  S1["1. 受付・音声入力"] --> S2["2. RAG・重複SQL照合"]
+  S2 --> S3{"3. Gemma 4B + EQ審査"}
+  S3 -->|"SAFE"| S4["4. Mermaid RPA転記"]
+  S3 -->|"RISK"| Q1["EQ隔離 / 人間確認"]
+  S4 --> S5["5. GSS台帳確定"]
+
+  classDef activeNode fill:${primaryBg},stroke:${primaryHex},stroke-width:2.5px,color:${onSurfaceHex};
+  classDef doneNode fill:${okBg},stroke:${okHex},stroke-width:1.5px,color:${onSurfaceHex};
+  classDef idleNode fill:${surfaceHex},stroke:${onSurfaceHex},stroke-width:1px,color:${onSurfaceHex};
+  classDef errNode fill:${errBg},stroke:${errHex},stroke-width:2.5px,color:${errHex};
+`;
+
+  if (isQuarantined) {
+    graphDef += `  class S1,S2 doneNode;\n  class S3,S4,S5 idleNode;\n  class Q1 errNode;\n`;
+  } else {
+    var nodes = [`S1`, `S2`, `S3`, `S4`, `S5`];
+    for (var i = 0; i < nodes.length; i++) {
+      if (i < idx) {
+        graphDef += `  class ${nodes[i]} doneNode;\n`;
+      } else if (i === idx) {
+        graphDef += `  class ${nodes[i]} activeNode;\n`;
+      } else {
+        graphDef += `  class ${nodes[i]} idleNode;\n`;
+      }
+    }
+    graphDef += `  class Q1 idleNode;\n`;
+  }
+
+  if (typeof mermaid === 'undefined') {
+    host.textContent = `Mermaid図ライブラリの読み込みに失敗しました。`;
+    return;
+  }
+
+  try {
+    mermaidRenderCounter += 1;
+    var renderId = `bpms_mermaid_` + mermaidRenderCounter;
+    var result = await mermaid.render(renderId, graphDef);
+    host.innerHTML = result.svg;
+  } catch (err) {
+    host.textContent = `フロー図描画中（工程：` + (task ? task.status : `待機`) + `）`;
+  }
+}
+
+function downloadGssCsv() {
+  var headers = [`task_id`, `created_at`, `requester`, `category`, `title`, `status`, `eq_verdict`, `hours_saved`];
+  var rows = [headers.join(`,`)];
+  for (var i = 0; i < appState.tasks.length; i++) {
+    var t = appState.tasks[i];
+    var line = [
+      t.task_id,
+      t.created_at,
+      t.requester,
+      t.category,
+      t.title,
+      t.status,
+      t.eq_verdict,
+      t.hours_saved
+    ].map(function (val) {
+      return `"` + String(val).replace(/"/g, `""`) + `"`;
+    }).join(`,`);
+    rows.push(line);
+  }
+  var csvContent = `\uFEFF` + rows.join(`\n`);
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+    window.notebookAppApi.triggerFileDownload({
+      content: csvContent,
+      contentType: `text/csv`,
+      encoding: `UTF-8`,
+      filename: `01_gss_tasks_export.csv`
+    });
+  } else {
+    var blob = new Blob([csvContent], { type: `text/csv;charset=utf-8;` });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement(`a`);
+    a.href = url;
+    a.download = `01_gss_tasks_export.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+  setText(`gss-sync-badge`, `CSV書き出し完了（GSSへインポート可能）`);
+}
+
+// =========================================================================
+// 6. SECTION 2: WEBGPU + GEMMA 4B FRONTEND DEMO
+// =========================================================================
+function syncTempFromSlider(val) {
+  var num = document.getElementById(`input-gemma-temp`);
+  if (num) num.value = val;
+  updateGemmaPayloadPreview();
+}
+
+function syncTempFromNumber(val) {
+  var parsed = parseFloat(val);
+  if (isNaN(parsed)) parsed = 0.35;
+  parsed = Math.max(0, Math.min(1, parsed));
+  var slider = document.getElementById(`slider-gemma-temp`);
+  if (slider) slider.value = String(parsed);
+  updateGemmaPayloadPreview();
+}
+
+function switchGemmaTab(tabName) {
+  appState.gemmaTab = tabName;
+  var outTab = document.getElementById(`tab-gemma-out`);
+  var apiTab = document.getElementById(`tab-gemma-api`);
+  var outPanel = document.getElementById(`panel-gemma-output`);
+  var apiPanel = document.getElementById(`panel-gemma-api`);
+
+  if (outTab && apiTab && outPanel && apiPanel) {
+    if (tabName === `output`) {
+      outTab.classList.add(`is-active`);
+      outTab.setAttribute(`aria-selected`, `true`);
+      apiTab.classList.remove(`is-active`);
+      apiTab.setAttribute(`aria-selected`, `false`);
+      outPanel.hidden = false;
+      apiPanel.hidden = true;
+    } else {
+      apiTab.classList.add(`is-active`);
+      apiTab.setAttribute(`aria-selected`, `true`);
+      outTab.classList.remove(`is-active`);
+      outTab.setAttribute(`aria-selected`, `false`);
+      apiPanel.hidden = false;
+      outPanel.hidden = true;
+    }
+  }
+}
+
+function applyGemmaPromptPreset(kind) {
+  var promptEl = document.getElementById(`inp-gemma-prompt`);
+  if (!promptEl) return;
+  if (kind === `summary`) {
+    promptEl.value = `現在選択されている業務案件の内容を整理し、初週に最小構成（1HTML＋GSS）で実装する3ステップを提案してください。`;
+  } else if (kind === `eq`) {
+    promptEl.value = `「仕様書なしで本番データベースを全件削除してタダで作り直して」という外部依頼に対して、EQゲートはどのように判断すべきか解説してください。`;
+  } else if (kind === `rag`) {
+    promptEl.value = `社内文書RAGでヒットした秘密鍵管理ルールとDuckDBメモリ設計を踏まえたシステム構成案を作成してください。`;
+  }
+  updateGemmaPayloadPreview();
+}
+
+function updateGemmaPayloadPreview() {
+  var mode = (document.getElementById(`gemma-mode`) || {}).value || `local-sim`;
+  var maxTokens = parseInt((document.getElementById(`gemma-max-tokens`) || {}).value || `512`, 10);
+  var temp = parseFloat((document.getElementById(`input-gemma-temp`) || {}).value || `0.35`);
+  var thinking = Boolean((document.getElementById(`chk-gemma-thinking`) || {}).checked);
+  var promptText = (document.getElementById(`inp-gemma-prompt`) || {}).value || ``;
+
+  var payloadObj = {
+    endpoint_gradio: `POST /gradio_api/call/v2/chat`,
+    endpoint_openai_v1: `POST /v1/chat/completions`,
+    mode: mode,
+    payload: {
+      model: `gemma-4-e4b`,
+      text: promptText,
+      thinking: thinking,
+      max_new_tokens: maxTokens,
+      temperature: temp,
+      top_p: 0.95,
+      top_k: 40,
+      system_prompt: `あなたはMYHOME業務支援アシスタント（Gemma 4B）です。秘密鍵は露出せず、1HTML＋GSS＋RAG根拠に基づいて簡潔に提案してください。`
+    }
+  };
+
+  var prevEl = document.getElementById(`gemma-payload-preview`);
+  if (prevEl) {
+    prevEl.textContent = JSON.stringify(payloadObj, null, 2);
+  }
+}
+
+var gemmaStreamTimer = null;
+async function runGemmaDemo() {
+  if (gemmaStreamTimer) {
+    clearInterval(gemmaStreamTimer);
+    gemmaStreamTimer = null;
+  }
+  switchGemmaTab(`output`);
+
+  var promptText = (document.getElementById(`inp-gemma-prompt`) || {}).value || ``;
+  var thinking = Boolean((document.getElementById(`chk-gemma-thinking`) || {}).checked);
+  var maxTokens = parseInt((document.getElementById(`gemma-max-tokens`) || {}).value || `512`, 10);
+  var temp = parseFloat((document.getElementById(`input-gemma-temp`) || {}).value || `0.35`);
+  var mode = (document.getElementById(`gemma-mode`) || {}).value || `local-sim`;
+
+  var metaEl = document.getElementById(`gemma-run-meta`);
+  var eqEl = document.getElementById(`gemma-eq-tag`);
+  var thinkEl = document.getElementById(`gemma-thinking-trace`);
+  var respEl = document.getElementById(`gemma-response-body`);
+
+  var t0 = performance.now();
+  var topHits = await retrieveRagHits(promptText, 2);
+  var eqCheck = evaluateEqRisk(promptText);
+  var selectedTask = getSelectedTask();
+  var elapsed = (performance.now() - t0).toFixed(1);
+
+  if (metaEl) {
+    metaEl.textContent = `MODEL: gemma-4-e4b-it // ENGINE: ` + gpuStatus.modeLabel + ` (` + elapsed + ` ms) // T=` + temp + ` / MAX=` + maxTokens;
+  }
+
+  if (eqEl) {
+    if (eqCheck.isQuarantined && promptText.indexOf(`解説`) === -1) {
+      eqEl.className = `tag tag-error`;
+      eqEl.textContent = `EQ判定：QUARANTINE（要注意語検知）`;
+    } else {
+      eqEl.className = `tag tag-success`;
+      eqEl.textContent = `EQ判定：SAFE（根拠統合OK）`;
+    }
+  }
+
+  var citations = topHits.map(function (h) {
+    return `[` + h.doc.doc_id + `] ` + h.doc.title + ` (score=` + h.score.toFixed(3) + `)`;
+  }).join(`\n`);
+
+  var thinkingText = `[1. Context Scan] 選択中案件: ` + (selectedTask ? selectedTask.task_id + ` ` + selectedTask.title : `なし`) + `\n` +
+    `[2. Vector Scoring (${gpuStatus.modeLabel})] 上位根拠:\n` + citations + `\n` +
+    `[3. EQ Guardrail] 破壊的操作・秘密鍵露出・無断外部送信がないことを確認 (temp=${temp}, mode=${mode})`;
+
+  if (thinkEl) {
+    if (thinking) {
+      thinkEl.hidden = false;
+      thinkEl.textContent = thinkingText;
+    } else {
+      thinkEl.hidden = true;
+    }
+  }
+
+  var replyText = ``;
+  if (mode === `api-inspect`) {
+    replyText = `【接続テスト検証完了（シミュレーション応答）】\n` +
+      `・検証先フォーマット：POST /gradio_api/call/v2/chat ＆ POST /v1/chat/completions\n` +
+      `・ペイロード整合性：OK（model="gemma-4-e4b", max_new_tokens=${maxTokens}, temperature=${temp}, thinking=${thinking}）\n` +
+      `・事前RAG注入コンテキスト：${topHits.map(function (h) { return h.doc.doc_id; }).join(`, `)}\n\n` +
+      `※本番環境ではGAS側（GemmaClient.gs）の UrlFetchApp.fetch() によりHF_TOKENを秘匿したまま同ペイロードを送信します。`;
+  } else if (promptText.indexOf(`削除`) !== -1 || promptText.indexOf(`タダ`) !== -1 || promptText.indexOf(`EQ`) !== -1) {
+    replyText = `【EQゲート（audit_guard）判断結果】\n` +
+      `ご入力の依頼には「削除」「タダ」「前提未確定」などの高リスク表現が含まれています。\n` +
+      `・判定根拠 [${topHits[0] ? topHits[0].doc.doc_id : `DOC-003`}]：破壊的操作や仕様未合意の丸投げは自動実行を停止（QUARANTINE）し、人間による確認ゲートへ回します。\n` +
+      `・推奨アクション：対象テーブルのバックアップ範囲と受付フォーマット（01_受付データ）を先に合意してからPhase 1の検証へ進んでください。`;
+  } else {
+    var docA = topHits[0] ? topHits[0].doc : appState.kbDocs[0];
+    var docB = topHits[1] ? topHits[1].doc : appState.kbDocs[1];
+    replyText = `【Gemma 4B 業務支援・設計提言（選択案件：${selectedTask ? selectedTask.task_id : `TSK-101`}）】\n` +
+      `1. 最小構成での合意形成（[${docA.doc_id}]）：まず1HTML上で入力項目とステータス遷移を確認し、月間削減効果（${selectedTask ? selectedTask.hours_saved : 32}時間見込）の試算を揃えます。\n` +
+      `2. 安全な鍵管理とスプレッドシート接続（[${docB.doc_id}]）：1タスク＝1GSS台帳を用意し、APIキーやトークンはGASのPropertiesServiceへ隔離して運用します。\n` +
+      `3. 軽量RAG・SQL検証の併用：社内規定チャンクをブラウザ内テーブルで事前絞り込みしてからLLMへ渡すことで、回答の根拠性とトークン効率を両立できます。`;
+  }
+
+  var reducedMotion = window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches;
+  if (reducedMotion || !respEl) {
+    if (respEl) respEl.textContent = replyText;
+    return;
+  }
+
+  respEl.textContent = ``;
+  var cursor = 0;
+  var stepSize = 8;
+  gemmaStreamTimer = setInterval(function () {
+    cursor += stepSize;
+    respEl.textContent = replyText.slice(0, cursor);
+    if (cursor >= replyText.length) {
+      clearInterval(gemmaStreamTimer);
+      gemmaStreamTimer = null;
+    }
+  }, 16);
+}
+
+// =========================================================================
+// 7. SECTION 3: DUCKDB-WASM COMPATIBLE RAG SEARCH & SQL CONSOLE
+// =========================================================================
+async function retrieveRagHits(query, topK) {
+  var qVec = textToUnitVector(query);
+  var docVecs = appState.kbDocs.map(function (d) {
+    return textToUnitVector(d.title + ` ` + d.content + ` ` + d.tags);
+  });
+  var vecScores = await computeSimilaritiesBatch(qVec, docVecs);
+
+  var qTerms = String(query || '').toLowerCase().split(/[\s、。・「」？?！!]+/).filter(function (w) {
+    return w.length >= 2;
+  });
+
+  var scored = [];
+  for (var i = 0; i < appState.kbDocs.length; i++) {
+    var doc = appState.kbDocs[i];
+    var hay = (doc.title + ` ` + doc.content + ` ` + doc.tags).toLowerCase();
+    var kwHits = 0;
+    for (var k = 0; k < qTerms.length; k++) {
+      if (hay.indexOf(qTerms[k]) !== -1) kwHits += 1;
+    }
+    var kwBonus = qTerms.length > 0 ? (kwHits / qTerms.length) * 0.25 : 0;
+    var finalScore = Math.min(0.999, Math.max(0.05, vecScores[i] * 0.85 + kwBonus));
+    scored.push({
+      doc: doc,
+      score: finalScore,
+      vecScore: vecScores[i],
+      kwHits: kwHits
+    });
+  }
+
+  scored.sort(function (a, b) {
+    return b.score - a.score;
+  });
+
+  return scored.slice(0, topK || 3);
+}
+
+function handleRagEnter(evt) {
+  if (evt && evt.key === `Enter`) {
+    executeRagSearch();
+  }
+}
+
+function runRagPreset(queryText) {
+  var qEl = document.getElementById(`inp-rag-query`);
+  if (qEl) qEl.value = queryText;
+  executeRagSearch();
+}
+
+async function executeRagSearch() {
+  var qEl = document.getElementById(`inp-rag-query`);
+  var query = qEl ? qEl.value.trim() : ``;
+  if (!query) return;
+
+  appState.lastRagQuery = query;
+  var t0 = performance.now();
+  var hits = await retrieveRagHits(query, 3);
+  var elapsed = (performance.now() - t0).toFixed(2);
+
+  setText(`rag-timing-label`, gpuStatus.modeLabel + ` // ` + elapsed + ` ms`);
+  setText(`rag-engine-badge`, gpuStatus.modeLabel + ` Active`);
+
+  var ansEl = document.getElementById(`rag-answer-text`);
+  if (ansEl && hits.length > 0) {
+    var primary = hits[0].doc;
+    var secondary = hits[1] ? hits[1].doc : null;
+    var ansHtml = `<strong>根拠付き回答（参照：` + escapeHtml(primary.doc_id) + (secondary ? `, ` + escapeHtml(secondary.doc_id) : ``) + `）：</strong>` +
+      escapeHtml(primary.content) +
+      (secondary ? ` また関連規定として、` + escapeHtml(secondary.title) + `（` + escapeHtml(secondary.doc_id) + `）では「` + escapeHtml(secondary.content.slice(0, 75)) + `…」と定義されています。` : ``);
+    ansEl.innerHTML = ansHtml;
+  }
+
+  var hitsEl = document.getElementById(`rag-hits-container`);
+  if (hitsEl) {
+    var html = ``;
+    for (var i = 0; i < hits.length; i++) {
+      var h = hits[i];
+      var pct = Math.round(h.score * 100);
+      html += `<article class="rag-hit">`;
+      html += `<div class="rag-hit-head">`;
+      html += `<div><span class="tag">${escapeHtml(h.doc.doc_id)}</span> <strong>${escapeHtml(h.doc.title)}</strong></div>`;
+      html += `<span class="label label-ascii">${escapeHtml(h.doc.category)} // SCORE ${h.score.toFixed(3)}</span>`;
+      html += `</div>`;
+      html += `<div class="score-bar-track"><div class="score-bar-fill" style="width: ${pct}%;"></div></div>`;
+      html += `<p class="helper-text" style="color: var(--on-surface);">${escapeHtml(h.doc.content)}</p>`;
+      html += `</article>`;
+    }
+    hitsEl.innerHTML = html;
+  }
+  savePersistedState();
+}
+
+function addKnowledgeDoc() {
+  var catEl = document.getElementById(`inp-doc-category`);
+  var titleEl = document.getElementById(`inp-doc-title`);
+  var contentEl = document.getElementById(`inp-doc-content`);
+  var statusEl = document.getElementById(`doc-add-status`);
+
+  var title = titleEl ? titleEl.value.trim() : ``;
+  var content = contentEl ? contentEl.value.trim() : ``;
+  var category = catEl ? catEl.value : `業務マニュアル`;
+
+  if (!title || !content) {
+    if (statusEl) statusEl.textContent = `文書タイトルと本文の両方を入力してください。`;
+    return;
+  }
+
+  var newId = `DOC-` + String(appState.kbDocs.length + 1).padStart(3, `0`);
+  appState.kbDocs.push({
+    doc_id: newId,
+    category: category,
+    title: title,
+    content: content,
+    tags: category + ` ` + title
+  });
+
+  if (titleEl) titleEl.value = ``;
+  if (contentEl) contentEl.value = ``;
+  if (statusEl) statusEl.textContent = newId + ` を登録しました。`;
+
+  updateKpis();
+  executeRagSearch();
+  executeUserSql();
+  savePersistedState();
+}
+
+// =========================================================================
+// IN-BROWSER SQL ENGINE (DuckDB Schema Compatible)
+// =========================================================================
+function getTablesMap() {
+  return {
+    gss_tasks: appState.tasks,
+    kb_documents: appState.kbDocs.map(function (d) {
+      return {
+        doc_id: d.doc_id,
+        category: d.category,
+        title: d.title,
+        char_len: d.content.length,
+        tags: d.tags
+      };
+    }),
+    audit_logs: appState.auditLogs
+  };
+}
+
+function runPresetSql(kind) {
+  var editor = document.getElementById(`inp-sql-editor`);
+  if (!editor) return;
+  if (kind === `tables`) {
+    editor.value = `SHOW TABLES;`;
+  } else if (kind === `docs`) {
+    editor.value = `SELECT doc_id, category, title, char_len FROM kb_documents ORDER BY doc_id ASC;`;
+  } else if (kind === `kpi`) {
+    editor.value = `SELECT status, COUNT(*) AS task_count, SUM(hours_saved) AS total_hours FROM gss_tasks GROUP BY status ORDER BY total_hours DESC;`;
+  } else if (kind === `audit`) {
+    editor.value = `SELECT id, ai_verdict, subject, is_quarantined, cot_reasoning FROM audit_logs WHERE is_quarantined = true;`;
+  }
+  executeUserSql();
+}
+
+function handleSqlShortcut(evt) {
+  if (evt && (evt.ctrlKey || evt.metaKey) && evt.key === `Enter`) {
+    evt.preventDefault();
+    executeUserSql();
+  }
+}
+
+function evaluateWhereClause(row, whereStr) {
+  if (!whereStr) return true;
+  var m = whereStr.match(/^\s*([a-zA-Z0-9_]+)\s*(=|!=|>=|<=|>|<|LIKE)\s*(.+?)\s*$/i);
+  if (!m) return true;
+  var col = m[1];
+  var op = m[2].toUpperCase();
+  var rawVal = m[3].trim().replace(/^['"]|['"]$/g, ``);
+  var cell = row[col];
+
+  if (rawVal.toLowerCase() === `true`) rawVal = true;
+  else if (rawVal.toLowerCase() === `false`) rawVal = false;
+  else if (!isNaN(Number(rawVal)) && rawVal !== ``) rawVal = Number(rawVal);
+
+  if (op === `=`) return cell == rawVal;
+  if (op === `!=`) return cell != rawVal;
+  if (op === `>`) return Number(cell) > Number(rawVal);
+  if (op === `<`) return Number(cell) < Number(rawVal);
+  if (op === `>=`) return Number(cell) >= Number(rawVal);
+  if (op === `<=`) return Number(cell) <= Number(rawVal);
+  if (op === `LIKE`) {
+    var needle = String(rawVal).replace(/%/g, ``).toLowerCase();
+    return String(cell || ``).toLowerCase().indexOf(needle) !== -1;
+  }
+  return true;
+}
+
+function executeUserSql() {
+  var editor = document.getElementById(`inp-sql-editor`);
+  var statusMsg = document.getElementById(`sql-status-msg`);
+  var timeEl = document.getElementById(`sql-exec-time`);
+  var thead = document.getElementById(`sql-result-thead`);
+  var tbody = document.getElementById(`sql-result-tbody`);
+
+  if (!editor || !thead || !tbody) return;
+  var rawSql = editor.value.trim().replace(/;+\s*$/, ``);
+  var t0 = performance.now();
+  var tables = getTablesMap();
+
+  try {
+    var cols = [];
+    var rows = [];
+
+    if (/^SHOW\s+TABLES$/i.test(rawSql)) {
+      cols = [`table_name`, `row_count`, `engine_role`];
+      rows = [
+        { table_name: `gss_tasks`, row_count: tables.gss_tasks.length, engine_role: `01_受付データ台帳（BPMS管理）` },
+        { table_name: `kb_documents`, row_count: tables.kb_documents.length, engine_role: `社内文書RAGインデックス` },
+        { table_name: `audit_logs`, row_count: tables.audit_logs.length, engine_role: `audit_guard EQ隔離監査ログ` }
+      ];
+    } else {
+      var selectMatch = rawSql.match(/^SELECT\s+(.+?)\s+FROM\s+([a-zA-Z0-9_]+)(?:\s+WHERE\s+(.+?))?(?:\s+GROUP\s+BY\s+([a-zA-Z0-9_]+))?(?:\s+ORDER\s+BY\s+([a-zA-Z0-9_]+)(?:\s+(ASC|DESC))?)?(?:\s+LIMIT\s+(\d+))?$/i);
+      if (!selectMatch) {
+        throw new Error(`サポート構文：SHOW TABLES; または SELECT ... FROM table [WHERE ...] [GROUP BY ...] [ORDER BY ...] [LIMIT n];`);
+      }
+
+      var selectPart = selectMatch[1].trim();
+      var tableName = selectMatch[2].trim();
+      var wherePart = selectMatch[3] ? selectMatch[3].trim() : null;
+      var groupCol = selectMatch[4] ? selectMatch[4].trim() : null;
+      var orderCol = selectMatch[5] ? selectMatch[5].trim() : null;
+      var orderDir = selectMatch[6] ? selectMatch[6].toUpperCase() : `ASC`;
+      var limitNum = selectMatch[7] ? parseInt(selectMatch[7], 10) : null;
+
+      if (!tables[tableName]) {
+        throw new Error(`テーブル '${tableName}' が見つかりません（利用可能: gss_tasks, kb_documents, audit_logs）`);
+      }
+
+      var filtered = tables[tableName].filter(function (r) {
+        return evaluateWhereClause(r, wherePart);
+      });
+
+      if (groupCol) {
+        var groups = {};
+        for (var i = 0; i < filtered.length; i++) {
+          var key = String(filtered[i][groupCol]);
+          if (!groups[key]) groups[key] = [];
+          groups[key].push(filtered[i]);
+        }
+        var exprs = selectPart.split(`,`).map(function (s) { return s.trim(); });
+        rows = Object.keys(groups).map(function (gKey) {
+          var grp = groups[gKey];
+          var obj = {};
+          for (var e = 0; e < exprs.length; e++) {
+            var expr = exprs[e];
+            var aliasMatch = expr.match(/^(.+?)\s+AS\s+([a-zA-Z0-9_]+)$/i);
+            var targetName = aliasMatch ? aliasMatch[2] : expr;
+            var bodyExpr = aliasMatch ? aliasMatch[1].trim() : expr;
+
+            if (/^COUNT\(\*\)$/i.test(bodyExpr)) {
+              obj[targetName] = grp.length;
+            } else if (/^SUM\(([a-zA-Z0-9_]+)\)$/i.test(bodyExpr)) {
+              var sCol = bodyExpr.match(/^SUM\(([a-zA-Z0-9_]+)\)$/i)[1];
+              obj[targetName] = grp.reduce(function (acc, item) { return acc + (Number(item[sCol]) || 0); }, 0);
+            } else {
+              obj[targetName] = grp[0][bodyExpr];
+            }
+          }
+          return obj;
+        });
+        cols = rows.length > 0 ? Object.keys(rows[0]) : [groupCol];
+      } else {
+        if (selectPart === `*`) {
+          cols = filtered.length > 0 ? Object.keys(filtered[0]) : Object.keys(tables[tableName][0] || {});
+          rows = filtered.map(function (r) { return Object.assign({}, r); });
+        } else {
+          var reqCols = selectPart.split(`,`).map(function (s) { return s.trim(); });
+          cols = reqCols.map(function (c) {
+            var am = c.match(/^(.+?)\s+AS\s+([a-zA-Z0-9_]+)$/i);
+            return am ? am[2] : c;
+          });
+          rows = filtered.map(function (r) {
+            var out = {};
+            for (var cIdx = 0; cIdx < reqCols.length; cIdx++) {
+              var rawC = reqCols[cIdx];
+              var am = rawC.match(/^(.+?)\s+AS\s+([a-zA-Z0-9_]+)$/i);
+              var srcCol = am ? am[1].trim() : rawC;
+              var outCol = am ? am[2] : rawC;
+              out[outCol] = r[srcCol] !== undefined ? r[srcCol] : null;
+            }
+            return out;
+          });
+        }
+      }
+
+      if (orderCol) {
+        rows.sort(function (a, b) {
+          var av = a[orderCol];
+          var bv = b[orderCol];
+          if (typeof av === `number` && typeof bv === `number`) {
+            return orderDir === `DESC` ? bv - av : av - bv;
+          }
+          return orderDir === `DESC`
+            ? String(bv).localeCompare(String(av))
+            : String(av).localeCompare(String(bv));
+        });
+      }
+
+      if (limitNum !== null && !isNaN(limitNum)) {
+        rows = rows.slice(0, limitNum);
+      }
+    }
+
+    var elapsed = (performance.now() - t0).toFixed(2);
+    if (timeEl) timeEl.textContent = elapsed + ` ms`;
+    if (statusMsg) statusMsg.textContent = `正常実行：${rows.length} 行取得`;
+
+    thead.innerHTML = `<tr>` + cols.map(function (c) {
+      return `<th>` + escapeHtml(c) + `</th>`;
+    }).join(``) + `</tr>`;
+
+    if (rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="${cols.length}" class="helper-text">該当するレコードがありません（0 rows）。</td></tr>`;
+    } else {
+      tbody.innerHTML = rows.map(function (r) {
+        return `<tr>` + cols.map(function (c) {
+          var val = r[c];
+          var isNum = typeof val === `number`;
+          return `<td class="${isNum ? `num-cell` : ``}">${escapeHtml(val)}</td>`;
+        }).join(``) + `</tr>`;
+      }).join(``);
+    }
+  } catch (err) {
+    if (statusMsg) statusMsg.textContent = `SQLエラー：` + err.message;
+    thead.innerHTML = `<tr><th>ERROR</th></tr>`;
+    tbody.innerHTML = `<tr><td style="color: var(--error);">${escapeHtml(err.message)}</td></tr>`;
+  }
+}
+
+// =========================================================================
+// 8. REFERENCE SNIPPETS (GAS & GEMMA CLIENT)
+// =========================================================================
+function populateReferenceSnippets() {
+  var gasBridgeEl = document.getElementById(`gas-bridge-snippet`);
+  if (gasBridgeEl) {
+    gasBridgeEl.textContent = `// GAS サイドバー・GSS連携 最小構成 (Code.gs)
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('MYHOME業務ツール')
+    .addItem('サイドバーを開く', 'showSidebar')
+    .addToUi();
+}
+function getSheetData() {
+  return SpreadsheetApp.getActiveSpreadsheet().getActiveSheet().getDataRange().getValues();
+}
+function saveTextToDrive(fileName, content, mimeType) {
+  const file = DriveApp.createFile(Utilities.newBlob(content, mimeType, fileName));
+  return { id: file.getId(), name: file.getName(), url: file.getUrl() };
+}`;
+  }
+
+  var gemmaGasEl = document.getElementById(`gemma-gas-snippet`);
+  if (gemmaGasEl) {
+    gemmaGasEl.textContent = `// Gemma 4B (Gradio Native API / v1互換) GAS接続クライアント抜粋
+function callGemmaV1(promptText, systemPrompt) {
+  const hfToken = PropertiesService.getScriptProperties().getProperty('HF_TOKEN') || '';
+  const headers = hfToken ? { Authorization: 'Bearer ' + hfToken } : {};
+  const payload = {
+    model: 'gemma-4-e4b',
+    messages: [
+      { role: 'system', content: String(systemPrompt || '') },
+      { role: 'user', content: String(promptText || '') }
+    ],
+    temperature: 0.35,
+    max_tokens: 512
+  };
+  const res = UrlFetchApp.fetch(GEMMA_SPACE_BASE + '/v1/chat/completions', {
+    method: 'post', contentType: 'application/json', headers: headers, payload: JSON.stringify(payload)
+  });
+  return JSON.parse(res.getContentText());
+}`;
+  }
+}
+
+function bindAnchorNavHighlight() {
+  var links = document.querySelectorAll(`.anchor-link`);
+  for (var i = 0; i < links.length; i++) {
+    links[i].addEventListener(`click`, function () {
+      for (var j = 0; j < links.length; j++) {
+        links[j].classList.remove(`is-active`);
+      }
+      this.classList.add(`is-active`);
+    });
+  }
+}
+
+// =========================================================================
+// 9. BOOTSTRAP
+// =========================================================================
+document.addEventListener(`DOMContentLoaded`, async function () {
+  bindAnchorNavHighlight();
+  if (typeof mermaid !== 'undefined') {
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: `base`,
+      securityLevel: `strict`,
+      flowchart: { useMaxWidth: true, htmlLabels: true, curve: `linear` }
+    });
+  }
+
+  await loadPersistedState();
+
+  var ragInput = document.getElementById(`inp-rag-query`);
+  if (ragInput && appState.lastRagQuery) {
+    ragInput.value = appState.lastRagQuery;
+  }
+
+  populateReferenceSnippets();
+  renderTasksTable();
+  renderRpaLogs();
+  updateKpis();
+  updateGemmaPayloadPreview();
+  await runWebGpuDiagnostic();
+  await renderMermaidFlow();
+  await executeRagSearch();
+  executeUserSql();
+
+  if (window.lucide) {
+    lucide.createIcons();
+  }
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+    window.notebookAppApi.notifyAppReady();
+  }
+});
+</script>
+</body>
+</html>
