@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GAS JSDoc 仕様書 - MyHome_Sheet_2026-12-19_GAS</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+  header { background: #0f172a; color: #f8fafc; padding: 18px 24px; }
+  header h1 { margin: 0 0 6px; font-size: 20px; }
+  header .meta { font-size: 12px; color: #cbd5e1; display: flex; flex-wrap: wrap; gap: 12px; }
+  .toolbar { position: sticky; top: 0; background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 10px 24px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; z-index: 10; }
+  input[type="search"], select { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+  input[type="search"] { flex: 1; min-width: 220px; }
+  main { max-width: 980px; margin: 18px auto; padding: 0 16px 40px; }
+  .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .sig { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; font-weight: 700; color: #0f766e; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+  .badge.ok { background: #dcfce7; color: #166534; border-color: #86efac; }
+  .badge.warn { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+  .desc { font-size: 13px; line-height: 1.55; white-space: pre-wrap; margin-bottom: 10px; color: #334155; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 10px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e2e8f0; }
+  th { background: #f8fafc; color: #475569; }
+  .payload-row { display: flex; gap: 8px; align-items: center; background: #0f172a; color: #e2e8f0; padding: 8px 10px; border-radius: 6px; font-family: monospace; font-size: 11.5px; }
+  .payload-row code { flex: 1; overflow-x: auto; white-space: nowrap; }
+  button.copy { background: #14b8a6; color: #ffffff; border: none; border-radius: 5px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 GAS JSDoc 仕様書: MyHome_Sheet_2026-12-19_GAS</h1>
+  <div class="meta">
+    <span>Script ID: <code>19AqUAlEsvKrlwNLTnGNJoJulBn2T5ELM7GCa-RxCFPaHdrTrOtvbJQHW</code></span>
+    <span id="summaryMeta"></span>
+  </div>
+</header>
+<div class="toolbar">
+  <input id="q" type="search" placeholder="関数名・説明・引数で検索..." />
+  <select id="fileFilter"><option value="">すべてのファイル</option></select>
+</div>
+<main id="list"></main>
+<script>
+const CATALOG = {"scriptId":"19AqUAlEsvKrlwNLTnGNJoJulBn2T5ELM7GCa-RxCFPaHdrTrOtvbJQHW","projectName":"MyHome_Sheet_2026-12-19_GAS","fileCount":1,"entries":[{"script_id":"19AqUAlEsvKrlwNLTnGNJoJulBn2T5ELM7GCa-RxCFPaHdrTrOtvbJQHW","project_name":"MyHome_Sheet_2026-12-19_GAS","file_name":"Code.gs","function_name":"doGet","signature":"doGet(e)","has_jsdoc":true,"is_internal":false,"description":"MYHOME 拡張機能コンシェルジュ (GSS × AppSheet × DuckDB × GAS)\nコンテナバインドGAS（GSSに紐づくスクリプト）として配置してください。\n/\n\nconst SHEET_NAME = 'extension_features';\n\n/**\nWebアプリ表示 (Googleサイト埋め込み・直接アクセス対応)","params":[{"name":"e","type":"string","desc":"","defaultExpr":""}],"returns":"","sample_payload":{"function":"doGet","parameters":[""]}},{"script_id":"19AqUAlEsvKrlwNLTnGNJoJulBn2T5ELM7GCa-RxCFPaHdrTrOtvbJQHW","project_name":"MyHome_Sheet_2026-12-19_GAS","file_name":"Code.gs","function_name":"onOpen","signature":"onOpen()","has_jsdoc":true,"is_internal":false,"description":"スプレッドシート起動時にメニューを追加","params":[],"returns":"","sample_payload":{"function":"onOpen","parameters":[]}},{"script_id":"19AqUAlEsvKrlwNLTnGNJoJulBn2T5ELM7GCa-RxCFPaHdrTrOtvbJQHW","project_name":"MyHome_Sheet_2026-12-19_GAS","file_name":"Code.gs","function_name":"showConciergeSidebar","signature":"showConciergeSidebar()","has_jsdoc":true,"is_internal":false,"description":"スプレッドシートの右サイドバーにコンシェルジュを表示","params":[],"returns":"","sample_payload":{"function":"showConciergeSidebar","parameters":[]}},{"script_id":"19AqUAlEsvKrlwNLTnGNJoJulBn2T5ELM7GCa-RxCFPaHdrTrOtvbJQHW","project_name":"MyHome_Sheet_2026-12-19_GAS","file_name":"Code.gs","function_name":"loadExtensionFeatures","signature":"loadExtensionFeatures(optSelector)","has_jsdoc":true,"is_internal":false,"description":"1HTML起動時に呼び出す統合データ取得関数\nスクリプトプロパティに APPSHEET_APP_ID / APPSHEET_ACCESS_KEY があれば AppSheet 経由で取得し、\n未設定の場合は同じ GSS の 'extension_features' シートからフォールバック取得します。","params":[{"name":"optSelector","type":"string=","desc":"AppSheet Find用のSelector式（空欄時は自動除外）","defaultExpr":""}],"returns":"{{source: string, rows: Array\u003cObject>} }","sample_payload":{"function":"loadExtensionFeatures","parameters":[""]}},{"script_id":"19AqUAlEsvKrlwNLTnGNJoJulBn2T5ELM7GCa-RxCFPaHdrTrOtvbJQHW","project_name":"MyHome_Sheet_2026-12-19_GAS","file_name":"Code.gs","function_name":"fetchExtensionFeaturesFromAppSheet","signature":"fetchExtensionFeaturesFromAppSheet(optSelector)","has_jsdoc":true,"is_internal":false,"description":"AppSheet API v2 (Find) から機能一覧マスタを取得","params":[{"name":"optSelector","type":"string=","desc":"* @return {Array\u003cObject>}","defaultExpr":""}],"returns":"{Array\u003cObject>}","sample_payload":{"function":"fetchExtensionFeaturesFromAppSheet","parameters":[""]}},{"script_id":"19AqUAlEsvKrlwNLTnGNJoJulBn2T5ELM7GCa-RxCFPaHdrTrOtvbJQHW","project_name":"MyHome_Sheet_2026-12-19_GAS","file_name":"Code.gs","function_name":"fetchExtensionFeaturesFromGss","signature":"fetchExtensionFeaturesFromGss()","has_jsdoc":true,"is_internal":false,"description":"同じスプレッドシートの 'extension_features' シートから直接取得（フォールバック用）","params":[],"returns":"{Array\u003cObject>}","sample_payload":{"function":"fetchExtensionFeaturesFromGss","parameters":[]}},{"script_id":"19AqUAlEsvKrlwNLTnGNJoJulBn2T5ELM7GCa-RxCFPaHdrTrOtvbJQHW","project_name":"MyHome_Sheet_2026-12-19_GAS","file_name":"Code.gs","function_name":"testFeatureConnection","signature":"testFeatureConnection()","has_jsdoc":true,"is_internal":false,"description":"接続テスト用（メニューから実行）","params":[],"returns":"","sample_payload":{"function":"testFeatureConnection","parameters":[]}}],"generatedAt":"2026-12-19T21:38:42.090Z"};
+const listEl = document.getElementById("list");
+const qEl = document.getElementById("q");
+const fileEl = document.getElementById("fileFilter");
+const summaryEl = document.getElementById("summaryMeta");
+const files = [...new Set(CATALOG.entries.map(e => e.file_name))];
+files.forEach(f => { const o = document.createElement("option"); o.value = f; o.textContent = f; fileEl.appendChild(o); });
+const docCount = CATALOG.entries.filter(e => e.has_jsdoc).length;
+summaryEl.textContent = "関数: " + CATALOG.entries.length + "件 (JSDocあり: " + docCount + "件) / 生成: " + CATALOG.generatedAt;
+
+function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function render() {
+  const kw = qEl.value.trim().toLowerCase();
+  const fFilter = fileEl.value;
+  const filtered = CATALOG.entries.filter(item => {
+    if (fFilter && item.file_name !== fFilter) return false;
+    if (!kw) return true;
+    const hay = [item.function_name, item.file_name, item.description, item.returns, ...(item.params || []).map(p => p.name + " " + p.desc)].join(" ").toLowerCase();
+    return hay.includes(kw);
+  });
+  listEl.innerHTML = filtered.map((item, idx) => {
+    const paramsHtml = item.params.length ? "<table><thead><tr><th>引数</th><th>型</th><th>説明</th></tr></thead><tbody>" + item.params.map(p => "<tr><td><code>" + esc(p.name) + "</code></td><td><code>" + esc(p.type) + "</code></td><td>" + esc(p.desc || "-") + "</td></tr>").join("") + "</tbody></table>" : "";
+    const retHtml = item.returns ? "<div style='font-size:12px;margin-bottom:8px;'><strong>戻り値:</strong> " + esc(item.returns) + "</div>" : "";
+    const payloadStr = JSON.stringify(item.sample_payload);
+    return "<div class='card'><div class='card-head'><span class='sig'>" + esc(item.signature) + "</span><div class='badges'><span class='badge'>" + esc(item.file_name) + "</span><span class='badge " + (item.has_jsdoc ? "ok" : "warn") + "'>" + (item.has_jsdoc ? "JSDocあり" : "未記載") + "</span></div></div><div class='desc'>" + esc(item.description || "（JSDoc説明なし）") + "</div>" + paramsHtml + retHtml + "<div class='payload-row'><code>" + esc(payloadStr) + "</code><button class='copy' data-payload='" + esc(payloadStr) + "'>JSONコピー</button></div></div>";
+  }).join("") || "<p style='color:#64748b;'>該当する関数がありません。</p>";
+  listEl.querySelectorAll("button.copy").forEach(btn => {
+    btn.onclick = () => { navigator.clipboard.writeText(btn.getAttribute("data-payload")); btn.textContent = "コピー済!"; setTimeout(() => btn.textContent = "JSONコピー", 1200); };
+  });
+}
+qEl.addEventListener("input", render);
+fileEl.addEventListener("change", render);
+render();
+</script>
+</body>
+</html>

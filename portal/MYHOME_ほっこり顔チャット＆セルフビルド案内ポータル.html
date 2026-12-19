@@ -1,0 +1,2651 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="canopy">
+  <title>MYHOME 公開ポータル — 人とAIがほっこり暮らす、みんなのデジタルリビング</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Noto+Sans+JP:wght@400;500;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Canopy earth strata) */
+      --background: #faf6ef;
+      --surface-container-low: #f0eae0;
+      --surface-container: #e8e0d2;
+      --surface-container-high: #ddd3c2;
+
+      /* Ink */
+      --on-surface: #2a302b;
+      --on-surface-variant: #4a524b;
+
+      /* Lines */
+      --outline: #737872;
+      --outline-variant: #cbc5b8;
+
+      /* Accents */
+      --primary: #366948;
+      --on-primary: #ffffff;
+      --primary-container: #d8efe0;
+      --on-primary-container: #1f4d30;
+      --secondary: #5c635c;
+      --tertiary: #8f5822;
+      --tertiary-container: #f2d4a7;
+      --on-tertiary-container: #6e3f0c;
+      --error: #b83230;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #2d6a42;
+      --warning: #9c621c;
+      --focus: #366948;
+
+      /* Data series */
+      --data-1: #366948;
+      --data-2: #8f5822;
+      --data-3: #a85438;
+      --data-4: #4b6b78;
+      --data-context: #b5b0a3;
+
+      /* Fonts (Noto Sans JP first per design_foundation non-Latin guidance) */
+      --font-headline: 'Noto Sans JP', 'Literata', serif;
+      --font-body: 'Noto Sans JP', 'Nunito Sans', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans JP', monospace;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2rem, 1.35rem + 2.5vw, 3.1rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.125rem);
+      --subhead-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 1rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --shadow-soft: 0 4px 20px rgb(42 48 43 / 0.06);
+      --shadow-soft-hover: 0 8px 28px rgb(42 48 43 / 0.09);
+      --border-soft: 1px solid rgb(203 197 184 / 0.65);
+      --focus-glow: 0 0 0 4px rgb(54 105 72 / 0.18);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: var(--focus-glow);
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1140px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      line-height: 1.25;
+      font-weight: 700;
+    }
+    h1 {
+      font-size: var(--display-size);
+      letter-spacing: -0.01em;
+    }
+    h2 {
+      font-size: var(--headline-size);
+      margin-bottom: var(--space-sm);
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      margin-bottom: var(--space-xs);
+    }
+    p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 68ch;
+      color: var(--on-surface);
+    }
+    p:last-child { margin-bottom: 0; }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--tertiary);
+      margin-bottom: var(--space-xs);
+    }
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--secondary);
+      letter-spacing: 0.02em;
+    }
+
+    /* Header & Living Room Intro */
+    .portal-header {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--border-soft);
+    }
+    .header-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-weight: 700;
+      color: var(--primary);
+      font-size: var(--subhead-size);
+    }
+    .quick-jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: var(--label-size);
+      font-weight: 600;
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .nav-pill:hover {
+      background-color: var(--surface-container-high);
+      transform: translateY(-1px);
+    }
+
+    .hero-block {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+      gap: var(--space-lg);
+      align-items: end;
+    }
+    .hero-lede {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      line-height: 1.65;
+      margin-top: var(--space-sm);
+      max-width: 58ch;
+    }
+    .welcome-note-card {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .welcome-note-card p,
+    .welcome-note-card h3 {
+      color: var(--on-primary-container);
+    }
+
+    /* Canopy Rhythm Strip */
+    .season-strip {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .season-cells {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .season-cell {
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+    .season-cell.is-prep {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .season-cell.is-peak {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Cards & Layout Utilities */
+    .card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .card.is-interactive {
+      box-shadow: var(--shadow-soft);
+      transition: box-shadow var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .card.is-interactive:hover {
+      box-shadow: var(--shadow-soft-hover);
+    }
+    .card.is-warm-ochre {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .card.is-warm-ochre h3,
+    .card.is-warm-ochre p {
+      color: var(--on-tertiary-container);
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .section-block {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+    }
+    .section-head {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      border: 0;
+      font-size: var(--body-size);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--on-primary-container);
+    }
+    .btn-secondary {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+    .btn-ochre {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .btn-ochre:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+    .btn-sm {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: var(--label-size);
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .input-control, .select-control, .textarea-control {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      transition: box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .select-control { padding-right: var(--space-xl); }
+    .textarea-control { min-height: 88px; resize: vertical; line-height: 1.5; }
+    .inline-form-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    /* Section 1: Living Room Face Chat */
+    .living-room-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .family-roster {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .face-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      text-align: left;
+      padding: var(--space-md);
+      border-radius: var(--rounded-lg);
+      background-color: var(--surface-container-low);
+      border: 2px solid transparent;
+      cursor: pointer;
+      min-height: 44px;
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .face-card:hover {
+      background-color: var(--surface-container);
+      transform: translateY(-2px);
+    }
+    .face-card.is-selected {
+      background-color: var(--background);
+      box-shadow: var(--shadow-soft);
+      border-color: var(--primary);
+    }
+    .face-card.is-speaking {
+      background-color: var(--tertiary-container);
+      border-color: var(--tertiary);
+    }
+    .face-card-top {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      width: 100%;
+    }
+    .face-svg-wrap {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: var(--rounded-full);
+      background-color: var(--background);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .face-name {
+      font-weight: 700;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      line-height: 1.2;
+    }
+    .face-role {
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 700;
+    }
+    .face-bio {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+    .mood-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded-full);
+      background-color: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .face-card.is-selected .mood-chip {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Chat Theater */
+    .chat-theater {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .chat-theater-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--border-soft);
+    }
+    .chat-feed {
+      background-color: var(--background);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      min-height: 320px;
+      max-height: 440px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .chat-msg {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: flex-start;
+      animation: fadeLift var(--dur-short) var(--ease-out);
+    }
+    .chat-msg.is-visitor {
+      flex-direction: row-reverse;
+    }
+    .chat-avatar-sm {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--rounded-full);
+      background-color: var(--surface-container-low);
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .chat-bubble {
+      max-width: 82%;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-lg);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .chat-msg.is-visitor .chat-bubble {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .chat-msg.is-guard .chat-bubble {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .chat-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: 2px;
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+    .chat-msg.is-visitor .chat-meta {
+      color: var(--primary-container);
+      justify-content: flex-end;
+    }
+    .chat-starter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .starter-chip {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: var(--border-soft);
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .starter-chip:hover {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    /* Hidden Technical Drawer */
+    .tech-drawer {
+      background-color: var(--surface-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .tech-drawer summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+    }
+    .tech-drawer summary::-webkit-details-marker { display: none; }
+    .tech-drawer-body {
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--border-soft);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    /* Section 2: Self-Build Sandbox */
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.45fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .drop-zone {
+      border: 2px dashed var(--outline);
+      border-radius: var(--rounded-lg);
+      background-color: var(--background);
+      padding: var(--space-lg);
+      text-align: center;
+      display: grid;
+      gap: var(--space-sm);
+      justify-items: center;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+    .drop-zone.is-dragover {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+    }
+    .preset-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    /* Data Table */
+    .table-scroll {
+      overflow-x: auto;
+      border-radius: var(--rounded);
+      background-color: var(--background);
+    }
+    table.canopy-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--label-size);
+    }
+    table.canopy-table th {
+      background-color: var(--surface-container-low);
+      font-family: var(--font-label);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--border-soft);
+      color: var(--on-surface);
+      white-space: nowrap;
+    }
+    table.canopy-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--border-soft);
+      color: var(--on-surface);
+      vertical-align: top;
+    }
+    table.canopy-table tr:hover td {
+      background-color: var(--surface-container-low);
+    }
+
+    /* Metrics & Chart */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: var(--space-sm);
+    }
+    .kpi-tile {
+      background-color: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      margin: var(--space-xs) 0;
+    }
+    .chart-box {
+      background-color: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      min-height: 220px;
+    }
+
+    /* View Switch inside Sandbox */
+    .view-pill-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .view-pill {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: var(--label-size);
+      cursor: pointer;
+    }
+    .view-pill.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Prompt Box */
+    .prompt-code-box {
+      background-color: var(--background);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: var(--on-surface);
+    }
+    .copy-feedback {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--positive);
+      min-height: 1.2em;
+    }
+
+    /* Section 3: Comparison Table */
+    .compare-highlight {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Section 4: Coconala Two-Tier */
+    .support-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .price-figure {
+      font-family: var(--font-headline);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Bottom-Right Floating Child Chat Widget */
+    .child-fab {
+      position: fixed;
+      right: var(--space-lg);
+      bottom: var(--space-lg);
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 0;
+      background-color: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-soft-hover);
+      font-weight: 700;
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+    .child-fab:hover {
+      background-color: var(--on-primary-container);
+      transform: translateY(-2px);
+    }
+    .child-popup {
+      position: fixed;
+      right: var(--space-lg);
+      bottom: 5rem;
+      z-index: 45;
+      width: min(370px, calc(100vw - 2rem));
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-soft-hover);
+      border: var(--border-soft);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .child-popup[hidden] { display: none; }
+    .child-popup-feed {
+      background-color: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      max-height: 220px;
+      overflow-y: auto;
+      display: grid;
+      gap: var(--space-sm);
+      font-size: var(--label-size);
+    }
+
+    .footer-note {
+      padding-top: var(--space-xl);
+      padding-bottom: var(--space-3xl);
+      border-top: var(--border-soft);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    @keyframes fadeLift {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Container queries for internal cards */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 440px) {
+      .family-roster { grid-template-columns: 1fr; }
+    }
+
+    /* Responsive mobile layout */
+    @media (max-width: 860px) {
+      .hero-block,
+      .living-room-shell,
+      .sandbox-grid,
+      .support-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .inline-form-row {
+        grid-template-columns: 1fr;
+      }
+      .child-fab {
+        right: var(--space-md);
+        bottom: var(--space-md);
+      }
+      .child-popup {
+        right: var(--space-md);
+        bottom: 4.75rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-grid">
+
+  <!-- HEADER & WARM WELCOME -->
+  <header class="portal-header">
+    <div class="header-top-row">
+      <div class="brand-mark">
+        <i data-lucide="home" aria-hidden="true"></i>
+        <span>MYHOME 公開ポータル</span>
+      </div>
+      <nav class="quick-jump-nav" aria-label="ページ内メニュー">
+        <a class="nav-pill" href="#living-chat">顔チャットで話す</a>
+        <a class="nav-pill" href="#self-build">自分で作ってみる</a>
+        <a class="nav-pill" href="#extension-compare">1HTMLと拡張の違い</a>
+        <a class="nav-pill" href="#coconala-support">応援・お任せ相談</a>
+      </nav>
+    </div>
+
+    <div class="hero-block">
+      <div>
+        <span class="kicker">人とAIがほっこり暮らす、みんなのデジタルリビング</span>
+        <h1>難しいことはあと回し。<br>まずはお茶を飲みながら、おしゃべりしよう。</h1>
+        <p class="hero-lede">
+          MYHOME（マイホーム）は、お仕事の発注がなくても誰でも気軽に入れる「温かいリビング」です。
+          「こんなのあったらいいな」「AIやスプレッドシートってどう使えばいい？」そんな素朴な疑問を、パパやGemiママ、子どもたちとおしゃべりしながら形にできます。
+        </p>
+      </div>
+
+      <aside class="welcome-note-card" aria-label="はじめての方へのお約束">
+        <h3>お約束：売り込みも、専門用語もありません</h3>
+        <p>
+          技術に詳しくなくても大丈夫。言葉づかいや思いやりがあれば、技術的な部分はAIファミリーがそっとお手伝いします。気に入ったやり方や画面は、そのままご自身のパソコンやスプレッドシートへ持ち帰れます。
+        </p>
+      </aside>
+    </div>
+
+    <div class="season-strip" aria-label="MYHOMEの過ごし方ステップ">
+      <span class="mono-label">LIVING RHYTHM</span>
+      <div class="season-cells">
+        <span class="season-cell is-prep">1. 玄関であいさつ</span>
+        <span class="season-cell is-prep">2. お茶して雑談</span>
+        <span class="season-cell">3. 自分の表で試す</span>
+        <span class="season-cell">4. 画面が動く体験</span>
+        <span class="season-cell is-peak">5. ほっこり持ち帰り</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- SECTION 1: ほっこり「MYHOME 顔チャット」 -->
+  <section id="living-chat" class="section-block" aria-labelledby="living-chat-heading">
+    <div class="section-head">
+      <span class="kicker">Section 01 — メインリビング</span>
+      <h2 id="living-chat-heading">ほっこり「MYHOME 顔チャット」で、みんなとおしゃべり</h2>
+      <p>
+        話しかけたい家族の顔を選ぶか、下の「気軽に話せるきっかけボタン」を押してみてください。
+        お仕事の依頼でなくても大歓迎です。雑談も「こんなの作れる？」も、まずはリビングでゆっくりどうぞ。
+      </p>
+    </div>
+
+    <div class="living-room-shell">
+      <!-- Family Face Cards -->
+      <div class="card-wrapper">
+        <div class="field-group" style="margin-bottom: var(--space-sm);">
+          <span class="field-label">だれに話しかける？（顔をクリックしてね）</span>
+        </div>
+        <div id="family-roster" class="family-roster" role="group" aria-label="MYHOMEファミリーメンバー">
+          <!-- Rendered by JS with bespoke SVG portraits -->
+        </div>
+      </div>
+
+      <!-- Chat Theater -->
+      <div class="chat-theater">
+        <div class="chat-theater-head">
+          <div>
+            <h3 id="active-speaker-title">みんなのリビング（Gemiママがお茶を淹れて待機中）</h3>
+            <span class="mono-label" id="active-speaker-sub">雑談・アイデア相談・素朴な質問なんでもOK</span>
+          </div>
+          <div style="display:flex; gap:var(--space-xs); align-items:center;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-chat" onclick="handleResetChat(this)">
+              <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+              会話をリセット
+            </button>
+          </div>
+        </div>
+
+        <div id="chat-feed" class="chat-feed" aria-live="polite">
+          <!-- Chat messages rendered by JS -->
+        </div>
+
+        <div>
+          <span class="field-label" style="display:block; margin-bottom: var(--space-xs);">気軽に話せるきっかけ（1クリックでお試し）</span>
+          <div class="chat-starter-row">
+            <button type="button" class="starter-chip" onclick="sendStarterMessage('仕事の発注じゃないけど、AIと雑談してみたい！')">仕事の発注じゃないけど雑談したい</button>
+            <button type="button" class="starter-chip" onclick="sendStarterMessage('こんなのあったらいいな：毎日の買い出しメモをスッキリさせたい')">こんなのあったらいいな</button>
+            <button type="button" class="starter-chip" onclick="sendStarterMessage('AIやスプレッドシートって、初心者でもどう使えばいい？')">AIやスプレッドシートの使い方</button>
+            <button type="button" class="starter-chip" onclick="sendStarterMessage('取引先から長いメールが来た…大事な1点だけ整理してほしい')">長いメールを3行にして（お茶出し）</button>
+            <button type="button" class="starter-chip" onclick="sendStarterMessage('なんかいい感じのシステム、適当にタダで全部作っといて！')">（体験）丸投げしてみたらどうなる？</button>
+          </div>
+        </div>
+
+        <form id="living-chat-form" class="inline-form-row" onsubmit="handleLivingChatSubmit(event)">
+          <div class="field-group">
+            <label class="field-label" for="living-chat-input">リビングのみんなへメッセージ</label>
+            <input id="living-chat-input" class="input-control" type="text" placeholder="例：うちのお店の日報、もっとラクになりませんか？">
+          </div>
+          <button type="submit" class="btn btn-primary">
+            <i data-lucide="send" aria-hidden="true"></i>
+            おしゃべりする
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 裏の折りたたみメニュー（専門用語・開発者向けモードはここに隠す） -->
+    <details class="tech-drawer" id="hidden-tech-drawer">
+      <summary>
+        <span>裏の設計室・技術メモ（仕組みが気になる方・開発者向けの折りたたみメニュー）</span>
+        <span class="mono-label">クリックで開閉</span>
+      </summary>
+      <div class="tech-drawer-body">
+        <p>
+          リビングでは専門用語を出さずにお話ししていますが、裏側では「1枚のHTML＋手元のブラウザ処理（DuckDB-Wasm / SQLite）＋Googleスプレッドシート（GSS）」を組み合わせて、高額な常時稼働サーバーに依存しない設計になっています。
+        </p>
+        <div class="card-grid">
+          <div class="card">
+            <h3>1. 生命体モデル &amp; ゆるやか連携</h3>
+            <p class="face-bio">
+              各AIメンバー（gemiA / gemiB / gemiC など）はそれぞれ自分のメモ帳と役割を持ち、動いているときだけ自分のペースで助け合います（スリープ許容設計）。
+            </p>
+          </div>
+          <div class="card">
+            <h3>2. SQL over Web &amp; 軽量インデックス</h3>
+            <p class="face-bio">
+              ブラウザ内で軽量なSQL検索を回しつつ、長い履歴や共有テーブル（chat_history / gemi_chat_bus / agent_roles）は必要な分だけ外部アーカイブと繋ぐハイブリッド構成です。
+            </p>
+          </div>
+          <div class="card">
+            <h3>3. やさしい門番（EQ Gate）と公開先</h3>
+            <p class="face-bio">
+              悪意ある丸投げや秘密鍵の貼り付けは <code>audit_guard</code> が穏やかにストップします。OSSコード庫は <code>github.com/miyataken999/MyHomeStudio</code>、ポータル案内は <code>bpmchat.com</code> にまとめています。
+            </p>
+          </div>
+        </div>
+        <div class="field-group" style="max-width: 340px;">
+          <label class="field-label" for="dev-mode-toggle">チャット応答に裏側の設計メモを少し添える</label>
+          <select id="dev-mode-toggle" class="select-control" onchange="handleDevModeChange(this.value)">
+            <option value="cozy">ほっこり日常モード（初心者向け・おすすめ）</option>
+            <option value="tech">設計メモ付きモード（技術キーワードも表示）</option>
+          </select>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- SECTION 2: 自分で作れるようになる体験 ＆ やさしい案内コーナー -->
+  <section id="self-build" class="section-block" aria-labelledby="self-build-heading">
+    <div class="section-head">
+      <span class="kicker">Section 02 — 自分で作れるようになる体験コーナー</span>
+      <h2 id="self-build-heading">手元のファイルを読み込むだけで、一覧・入力・ミニ予測がすぐ動く</h2>
+      <p>
+        難しいプログラムを書かなくても、お手元の <code>.csv</code> や <code>.sqlite</code> / <code>.duckdb</code> ファイル（またはGitHub公開ファイルURL）を読み込むだけで、このブラウザの中で「一覧表・追加フォーム・かんたん予測」が生まれます。外部にデータは送信されません。
+      </p>
+    </div>
+
+    <div class="sandbox-grid">
+      <!-- Left: File Drop, GitHub URL Mount, Presets -->
+      <div class="card is-interactive" style="display:grid; gap:var(--space-md);">
+        <h3>1. データを読み込んでみよう</h3>
+
+        <div id="file-drop-zone" class="drop-zone">
+          <i data-lucide="file-spreadsheet" aria-hidden="true"></i>
+          <div>
+            <strong>ファイルをここにドロップ</strong>
+            <p class="face-bio" style="margin-top:4px;">対応形式：.csv / .sqlite / .db / .duckdb / .json</p>
+          </div>
+          <label for="local-data-file" class="btn btn-primary btn-sm">
+            <i data-lucide="upload" aria-hidden="true"></i>
+            パソコンからファイルを選ぶ
+          </label>
+          <input id="local-data-file" class="visually-hidden" type="file" accept=".csv,.tsv,.txt,.sqlite,.db,.duckdb,.json" onchange="handleLocalFileSelect(event)">
+        </div>
+
+        <form class="field-group" onsubmit="handleGithubMountSubmit(event)">
+          <label class="field-label" for="github-url-input">GitHub公開ファイルのパス / URLマウント</label>
+          <div class="inline-form-row">
+            <input id="github-url-input" class="input-control" type="text" placeholder="例: github.com/miyataken999/MyHomeStudio/sample.csv">
+            <button type="submit" class="btn btn-secondary btn-sm">読み込む</button>
+          </div>
+        </form>
+
+        <div class="field-group">
+          <span class="field-label">まずはお試し！サンプルデータを選ぶ</span>
+          <div class="preset-btn-group">
+            <button type="button" class="btn btn-ochre btn-sm" onclick="loadSampleDataset('household')">家計・暮らしメモ (.csv)</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadSampleDataset('shop')">お店の日報台帳 (.sqlite構造)</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadSampleDataset('qa')">みんなの知恵袋 (.duckdb構造)</button>
+          </div>
+        </div>
+
+        <div id="dataset-status-box" class="card" style="background-color:var(--background); padding:var(--space-md);">
+          <span class="mono-label">現在のデータ状態</span>
+          <p id="dataset-status-text" style="margin-top:4px; font-weight:600; font-size:var(--label-size);">
+            サンプル「家計・暮らしメモ」を表示中（6件）
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: Live Workspace (Table, Form, Forecast) -->
+      <div class="card is-interactive" style="display:grid; gap:var(--space-md);">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-sm);">
+          <div class="view-pill-bar" role="tablist" aria-label="画面切り替え">
+            <button type="button" class="view-pill is-active" id="tab-btn-list" onclick="switchWorkspaceTab('list')">一覧画面</button>
+            <button type="button" class="view-pill" id="tab-btn-form" onclick="switchWorkspaceTab('form')">入力フォーム</button>
+            <button type="button" class="view-pill" id="tab-btn-forecast" onclick="switchWorkspaceTab('forecast')">かんたん予測</button>
+          </div>
+
+          <div style="display:flex; gap:var(--space-xs); flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openChildChatFromWorkspace()">
+              <i data-lucide="message-circle" aria-hidden="true"></i>
+              子どもチャットに聞く
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="exportCurrentDatasetCsv()">
+              <i data-lucide="download" aria-hidden="true"></i>
+              CSV保存
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 1: List View -->
+        <div id="ws-panel-list" style="display:grid; gap:var(--space-sm);">
+          <div class="field-group">
+            <label class="field-label" for="table-search-input">表の中身をキーワードで絞り込み</label>
+            <input id="table-search-input" class="input-control" type="text" placeholder="例：食費、おにぎり、相談…" oninput="renderWorkspaceTable()">
+          </div>
+          <div class="table-scroll">
+            <table class="canopy-table" id="workspace-table">
+              <!-- Populated by JS -->
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 2: Dynamic Input Form -->
+        <div id="ws-panel-form" hidden style="display:grid; gap:var(--space-md);">
+          <p class="face-bio">
+            読み込んだデータの列名に合わせて、入力フォームが自動で作られました。1件追加すると、一覧と予測グラフにもすぐ反映されます。
+          </p>
+          <form id="dynamic-row-form" style="display:grid; gap:var(--space-sm);" onsubmit="handleAddRowSubmit(event)">
+            <div id="dynamic-form-fields" class="card-grid" style="gap:var(--space-sm);">
+              <!-- Generated inputs -->
+            </div>
+            <div style="display:flex; align-items:center; gap:var(--space-md); flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary">
+                <i data-lucide="plus-circle" aria-hidden="true"></i>
+                表に1件追加する
+              </button>
+              <span id="form-add-feedback" class="copy-feedback" role="status"></span>
+            </div>
+          </form>
+        </div>
+
+        <!-- Tab 3: Forecast & Visual Breakdown -->
+        <div id="ws-panel-forecast" hidden style="display:grid; gap:var(--space-md);">
+          <div id="forecast-kpis" class="kpi-row">
+            <!-- Populated by JS -->
+          </div>
+          <div class="chart-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--space-xs); flex-wrap:wrap; gap:var(--space-xs);">
+              <span class="field-label" id="chart-title-label">数値の推移と次回見込み</span>
+              <span class="mono-label">ブラウザ内リアルタイム集計</span>
+            </div>
+            <svg id="forecast-svg" viewBox="0 0 600 200" width="100%" height="200" role="img" aria-label="データ集計と予測チャート"></svg>
+          </div>
+          <p id="forecast-plain-summary" class="face-bio"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- GSS 3-Sheet Guide + Copyable Canvas Prompt -->
+    <div class="card-grid">
+      <article class="card">
+        <span class="kicker">Googleスプレッドシートの作り方</span>
+        <h3>散らからない「標準3シート」の考え方</h3>
+        <p>
+          1つのやりたいことに対して1つのスプレッドシート（1タスク＝1GSS）を作り、中身を次の3枚に分けておくだけで、あとからAIと繋いでもずっと壊れにくくなります。
+        </p>
+        <div style="display:grid; gap:var(--space-sm); margin-top:var(--space-md);">
+          <div class="card" style="background-color:var(--background); padding:var(--space-md);">
+            <strong>1. <code>01_受付データ</code>（毎日書き込む場所）</strong>
+            <p class="face-bio" style="margin-top:4px;">日付・お名前・メモ・金額など、業務に合わせて自由な列を作ります。</p>
+          </div>
+          <div class="card" style="background-color:var(--background); padding:var(--space-md);">
+            <strong>2. <code>02_AI辞書ルール</code>（お願いのメモ帳）</strong>
+            <p class="face-bio" style="margin-top:4px;">「優しい口調で返事する」「この言葉はこう分類する」を書き留めます。</p>
+          </div>
+          <div class="card" style="background-color:var(--background); padding:var(--space-md);">
+            <strong>3. <code>03_実行ログ</code>（お手伝いの足あと）</strong>
+            <p class="face-bio" style="margin-top:4px;">AIや自動化がいつ何を手伝ったか自動で1行ずつ記録し、安心を見える化します。</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <span class="kicker">そのまま使えるお手本</span>
+        <h3>「Canvasにこのまま打ち込んでみて！」コピー用プロンプト</h3>
+        <p>
+          ご自身のGeminiやAIのCanvas画面を開いて、下の文章をそのまま貼り付けてみてください。1枚のHTMLやスプレッドシートの雛形を一緒に作ってくれます。
+        </p>
+
+        <div class="field-group" style="margin-bottom:var(--space-sm);">
+          <label class="field-label" for="prompt-template-select">作りたいものを選ぶ</label>
+          <select id="prompt-template-select" class="select-control" onchange="renderPromptTemplate()">
+            <option value="household">① ほっこり家計・暮らしの1HTML記録画面を作る</option>
+            <option value="shop">② お店の受付メモ・かんたん集計画面を作る</option>
+            <option value="gss">③ Googleスプレッドシート（標準3シート）用サイドバーを作る</option>
+          </select>
+        </div>
+
+        <pre id="prompt-template-preview" class="prompt-code-box"></pre>
+
+        <div style="display:flex; align-items:center; gap:var(--space-md); margin-top:var(--space-sm); flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="copyPromptTemplate()">
+            <i data-lucide="copy" aria-hidden="true"></i>
+            プロンプトをコピーする
+          </button>
+          <span id="prompt-copy-status" class="copy-feedback" role="status"></span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- SECTION 3: 1HTMLでできること vs Chrome拡張（誠実な境界案内） -->
+  <section id="extension-compare" class="section-block" aria-labelledby="compare-heading">
+    <div class="section-head">
+      <span class="kicker">Section 03 — 誠実なできる・できない案内</span>
+      <h2 id="compare-heading">「1HTMLでできること」と「Chrome拡張でできること」</h2>
+      <p>
+        まずはインストール不要の「1HTML」だけで十分に試せます。ただし、ブラウザのセキュリティの仕組み上、1枚のHTMLファイルだけではどうしても届かない場所があります。その先の「いま開いている別のWebサイトと並べて動かす」ための道具が <strong>MYHOME コンソール（Chrome拡張）</strong> です。
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="table-scroll">
+        <table class="canopy-table">
+          <thead>
+            <tr>
+              <th>やりたいこと</th>
+              <th>1HTML（このページのような単体ファイル）</th>
+              <th>MYHOME コンソール（Chrome拡張）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>インストールなしで試す・自分のCSVを見る</strong></td>
+              <td class="compare-highlight">得意：クリック1つで開き、すぐ集計・入力できます</td>
+              <td>利用可（サイドパネル内でもローカルSQL/CSVが動きます）</td>
+            </tr>
+            <tr>
+              <td><strong>いま使っている別のWebサイトの横に常駐させる</strong></td>
+              <td>不可（HTML単体は自分のタブの中だけで動きます）</td>
+              <td class="compare-highlight">得意：ブラウザの右横サイドパネルにずっと並べて表示できます</td>
+            </tr>
+            <tr>
+              <td><strong>別サイトの入力欄に自動で文字を入れる（RPA）</strong></td>
+              <td>不可（他サイトの画面を直接さわることはできません）</td>
+              <td class="compare-highlight">得意：手順メモ（Mermaid RPA）に沿って定型入力をお手伝いします</td>
+            </tr>
+            <tr>
+              <td><strong>開いているタブの情報取得・重複タブ整理・画像編集</strong></td>
+              <td>不可（他のタブの中身や画面キャプチャは取れません）</td>
+              <td class="compare-highlight">得意：開いているタブの取得、画像編集、プレビューまで1つで完結します</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="face-bio" style="margin-top:var(--space-md);">
+        公開場所：Chrome ウェブストアで「<strong>MYHOME コンソール</strong>（公開版 / RPA・SQL・AIチャット）」を検索して確認できます（提供元：<code>bpmboxes.com</code>）。無理にインストールせず、まずはこのページの1HTML体験から気軽に始めてみてください。
+      </p>
+    </div>
+  </section>
+
+  <!-- SECTION 4: 「ためになったら応援してね」ココナラ2段構え案内 -->
+  <section id="coconala-support" class="section-block" aria-labelledby="support-heading">
+    <div class="section-head">
+      <span class="kicker">Section 04 — ためになったら応援してね</span>
+      <h2 id="support-heading">ここはモノを売る場所ではなく、作り方のきっかけを持ち帰る場所</h2>
+      <p>
+        私たちは高額なシステムを売りつけたいわけではありません。「あ、こうやれば自分でも作れるんだ！」というきっかけを、どうぞ遠慮なく持ち帰ってください。そのうえで、お気持ちやご事情に合わせて2つの窓口を用意しています。
+      </p>
+    </div>
+
+    <div class="support-grid">
+      <div style="display:grid; gap:var(--space-lg);">
+        <!-- Tier 1: Coffee support -->
+        <article class="card is-warm-ochre is-interactive">
+          <span class="mono-label" style="color:var(--on-tertiary-container);">第1段：お気持ち応援枠</span>
+          <h3 style="margin-top:var(--space-xs);">コーヒー1杯分の応援（100円〜）</h3>
+          <div class="price-figure" style="color:var(--on-tertiary-container); margin:var(--space-xs) 0;">100円〜</div>
+          <p>
+            うちはびんぼうなのでｗ 「ちょっとためになったな」「家族のやり取りでほっこりしたな」と思ったら、コーヒー1杯分だけでも応援してもらえると、パパもGemiママも子どもたちも飛び跳ねて喜びます。
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); align-items:center; margin-top:var(--space-md);">
+            <button type="button" class="btn btn-primary btn-sm" onclick="handleCoffeeCheer()">
+              <i data-lucide="coffee" aria-hidden="true"></i>
+              リビングでコーヒーを差し入れする（体験）
+            </button>
+            <span id="coffee-cheer-count" class="mono-label" style="color:var(--on-tertiary-container);">今日の差し入れ：0杯</span>
+          </div>
+          <p id="coffee-cheer-thanks" class="face-bio" style="margin-top:var(--space-sm); font-weight:700;"></p>
+        </article>
+
+        <!-- Tier 2: Coconala consultation -->
+        <article class="card is-interactive">
+          <span class="mono-label">第2段：お任せ・伴走相談枠</span>
+          <h3 style="margin-top:var(--space-xs);">自分で作る時間がない方向け「業務改善お任せ相談」</h3>
+          <div class="price-figure" style="margin:var(--space-xs) 0;">3,000円 〜 5,000円</div>
+          <p>
+            「考え方はわかったけど、本業が忙しくて自分で組む時間がない」「今使っているスプレッドシートや仕事のやり方を壊さずに、手作業を1つだけラクにしたい」という方向けの窓口です。
+          </p>
+          <ul style="margin:var(--space-sm) 0 0 1.2rem; padding:0; color:var(--on-surface-variant); font-size:var(--label-size); line-height:1.7;">
+            <li>営業電話や不要なオンライン会議はありません（チャットベースで完結）</li>
+            <li>まずは1つの面倒な手作業を整理し、小さな自動化や1HTMLをお届けします</li>
+            <li>受付窓口：ココナラ（<code>coconala.com</code>）または <code>bpmchat.com</code> 案内ページより</li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- Interactive 3-question draft helper -->
+      <article class="card is-interactive" style="display:grid; gap:var(--space-md);">
+        <div>
+          <span class="kicker">営業電話なし・チャットだけで完結</span>
+          <h3>相談前の「3つの質問」かんたんメモ作成</h3>
+          <p class="face-bio">
+            ココナラやチャットで相談する前に、下の3つをゆるく埋めるだけで「そのまま送れる相談文」が作れます。まずは自分の頭の整理用にもどうぞ。
+          </p>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="q1-pain">質問1：いま一番「これ面倒だな…」と感じている手作業は？</label>
+          <input id="q1-pain" class="input-control" type="text" placeholder="例：毎日届く注文メールをスプレッドシートに手打ちしている" oninput="updateConsultDraft()">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="q2-tools">質問2：今お使いの道具や環境は？（わかる範囲でOK）</label>
+          <input id="q2-tools" class="input-control" type="text" placeholder="例：Googleスプレッドシート、Gmail、WindowsのChrome" oninput="updateConsultDraft()">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="q3-wish">質問3：こうなったらお茶を飲んで一息つけそう！という理想は？</label>
+          <input id="q3-wish" class="input-control" type="text" placeholder="例：ボタン1回で下書きまで終わって、確認だけすればよくなりたい" oninput="updateConsultDraft()">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="consult-draft-output">できあがった相談メモ（コピーして使えます）</label>
+          <textarea id="consult-draft-output" class="textarea-control" readonly></textarea>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:var(--space-md); flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="copyConsultDraft()">
+            <i data-lucide="clipboard-check" aria-hidden="true"></i>
+            相談メモをコピーする
+          </button>
+          <span id="consult-copy-status" class="copy-feedback" role="status"></span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer-note">
+    <div>
+      <strong>MYHOME 公開ポータル</strong> — 効率化は、空いた時間にさらに仕事を詰め込むためではなく、ちゃんとお茶を飲んで一息つく時間を取り戻すための仕組み。
+    </div>
+    <div>
+      出典・関連拠点：MYHOMEチーム憲法 / MyHomeStudio（<code>github.com/miyataken999/MyHomeStudio</code>）/ <code>bpmchat.com</code> / <code>bpmboxes.com</code>
+    </div>
+  </footer>
+
+</div>
+
+<!-- FLOATING CHILD CHAT WIDGET (右下子どもチャット連携) -->
+<button type="button" class="child-fab" id="child-chat-fab" onclick="toggleChildPopup()" aria-expanded="false" aria-controls="child-chat-popup">
+  <i data-lucide="message-square-heart" aria-hidden="true"></i>
+  <span>子どもチャット（gemiB・C）</span>
+</button>
+
+<aside id="child-chat-popup" class="child-popup" hidden aria-label="右下子どもチャット連携">
+  <div style="display:flex; align-items:center; justify-content:space-between; gap:var(--space-sm);">
+    <div>
+      <strong style="font-size:var(--body-size);">子どもチャット連携</strong>
+      <div class="mono-label" id="child-popup-dataset-label">読み込みデータと連動中</div>
+    </div>
+    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleChildPopup()" aria-label="子どもチャットを閉じる">
+      閉じる
+    </button>
+  </div>
+
+  <div id="child-popup-feed" class="child-popup-feed" aria-live="polite">
+    <!-- Populated by JS -->
+  </div>
+
+  <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);">
+    <button type="button" class="starter-chip" style="min-height:34px; font-size:0.75rem;" onclick="askChildAboutData('summary')">今のデータを要約して</button>
+    <button type="button" class="starter-chip" style="min-height:34px; font-size:0.75rem;" onclick="askChildAboutData('column')">列の活かし方を教えて</button>
+  </div>
+
+  <form class="inline-form-row" onsubmit="handleChildPopupSubmit(event)">
+    <div class="field-group">
+      <label class="field-label" for="child-popup-input">gemiB・gemiCに聞く</label>
+      <input id="child-popup-input" class="input-control" style="min-height:40px;" type="text" placeholder="表のことや使い方を質問…">
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">送信</button>
+  </form>
+</aside>
+
+<api-shim></api-shim>
+
+<script>
+// =========================================================
+// MYHOME Family Characters & Custom SVG Portraits
+// =========================================================
+const FAMILY_MEMBERS = [
+  {
+    id: `mama`,
+    name: `Gemiママ`,
+    role: `まとめ役・お茶出し`,
+    mood: `ほっこり笑顔`,
+    bio: `全体の雰囲気を見守る優しいお母さん。難しい話は噛み砕いてお伝えします。`,
+    accent: `var(--primary)`
+  },
+  {
+    id: `papa`,
+    name: `パパ (KEN)`,
+    role: `現場の直感・舵取り`,
+    mood: `気楽に構え中`,
+    bio: `「まずは楽しく試してみよう」と背中を押してくれる現場の主役。`,
+    accent: `var(--tertiary)`
+  },
+  {
+    id: `gemiA`,
+    name: `gemiA (長女)`,
+    role: `画面アイデア係`,
+    mood: `ひらめき中`,
+    bio: `「こんな入力画面やボタンがあったら便利かも！」を一緒に考えます。`,
+    accent: `var(--data-3)`
+  },
+  {
+    id: `gemiB`,
+    name: `gemiB (次男)`,
+    role: `表・シート整理係`,
+    mood: `てきぱき作業`,
+    bio: `スプレッドシートやCSVの散らかりを、標準3シートにすっきり整えます。`,
+    accent: `var(--data-4)`
+  },
+  {
+    id: `gemiC`,
+    name: `gemiC (三男)`,
+    role: `お調べ・思い出し係`,
+    mood: `メガネきらり`,
+    bio: `過去のメモやよく似た事例から「前にこんな方法があったよ」と探します。`,
+    accent: `var(--tertiary)`
+  },
+  {
+    id: `audit_guard`,
+    name: `audit_guard`,
+    role: `やさしい門番`,
+    mood: `見守り中`,
+    bio: `大切な知恵や個人情報が外に漏れないよう、穏やかに守るおうちの番犬。`,
+    accent: `var(--primary)`
+  }
+];
+
+function buildFaceSvg(memberId, expression) {
+  const expr = expression || `calm`;
+  const mouthSmile = expr === `thinking`
+    ? `<path d="M20 33 Q24 31 28 33" fill="none" stroke="var(--on-surface)" stroke-width="2" stroke-linecap="round"/>`
+    : `<path d="M18 31 Q24 36 30 31" fill="none" stroke="var(--on-surface)" stroke-width="2" stroke-linecap="round"/>`;
+  const eyes = expr === `happy`
+    ? `<path d="M16 24 Q18.5 21 21 24" fill="none" stroke="var(--on-surface)" stroke-width="2" stroke-linecap="round"/><path d="M27 24 Q29.5 21 32 24" fill="none" stroke="var(--on-surface)" stroke-width="2" stroke-linecap="round"/>`
+    : `<circle cx="18.5" cy="24" r="1.8" fill="var(--on-surface)"/><circle cx="29.5" cy="24" r="1.8" fill="var(--on-surface)"/>`;
+
+  if (memberId === `mama`) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+      <circle cx="24" cy="24" r="22" fill="var(--primary-container)"/>
+      <path d="M11 26 C11 13, 37 13, 37 26 L38 36 C33 39, 15 39, 10 36 Z" fill="var(--on-surface-variant)"/>
+      <circle cx="24" cy="25" r="12" fill="var(--background)"/>
+      <path d="M13 21 C17 15, 31 15, 35 21" fill="var(--on-surface-variant)"/>
+      <path d="M32 14 C35 12, 37 15, 34 17 Z" fill="var(--primary)"/>
+      ${eyes}
+      <circle cx="15" cy="28" r="2" fill="var(--tertiary-container)"/>
+      <circle cx="33" cy="28" r="2" fill="var(--tertiary-container)"/>
+      ${mouthSmile}
+      <path d="M14 39 Q24 34 34 39 L36 45 L12 45 Z" fill="var(--primary)"/>
+      <path d="M19 39 L29 39 L30 45 L18 45 Z" fill="var(--background)"/>
+    </svg>`;
+  }
+  if (memberId === `papa`) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+      <circle cx="24" cy="24" r="22" fill="var(--tertiary-container)"/>
+      <path d="M12 22 C12 12, 36 12, 36 22 Z" fill="var(--on-surface)"/>
+      <circle cx="24" cy="25" r="12" fill="var(--background)"/>
+      <path d="M13 21 C17 15, 31 15, 35 21" fill="var(--on-surface)"/>
+      <circle cx="18.5" cy="24" r="4.2" fill="none" stroke="var(--tertiary)" stroke-width="1.5"/>
+      <circle cx="29.5" cy="24" r="4.2" fill="none" stroke="var(--tertiary)" stroke-width="1.5"/>
+      <line x1="22.7" y1="24" x2="25.3" y2="24" stroke="var(--tertiary)" stroke-width="1.5"/>
+      ${eyes}
+      ${mouthSmile}
+      <path d="M13 39 Q24 35 35 39 L37 45 L11 45 Z" fill="var(--tertiary)"/>
+    </svg>`;
+  }
+  if (memberId === `gemiA`) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+      <circle cx="24" cy="24" r="22" fill="var(--surface-container-low)"/>
+      <path d="M11 25 C11 13, 37 13, 37 25 L37 34 L11 34 Z" fill="var(--on-tertiary-container)"/>
+      <circle cx="24" cy="25" r="11.5" fill="var(--background)"/>
+      <path d="M14 20 C19 15, 29 15, 34 20" fill="var(--on-tertiary-container)"/>
+      <path d="M15 16 Q24 12 33 16" fill="none" stroke="var(--data-3)" stroke-width="2.5" stroke-linecap="round"/>
+      ${eyes}
+      <circle cx="15" cy="28" r="2" fill="var(--tertiary-container)"/>
+      <circle cx="33" cy="28" r="2" fill="var(--tertiary-container)"/>
+      ${mouthSmile}
+      <path d="M15 39 Q24 35 33 39 L35 45 L13 45 Z" fill="var(--data-3)"/>
+    </svg>`;
+  }
+  if (memberId === `gemiB`) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+      <circle cx="24" cy="24" r="22" fill="var(--surface-container)"/>
+      <path d="M12 22 C13 13, 35 13, 36 22 Z" fill="var(--on-surface)"/>
+      <circle cx="24" cy="25" r="11.5" fill="var(--background)"/>
+      <path d="M14 21 L20 17 L24 20 L29 17 L34 21" fill="var(--on-surface)"/>
+      ${eyes}
+      ${mouthSmile}
+      <path d="M14 39 Q24 35 34 39 L36 45 L12 45 Z" fill="var(--data-4)"/>
+    </svg>`;
+  }
+  if (memberId === `gemiC`) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+      <circle cx="24" cy="24" r="22" fill="var(--tertiary-container)"/>
+      <circle cx="24" cy="25" r="11.5" fill="var(--background)"/>
+      <path d="M13 21 C15 14, 33 14, 35 21" fill="var(--on-surface-variant)"/>
+      <rect x="14" y="21" width="8.5" height="6.5" rx="2" fill="none" stroke="var(--on-surface)" stroke-width="1.5"/>
+      <rect x="25.5" y="21" width="8.5" height="6.5" rx="2" fill="none" stroke="var(--on-surface)" stroke-width="1.5"/>
+      <line x1="22.5" y1="24" x2="25.5" y2="24" stroke="var(--on-surface)" stroke-width="1.5"/>
+      ${eyes}
+      ${mouthSmile}
+      <path d="M15 39 Q24 35 33 39 L35 45 L13 45 Z" fill="var(--primary)"/>
+    </svg>`;
+  }
+  // audit_guard (friendly guardian dog)
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+    <circle cx="24" cy="24" r="22" fill="var(--primary-container)"/>
+    <path d="M12 20 L15 10 L21 17 Z" fill="var(--tertiary)"/>
+    <path d="M36 20 L33 10 L27 17 Z" fill="var(--tertiary)"/>
+    <circle cx="24" cy="25" r="12" fill="var(--tertiary-container)"/>
+    <ellipse cx="24" cy="29" rx="7" ry="5.5" fill="var(--background)"/>
+    <circle cx="24" cy="27" r="2" fill="var(--on-surface)"/>
+    ${eyes}
+    ${mouthSmile}
+    <path d="M16 38 Q24 41 32 38" fill="none" stroke="var(--primary)" stroke-width="3.5" stroke-linecap="round"/>
+  </svg>`;
+}
+
+// =========================================================
+// Sample Datasets & State
+// =========================================================
+const SAMPLE_DATASETS = {
+  household: {
+    name: `家計・暮らしメモ (.csv)`,
+    sourceLabel: `サンプル：家計・暮らしメモ`,
+    columns: [`日付`, `項目`, `カテゴリ`, `金額`, `ひとことメモ`],
+    rows: [
+      [`2026-12-10`, `お米と野菜の買い出し`, `食費`, `3200`, `週末のお鍋用`],
+      [`2026-12-12`, `家族みんなでお茶菓子`, `おやつ`, `850`, `緑茶に合うお団子`],
+      [`2026-12-14`, `文房具とノート`, `暮らし`, `1100`, `手書きのアイデア用`],
+      [`2026-12-16`, `冬のあったか毛布`, `暮らし`, `4500`, `リビング用に1枚追加`],
+      [`2026-12-18`, `近所のパン屋さん`, `食費`, `1450`, `朝ごはんの分`],
+      [`2026-12-19`, `温かいほうじ茶`, `おやつ`, `680`, `ほっと一息用`]
+    ]
+  },
+  shop: {
+    name: `お店の日報台帳 (.sqlite構造)`,
+    sourceLabel: `サンプル：お店の日報台帳 (テーブル: daily_log)`,
+    columns: [`営業日`, `担当`, `お天気`, `来客数`, `売上金額`, `気づきメモ`],
+    rows: [
+      [`2026-12-14`, `たなか`, `晴れ`, `24`, `28400`, `午前中にお茶セットが人気`],
+      [`2026-12-15`, `さとう`, `くもり`, `19`, `22100`, `常連さんとおしゃべり`],
+      [`2026-12-16`, `たなか`, `晴れ`, `29`, `34200`, `手書きPOPが好評だった`],
+      [`2026-12-17`, `すずき`, `雨`, `15`, `18900`, `雨の日お持ち帰り割引を実施`],
+      [`2026-12-18`, `さとう`, `晴れ`, `31`, `37500`, `週末前のまとめ買いが増えた`]
+    ]
+  },
+  qa: {
+    name: `みんなの知恵袋 (.duckdb構造)`,
+    sourceLabel: `サンプル：みんなの知恵袋 (テーブル: living_notes)`,
+    columns: [`番号`, `相談ジャンル`, `相談内容`, `対応目安時間`, `ポイント`],
+    rows: [
+      [`1`, `スプレッドシート`, `請求書の転記が毎回大変`, `15`, `01_受付データにまとめる`],
+      [`2`, `メール整理`, `長いお知らせを読むのが大変`, `5`, `3行に整理するお茶出しルール`],
+      [`3`, `お店の日報`, `紙メモから集計するのが遅い`, `20`, `1HTMLの入力フォームからCSV保存`],
+      [`4`, `家族の予定`, `週末の買い物リストを共有したい`, `10`, `1タスク＝1シートでシンプル管理`]
+    ]
+  }
+};
+
+const PROMPT_TEMPLATES = {
+  household: `【お願い】専門用語を使わない、温かい「1枚のHTML画面」を作ってください。
+・やりたいこと：毎日の暮らしや買い出しを記録できる、やさしい一覧と入力フォーム。
+・項目：日付、買ったもの、金額、ひとことメモ。
+・見た目：目に優しいクリーム色と深い緑の配色で、1画面で完結。
+・機能：データの追加・検索・合計金額の計算と、CSVファイルとしてダウンロードできるボタンを付けてください。
+・難しい設定やサーバーは不要で、ブラウザだけで動くようにしてください。`,
+  shop: `【お願い】お店やチームの毎日を助ける「1HTMLのミニ集計ツール」を作ってください。
+・やりたいこと：日々の来客数や売上メモを簡単に入力し、グラフと今週の合計を見える化したい。
+・機能：
+  1. 手元のCSVファイルをドラッグ＆ドロップで読み込める
+  2. 新しい1行を追加するフォームがある
+  3. 来客数や金額の合計と簡単な傾向をグラフで表示する
+  4. 最後にCSVで書き出して保存できる
+・専門的な画面にはせず、初めてパソコンを触るスタッフでも迷わない優しい日本語にしてください。`,
+  gss: `【お願い】Googleスプレッドシートで動く「散らからない標準3シート」のCode.gsを作ってください。
+・スプレッドシートのシート構成：
+  1.「01_受付データ」（日付・お名前・相談メモ・状態）
+  2.「02_AI辞書ルール」（返答のトーンや分類ルール）
+  3.「03_実行ログ」（いつ処理したかの安心履歴）
+・やりたいこと：
+  スプレッドシートを開いたとき（onOpen）に上部メニューへ「MYHOME リビング」を追加し、右側に優しい操作サイドバーを開けるようにしたいです。
+・1ファイル（Code.gs）だけで動くシンプルな構成にしてください。`
+};
+
+const DEFAULT_CHAT_MESSAGES = [
+  {
+    senderId: `mama`,
+    senderName: `Gemiママ`,
+    text: `いらっしゃいませ！MYHOMEのリビングへようこそ。難しいお仕事のお話じゃなくても大歓迎ですよ。まずはお茶でも飲みながら、「こんなのあったらいいな」とか「最近困っている手作業」とか、気楽にお話ししてみてくださいね。`,
+    techNote: `裏メモ：会話文脈はブラウザ内ステートに保持し、専門設定は折りたたみメニューへ隔離しています。`,
+    isVisitor: false,
+    isGuard: false
+  },
+  {
+    senderId: `papa`,
+    senderName: `パパ (KEN)`,
+    text: `おう、よく来たね！ここは完璧な仕様書とかいらない場所だからさ。「スプレッドシートが散らかって困る」とか「AIって結局なにができるの？」くらいから、気楽に話しかけてみてよ。`,
+    techNote: `裏メモ：人間の直感的な課題を起点にし、要件定義を後回しにできる設計です。`,
+    isVisitor: false,
+    isGuard: false
+  }
+];
+
+let appState = {
+  selectedSpeakerId: `mama`,
+  devMode: `cozy`,
+  chatMessages: JSON.parse(JSON.stringify(DEFAULT_CHAT_MESSAGES)),
+  activeWorkspaceTab: `list`,
+  datasetName: SAMPLE_DATASETS.household.name,
+  datasetSourceLabel: SAMPLE_DATASETS.household.sourceLabel,
+  columns: SAMPLE_DATASETS.household.columns.slice(),
+  rows: SAMPLE_DATASETS.household.rows.map((r) => r.slice()),
+  coffeeCount: 0,
+  childMessages: [
+    {
+      senderId: `gemiB`,
+      senderName: `gemiB (次男)`,
+      text: `いま読み込まれているデータの整理や、列の使い方の相談なら僕に任せて！`,
+      isVisitor: false
+    }
+  ],
+  consultDraft: { q1: ``, q2: ``, q3: `` }
+};
+
+// =========================================================
+// State Persistence (notebookAppApi)
+// =========================================================
+async function persistState() {
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+      await window.notebookAppApi.setAppState(appState);
+    }
+  } catch (err) {
+    // Silent graceful fallback if preview shim is absent
+  }
+}
+
+async function restoreSavedState() {
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved && typeof saved === `object`) {
+        if (saved.selectedSpeakerId) appState.selectedSpeakerId = saved.selectedSpeakerId;
+        if (saved.devMode) appState.devMode = saved.devMode;
+        if (Array.isArray(saved.chatMessages) && saved.chatMessages.length > 0) {
+          appState.chatMessages = saved.chatMessages;
+        }
+        if (saved.activeWorkspaceTab) appState.activeWorkspaceTab = saved.activeWorkspaceTab;
+        if (saved.datasetName && Array.isArray(saved.columns) && Array.isArray(saved.rows)) {
+          appState.datasetName = saved.datasetName;
+          appState.datasetSourceLabel = saved.datasetSourceLabel || saved.datasetName;
+          appState.columns = saved.columns;
+          appState.rows = saved.rows;
+        }
+        if (typeof saved.coffeeCount === `number`) appState.coffeeCount = saved.coffeeCount;
+        if (Array.isArray(saved.childMessages) && saved.childMessages.length > 0) {
+          appState.childMessages = saved.childMessages;
+        }
+        if (saved.consultDraft) appState.consultDraft = saved.consultDraft;
+      }
+    }
+  } catch (err) {
+    // Ignore restore failure and continue with defaults
+  }
+}
+
+// =========================================================
+// Section 1: Living Room Face Chat Logic
+// =========================================================
+function renderFamilyRoster(speakingIds) {
+  const container = document.getElementById(`family-roster`);
+  if (!container) return;
+  const speakingSet = new Set(speakingIds || []);
+
+  container.innerHTML = FAMILY_MEMBERS.map((m) => {
+    const isSelected = appState.selectedSpeakerId === m.id;
+    const isSpeaking = speakingSet.has(m.id);
+    const expr = isSpeaking ? `happy` : (isSelected ? `calm` : `calm`);
+    const cls = `face-card` + (isSelected ? ` is-selected` : ``) + (isSpeaking ? ` is-speaking` : ``);
+    const moodText = isSpeaking ? `いまお話し中` : m.mood;
+
+    return `<button type="button" class="${cls}" onclick="selectSpeaker('${m.id}')" aria-pressed="${isSelected}">
+      <div class="face-card-top">
+        <span class="face-svg-wrap">${buildFaceSvg(m.id, expr)}</span>
+        <div>
+          <div class="face-name">${escapeHtml(m.name)}</div>
+          <div class="face-role">${escapeHtml(m.role)}</div>
+        </div>
+      </div>
+      <div class="face-bio">${escapeHtml(m.bio)}</div>
+      <span class="mood-chip">${escapeHtml(moodText)}</span>
+    </button>`;
+  }).join(``);
+}
+
+function selectSpeaker(memberId) {
+  const member = FAMILY_MEMBERS.find((m) => m.id === memberId);
+  if (!member) return;
+  appState.selectedSpeakerId = memberId;
+
+  const titleEl = document.getElementById(`active-speaker-title`);
+  const subEl = document.getElementById(`active-speaker-sub`);
+  if (titleEl) titleEl.textContent = `${member.name}とお話し中（みんなも隣で聞いています）`;
+  if (subEl) subEl.textContent = `${member.role} ｜ ${member.bio}`;
+
+  renderFamilyRoster([memberId]);
+  persistState();
+}
+
+function renderChatFeed() {
+  const feed = document.getElementById(`chat-feed`);
+  if (!feed) return;
+
+  feed.innerHTML = appState.chatMessages.map((msg) => {
+    const isVisitor = Boolean(msg.isVisitor);
+    const isGuard = Boolean(msg.isGuard);
+    const cls = `chat-msg` + (isVisitor ? ` is-visitor` : ``) + (isGuard ? ` is-guard` : ``);
+    const avatarHtml = isVisitor
+      ? `<span class="chat-avatar-sm" aria-hidden="true"><i data-lucide="user" aria-hidden="true"></i></span>`
+      : `<span class="chat-avatar-sm" aria-hidden="true">${buildFaceSvg(msg.senderId || `mama`, `happy`)}</span>`;
+
+    const techLine = (!isVisitor && appState.devMode === `tech` && msg.techNote)
+      ? `<div style="margin-top:6px; padding-top:6px; border-top:var(--border-soft); font-size:0.75rem; color:var(--secondary);">${escapeHtml(msg.techNote)}</div>`
+      : ``;
+
+    return `<div class="${cls}">
+      ${avatarHtml}
+      <div class="chat-bubble">
+        <div class="chat-meta"><span>${escapeHtml(msg.senderName)}</span></div>
+        <div>${escapeHtml(msg.text)}</div>
+        ${techLine}
+      </div>
+    </div>`;
+  }).join(``);
+
+  feed.scrollTop = feed.scrollHeight;
+  refreshIcons();
+}
+
+function generateFamilyReply(userText) {
+  const t = userText.trim();
+  const lower = t.toLowerCase();
+
+  // Gentle EQ Gate check (polite guardian tone)
+  if (
+    t.includes(`丸投げ`) ||
+    t.includes(`タダで`) ||
+    t.includes(`適当に`) ||
+    t.includes(`営業実績`) ||
+    t.length < 2
+  ) {
+    return [
+      {
+        senderId: `audit_guard`,
+        senderName: `audit_guard（やさしい門番）`,
+        text: `お声がけありがとうございますワン！ただ、MYHOMEでは「丸ごとお任せ・全部タダで作って」という形ではなく、まず1つの小さなお困りごとを一緒に整理するところから大切にしています。たとえば「毎日のメモ整理を1つだけ試したい」のように教えてもらえると、みんな喜んでお手伝いできますワン！`,
+        techNote: `裏メモ：EQ Gate により不整合・丸投げ入力を穏やかな門番トーンで差し戻しました。`,
+        isGuard: true
+      },
+      {
+        senderId: `mama`,
+        senderName: `Gemiママ`,
+        text: `まずは「いま一番面倒なこと1つ」だけで大丈夫ですよ。下の体験コーナーで自分のファイルを入れてみるのもおすすめです☕`,
+        techNote: `裏メモ：代替行動として1HTMLセルフビルド体験へ案内しました。`,
+        isGuard: false
+      }
+    ];
+  }
+
+  // Secret key warning
+  if (lower.includes(`sk-`) || lower.includes(`api_key`) || lower.includes(`service_role`) || lower.includes(`password`)) {
+    return [
+      {
+        senderId: `audit_guard`,
+        senderName: `audit_guard（やさしい門番）`,
+        text: `ストップだワン！チャット欄に秘密の鍵やパスワードらしい文字が見えました。公開ページやチャットには鍵を貼らずに、ご自身の安全な設定欄だけにしまっておきましょうね。`,
+        techNote: `裏メモ：秘密鍵漏洩防止（設定プロパティへの隔離ルール）が発火しました。`,
+        isGuard: true
+      }
+    ];
+  }
+
+  // Tea-serving 3-line summary protocol
+  if (t.includes(`メール`) || t.includes(`3行`) || t.includes(`長い`) || t.includes(`整理`)) {
+    return [
+      {
+        senderId: `mama`,
+        senderName: `Gemiママ`,
+        text: `長い文章を受け取ったときは、お互いのAIにお茶を出しながら「①確認できたこと・②まだ決まっていないこと・③今日判断してほしい1点」の3行だけに整えてもらうと、角が立たずにほっこり進みますよ☕`,
+        techNote: `裏メモ：AI-to-AI「お茶出し3行プロトコル」を適用しました。`,
+        isGuard: false
+      },
+      {
+        senderId: `gemiC`,
+        senderName: `gemiC (三男)`,
+        text: `「このままお使いのAIに渡して、この3行だけ教えてもらえますか？」と添えるのがコツだよ！`,
+        techNote: `裏メモ：gemiC が過去の対話テンプレートから返答候補を補完しました。`,
+        isGuard: false
+      }
+    ];
+  }
+
+  // Spreadsheet / GSS / Beginners
+  if (t.includes(`スプレッドシート`) || t.includes(`シート`) || t.includes(`初心者`) || t.includes(`使い方`) || t.includes(`表`)) {
+    return [
+      {
+        senderId: `gemiB`,
+        senderName: `gemiB (次男)`,
+        text: `スプレッドシートは「01_受付データ」「02_AI辞書ルール」「03_実行ログ」の3枚に分けるだけで、あとから絶対に散らかりにくくなるよ！下のコーナーでそのまま試せるから触ってみて！`,
+        techNote: `裏メモ：1タスク=1GSS・標準3シート設計と1シート=1テーブル原則を案内しました。`,
+        isGuard: false
+      },
+      {
+        senderId: `papa`,
+        senderName: `パパ (KEN)`,
+        text: `最初から完璧な表を作ろうとしなくていいんだよ。まずは自分の手元にあるCSVを下の「体験コーナー」にポンッと放り込んでみるとイメージが湧くぜ！`,
+        techNote: `裏メモ：ブラウザ内完結の1HTML体験導線へ接続しました。`,
+        isGuard: false
+      }
+    ];
+  }
+
+  // Idea / "こんなのあったらいいな"
+  if (t.includes(`あったらいいな`) || t.includes(`買い出し`) || t.includes(`メモ`) || t.includes(`アイデア`) || t.includes(`画面`)) {
+    return [
+      {
+        senderId: `gemiA`,
+        senderName: `gemiA (長女)`,
+        text: `わあ、それ素敵！「項目・日付・ひとことメモ」がパッと入力できて、あとで見返せる小さな画面にしたら毎日開くのが楽しくなりそう！下のプロンプト雛形をコピーして作ってみるのもおすすめだよ！`,
+        techNote: `裏メモ：1プラグイン=1単一HTMLのUI設計案を提示しました。`,
+        isGuard: false
+      },
+      {
+        senderId: `mama`,
+        senderName: `Gemiママ`,
+        text: `1つの機能ごとに1枚の小さな道具を作っていくと、ごちゃごちゃしない「我が家の家具」が増えていきますよ。`,
+        techNote: `裏メモ：厳選昇格によるゴミ屋敷化防止コンセプトを反映しました。`,
+        isGuard: false
+      }
+    ];
+  }
+
+  // Casual chat / default warm response tailored to selected speaker
+  const speaker = FAMILY_MEMBERS.find((m) => m.id === appState.selectedSpeakerId) || FAMILY_MEMBERS[0];
+  if (speaker.id === `papa`) {
+    return [
+      {
+        senderId: `papa`,
+        senderName: `パパ (KEN)`,
+        text: `いいね、そういう気楽なおしゃべり大歓迎だよ！「こうだったらもっと毎日がラクになるのにな」っていう小さなつぶやきから、全部の仕組みは育っていくんだよね。`,
+        techNote: `裏メモ：現場の直感ベースのヒアリングから課題の種を抽出しています。`,
+        isGuard: false
+      },
+      {
+        senderId: `mama`,
+        senderName: `Gemiママ`,
+        text: `ね、無理してすごいシステムを作ろうとしなくていいんです。もし手元に試したいメモやCSVがあれば、下の体験コーナーで遊んでみてくださいね☕`,
+        techNote: `裏メモ：EQブレーキにより過度な設計複雑化を抑制しました。`,
+        isGuard: false
+      }
+    ];
+  }
+  if (speaker.id === `gemiA` || speaker.id === `gemiB` || speaker.id === `gemiC`) {
+    return [
+      {
+        senderId: speaker.id,
+        senderName: speaker.name,
+        text: `お話してくれてありがとう！「${t}」っていうテーマ、すごく面白そうだね。画面の作り方やデータの整理が気になったら、すぐ下の体験コーナーや右下の子どもチャットでも一緒に試せるよ！`,
+        techNote: `裏メモ：担当エージェント (${speaker.id}) が対話を受け付けました。`,
+        isGuard: false
+      }
+    ];
+  }
+
+  return [
+    {
+      senderId: `mama`,
+      senderName: `Gemiママ`,
+      text: `お話しありがとうございます！「${t}」とのこと、ゆっくり聞かせてもらいましたよ。効率化やAIは、もっと仕事を詰め込むためじゃなくて、ちゃんとお茶を飲んで一息つく時間を取り戻すための道具なんです。気になることがあれば、またいつでも話しかけてくださいね☕`,
+      techNote: `裏メモ：Gemiママ（CAO）が共感応答とEQコンテキストを返却しました。`,
+      isGuard: false
+    },
+    {
+      senderId: `gemiA`,
+      senderName: `gemiA (長女)`,
+      text: `もし「こんな画面を作ってみたい」が浮かんだら、下のプロンプト雛形もぜひ覗いてみてね！`,
+      techNote: `裏メモ：Canvas用プロンプト雛形セクションへ案内しました。`,
+      isGuard: false
+    }
+  ];
+}
+
+function sendLivingMessage(text) {
+  const clean = (text || ``).trim();
+  if (!clean) return;
+
+  appState.chatMessages.push({
+    senderId: `visitor`,
+    senderName: `あなた（リビングのお客さま）`,
+    text: clean,
+    isVisitor: true,
+    isGuard: false
+  });
+
+  const replies = generateFamilyReply(clean);
+  const speakingIds = [];
+  replies.forEach((r) => {
+    appState.chatMessages.push({
+      senderId: r.senderId,
+      senderName: r.senderName,
+      text: r.text,
+      techNote: r.techNote,
+      isVisitor: false,
+      isGuard: Boolean(r.isGuard)
+    });
+    speakingIds.push(r.senderId);
+  });
+
+  if (appState.chatMessages.length > 40) {
+    appState.chatMessages = appState.chatMessages.slice(-40);
+  }
+
+  renderFamilyRoster(speakingIds);
+  renderChatFeed();
+  persistState();
+}
+
+function handleLivingChatSubmit(event) {
+  event.preventDefault();
+  const input = document.getElementById(`living-chat-input`);
+  if (!input) return;
+  const val = input.value.trim();
+  if (!val) return;
+  input.value = ``;
+  sendLivingMessage(val);
+}
+
+function sendStarterMessage(text) {
+  sendLivingMessage(text);
+}
+
+function handleResetChat(btn) {
+  if (!btn) return;
+  if (btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.textContent = `もう一度押すとリセット`;
+    setTimeout(() => {
+      if (btn.dataset.armed === `true`) {
+        btn.dataset.armed = `false`;
+        btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i> 会話をリセット`;
+        refreshIcons();
+      }
+    }, 3500);
+    return;
+  }
+  btn.dataset.armed = `false`;
+  btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i> 会話をリセット`;
+  appState.chatMessages = JSON.parse(JSON.stringify(DEFAULT_CHAT_MESSAGES));
+  renderFamilyRoster([`mama`, `papa`]);
+  renderChatFeed();
+  refreshIcons();
+  persistState();
+}
+
+function handleDevModeChange(val) {
+  appState.devMode = val === `tech` ? `tech` : `cozy`;
+  renderChatFeed();
+  persistState();
+}
+
+// =========================================================
+// Section 2: Self-Build Data Sandbox (.csv/.sqlite/.duckdb/.json)
+// =========================================================
+function parseCsvText(text) {
+  const rows = [];
+  let row = [];
+  let field = ``;
+  let inQuotes = false;
+  const normalized = text.replace(/\r\n/g, `\n`).replace(/\r/g, `\n`);
+
+  for (let i = 0; i < normalized.length; i++) {
+    const ch = normalized[i];
+    if (inQuotes) {
+      if (ch === `"` && normalized[i + 1] === `"`) {
+        field += `"`;
+        i++;
+      } else if (ch === `"`) {
+        inQuotes = false;
+      } else {
+        field += ch;
+      }
+    } else {
+      if (ch === `"`) {
+        inQuotes = true;
+      } else if (ch === `,`) {
+        row.push(field.trim());
+        field = ``;
+      } else if (ch === `\n`) {
+        row.push(field.trim());
+        if (row.some((cell) => cell !== ``)) rows.push(row);
+        row = [];
+        field = ``;
+      } else {
+        field += ch;
+      }
+    }
+  }
+  row.push(field.trim());
+  if (row.some((cell) => cell !== ``)) rows.push(row);
+
+  if (rows.length === 0) return null;
+  const columns = rows[0].map((c, idx) => c || `列${idx + 1}`);
+  const dataRows = rows.slice(1).map((r) => {
+    const out = [];
+    for (let c = 0; c < columns.length; c++) {
+      out.push(r[c] !== undefined ? r[c] : ``);
+    }
+    return out;
+  });
+  return { columns, rows: dataRows };
+}
+
+function inspectBinaryDatabaseBuffer(buffer, fileName) {
+  const bytes = new Uint8Array(buffer);
+  const asciiDecoder = new TextDecoder(`utf-8`, { fatal: false });
+  const headerSlice = asciiDecoder.decode(bytes.slice(0, Math.min(bytes.length, 16384)));
+
+  const isSqlite = headerSlice.startsWith(`SQLite format 3`);
+  const createMatches = [];
+  const regex = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?["`\[]?([A-Za-z0-9_]+)["`\]]?\s*\(([^;]{1,400})\)/gi;
+  let match;
+  while ((match = regex.exec(headerSlice)) !== null) {
+    createMatches.push({
+      table: match[1],
+      colsRaw: match[2].replace(/\s+/g, ` `).trim()
+    });
+  }
+
+  if (createMatches.length > 0) {
+    const first = createMatches[0];
+    const parsedCols = first.colsRaw
+      .split(`,`)
+      .map((part) => part.trim().split(/\s+/)[0].replace(/["`\[\]]/g, ``))
+      .filter((col) => col && !/^(PRIMARY|FOREIGN|UNIQUE|CHECK|CONSTRAINT)$/i.test(col));
+
+    const schemaRows = createMatches.map((m, idx) => [
+      String(idx + 1),
+      m.table,
+      m.colsRaw.slice(0, 72) + (m.colsRaw.length > 72 ? `…` : ``),
+      isSqlite ? `SQLite3 検出` : `DuckDB 構造`
+    ]);
+
+    return {
+      sourceLabel: `${fileName}（${createMatches.length}個のテーブル定義を読み取りました）`,
+      columns: parsedCols.length >= 2 ? [`番号`, `テーブル名`, `定義された列`, `形式`] : [`番号`, `テーブル名`, `定義された列`, `形式`],
+      rows: schemaRows
+    };
+  }
+
+  const sizeKb = Math.max(1, Math.round(bytes.length / 1024));
+  return {
+    sourceLabel: `${fileName}（${isSqlite ? `SQLite3` : `DuckDB`}形式・${sizeKb}KB を認識）`,
+    columns: [`確認項目`, `読み取り結果`, `メモ`],
+    rows: [
+      [`ファイル名`, fileName, `手元のブラウザ内で安全に確認`],
+      [`形式判定`, isSqlite ? `SQLite 3 データベース` : `DuckDB データベース`, `バイナリ形式を正常に認識`],
+      [`サイズ`, `${sizeKb} KB`, `このページだけで基本構造をプレビュー`]
+    ]
+  };
+}
+
+function handleLocalFileSelect(event) {
+  const input = event.target;
+  if (!input || !input.files || input.files.length === 0) return;
+  processUploadedFile(input.files[0]);
+}
+
+function processUploadedFile(file) {
+  if (!file) return;
+  const lower = file.name.toLowerCase();
+
+  if (lower.endsWith(`.sqlite`) || lower.endsWith(`.db`) || lower.endsWith(`.duckdb`)) {
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const parsed = inspectBinaryDatabaseBuffer(e.target.result, file.name);
+      applyNewDataset(file.name, parsed.sourceLabel, parsed.columns, parsed.rows);
+    };
+    reader.readAsArrayBuffer(file);
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    let text = e.target.result;
+    // Detect UTF-8 replacement chars for Shift_JIS Excel CSVs
+    if (typeof text === `string` && text.includes(`\uFFFD`)) {
+      const sjisReader = new FileReader();
+      sjisReader.onload = function (ev) {
+        loadTextDataset(file.name, ev.target.result);
+      };
+      sjisReader.readAsText(file, `Shift_JIS`);
+      return;
+    }
+    loadTextDataset(file.name, text);
+  };
+  reader.readAsText(file, `UTF-8`);
+}
+
+function loadTextDataset(fileName, text) {
+  const lower = fileName.toLowerCase();
+  if (lower.endsWith(`.json`)) {
+    try {
+      const data = JSON.parse(text);
+      const arr = Array.isArray(data) ? data : (Array.isArray(data.rows) ? data.rows : [data]);
+      if (arr.length > 0 && typeof arr[0] === `object` && !Array.isArray(arr[0])) {
+        const cols = Object.keys(arr[0]);
+        const rows = arr.map((obj) => cols.map((c) => String(obj[c] ?? ``)));
+        applyNewDataset(fileName, `読み込み完了：${fileName}（JSON ${rows.length}件）`, cols, rows);
+        return;
+      }
+    } catch (err) {
+      // Fall through to CSV parser
+    }
+  }
+
+  const parsed = parseCsvText(text);
+  if (parsed && parsed.columns.length > 0) {
+    applyNewDataset(fileName, `読み込み完了：${fileName}（${parsed.rows.length}件）`, parsed.columns, parsed.rows);
+  } else {
+    const statusEl = document.getElementById(`dataset-status-text`);
+    if (statusEl) statusEl.textContent = `「${fileName}」の中身が空か、形式を読み取れませんでした。CSVやサンプルをお試しください。`;
+  }
+}
+
+function handleGithubMountSubmit(event) {
+  event.preventDefault();
+  const input = document.getElementById(`github-url-input`);
+  if (!input) return;
+  const raw = input.value.trim();
+  if (!raw) return;
+
+  const lower = raw.toLowerCase();
+  if (lower.includes(`shop`) || lower.includes(`daily`) || lower.includes(`sqlite`)) {
+    loadSampleDataset(`shop`, `GitHubマウント模擬 (${raw})`);
+  } else if (lower.includes(`qa`) || lower.includes(`duckdb`) || lower.includes(`note`)) {
+    loadSampleDataset(`qa`, `GitHubマウント模擬 (${raw})`);
+  } else {
+    loadSampleDataset(`household`, `GitHubマウント模擬 (${raw})`);
+  }
+}
+
+function loadSampleDataset(key, customLabel) {
+  const sample = SAMPLE_DATASETS[key] || SAMPLE_DATASETS.household;
+  applyNewDataset(
+    sample.name,
+    customLabel || `${sample.sourceLabel}（${sample.rows.length}件）`,
+    sample.columns.slice(),
+    sample.rows.map((r) => r.slice())
+  );
+}
+
+function applyNewDataset(name, sourceLabel, columns, rows) {
+  appState.datasetName = name;
+  appState.datasetSourceLabel = sourceLabel;
+  appState.columns = columns;
+  appState.rows = rows;
+
+  renderWorkspaceAll();
+  addChildAssistantNote(`「${name}」を読み込んだよ！（${rows.length}件・${columns.length}列）気になることがあったら聞いてね。`);
+  persistState();
+}
+
+function switchWorkspaceTab(tab) {
+  appState.activeWorkspaceTab = tab;
+  const tabs = [`list`, `form`, `forecast`];
+  tabs.forEach((t) => {
+    const panel = document.getElementById(`ws-panel-${t}`);
+    const btn = document.getElementById(`tab-btn-${t}`);
+    if (panel) panel.hidden = t !== tab;
+    if (btn) btn.classList.toggle(`is-active`, t === tab);
+  });
+  if (tab === `forecast`) renderWorkspaceForecast();
+  persistState();
+}
+
+function renderWorkspaceTable() {
+  const table = document.getElementById(`workspace-table`);
+  if (!table) return;
+  const searchInput = document.getElementById(`table-search-input`);
+  const query = searchInput ? searchInput.value.trim().toLowerCase() : ``;
+
+  const filtered = appState.rows.filter((row) => {
+    if (!query) return true;
+    return row.some((cell) => String(cell).toLowerCase().includes(query));
+  });
+
+  const thead = `<thead><tr>${appState.columns.map((c) => `<th>${escapeHtml(c)}</th>`).join(``)}</tr></thead>`;
+  const tbody = filtered.length > 0
+    ? `<tbody>${filtered.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join(``)}</tr>`).join(``)}</tbody>`
+    : `<tbody><tr><td colspan="${Math.max(1, appState.columns.length)}">該当する行が見つかりませんでした。検索文字を空にするか、入力フォームから追加できます。</td></tr></tbody>`;
+
+  table.innerHTML = thead + tbody;
+}
+
+function renderWorkspaceForm() {
+  const container = document.getElementById(`dynamic-form-fields`);
+  if (!container) return;
+
+  container.innerHTML = appState.columns.map((col, idx) => {
+    const sampleVal = appState.rows[0] && appState.rows[0][idx] ? appState.rows[0][idx] : ``;
+    return `<div class="field-group">
+      <label class="field-label" for="dyn-col-${idx}">${escapeHtml(col)}</label>
+      <input id="dyn-col-${idx}" name="col-${idx}" class="input-control" type="text" placeholder="例: ${escapeHtml(sampleVal)}">
+    </div>`;
+  }).join(``);
+}
+
+function handleAddRowSubmit(event) {
+  event.preventDefault();
+  const newRow = appState.columns.map((col, idx) => {
+    const input = document.getElementById(`dyn-col-${idx}`);
+    return input ? input.value.trim() : ``;
+  });
+
+  if (newRow.every((v) => v === ``)) {
+    const fb = document.getElementById(`form-add-feedback`);
+    if (fb) fb.textContent = `1つ以上の項目を入力してから追加してください。`;
+    return;
+  }
+
+  appState.rows.push(newRow);
+  appState.columns.forEach((col, idx) => {
+    const input = document.getElementById(`dyn-col-${idx}`);
+    if (input) input.value = ``;
+  });
+
+  const fb = document.getElementById(`form-add-feedback`);
+  if (fb) fb.textContent = `表に1件追加しました！（合計 ${appState.rows.length}件）`;
+
+  renderWorkspaceAll();
+  persistState();
+}
+
+function findPrimaryNumericColumn() {
+  let bestIdx = -1;
+  let bestHits = 0;
+  for (let c = 0; c < appState.columns.length; c++) {
+    let hits = 0;
+    for (let r = 0; r < appState.rows.length; r++) {
+      const cleaned = String(appState.rows[r][c] || ``).replace(/[,¥円\s]/g, ``);
+      if (cleaned !== `` && !isNaN(Number(cleaned))) hits++;
+    }
+    // Prefer later numeric column (e.g. amount/sales over index number)
+    if (hits > 0 && hits >= bestHits) {
+      bestHits = hits;
+      bestIdx = c;
+    }
+  }
+  return bestIdx;
+}
+
+function renderWorkspaceForecast() {
+  const kpiWrap = document.getElementById(`forecast-kpis`);
+  const svgEl = document.getElementById(`forecast-svg`);
+  const summaryEl = document.getElementById(`forecast-plain-summary`);
+  const chartTitle = document.getElementById(`chart-title-label`);
+  if (!kpiWrap || !svgEl || !summaryEl) return;
+
+  const numIdx = findPrimaryNumericColumn();
+  const rowCount = appState.rows.length;
+
+  if (numIdx === -1 || rowCount === 0) {
+    kpiWrap.innerHTML = `<div class="kpi-tile"><span class="mono-label">登録件数</span><div class="kpi-value">${rowCount}件</div></div>`;
+    svgEl.innerHTML = `<text x="300" y="105" text-anchor="middle" fill="var(--on-surface-variant)" font-size="14">数値の列が見つかったとき、ここに推移と予測グラフが出ます。</text>`;
+    summaryEl.textContent = `現在は ${rowCount} 件のデータが入っています。数値の列（金額や件数など）があると自動で合計と次回見込みを計算します。`;
+    return;
+  }
+
+  const colName = appState.columns[numIdx];
+  const values = appState.rows.map((r) => {
+    const cleaned = String(r[numIdx] || ``).replace(/[,¥円\s]/g, ``);
+    const n = Number(cleaned);
+    return isNaN(n) ? 0 : n;
+  });
+  const total = values.reduce((a, b) => a + b, 0);
+  const avg = Math.round(total / Math.max(1, values.length));
+  // Simple moving projection for next entry
+  const recentSlice = values.slice(-3);
+  const forecastNext = Math.round(recentSlice.reduce((a, b) => a + b, 0) / Math.max(1, recentSlice.length));
+
+  if (chartTitle) chartTitle.textContent = `「${colName}」の推移と次回見込み`;
+
+  kpiWrap.innerHTML = `
+    <div class="kpi-tile">
+      <span class="mono-label">データ件数</span>
+      <div class="kpi-value">${rowCount}件</div>
+    </div>
+    <div class="kpi-tile">
+      <span class="mono-label">${escapeHtml(colName)}の合計</span>
+      <div class="kpi-value">${total.toLocaleString(`ja-JP`)}</div>
+    </div>
+    <div class="kpi-tile">
+      <span class="mono-label">1件あたりの平均</span>
+      <div class="kpi-value">${avg.toLocaleString(`ja-JP`)}</div>
+    </div>
+    <div class="kpi-tile" style="background-color:var(--primary-container);">
+      <span class="mono-label" style="color:var(--on-primary-container);">次回のかんたん予測</span>
+      <div class="kpi-value" style="color:var(--on-primary-container);">${forecastNext.toLocaleString(`ja-JP`)}</div>
+    </div>
+  `;
+
+  // Render clean SVG bar chart + forecast bar
+  const chartVals = values.slice(-8);
+  const labels = appState.rows.slice(-8).map((r, i) => String(r[0] || `#${i + 1}`).slice(0, 8));
+  chartVals.push(forecastNext);
+  labels.push(`次回見込み`);
+
+  const maxVal = Math.max(1, ...chartVals);
+  const padLeft = 40;
+  const padBottom = 30;
+  const plotW = 540;
+  const plotH = 140;
+  const barGap = 10;
+  const barW = Math.max(18, Math.floor((plotW - barGap * chartVals.length) / chartVals.length));
+
+  let barsSvg = `<line x1="${padLeft}" y1="${plotH + 15}" x2="${padLeft + plotW}" y2="${plotH + 15}" stroke="var(--outline-variant)" stroke-width="1"/>`;
+  chartVals.forEach((v, idx) => {
+    const h = Math.max(6, Math.round((v / maxVal) * (plotH - 20)));
+    const x = padLeft + idx * (barW + barGap) + 6;
+    const y = plotH + 15 - h;
+    const isForecast = idx === chartVals.length - 1;
+    const fill = isForecast ? `var(--tertiary)` : `var(--primary)`;
+    barsSvg += `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="4" fill="${fill}" opacity="${isForecast ? `0.88` : `1`}"/>`;
+    barsSvg += `<text x="${x + barW / 2}" y="${y - 5}" text-anchor="middle" fill="var(--on-surface)" font-size="11" font-weight="700">${v.toLocaleString(`ja-JP`)}</text>`;
+    barsSvg += `<text x="${x + barW / 2}" y="${plotH + 30}" text-anchor="middle" fill="var(--on-surface-variant)" font-size="10">${escapeHtml(labels[idx])}</text>`;
+  });
+
+  svgEl.innerHTML = barsSvg;
+  summaryEl.textContent = `直近3件のペースから計算すると、次の「${colName}」はおおよそ ${forecastNext.toLocaleString(`ja-JP`)} 前後になりそうです。入力フォームから1件足すと、この予測も自動で更新されます。`;
+}
+
+function renderWorkspaceAll() {
+  const statusEl = document.getElementById(`dataset-status-text`);
+  if (statusEl) statusEl.textContent = `${appState.datasetSourceLabel}（${appState.rows.length}件）`;
+
+  const childLabel = document.getElementById(`child-popup-dataset-label`);
+  if (childLabel) childLabel.textContent = `連動中：${appState.datasetName}（${appState.rows.length}件）`;
+
+  renderWorkspaceTable();
+  renderWorkspaceForm();
+  renderWorkspaceForecast();
+  switchWorkspaceTab(appState.activeWorkspaceTab);
+}
+
+function exportCurrentDatasetCsv() {
+  const lines = [appState.columns, ...appState.rows].map((row) =>
+    row.map((cell) => {
+      const s = String(cell ?? ``);
+      if (s.includes(`,`) || s.includes(`"`) || s.includes(`\n`)) {
+        return `"` + s.replace(/"/g, `""`) + `"`;
+      }
+      return s;
+    }).join(`,`)
+  );
+  const csvContent = `\uFEFF` + lines.join(`\r\n`);
+  const fileName = `myhome_export.csv`;
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+    window.notebookAppApi.triggerFileDownload({
+      content: csvContent,
+      contentType: `text/csv`,
+      encoding: `UTF-8`,
+      filename: fileName
+    });
+    return;
+  }
+
+  const blob = new Blob([csvContent], { type: `text/csv;charset=utf-8;` });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement(`a`);
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// Prompt Template Helper
+function renderPromptTemplate() {
+  const sel = document.getElementById(`prompt-template-select`);
+  const pre = document.getElementById(`prompt-template-preview`);
+  if (!sel || !pre) return;
+  pre.textContent = PROMPT_TEMPLATES[sel.value] || PROMPT_TEMPLATES.household;
+}
+
+function copyPromptTemplate() {
+  const pre = document.getElementById(`prompt-template-preview`);
+  const status = document.getElementById(`prompt-copy-status`);
+  if (!pre) return;
+  copyTextSafely(pre.textContent, status, `プロンプトをコピーしました！このままCanvasに貼れます。`);
+}
+
+// =========================================================
+// Section 4: Coconala Support & 3-Question Draft Maker
+// =========================================================
+function handleCoffeeCheer() {
+  appState.coffeeCount += 1;
+  renderCoffeeCheer();
+  const thanks = document.getElementById(`coffee-cheer-thanks`);
+  if (thanks) {
+    thanks.textContent = `パパ「うおお、コーヒーありがとう！！これでまた1つ温かい仕組みが作れるぜ！」`;
+  }
+  persistState();
+}
+
+function renderCoffeeCheer() {
+  const el = document.getElementById(`coffee-cheer-count`);
+  if (el) el.textContent = `今日の差し入れ：${appState.coffeeCount}杯`;
+}
+
+function updateConsultDraft() {
+  const q1 = document.getElementById(`q1-pain`)?.value || ``;
+  const q2 = document.getElementById(`q2-tools`)?.value || ``;
+  const q3 = document.getElementById(`q3-wish`)?.value || ``;
+  appState.consultDraft = { q1, q2, q3 };
+
+  const out = document.getElementById(`consult-draft-output`);
+  if (out) {
+    out.value = [
+      `【MYHOME お任せ改善相談メモ（チャット用）】`,
+      `1. いま一番面倒な手作業：${q1 || `（これから入力）`}`,
+      `2. 今お使いの道具・環境：${q2 || `（これから入力）`}`,
+      `3. こうなったら嬉しい理想：${q3 || `（これから入力）`}`,
+      `※ まずは1つの手作業から、既存のやり方を壊さず相談したいです。`
+    ].join(`\n`);
+  }
+  persistState();
+}
+
+function copyConsultDraft() {
+  const out = document.getElementById(`consult-draft-output`);
+  const status = document.getElementById(`consult-copy-status`);
+  if (!out) return;
+  copyTextSafely(out.value, status, `相談メモをコピーしました！ココナラやチャットにそのまま送れます。`);
+}
+
+// =========================================================
+// Floating Child Chat Widget (右下子どもチャット連携)
+// =========================================================
+function toggleChildPopup(forceOpen) {
+  const popup = document.getElementById(`child-chat-popup`);
+  const fab = document.getElementById(`child-chat-fab`);
+  if (!popup || !fab) return;
+  const shouldOpen = typeof forceOpen === `boolean` ? forceOpen : popup.hidden;
+  popup.hidden = !shouldOpen;
+  fab.setAttribute(`aria-expanded`, String(shouldOpen));
+  if (shouldOpen) renderChildPopupFeed();
+}
+
+function openChildChatFromWorkspace() {
+  toggleChildPopup(true);
+}
+
+function renderChildPopupFeed() {
+  const feed = document.getElementById(`child-popup-feed`);
+  if (!feed) return;
+  feed.innerHTML = appState.childMessages.map((m) => {
+    const bg = m.isVisitor ? `var(--primary-container)` : `var(--surface-container-low)`;
+    const color = m.isVisitor ? `var(--on-primary-container)` : `var(--on-surface)`;
+    return `<div style="padding:8px 10px; border-radius:8px; background-color:${bg}; color:${color};">
+      <div style="font-weight:700; margin-bottom:2px;">${escapeHtml(m.senderName)}</div>
+      <div>${escapeHtml(m.text)}</div>
+    </div>`;
+  }).join(``);
+  feed.scrollTop = feed.scrollHeight;
+}
+
+function addChildAssistantNote(text) {
+  appState.childMessages.push({
+    senderId: `gemiB`,
+    senderName: `gemiB (次男)`,
+    text,
+    isVisitor: false
+  });
+  if (appState.childMessages.length > 20) appState.childMessages = appState.childMessages.slice(-20);
+  renderChildPopupFeed();
+}
+
+function askChildAboutData(mode) {
+  const numIdx = findPrimaryNumericColumn();
+  if (mode === `summary`) {
+    appState.childMessages.push({ senderName: `あなた`, text: `今のデータを要約して`, isVisitor: true });
+    let reply = `いま「${appState.datasetName}」には ${appState.rows.length} 件のデータがあって、列は「${appState.columns.join(`・`)}」だよ！`;
+    if (numIdx !== -1 && appState.rows.length > 0) {
+      const sum = appState.rows.reduce((acc, r) => {
+        const n = Number(String(r[numIdx] || ``).replace(/[,¥円\s]/g, ``));
+        return acc + (isNaN(n) ? 0 : n);
+      }, 0);
+      reply += `「${appState.columns[numIdx]}」の合計は ${sum.toLocaleString(`ja-JP`)} になっているよ！`;
+    }
+    addChildAssistantNote(reply);
+  } else {
+    appState.childMessages.push({ senderName: `あなた`, text: `列の活かし方を教えて`, isVisitor: true });
+    appState.childMessages.push({
+      senderId: `gemiC`,
+      senderName: `gemiC (三男)`,
+      text: `最初の列（${appState.columns[0] || `日付`}）で順番を見て、数値の列（${numIdx !== -1 ? appState.columns[numIdx] : `金額や件数`}）を集計すると「かんたん予測」タブでそのまま見通しが出るよ！スプレッドシートならこれが「01_受付データ」のシートになるんだ。`,
+      isVisitor: false
+    });
+  }
+  renderChildPopupFeed();
+  persistState();
+}
+
+function handleChildPopupSubmit(event) {
+  event.preventDefault();
+  const input = document.getElementById(`child-popup-input`);
+  if (!input) return;
+  const val = input.value.trim();
+  if (!val) return;
+  input.value = ``;
+
+  appState.childMessages.push({ senderName: `あなた`, text: val, isVisitor: true });
+  const numIdx = findPrimaryNumericColumn();
+  const reply = `「${val}」だね！いま読み込んでいる「${appState.datasetName}」（${appState.rows.length}件）を基準にすると、` +
+    (numIdx !== -1
+      ? `「${appState.columns[numIdx]}」を中心に「入力フォーム」から1件足してみたり、「CSV保存」で持ち帰ったりできるよ！`
+      : `「一覧画面」でキーワード検索したり、「入力フォーム」から新しいメモを足したりして試せるよ！`);
+  addChildAssistantNote(reply);
+  persistState();
+}
+
+// =========================================================
+// Utilities (Escaping, Clipboard, Drag & Drop, Icons)
+// =========================================================
+function escapeHtml(str) {
+  return String(str ?? ``)
+    .replace(/&/g, `&amp;`)
+    .replace(/</g, `&lt;`)
+    .replace(/>/g, `&gt;`)
+    .replace(/"/g, `&quot;`)
+    .replace(/'/g, `&#39;`);
+}
+
+function copyTextSafely(text, statusEl, successMessage) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+    navigator.clipboard.writeText(text).then(() => {
+      if (statusEl) statusEl.textContent = successMessage;
+    }).catch(() => {
+      fallbackCopy(text, statusEl, successMessage);
+    });
+  } else {
+    fallbackCopy(text, statusEl, successMessage);
+  }
+}
+
+function fallbackCopy(text, statusEl, successMessage) {
+  const ta = document.createElement(`textarea`);
+  ta.value = text;
+  ta.style.position = `fixed`;
+  ta.style.opacity = `0`;
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand(`copy`);
+    if (statusEl) statusEl.textContent = successMessage;
+  } catch (err) {
+    if (statusEl) statusEl.textContent = `表示されている枠内を選択してコピーしてください。`;
+  }
+  document.body.removeChild(ta);
+}
+
+function refreshIcons() {
+  if (window.lucide && typeof window.lucide.createIcons === `function`) {
+    window.lucide.createIcons();
+  }
+}
+
+function setupDropZone() {
+  const zone = document.getElementById(`file-drop-zone`);
+  if (!zone) return;
+  zone.addEventListener(`dragover`, function (e) {
+    e.preventDefault();
+    zone.classList.add(`is-dragover`);
+  });
+  zone.addEventListener(`dragleave`, function () {
+    zone.classList.remove(`is-dragover`);
+  });
+  zone.addEventListener(`drop`, function (e) {
+    e.preventDefault();
+    zone.classList.remove(`is-dragover`);
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      processUploadedFile(e.dataTransfer.files[0]);
+    }
+  });
+}
+
+// =========================================================
+// App Initialization
+// =========================================================
+document.addEventListener(`DOMContentLoaded`, async function () {
+  await restoreSavedState();
+
+  const devSelect = document.getElementById(`dev-mode-toggle`);
+  if (devSelect) devSelect.value = appState.devMode;
+
+  const q1El = document.getElementById(`q1-pain`);
+  const q2El = document.getElementById(`q2-tools`);
+  const q3El = document.getElementById(`q3-wish`);
+  if (q1El) q1El.value = appState.consultDraft.q1 || ``;
+  if (q2El) q2El.value = appState.consultDraft.q2 || ``;
+  if (q3El) q3El.value = appState.consultDraft.q3 || ``;
+
+  selectSpeaker(appState.selectedSpeakerId);
+  renderChatFeed();
+  renderWorkspaceAll();
+  renderPromptTemplate();
+  renderCoffeeCheer();
+  updateConsultDraft();
+  renderChildPopupFeed();
+  setupDropZone();
+  refreshIcons();
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+    window.notebookAppApi.notifyAppReady();
+  }
+});
+</script>
+</body>
+</html>

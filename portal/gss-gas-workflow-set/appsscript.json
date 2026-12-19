@@ -1,0 +1,111 @@
+{
+  "timeZone": "Asia/Tokyo",
+  "exceptionLogging": "STACKDRIVER",
+  "runtimeVersion": "V8",
+  "webapp": {
+    "executeAs": "USER_ACCESSING",
+    "access": "ANYONE"
+  },
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/script.external_request",
+    "https://www.googleapis.com/auth/workspace.studio.trigger",
+    "https://www.googleapis.com/auth/script.storage",
+    "https://www.googleapis.com/auth/script.locale",
+    "https://www.googleapis.com/auth/spreadsheets"
+  ],
+  "urlFetchWhitelist": [
+    "https://workspacestudio.googleapis.com/",
+    "https://generativelanguage.googleapis.com/",
+    "https://*.supabase.co/"
+  ],
+  "addOns": {
+    "common": {
+      "name": "Support Extension",
+      "logoUrl": "https://www.gstatic.com/images/branding/productlogos/buganizer/v1/192px.svg",
+      "useLocaleFromApp": true
+    },
+    "studio": {
+      "flows": {
+        "workflowElements": [
+          {
+            "id": "supportTicketTrigger",
+            "state": "ACTIVE",
+            "name": "New Support Ticket",
+            "description": "Fires when someone submits a ticket via the Web App.",
+            "workflowTrigger": {
+              "inputs": [],
+              "outputs": [
+                {
+                  "id": "ticketTitle",
+                  "description": "The title of the ticket",
+                  "cardinality": "SINGLE",
+                  "dataType": { "basicType": "STRING" }
+                },
+                {
+                  "id": "ticketDescription",
+                  "description": "The full description of the issue",
+                  "cardinality": "SINGLE",
+                  "dataType": { "basicType": "STRING" }
+                }
+              ],
+              "onConfigFunction": "onConfigTrigger",
+              "onManageFunction": "onManageTrigger"
+            }
+          },
+          {
+            "id": "urgencyDetectorStep",
+            "state": "ACTIVE",
+            "name": "Detect Urgency",
+            "description": "Scans the ticket description to detect High or Normal urgency.",
+            "workflowAction": {
+              "inputs": [
+                {
+                  "id": "ticketDescription",
+                  "description": "The ticket description",
+                  "cardinality": "SINGLE",
+                  "dataType": { "basicType": "STRING" }
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "urgencyLevel",
+                  "description": "The urgency High/Normal",
+                  "cardinality": "SINGLE",
+                  "dataType": { "basicType": "STRING" }
+                }
+              ],
+              "onConfigFunction": "onConfigUrgency",
+              "onExecuteFunction": "onExecuteUrgency"
+            }
+          },
+          {
+            "id": "askGemiAndSaveStep",
+            "state": "ACTIVE",
+            "name": "Ask Gemi & Save",
+            "description": "Sends input to Gemini, returns gemiReply, and optionally logs to GSS/Supabase.",
+            "workflowAction": {
+              "inputs": [
+                {
+                  "id": "promptText",
+                  "description": "Input text or previous step output",
+                  "cardinality": "SINGLE",
+                  "dataType": { "basicType": "STRING" }
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "gemiReply",
+                  "description": "Reply from Gemini or formatted result",
+                  "cardinality": "SINGLE",
+                  "dataType": { "basicType": "STRING" }
+                }
+              ],
+              "onConfigFunction": "onConfigAskGemi",
+              "onExecuteFunction": "onExecuteAskGemi"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

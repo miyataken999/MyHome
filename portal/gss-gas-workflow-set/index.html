@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      max-width: 500px;
+      margin: auto;
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 15px;
+    }
+    input,
+    textarea {
+      width: 100%;
+      margin-top: 5px;
+      padding: 10px;
+      box-sizing: border-box;
+    }
+    button {
+      background-color: #1a73e8;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      margin-top: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    button:hover {
+      background-color: #1557b0;
+    }
+    #status {
+      margin-top: 15px;
+      color: green;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h2>Support Quick Portal</h2>
+  <p>Submit your issue below to trigger the Workspace Studio flow.</p>
+  <label for="title">Ticket Title</label>
+  <input type="text" id="title" placeholder="e.g. Broken monitor">
+  <label for="description">Issue Description</label>
+  <textarea id="description" rows="4" placeholder="Explain your issue (use words like 'urgent' to test the step!)..."></textarea>
+  <button onclick="submitTicket()">Submit Ticket</button>
+  <div id="status"></div>
+
+  <script>
+    function submitTicket() {
+      const title = document.getElementById('title').value;
+      const description = document.getElementById('description').value;
+      const statusEl = document.getElementById('status');
+
+      if (!title || !description) {
+        statusEl.style.color = "red";
+        statusEl.innerText = "Please fill out both fields.";
+        return;
+      }
+
+      statusEl.style.color = "green";
+      statusEl.innerText = "Submitting ticket...";
+
+      google.script.run
+        .withSuccessHandler(function(response) {
+          statusEl.innerText = response;
+        })
+        .withFailureHandler(function(error) {
+          statusEl.style.color = 'red';
+          statusEl.innerText = 'Error: ' + error.message;
+        })
+        .submitTicketToStudio(title, description);
+    }
+  </script>
+</body>
+</html>
