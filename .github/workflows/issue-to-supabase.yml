@@ -1,0 +1,38 @@
+name: Sync GitHub Issue & Comment to Supabase
+
+on:
+  issue_comment:
+    types: [created]
+
+jobs:
+  sync-to-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post to Supabase chat_history
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          EVENT_NAME: ${{ github.event_name }}
+          ACTION_NAME: ${{ github.event.action }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_STATE: ${{ github.event.issue.state }}
+          SENDER: ${{ github.event.comment.user.login || github.event.issue.user.login }}
+          BODY_TEXT: ${{ github.event.comment.body || github.event.issue.body }}
+          HTML_URL: ${{ github.event.comment.html_url || github.event.issue.html_url }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "SUPABASE_URL or SUPABASE_KEY is not set in repository Secrets."
+            exit 1
+          fi
+
+          jq -n \
+            --arg content "[Issue #${ISSUE_NUMBER} (${EVENT_NAME}/${ACTION_NAME}): ${ISSUE_TITLE}] ${BODY_TEXT}" \
+            '{
+              content: $content
+            }' | curl -fsS -X POST "${SUPABASE_URL%/}/rest/v1/chat_history" \
+            -H "apikey: ${SUPABASE_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_KEY}" \
+            -H "Content-Type: application/json" \
+            -H "Prefer: return=minimal" \
+            -d @-
