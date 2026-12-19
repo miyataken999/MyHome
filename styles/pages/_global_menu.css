@@ -1,0 +1,26 @@
+[data-page="_global_menu"][data-itemid="welcome_item"] > .bs-welcome-header {
+  background-color: #b22222;
+}
+[data-page="_global_menu"][data-itemid="welcome_item1"] > .bs-welcome-header {
+  background-color: #b22222;
+}
+[data-page="_global_menu"][data-itemid="welcome_item2"] > .bs-welcome-header {
+  background-color: #b22222;
+}
+[data-page="_global_menu"][data-itemid="welcome_item3"] > .bs-welcome-header {
+  background-color: #db7093;
+}
+[data-page="_global_menu"][data-itemid="welcome_item4"] > .bs-welcome-header {
+  background-color: #6b8e23;
+}
+[data-page="_global_menu"][data-itemid="welcome_item5"] > .bs-welcome-header {
+  background-color: #b22222;
+}
+[data-page="_global_menu"][data-itemid="welcome_item6"] > .bs-welcome-header {
+  background-color: #4682b4;
+}
+[data-page="_global_menu"][data-itemid="page_image_ash8f23hr"] {
+  width: 400px;
+}
+
+
