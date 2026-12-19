@@ -322,7 +322,8 @@
         <div>
           <h1>🌸 みんなが拡張できる「GSS × GAS × HTML」と、AIと上手に付き合うための約束</h1>
           <p>
-            難しいサーバーや開発環境がなくても、<strong>Googleスプレッドシート（GSS）・GAS・単一HTML</strong> の組み合わせなら誰でも自分の業務に合わせて拡張できます。<br />
+            これからは<strong>ソフト（画面やツール）はAIで自動で作れる時代</strong>。だからこそ、<strong>GSS・MySQL・PostgreSQL</strong> などの複合データを <strong>DuckDB や SQLite</strong> で統一する設計が大切になります。<br />
+            <strong>Googleスプレッドシート（GSS）・GAS・単一HTML</strong> の組み合わせなら誰でも拡張できて、
             同時に、<strong>「トークン計算」「有料でも過信しない」「丸投げしない」「話し合う」</strong> というAI時代の大切な心得もここにまとめました。
           </p>
         </div>
@@ -330,6 +331,82 @@
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn btn-primary" onclick="speakAllSummary()">🔊 Gemiに要点を聞く</button>
         <button type="button" class="btn" onclick="copyPageUrl()">🔗 URLコピー</button>
+      </div>
+    </section>
+
+
+    <!-- 0. これからはソフトは自動 → 複合データの統一が必要 -->
+    <section class="section-card" id="unified-data" style="border-color: var(--teal); background: linear-gradient(180deg, #f4fbfa 0%, #ffffff 100%);">
+      <div class="section-head" style="border-bottom-color:#bfe8e2;">
+        <h2>🌐 0. これからは「ソフトは自動」— だからこそ複合データの統一が必要</h2>
+        <button type="button" class="btn btn-teal" onclick="speakSection('unified')">🔊 ここを聞く</button>
+      </div>
+
+      <p style="margin:0; font-size:0.9rem; color:var(--text);">
+        これからの時代は、AIやローコードによって <strong>画面やちょっとしたツール（ソフト）自体は自動で作れる</strong> ようになります。<br />
+        だからこそ差がつくのは「画面の見た目」ではなく、<strong>GSS（スプレッドシート）・MySQL・PostgreSQL（Supabase）・CSV</strong> など、社内外に散らばった <strong>複合データをどう1本に統一して繋ぐか</strong> です。
+      </p>
+
+      <div class="grid-3">
+        <div class="layer-box" style="background:#ffffff;">
+          <span class="layer-tag">バラバラな現場データ</span>
+          <h3>🧩 GSS・MySQL・Postgres…</h3>
+          <p>現場のGSS、古い基幹のMySQL、クラウドのPostgreSQL（Supabase）、手元のCSVやJSONなど、データはいつも複数に分かれています。</p>
+          <ul>
+            <li>1つのDBへ無理に引っ越ししなくてOK</li>
+            <li>まずは「どこに何があるか」をSQLで棚卸し</li>
+            <li>物理外部キーで止めず、柔軟に受け入れる</li>
+          </ul>
+        </div>
+
+        <div class="layer-box" style="background:#ffffff; border-color: var(--teal);">
+          <span class="layer-tag" style="background:#e1f4f1;">ここが要！統一・中継レイヤー</span>
+          <h3>🦆 DuckDB ＆ 🗄️ SQLite で統一</h3>
+          <p>バラバラの複合データを <strong>DuckDB</strong>（ブラウザ内SQL統合・前処理）と <strong>SQLite</strong>（持ち歩ける軽量DB）で統一フォーマットへ整えます。</p>
+          <ul>
+            <li><b>DuckDB-Wasm</b>：GSS・CSV・DBを0円でJOIN＆クレンジング</li>
+            <li><b>SQLite</b>：ER設計・業務母体・PHPRunnerの共通基盤</li>
+            <li>「SQL」を共通言語にしてソフトウェアリレーションで接続</li>
+          </ul>
+        </div>
+
+        <div class="layer-box" style="background:#ffffff;">
+          <span class="layer-tag">自動で育つソフト側</span>
+          <h3>🤖 自動生成UI・1HTML・業務画面</h3>
+          <p>裏側のデータとER図が統一されていれば、AIが作る1HTMLも、PHPRunnerやAppSheetの業務画面も、迷わず正確に動きます。</p>
+          <ul>
+            <li>画面が自動で作れても「データ統一」が土台</li>
+            <li>ER図（設計）と実データが1本で繋がる</li>
+            <li>ツールが変わってもデータ資産は手元に残る</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mermaid-wrap" style="background:#ffffff;">
+        <div class="mermaid">
+flowchart LR
+  subgraph SRC[バラバラの複合データ]
+    GSS[📊 GSS / CSV / Excel]
+    MYSQL[🐬 MySQL / 既存DB]
+    PG[🐘 PostgreSQL / Supabase]
+  end
+  subgraph UNI[★ 統一・中継レイヤー（SQL共通言語）]
+    DUCK[🦆 DuckDB-Wasm<br/>クレンジング・型推論・JOIN統合]
+    SQLITE[🗄️ SQLite<br/>軽量DB・ER設計・持ち運び]
+  end
+  subgraph APP[これからはソフトは自動]
+    UI1[🧩 AI生成 1HTMLプラグイン]
+    PHP[🛠️ PHPRunner / AppSheet]
+    FLOW[🔄 GAS / n8n 自動リレー]
+  end
+  GSS --> DUCK
+  MYSQL --> DUCK
+  PG --> DUCK
+  DUCK <--> SQLITE
+  SQLITE --> PHP
+  DUCK --> UI1
+  SQLITE --> FLOW
+        </div>
       </div>
     </section>
 
@@ -607,6 +684,13 @@ flowchart LR
     }
 
     function speakSection(kind) {
+      if (kind === 'unified') {
+        GemiVoice.speak(
+          'これからはソフトは自動で作れる時代になるよ。だからこそ、ジーエスエス、マイエスキューエル、ポストグレスみたいなバラバラの複合データを、ダックディービーやエスキューライトで統一する設計がいちばん大切なんだ。',
+          { force: true }
+        );
+        return;
+      }
       if (kind === 'ext') {
         GemiVoice.speak(
           'ジーエスエス、ガス、エイチティーエムエルの組み合わせなら、誰でも拡張できるよ。スプレッドシートを玄関にして、共通の鍵は親ライブラリに隔離。画面は1ファイルのHTMLだから、みんなが自分の部品を追加できるんだ。',

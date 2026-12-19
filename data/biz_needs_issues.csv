@@ -8,3 +8,4 @@ NEED-06,業務Web・DB設計,10. ⚡ SQL / PHPRunner,スプレッドシートだ
 NEED-07,画像・EC作業,05. 🖼️ 画像,EC商品画像のリサイズ、文字入れ、画像からのテキスト抽出（OCR）を都度ツールで行き来して面倒,サイドパネルの「🖼️ 画像」タブ内で拡大縮小・色調補正・AI画像認識OCRまで完結し、そのままデータ登録へ繋げられます。,./gas-preview.html?tab=image,05. 🖼️ 画像加工 / OCR
 NEED-08,案件・提案支援,03. 💼 仕事,ココナラや求人案件の情報整理と、相手に伝わるデモや提案づくりに時間がかかる,「💼 仕事」タブで開いている案件ページを取り込み、AI適合診断・1HTML提案デモ・公開用コンシェルジュURLをセットで用意できます。,./gas-preview.html?tab=jobs,03. 💼 仕事・案件支援
 NEED-09,重い処理・自動連携,12. 🧩 母艦 / 13. 📁 IDE,GAS単体だと時間制限や処理の重さに引っかかり、定期ワークフローやPython処理と繋ぎたい,GASを軽快な中継役にしつつ、重い集計やMLは Colab MCP、自動通知は Workspace Studio / n8n へ安全にバトンタッチします。,./gas-preview.html?tab=hub,12. 🧩 母艦 / 13. 📁 IDE
+NEED-10,複合データ統一,10. ⚡ SQL / 複合DB,GSS・MySQL・PostgreSQL などデータがバラバラで、ソフトだけ作っても繋がらない,これからはソフトは自動で作れる時代だからこそ、DuckDB と SQLite を統一レイヤーにして GSS・MySQL・Postgres の複合データを SQL と ER 図で1本に束ねます。,./gss-gas-ai-guide.html#unified-data,10. ⚡ SQL (DuckDB)

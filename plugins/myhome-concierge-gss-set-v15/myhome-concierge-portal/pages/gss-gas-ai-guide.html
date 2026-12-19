@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧩 GSS × GAS × HTML みんなが拡張できる仕組み ＆ 🛡️ AIを使うときの大切な心得 | MYHOME</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="./assets/gemi-voice.js"></script>
+  <style>
+    :root {
+      --bg: #fffaf5;
+      --card: #ffffff;
+      --soft: #fdf6ef;
+      --text: #2d2622;
+      --muted: #6e625b;
+      --accent: #e76f51;
+      --accent-dark: #c8553d;
+      --teal: #2a9d8f;
+      --teal-dark: #1f7a6f;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --border: #eadfd5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding-bottom: 48px;
+    }
+    header {
+      background: linear-gradient(135deg, #fff4eb, #ffe8d6);
+      border-bottom: 1.5px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #e1f4f1;
+      color: var(--teal-dark);
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:hover { border-color: var(--accent); background: #fff4eb; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-teal { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .btn-teal:hover { background: var(--teal-dark); }
+    body.embed header .back-portal { display: none; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px;
+      display: grid;
+      gap: 20px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #fffdf9 0%, #fff2e6 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .hero-left {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      flex: 1;
+      min-width: 280px;
+    }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.15rem, 0.95rem + 0.9vw, 1.5rem);
+      line-height: 1.35;
+    }
+    .hero p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .section-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+      box-shadow: 0 4px 16px rgba(45, 38, 34, 0.04);
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .layer-box {
+      background: var(--soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .layer-tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      width: fit-content;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--teal-dark);
+    }
+    .layer-box h3 { margin: 0; font-size: 0.98rem; }
+    .layer-box p { margin: 0; font-size: 0.84rem; color: var(--muted); }
+    .layer-box ul { margin: 0; padding-left: 18px; font-size: 0.82rem; color: var(--text); }
+
+    .wisdom-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 12px;
+      padding: 15px 16px;
+      display: grid;
+      gap: 8px;
+    }
+    .wisdom-card.teal { border-left-color: var(--teal); }
+    .wisdom-card.amber { border-left-color: #f59e0b; }
+    .wisdom-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .wisdom-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .wisdom-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #fff0e6;
+      color: var(--accent-dark);
+    }
+    .wisdom-card.teal .wisdom-badge { background: #e1f4f1; color: var(--teal-dark); }
+    .wisdom-card.amber .wisdom-badge { background: var(--amber-bg); color: var(--amber); }
+    .wisdom-body {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .wisdom-point {
+      background: var(--soft);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    .calc-box {
+      background: linear-gradient(135deg, #f4fbfa 0%, #ffffff 100%);
+      border: 1.5px solid #99e2d8;
+      border-radius: 14px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+    .calc-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    label {
+      display: grid;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    input[type="number"], select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      font-size: 0.86rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    .calc-result {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+    .stat-pill {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stat-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .stat-val { font-size: 1.08rem; font-weight: 800; color: var(--teal-dark); margin-top: 2px; }
+
+    .mermaid-wrap {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      overflow-x: auto;
+    }
+    .tea-quote {
+      background: linear-gradient(135deg, #fff8ee, #ffffff);
+      border: 1.5px solid #f5cba7;
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--teal);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(45, 38, 34, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>🧩 GSS × GAS × HTML 拡張ガイド ＆ 🛡️ AIの大切な心得</span>
+      <span class="pill">みんなで育てて、安全に使う</span>
+    </div>
+    <div class="nav-links">
+      <a class="btn back-portal" href="../index.html">← ポータルTOPへ</a>
+      <a class="btn" href="./myhome-house.html">🏠 2Dお家</a>
+      <a class="btn" href="./biz-solutions.html">💡 お悩み＆Issue</a>
+      <a class="btn" href="./myhome-join-eq.html">🚪 参加申込(EQ)</a>
+      <span id="voiceCtrlMount"></span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-left">
+        <div id="heroGemiFace"></div>
+        <div>
+          <h1>🌸 みんなが拡張できる「GSS × GAS × HTML」と、AIと上手に付き合うための約束</h1>
+          <p>
+            これからは<strong>ソフト（画面やツール）はAIで自動で作れる時代</strong>。だからこそ、<strong>GSS・MySQL・PostgreSQL</strong> などの複合データを <strong>DuckDB や SQLite</strong> で統一する設計が大切になります。<br />
+            <strong>Googleスプレッドシート（GSS）・GAS・単一HTML</strong> の組み合わせなら誰でも拡張できて、
+            同時に、<strong>「トークン計算」「有料でも過信しない」「丸投げしない」「話し合う」</strong> というAI時代の大切な心得もここにまとめました。
+          </p>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" onclick="speakAllSummary()">🔊 Gemiに要点を聞く</button>
+        <button type="button" class="btn" onclick="copyPageUrl()">🔗 URLコピー</button>
+      </div>
+    </section>
+
+
+    <!-- 0. これからはソフトは自動 → 複合データの統一が必要 -->
+    <section class="section-card" id="unified-data" style="border-color: var(--teal); background: linear-gradient(180deg, #f4fbfa 0%, #ffffff 100%);">
+      <div class="section-head" style="border-bottom-color:#bfe8e2;">
+        <h2>🌐 0. これからは「ソフトは自動」— だからこそ複合データの統一が必要</h2>
+        <button type="button" class="btn btn-teal" onclick="speakSection('unified')">🔊 ここを聞く</button>
+      </div>
+
+      <p style="margin:0; font-size:0.9rem; color:var(--text);">
+        これからの時代は、AIやローコードによって <strong>画面やちょっとしたツール（ソフト）自体は自動で作れる</strong> ようになります。<br />
+        だからこそ差がつくのは「画面の見た目」ではなく、<strong>GSS（スプレッドシート）・MySQL・PostgreSQL（Supabase）・CSV</strong> など、社内外に散らばった <strong>複合データをどう1本に統一して繋ぐか</strong> です。
+      </p>
+
+      <div class="grid-3">
+        <div class="layer-box" style="background:#ffffff;">
+          <span class="layer-tag">バラバラな現場データ</span>
+          <h3>🧩 GSS・MySQL・Postgres…</h3>
+          <p>現場のGSS、古い基幹のMySQL、クラウドのPostgreSQL（Supabase）、手元のCSVやJSONなど、データはいつも複数に分かれています。</p>
+          <ul>
+            <li>1つのDBへ無理に引っ越ししなくてOK</li>
+            <li>まずは「どこに何があるか」をSQLで棚卸し</li>
+            <li>物理外部キーで止めず、柔軟に受け入れる</li>
+          </ul>
+        </div>
+
+        <div class="layer-box" style="background:#ffffff; border-color: var(--teal);">
+          <span class="layer-tag" style="background:#e1f4f1;">ここが要！統一・中継レイヤー</span>
+          <h3>🦆 DuckDB ＆ 🗄️ SQLite で統一</h3>
+          <p>バラバラの複合データを <strong>DuckDB</strong>（ブラウザ内SQL統合・前処理）と <strong>SQLite</strong>（持ち歩ける軽量DB）で統一フォーマットへ整えます。</p>
+          <ul>
+            <li><b>DuckDB-Wasm</b>：GSS・CSV・DBを0円でJOIN＆クレンジング</li>
+            <li><b>SQLite</b>：ER設計・業務母体・PHPRunnerの共通基盤</li>
+            <li>「SQL」を共通言語にしてソフトウェアリレーションで接続</li>
+          </ul>
+        </div>
+
+        <div class="layer-box" style="background:#ffffff;">
+          <span class="layer-tag">自動で育つソフト側</span>
+          <h3>🤖 自動生成UI・1HTML・業務画面</h3>
+          <p>裏側のデータとER図が統一されていれば、AIが作る1HTMLも、PHPRunnerやAppSheetの業務画面も、迷わず正確に動きます。</p>
+          <ul>
+            <li>画面が自動で作れても「データ統一」が土台</li>
+            <li>ER図（設計）と実データが1本で繋がる</li>
+            <li>ツールが変わってもデータ資産は手元に残る</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mermaid-wrap" style="background:#ffffff;">
+        <div class="mermaid">
+flowchart LR
+  subgraph SRC[バラバラの複合データ]
+    GSS[📊 GSS / CSV / Excel]
+    MYSQL[🐬 MySQL / 既存DB]
+    PG[🐘 PostgreSQL / Supabase]
+  end
+  subgraph UNI[★ 統一・中継レイヤー（SQL共通言語）]
+    DUCK[🦆 DuckDB-Wasm<br/>クレンジング・型推論・JOIN統合]
+    SQLITE[🗄️ SQLite<br/>軽量DB・ER設計・持ち運び]
+  end
+  subgraph APP[これからはソフトは自動]
+    UI1[🧩 AI生成 1HTMLプラグイン]
+    PHP[🛠️ PHPRunner / AppSheet]
+    FLOW[🔄 GAS / n8n 自動リレー]
+  end
+  GSS --> DUCK
+  MYSQL --> DUCK
+  PG --> DUCK
+  DUCK <--> SQLITE
+  SQLITE --> PHP
+  DUCK --> UI1
+  SQLITE --> FLOW
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. GSS × GAS × HTML でみんなが拡張できる仕組み -->
+    <section class="section-card">
+      <div class="section-head">
+        <h2>🧩 1. なぜ「GSS × GAS × HTML」だとみんなが拡張できるの？</h2>
+        <button type="button" class="btn" onclick="speakSection('ext')">🔊 ここを聞く</button>
+      </div>
+
+      <div class="grid-3">
+        <div class="layer-box">
+          <span class="layer-tag">① 玄関（現場の入り口）</span>
+          <h3>📊 GSS（1タスク ＝ 1シート）</h3>
+          <p>みんなが普段から触れるスプレッドシートを「ブレない入り口」にします。標準3シート構成なら迷いません。</p>
+          <ul>
+            <li><b>01_受付データ</b>：日々の業務レコード</li>
+            <li><b>02_AI辞書ルール</b>：定型文や判断ルール</li>
+            <li><b>03_実行ログ</b>：いつ誰が何をしたかの記録</li>
+          </ul>
+        </div>
+
+        <div class="layer-box">
+          <span class="layer-tag">② 共通エンジン（安全の隔離）</span>
+          <h3>⚡ 親GASライブラリ ＋ 薄い子GAS</h3>
+          <p>APIキーや共通処理は「親ライブラリ」に隔離し、現場へ配る子GSS側のコードは極限まで薄く保ちます。</p>
+          <ul>
+            <li><b>子GSS</b>：メニュー表示とサイドバー起動だけ</li>
+            <li><b>親GAS</b>：HTML文字列提供・シート読み書き・EQゲート</li>
+            <li>コピーして配っても互いのシートが混線しません</li>
+          </ul>
+        </div>
+
+        <div class="layer-box">
+          <span class="layer-tag">③ 自由なプラグイン（UI）</span>
+          <h3>🌐 単一HTMLプラグイン（1ファイル完結）</h3>
+          <p>ビルド環境（npm等）が不要な1枚のHTMLだから、思いついた人が自分の部屋・業務画面をそのまま追加できます。</p>
+          <ul>
+            <li>母艦本体を壊さず、着脱できる設計</li>
+            <li>ブラウザ内の DuckDB-Wasm で0円集計も可能</li>
+            <li>良い部品は GitHub やポータルでみんなに共有</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mermaid-wrap">
+        <div class="mermaid">
+flowchart LR
+  USER[👩 現場のひとりひとり<br/>GSSを普段通り開く] --> CHILD[📊 子GSS（1タスク=1シート）<br/>薄いCode.gsでサイドバー起動]
+  CHILD -->|HTML文字列をもらう| CORE[⚡ 親GASライブラリ<br/>共通機能 &amp; 秘密鍵を安全隔離]
+  CORE --> PLUGIN[🧩 単一HTMLプラグイン<br/>みんなが追加・改善できるUI]
+  PLUGIN -->|必要なデータだけ| DUCK[🦆 ブラウザ内 DuckDB<br/>維持費0円で集計・確認]
+  PLUGIN -->|欲しい機能は| GH[🐙 GitHub Issue / ポータル<br/>みんなで相談して育てる]
+        </div>
+      </div>
+    </section>
+
+    
+    <!-- 1.5 便利なデータをみんなで共有＆DuckDB/SQLiteで拡張する手順 -->
+    <section class="section-card" id="share-samples">
+      <div class="section-head">
+        <h2>🤝 2. 便利なデータをみんなで共有 ＆ DuckDB・SQLite で拡張しよう</h2>
+        <button type="button" class="btn" onclick="speakSection('share')">🔊 共有手順を聞く</button>
+      </div>
+      <p style="margin:0; font-size:0.86rem; color:var(--muted);">
+        ひとりが作った便利なプロンプト・SQL・RPA手順を <strong>サンプルGSS（3シート構成）</strong> に貯めて、ブラウザ内の <strong>DuckDB</strong> で集計・整形し、そのまま <strong>SQLite サンプル</strong> としてローカルや PHPRunner でも使える循環を用意しました。
+      </p>
+
+      <div class="grid-3">
+        <div class="layer-box">
+          <span class="layer-tag">STEP 1：GSS雛形をコピー</span>
+          <h3>📊 サンプル GSS でデータ共有</h3>
+          <p>下の「サンプルGSS雛形（.xlsx）」を Google ドライブへ入れてスプレッドシートとして開くだけで、共有データ台帳がすぐ完成します。</p>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:auto;">
+            <a class="btn btn-primary" href="../data/sample_gss_template.xlsx" download>⬇️ サンプルGSS (.xlsx)</a>
+          </div>
+        </div>
+
+        <div class="layer-box">
+          <span class="layer-tag">STEP 2：DuckDB で拡張・整形</span>
+          <h3>🦆 ブラウザ内 DuckDB で 0円 SQL</h3>
+          <p>共有 CSV をブラウザ内の DuckDB-Wasm に読み込めば、サーバー不要で検索・集計・マージができて、自分の業務向けに拡張できます。</p>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:auto;">
+            <a class="btn btn-teal" href="../data/sample_shared_data.csv" download>⬇️ 共有サンプルCSV</a>
+            <a class="btn" href="./extension-playground.html?demo=sql">⚡ DuckDB体験を開く</a>
+          </div>
+        </div>
+
+        <div class="layer-box">
+          <span class="layer-tag">STEP 3：SQLite でお持ち帰り</span>
+          <h3>🗄️ SQLite サンプルをそのまま利用</h3>
+          <p>GSS の3シートと同じ構造の軽量スターター DB と、ポータル全体のフル DB を置いてあります。PHPRunner や DB Browser で即開けます。</p>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:auto;">
+            <a class="btn btn-primary" href="../data/sample_shared_starter.sqlite" download>⬇️ 軽量SQLiteサンプル</a>
+            <a class="btn" href="../data/myhome_concierge.sqlite" download>⬇️ フル版SQLite</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="mermaid-wrap">
+        <div class="mermaid">
+flowchart LR
+  S1[📊 サンプルGSS (.xlsx)<br/>01_共有データ / 02_辞書 / 03_ログ] -->|CSV出力| DUCK[🦆 ブラウザ内 DuckDB<br/>みんなで検索・結合・拡張]
+  DUCK -->|綺麗なデータ| SHARE[🤝 GitHub / ポータルで共有<br/>次の仲間がすぐ使える]
+  S1 -->|同構造のまま| SQLITE[🗄️ SQLite サンプル (.sqlite)<br/>PHPRunner / ローカル設計]
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. AIを使ううえで気をつけること（5つの心得） -->
+    <section class="section-card">
+      <div class="section-head">
+        <h2>🛡️ 3. AIを使ううえで気をつけること（ためになる5つの心得）</h2>
+        <button type="button" class="btn" onclick="speakSection('wisdom')">🔊 心得を聞く</button>
+      </div>
+
+      <div class="grid-2">
+        <article class="wisdom-card">
+          <div class="wisdom-top">
+            <span class="wisdom-title">① トークンは必ず計算・見積もる</span>
+            <span class="wisdom-badge">コスト＆無料枠のリアル</span>
+          </div>
+          <div class="wisdom-body">
+            APIの課金や制限は「1回いくら」ではなく、<strong>入力（プロンプト・PDF・画像）＋出力（回答＋思考トークン）の合計トークン数</strong>で決まります。無料枠も「月間〇回」ではなく <strong>RPM（1分の回数）・TPM（1分の入力トークン）・RPD（1日の回数）</strong> の3軸制限です。
+          </div>
+          <div class="wisdom-point">
+            💡 <b>実務のコツ：</b>長い資料や全データを毎回AIに丸投げせず、まず DuckDB や SQL で必要な行・列だけに絞ってから「最小パケット」で渡そう！また無料枠では入力内容が製品改善・レビュー対象になるため、機密や実データは流さないことも大切です。
+          </div>
+        </article>
+
+        <article class="wisdom-card amber">
+          <div class="wisdom-top">
+            <span class="wisdom-title">② 有料プランでも「信じきらない」</span>
+            <span class="wisdom-badge">ハルシネーション対策</span>
+          </div>
+          <div class="wisdom-body">
+            どれほど賢い有料モデルであっても、<strong>ハルシネーション（もっともらしい嘘や存在しない仕様・型エラーの混入）</strong> をゼロにすることはできません。「お金を払っているから完璧」と思い込むのが一番危険です。
+          </div>
+          <div class="wisdom-point">
+            💡 <b>実務のコツ：</b>AIの出したコードや回答は、必ず構文チェック（静的解析）・テスト環境での動作確認・人間の目による最終チェックを通してから本番へ入れよう！
+          </div>
+        </article>
+
+        <article class="wisdom-card teal">
+          <div class="wisdom-top">
+            <span class="wisdom-title">③ AIだから何でもできるわけではない</span>
+            <span class="wisdom-badge">得意・不得意を知る</span>
+          </div>
+          <div class="wisdom-body">
+            ブラウザを閉じれば画面のJSは止まり、GASには1回6分（通信約60秒）の壁があります。また、軽量モデルは素早い定型作業は得意でも、複雑な全体判断は苦手です。AIは万能の魔法ではありません。
+          </div>
+          <div class="wisdom-point">
+            💡 <b>実務のコツ：</b>定型画面や堅牢な権限管理は <b>PHPRunner / SQLite / AppSheet</b>、高速な集計は <b>DuckDB</b>、状態管理は <b>BPMS</b>、言葉の整理や推論は <b>AI</b> という「適材適所」で組もう！
+          </div>
+        </article>
+
+        <article class="wisdom-card">
+          <div class="wisdom-top">
+            <span class="wisdom-title">④ AIにすべて「丸投げ」するのはやめよう</span>
+            <span class="wisdom-badge">暴走・劣化を防ぐ</span>
+          </div>
+          <div class="wisdom-body">
+            「なんかいい感じに全部やっといて」と丸投げすると、AI同士の無限パス回し（ピンポン現象）でトークンを溶かしたり、目的（北極星）がズレたままルールが劣化したりします。
+          </div>
+          <div class="wisdom-point">
+            💡 <b>実務のコツ：</b>MYHOMEではバトン回数上限（<code>hop_count &lt;= 4</code>）で強制停止し、ゴールの決定と最終承認は必ず人間が持つルールにしているよ。
+          </div>
+        </article>
+      </div>
+
+      <!-- ⑤ 話し合うことが必要だよー -->
+      <article class="wisdom-card teal" style="background: linear-gradient(135deg, #f4fbfa 0%, #ffffff 100%);">
+        <div class="wisdom-top">
+          <span class="wisdom-title">⑤ いちばん大切なのは「話し合うこと」だよー！</span>
+          <span class="wisdom-badge">人間同士 ＆ AIとの対話</span>
+        </div>
+        <div class="wisdom-body">
+          1人の「なんでもイエスと言うAI」に任せきりにするのではなく、<strong>「そもそも何に困っているのか」「どこまでAIに任せて、どこから人が判断するのか」を話し合ってすり合わせること</strong>がいちばん大切です。<br />
+          誰かが現場の工夫を込めて作ったスプレッドシートやツールも、頭ごなしに否定して作り直すのではなく、話し合いながら後ろから優しく繋いで活かすのが MYHOME の流儀です。
+        </div>
+        <div class="wisdom-point">
+          🍵 <b>角を立てずに話し合う「3行整理プロトコル」：</b> もし相手からAIで作った長文の丸投げが来ても、責めずに <b>①確認済みの事実・②未確認事項・③本当に判断してほしい1点</b> の3行だけに整理して、一緒に確認するところから始めよう！
+        </div>
+      </article>
+    </section>
+
+    <!-- 3. トークン計算ミニシミュレーター -->
+    <section class="calc-box">
+      <div class="section-head" style="border-bottom-color:#bfe8e2;">
+        <h2>🧮 4. トークン・コスト目安ミニ電卓（投げる前に計算してみよう！）</h2>
+        <span class="pill">ざっくり試算用</span>
+      </div>
+      <div class="calc-inputs">
+        <label>
+          1回あたりの文字数（日本語目安）
+          <input type="number" id="calcChars" value="2000" min="100" step="100" oninput="updateTokenCalc()" />
+        </label>
+        <label>
+          1日の実行回数（件）
+          <input type="number" id="calcCalls" value="50" min="1" step="10" oninput="updateTokenCalc()" />
+        </label>
+        <label>
+          出力の文字数目安
+          <input type="number" id="calcOutChars" value="600" min="50" step="50" oninput="updateTokenCalc()" />
+        </label>
+        <label>
+          参考モデル（目安単価）
+          <select id="calcModel" onchange="updateTokenCalc()">
+            <option value="lite">Gemini 3.5 Flash-Lite（軽量・入力$0.30 / 出力$2.50 per 1M）</option>
+            <option value="flash">Gemini 3.8 Flash（標準・入力$0.75 / 出力$3.75 per 1M）</option>
+          </select>
+        </label>
+      </div>
+      <div class="calc-result">
+        <div class="stat-pill">
+          <div class="stat-label">1回あたりの概算トークン</div>
+          <div class="stat-val" id="resPerCall">-</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-label">1日あたりの合計入力トークン</div>
+          <div class="stat-val" id="resDaily">-</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-label">有料枠なら月間（30日）の概算費用</div>
+          <div class="stat-val" id="resMonthlyCost">-</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-label">無料枠（約25万TPM目安）の感覚</div>
+          <div class="stat-val" id="resFreeNote">-</div>
+        </div>
+      </div>
+      <div style="font-size:0.76rem; color:var(--muted);">
+        ※ 日本語は文字や単語の区切り方によっておおよそ 1文字 ≒ 1〜1.5トークン前後で変動します。実際の上限や請求は Google AI Studio のダッシュボードおよび公式料金表でご確認ください。
+      </div>
+    </section>
+
+    <section class="tea-quote">
+      <div id="bottomGemiFace"></div>
+      <div style="font-size:0.86rem;">
+        <strong>🌸 Gemi より：</strong><br />
+        効率化やAI化は、空いた時間にさらに仕事を詰め込むためのものじゃないよ。「ちゃんとご飯を食べて、お茶を飲んで、みんなで話して笑顔で過ごす時間」を守るための道具なんだ。分からないことや「こんな機能ほしい！」が見つかったら、いつでもお悩み＆Issueページやチャットで教えてね☕💕
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">URLをコピーしました</div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: false, theme: 'default' });
+
+    function updateTokenCalc() {
+      const inChars = Math.max(0, Number(document.getElementById('calcChars').value) || 0);
+      const outChars = Math.max(0, Number(document.getElementById('calcOutChars').value) || 0);
+      const calls = Math.max(1, Number(document.getElementById('calcCalls').value) || 1);
+      const model = document.getElementById('calcModel').value;
+
+      // 日本語ざっくり概算: 1文字 ≒ 1.2トークン
+      const inTok = Math.round(inChars * 1.2);
+      const outTok = Math.round(outChars * 1.2);
+      const totalPerCall = inTok + outTok;
+      const dailyInTok = inTok * calls;
+
+      const rates = model === 'lite' ? { inP: 0.30, outP: 2.50 } : { inP: 0.75, outP: 3.75 };
+      const monthlyUsd = ((inTok * calls * 30) / 1000000) * rates.inP + ((outTok * calls * 30) / 1000000) * rates.outP;
+      const monthlyJpy = Math.round(monthlyUsd * 150);
+
+      document.getElementById('resPerCall').textContent = `約 ${totalPerCall.toLocaleString()} tokens`;
+      document.getElementById('resDaily').textContent = `約 ${dailyInTok.toLocaleString()} tokens / 日`;
+      document.getElementById('resMonthlyCost').textContent = `$${monthlyUsd.toFixed(2)}（約 ${monthlyJpy.toLocaleString()} 円）`;
+
+      let note = '余裕あり（最小パケットで快適）';
+      if (inTok > 50000) note = '1回が大きめ！SQL等で絞るのがおすすめ';
+      else if (calls > 200) note = '回数多め（RPD/RPM上限に注意）';
+      document.getElementById('resFreeNote').textContent = note;
+    }
+
+    function speakSection(kind) {
+      if (kind === 'unified') {
+        GemiVoice.speak(
+          'これからはソフトは自動で作れる時代になるよ。だからこそ、ジーエスエス、マイエスキューエル、ポストグレスみたいなバラバラの複合データを、ダックディービーやエスキューライトで統一する設計がいちばん大切なんだ。',
+          { force: true }
+        );
+        return;
+      }
+      if (kind === 'ext') {
+        GemiVoice.speak(
+          'ジーエスエス、ガス、エイチティーエムエルの組み合わせなら、誰でも拡張できるよ。スプレッドシートを玄関にして、共通の鍵は親ライブラリに隔離。画面は1ファイルのHTMLだから、みんなが自分の部品を追加できるんだ。',
+          { force: true }
+        );
+      } else {
+        GemiVoice.speak(
+          'AIを使うときの5つの心得だよ。ひとつめ、トークンは必ず計算して必要な分だけ渡すこと。ふたつめ、有料でも信じきらず人間が確認すること。みっつめ、AIだから何でもできるわけじゃないこと。よっつめ、丸投げはやめること。そしていつつめ、いちばん大切なのはみんなで話し合うことだよ。',
+          { force: true }
+        );
+      }
+    }
+
+    function speakAllSummary() {
+      GemiVoice.speak(
+        'スプレッドシートとGASとHTMLでみんなが拡張できる仕組みと、AIを使うときの大切な約束をまとめたよ。トークンを計算して、AIに丸投げせず、みんなで話し合いながら育てていこうね。',
+        { force: true }
+      );
+    }
+
+    function copyPageUrl() {
+      const url = window.location.href;
+      navigator.clipboard.writeText(url).then(() => {
+        const t = document.getElementById('toast');
+        t.textContent = 'コピーしました: ' + url;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2200);
+      }).catch(() => prompt('このURLをコピーしてね', url));
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (new URLSearchParams(window.location.search).get('embed') === '1') {
+        document.body.classList.add('embed');
+      }
+      document.getElementById('heroGemiFace').innerHTML = GemiVoice.getSvg('happy', 52);
+      document.getElementById('bottomGemiFace').innerHTML = GemiVoice.getSvg('warm', 44);
+      document.getElementById('voiceCtrlMount').innerHTML = GemiVoice.createHeaderControls();
+      updateTokenCalc();
+      try { await mermaid.run(); } catch (_) {}
+    });
+  </script>
+</body>
+</html>

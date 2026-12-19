@@ -1,0 +1,11 @@
+﻿need_id,category,tab_label,pain_text,solution_text,demo_url,issue_tab
+NEED-01,データ集計・CSV,10. ⚡ SQL,バラバラのCSVやExcelの表記ゆれ直し・集計に毎回何時間もかかる,ブラウザ内 DuckDB-Wasm でサーバー維持費0円のままミリ秒SQL集計＆自動クレンジング。外部へデータを送らず安全に整形できます。,./extension-playground.html?demo=sql,10. ⚡ SQL (DuckDB)
+NEED-02,入力自動化・RPA,11. 🎬 RPA,既存の社内Web画面や業務システムへの手入力・コピペ作業が多すぎる（改修は無理）,システムを作り直さず、サイドパネルの Mermaid RPA で入力欄をスキャンし、練習ハイライトで確認してから安全に自動入力します。,./extension-playground.html?demo=rpa,11. 🎬 RPA (自動入力)
+NEED-03,台帳・0円構築,04. 📱 AppSheet / GSS,高額なSaaSや専用サーバーは契約できないが、現場の台帳とスマホ入力を整えたい,1業務＝1シートの Google スプレッドシート（GSS）＋ AppSheet見本 ＋ 1HTMLコンシェルジュで、維持費ゼロからすぐ始められます。,./gas-preview.html?q=QQ-04,04. 📱 AppSheet / GSS
+NEED-04,安全・ガバナンス,08. 🧭 フロー / EQ,AIや自動化を入れたいが、丸投げ・本番破壊・情報漏洩や新人のミスが怖い,ほっこり門番 EQ ゲートが危険な操作や曖昧な丸投げを優しく停止し、検証環境テストとWorkspace認証で安全を守ります。,./myhome-join-eq.html,08. 🧭 フロー / EQゲート
+NEED-05,ナビ・迷子防止,07. 🌐 サイト / 02. 🏠 お家,スプレッドシートやGAS、業務URLが増えすぎて「どれをどう使うか」毎回迷う,2Dお家マップとソフトウェアナビゲーター、質問ナビゲート付きコンシェルジュが「次の手順図と開くボタン」をすぐ案内します。,./myhome-house.html,一般・全体要望
+NEED-06,業務Web・DB設計,10. ⚡ SQL / PHPRunner,スプレッドシートだけでは限界があり、ちゃんとした一覧・検索・権限付きの業務Web画面が欲しい,共通設計の SQLite（myhome_concierge.sqlite）を元に PHPRunner で定型業務画面と REST API を一気に構築し、DuckDB とも連携できます。,./gas-preview.html?q=QQ-07,10. ⚡ SQL (DuckDB)
+NEED-07,画像・EC作業,05. 🖼️ 画像,EC商品画像のリサイズ、文字入れ、画像からのテキスト抽出（OCR）を都度ツールで行き来して面倒,サイドパネルの「🖼️ 画像」タブ内で拡大縮小・色調補正・AI画像認識OCRまで完結し、そのままデータ登録へ繋げられます。,./gas-preview.html?tab=image,05. 🖼️ 画像加工 / OCR
+NEED-08,案件・提案支援,03. 💼 仕事,ココナラや求人案件の情報整理と、相手に伝わるデモや提案づくりに時間がかかる,「💼 仕事」タブで開いている案件ページを取り込み、AI適合診断・1HTML提案デモ・公開用コンシェルジュURLをセットで用意できます。,./gas-preview.html?tab=jobs,03. 💼 仕事・案件支援
+NEED-09,重い処理・自動連携,12. 🧩 母艦 / 13. 📁 IDE,GAS単体だと時間制限や処理の重さに引っかかり、定期ワークフローやPython処理と繋ぎたい,GASを軽快な中継役にしつつ、重い集計やMLは Colab MCP、自動通知は Workspace Studio / n8n へ安全にバトンタッチします。,./gas-preview.html?tab=hub,12. 🧩 母艦 / 13. 📁 IDE
+NEED-10,複合データ統一,10. ⚡ SQL / 複合DB,GSS・MySQL・PostgreSQL などデータがバラバラで、ソフトだけ作っても繋がらない,これからはソフトは自動で作れる時代だからこそ、DuckDB と SQLite を統一レイヤーにして GSS・MySQL・Postgres の複合データを SQL と ER 図で1本に束ねます。,./gss-gas-ai-guide.html#unified-data,10. ⚡ SQL (DuckDB)
