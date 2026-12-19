@@ -9,9 +9,9 @@ $runnerDbTables = array(
 	),
 	array(
 		'connId' => 'conn1',
-		'table' => 'extension_features',
+		'table' => 'concierge_qa_logs',
 		'schema' => '',
-		'filename' => 'extension_features' 
+		'filename' => 'concierge_qa_logs' 
 	),
 	array(
 		'connId' => 'conn1',
@@ -21,9 +21,9 @@ $runnerDbTables = array(
 	),
 	array(
 		'connId' => 'conn1',
-		'table' => 'sqlite_sequence',
+		'table' => 'feature_categories',
 		'schema' => '',
-		'filename' => 'sqlite_sequence1' 
+		'filename' => 'feature_categories' 
 	),
 	array(
 		'connId' => 'conn1',
@@ -33,9 +33,45 @@ $runnerDbTables = array(
 	),
 	array(
 		'connId' => 'conn1',
-		'table' => 'feature_categories',
+		'table' => 'sqlite_sequence',
 		'schema' => '',
-		'filename' => 'feature_categories' 
+		'filename' => 'sqlite_sequence1' 
+	),
+	array(
+		'connId' => 'conn3',
+		'table' => 'crawled_jobs',
+		'schema' => '',
+		'filename' => 'crawled_jobs' 
+	),
+	array(
+		'connId' => 'conn3',
+		'table' => 'app_chat_logs',
+		'schema' => '',
+		'filename' => 'app_chat_logs' 
+	),
+	array(
+		'connId' => 'conn3',
+		'table' => 'myhome_app_master',
+		'schema' => '',
+		'filename' => 'myhome_app_master' 
+	),
+	array(
+		'connId' => 'conn3',
+		'table' => 'sqlite_sequence',
+		'schema' => '',
+		'filename' => 'sqlite_sequence2' 
+	),
+	array(
+		'connId' => 'conn3',
+		'table' => 'v_myhome_workspace',
+		'schema' => '',
+		'filename' => 'v_myhome_workspace' 
+	),
+	array(
+		'connId' => 'conn3',
+		'table' => 'myhomechat',
+		'schema' => '',
+		'filename' => 'myhomechat' 
 	) 
 );
 ?>

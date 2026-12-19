@@ -26,6 +26,27 @@ $runnerProjectSettings = array(
 		),
 		'v_active_features_summary' => array(
 			'table' => 379500 
+		),
+		'app_chat_logs' => array(
+			'table' => 379620 
+		),
+		'crawled_jobs' => array(
+			'table' => 379659 
+		),
+		'myhome_app_master' => array(
+			'table' => 379713 
+		),
+		'sqlite_sequence2' => array(
+			'table' => 379776 
+		),
+		'v_myhome_workspace' => array(
+			'table' => 379795 
+		),
+		'sqlite_sequence3' => array(
+			'table' => 379854 
+		),
+		'myhomechat' => array(
+			'table' => 379873 
 		) 
 	),
 	'phpSpreadsheet' => false,
@@ -218,6 +239,90 @@ $runnerProjectSettings = array(
 			'connId' => 'conn1',
 			'color' => '4682b4',
 			'originalTable' => 'v_active_features_summary' 
+		),
+		'app_chat_logs' => array(
+			'gid' => 379620,
+			'name' => 'app_chat_logs',
+			'shortName' => 'app_chat_logs',
+			'type' => 0,
+			'caption' => array(
+				'English' => 'App Chat Logs' 
+			),
+			'connId' => 'conn3',
+			'color' => 'db7093',
+			'originalTable' => 'app_chat_logs' 
+		),
+		'crawled_jobs' => array(
+			'gid' => 379659,
+			'name' => 'crawled_jobs',
+			'shortName' => 'crawled_jobs',
+			'type' => 0,
+			'caption' => array(
+				'English' => 'Crawled Jobs' 
+			),
+			'connId' => 'conn3',
+			'color' => '7b68ee',
+			'originalTable' => 'crawled_jobs' 
+		),
+		'myhome_app_master' => array(
+			'gid' => 379713,
+			'name' => 'myhome_app_master',
+			'shortName' => 'myhome_app_master',
+			'type' => 0,
+			'caption' => array(
+				'English' => 'Myhome App Master' 
+			),
+			'connId' => 'conn3',
+			'color' => '5f9ea0',
+			'originalTable' => 'myhome_app_master' 
+		),
+		'sqlite_sequence2' => array(
+			'gid' => 379776,
+			'name' => 'sqlite_sequence2',
+			'shortName' => 'sqlite_sequence2',
+			'type' => 0,
+			'caption' => array(
+				'English' => 'Sqlite Sequence2' 
+			),
+			'connId' => 'conn3',
+			'color' => 'd2691e',
+			'originalTable' => 'sqlite_sequence' 
+		),
+		'v_myhome_workspace' => array(
+			'gid' => 379795,
+			'name' => 'v_myhome_workspace',
+			'shortName' => 'v_myhome_workspace',
+			'type' => 0,
+			'caption' => array(
+				'English' => 'V Myhome Workspace' 
+			),
+			'connId' => 'conn3',
+			'color' => '008b8b',
+			'originalTable' => 'v_myhome_workspace' 
+		),
+		'sqlite_sequence3' => array(
+			'gid' => 379854,
+			'name' => 'sqlite_sequence3',
+			'shortName' => 'sqlite_sequence3',
+			'type' => 0,
+			'caption' => array(
+				'English' => 'Sqlite Sequence3' 
+			),
+			'connId' => 'conn3',
+			'color' => '9acd32',
+			'originalTable' => 'sqlite_sequence' 
+		),
+		'myhomechat' => array(
+			'gid' => 379873,
+			'name' => 'myhomechat',
+			'shortName' => 'myhomechat',
+			'type' => 0,
+			'caption' => array(
+				'English' => 'Myhomechat' 
+			),
+			'connId' => 'conn3',
+			'color' => 'db7093',
+			'originalTable' => 'myhomechat' 
 		) 
 	),
 	'tablesByShort' => array(
@@ -227,7 +332,14 @@ $runnerProjectSettings = array(
 		'feature_categories' => 'feature_categories',
 		'portal_links' => 'portal_links',
 		'sqlite_sequence1' => 'sqlite_sequence1',
-		'v_active_features_summary' => 'v_active_features_summary' 
+		'v_active_features_summary' => 'v_active_features_summary',
+		'app_chat_logs' => 'app_chat_logs',
+		'crawled_jobs' => 'crawled_jobs',
+		'myhome_app_master' => 'myhome_app_master',
+		'sqlite_sequence2' => 'sqlite_sequence2',
+		'v_myhome_workspace' => 'v_myhome_workspace',
+		'sqlite_sequence3' => 'sqlite_sequence3',
+		'myhomechat' => 'myhomechat' 
 	),
 	'tablesByGood' => array(
 		'sqlite_sequence' => 'sqlite_sequence',
@@ -236,7 +348,14 @@ $runnerProjectSettings = array(
 		'feature_categories' => 'feature_categories',
 		'portal_links' => 'portal_links',
 		'sqlite_sequence1' => 'sqlite_sequence1',
-		'v_active_features_summary' => 'v_active_features_summary' 
+		'v_active_features_summary' => 'v_active_features_summary',
+		'app_chat_logs' => 'app_chat_logs',
+		'crawled_jobs' => 'crawled_jobs',
+		'myhome_app_master' => 'myhome_app_master',
+		'sqlite_sequence2' => 'sqlite_sequence2',
+		'v_myhome_workspace' => 'v_myhome_workspace',
+		'sqlite_sequence3' => 'sqlite_sequence3',
+		'myhomechat' => 'myhomechat' 
 	),
 	'events' => array( 
 		 
@@ -259,7 +378,7 @@ $runnerProjectSettings = array(
 	'defaultConnID' => 'conn',
 	'wrConnectionID' => '',
 	'wizardBuild' => '44023',
-	'projectBuild' => 'vhF1AykAuo6S',
+	'projectBuild' => 'NaBjsNC8KPxM',
 	'projectTheme' => 'cerulean',
 	'projectSize' => 'small',
 	'customErrorMsg' => array(

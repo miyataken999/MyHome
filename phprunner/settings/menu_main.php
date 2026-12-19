@@ -224,6 +224,223 @@ $runnerMenus['main'] = array(
 					'table' => 379500,
 					'pageType' => 'list' 
 				) 
+			),
+			array(
+				'id' => '8',
+				'parent' => '',
+				'children' => array( 
+					 
+				),
+				'data' => array(
+					'name' => array(
+						'table' => 'app_chat_logs',
+						'type' => 6 
+					),
+					'comments' => array(
+						'text' => '',
+						'type' => 0 
+					),
+					'style' => '',
+					'href' => '',
+					'params' => '',
+					'pageId' => '',
+					'itemType' => 2,
+					'linkType' => 0,
+					'openType' => 0,
+					'iconType' => 2,
+					'iconName' => 'glyphicon-fire',
+					'iconStyle' => 0,
+					'showIconType' => 2,
+					'linkToAnotherApp' => false,
+					'table' => 379620,
+					'pageType' => 'list' 
+				) 
+			),
+			array(
+				'id' => '9',
+				'parent' => '',
+				'children' => array( 
+					 
+				),
+				'data' => array(
+					'name' => array(
+						'table' => 'crawled_jobs',
+						'type' => 6 
+					),
+					'comments' => array(
+						'text' => '',
+						'type' => 0 
+					),
+					'style' => '',
+					'href' => '',
+					'params' => '',
+					'pageId' => '',
+					'itemType' => 2,
+					'linkType' => 0,
+					'openType' => 0,
+					'iconType' => 2,
+					'iconName' => 'glyphicon-tree-conifer',
+					'iconStyle' => 0,
+					'showIconType' => 2,
+					'linkToAnotherApp' => false,
+					'table' => 379659,
+					'pageType' => 'list' 
+				) 
+			),
+			array(
+				'id' => '10',
+				'parent' => '',
+				'children' => array( 
+					 
+				),
+				'data' => array(
+					'name' => array(
+						'table' => 'myhome_app_master',
+						'type' => 6 
+					),
+					'comments' => array(
+						'text' => '',
+						'type' => 0 
+					),
+					'style' => '',
+					'href' => '',
+					'params' => '',
+					'pageId' => '',
+					'itemType' => 2,
+					'linkType' => 0,
+					'openType' => 0,
+					'iconType' => 0,
+					'iconName' => '',
+					'iconStyle' => 0,
+					'showIconType' => 1,
+					'linkToAnotherApp' => false,
+					'table' => 379713,
+					'pageType' => 'list' 
+				) 
+			),
+			array(
+				'id' => '11',
+				'parent' => '',
+				'children' => array( 
+					 
+				),
+				'data' => array(
+					'name' => array(
+						'table' => 'sqlite_sequence2',
+						'type' => 6 
+					),
+					'comments' => array(
+						'text' => '',
+						'type' => 0 
+					),
+					'style' => '',
+					'href' => '',
+					'params' => '',
+					'pageId' => '',
+					'itemType' => 2,
+					'linkType' => 0,
+					'openType' => 0,
+					'iconType' => 0,
+					'iconName' => '',
+					'iconStyle' => 0,
+					'showIconType' => 1,
+					'linkToAnotherApp' => false,
+					'table' => 379776,
+					'pageType' => 'list' 
+				) 
+			),
+			array(
+				'id' => '12',
+				'parent' => '',
+				'children' => array( 
+					 
+				),
+				'data' => array(
+					'name' => array(
+						'table' => 'v_myhome_workspace',
+						'type' => 6 
+					),
+					'comments' => array(
+						'text' => '',
+						'type' => 0 
+					),
+					'style' => '',
+					'href' => '',
+					'params' => '',
+					'pageId' => '',
+					'itemType' => 2,
+					'linkType' => 0,
+					'openType' => 0,
+					'iconType' => 0,
+					'iconName' => '',
+					'iconStyle' => 0,
+					'showIconType' => 1,
+					'linkToAnotherApp' => false,
+					'table' => 379795,
+					'pageType' => 'list' 
+				) 
+			),
+			array(
+				'id' => '13',
+				'parent' => '',
+				'children' => array( 
+					 
+				),
+				'data' => array(
+					'name' => array(
+						'table' => 'sqlite_sequence3',
+						'type' => 6 
+					),
+					'comments' => array(
+						'text' => '',
+						'type' => 0 
+					),
+					'style' => '',
+					'href' => '',
+					'params' => '',
+					'pageId' => '',
+					'itemType' => 2,
+					'linkType' => 0,
+					'openType' => 0,
+					'iconType' => 0,
+					'iconName' => '',
+					'iconStyle' => 0,
+					'showIconType' => 1,
+					'linkToAnotherApp' => false,
+					'table' => 379854,
+					'pageType' => 'list' 
+				) 
+			),
+			array(
+				'id' => '14',
+				'parent' => '',
+				'children' => array( 
+					 
+				),
+				'data' => array(
+					'name' => array(
+						'table' => 'myhomechat',
+						'type' => 6 
+					),
+					'comments' => array(
+						'text' => '',
+						'type' => 0 
+					),
+					'style' => '',
+					'href' => '',
+					'params' => '',
+					'pageId' => '',
+					'itemType' => 2,
+					'linkType' => 0,
+					'openType' => 0,
+					'iconType' => 0,
+					'iconName' => '',
+					'iconStyle' => 0,
+					'showIconType' => 1,
+					'linkToAnotherApp' => false,
+					'table' => 379873,
+					'pageType' => 'list' 
+				) 
 			) 
 		),
 		'data' => array(

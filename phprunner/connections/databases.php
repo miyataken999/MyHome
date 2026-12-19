@@ -27,6 +27,15 @@ $runnerDatabases = array(
 		'connInfo' => array( 
 			'' . getabspath('db/Project4.sqlite' ) . '' 
 		) 
+	),
+	'conn3' => array(
+		'connId' => 'conn3',
+		'connName' => 'myhome_bpms_starter.sqlite',
+		'dbType' => 6,
+		'connStringType' => 'sqlite',
+		'connInfo' => array( 
+			'' . getabspath('db/myhome_bpms_starter.sqlite' ) . '' 
+		) 
 	) 
 );
 
