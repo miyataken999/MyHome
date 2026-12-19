@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>体験① 既存業務フォーム × Mermaid RPA 自動入力</title>
+  <style>
+    :root {
+      --bg: #fffaf5;
+      --card: #ffffff;
+      --text: #2d2622;
+      --muted: #7a6f68;
+      --accent: #e76f51;
+      --teal: #2a9d8f;
+      --border: #eadfd5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .banner {
+      background: linear-gradient(135deg, #fff4eb, #ffe8d6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .banner h1 { margin: 0 0 4px; font-size: 1.08rem; }
+    .banner p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    label {
+      display: grid;
+      gap: 5px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    .rpa-highlight {
+      border-color: var(--accent) !important;
+      background: #fff4eb !important;
+      box-shadow: 0 0 0 3px rgba(231, 111, 81, 0.22);
+    }
+    .rpa-filled {
+      border-color: var(--teal) !important;
+      background: #eefaf7 !important;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 4px;
+    }
+    button {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    .status {
+      font-size: 0.82rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #f8f2ec;
+      border: 1px dashed var(--border);
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <h1>📄 既存の業務Web画面（サンプル：案件・見積登録フォーム）</h1>
+    <p>普段お使いの社内システムやクラウド画面のつもりで見てみてね。右のサイドパネルから「スキャン」「練習ハイライト」「自動入力」を安全に試せます。</p>
+  </div>
+
+  <form class="card" id="demo-form" onsubmit="event.preventDefault(); onSubmitDemo();">
+    <div class="form-grid">
+      <label>
+        会社名 / 顧客名
+        <input type="text" id="f-company" name="company" placeholder="例: 株式会社マイホーム商事" />
+      </label>
+      <label>
+        担当者名
+        <input type="text" id="f-contact" name="contact" placeholder="例: 佐藤 健太" />
+      </label>
+      <label>
+        相談カテゴリ
+        <select id="f-category" name="category">
+          <option value="">選択してください</option>
+          <option value="GSS・AppSheet業務化">GSS・AppSheet業務化</option>
+          <option value="ブラウザ自動入力（RPA）">ブラウザ自動入力（RPA）</option>
+          <option value="CSV・DuckDBデータ整形">CSV・DuckDBデータ整形</option>
+          <option value="GAS・ワークフロー連携">GAS・ワークフロー連携</option>
+        </select>
+      </label>
+      <label>
+        希望予算感（円）
+        <input type="number" id="f-budget" name="budget" placeholder="例: 150000" />
+      </label>
+    </div>
+
+    <label>
+      相談内容・業務メモ
+      <textarea id="f-memo" name="memo" placeholder="例: 毎朝CSVをスプレッドシートに転記して確認する作業をラクにしたい。"></textarea>
+    </label>
+
+    <div class="actions">
+      <button type="submit" class="primary">✅ 登録内容をテスト確認</button>
+      <button type="button" onclick="resetFields()">🧹 クリア</button>
+    </div>
+    <div id="form-status" class="status">待機中：右のサイドパネルから RPA ボタンを押してみてね。</div>
+  </form>
+
+  <script>
+    const FIELDS = ['f-company', 'f-contact', 'f-category', 'f-budget', 'f-memo'];
+    const SAMPLE_DATA = {
+      'f-company': '株式会社ほっこり商事',
+      'f-contact': '田中 花子',
+      'f-category': 'GSS・AppSheet業務化',
+      'f-budget': '120000',
+      'f-memo': '既存画面を作り直さずに、1GSS＋サイドパネルAIと自動入力で現場の転記作業をなくしたいです。'
+    };
+
+    function setStatus(msg) {
+      document.getElementById('form-status').textContent = msg;
+    }
+
+    function clearClasses() {
+      FIELDS.forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('rpa-highlight', 'rpa-filled');
+      });
+    }
+
+    function resetFields() {
+      clearClasses();
+      FIELDS.forEach(id => { document.getElementById(id).value = ''; });
+      setStatus('🧹 フォームをクリアしました。');
+    }
+
+    function onSubmitDemo() {
+      const company = document.getElementById('f-company').value || '（未入力）';
+      const cat = document.getElementById('f-category').value || '（未選択）';
+      setStatus(`✅ 確認OK！ 顧客: ${company} / カテゴリ: ${cat}（※体験用なのでどこにも送信されません）`);
+    }
+
+    window.addEventListener('message', (ev) => {
+      const data = ev.data || {};
+      if (data.type !== 'MYHOME_DEMO_RPA') return;
+
+      if (data.action === 'scan') {
+        clearClasses();
+        const found = FIELDS.map(id => {
+          const el = document.getElementById(id);
+          return { id, name: el.name, tag: el.tagName.toLowerCase() };
+        });
+        setStatus(`🔍 スキャン完了：入力欄を ${found.length} 件見つけました（${found.map(x => x.name).join(', ')}）`);
+        window.parent.postMessage({ type: 'MYHOME_DEMO_RPA_RESULT', action: 'scan', count: found.length, fields: found }, '*');
+      } else if (data.action === 'highlight') {
+        clearClasses();
+        FIELDS.forEach(id => document.getElementById(id).classList.add('rpa-highlight'));
+        setStatus('🧪 練習ハイライト中：実際に書き込む前に、対象欄がオレンジ枠で合っているか確認できます！');
+      } else if (data.action === 'fill') {
+        clearClasses();
+        FIELDS.forEach(id => {
+          const el = document.getElementById(id);
+          el.value = SAMPLE_DATA[id] || '';
+          el.classList.add('rpa-filled');
+        });
+        setStatus('▶️ 自動入力完了！ 5項目へ安全に転記しました。');
+      } else if (data.action === 'reset') {
+        resetFields();
+      }
+    });
+  </script>
+</body>
+</html>
