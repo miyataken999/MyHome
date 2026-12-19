@@ -1,0 +1,18 @@
+name: Assign Copilot on Issue Created
+
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  assign-copilot:
+    runs-on: ubuntu-latest
+    # 無限ループ防止：BotやAI自動生成コメント由来のIssueは除外
+    if: github.event.issue.user.type != 'Bot' && !contains(github.event.issue.body, '<!-- ai-generated')
+    steps:
+      - name: Assign @copilot to the new issue
+        env:
+          GH_TOKEN: ${{ secrets.COPILOT_ASSIGN_PAT }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh issue edit "$ISSUE_NUMBER" --add-assignee "@copilot"

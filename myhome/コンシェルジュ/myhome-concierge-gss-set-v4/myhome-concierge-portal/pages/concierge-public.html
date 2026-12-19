@@ -1,0 +1,2471 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="terracotta">
+  <title>MYHOME 業務AI化 逆提案コンシェルジュ｜壊さず・0円から始める安全設計ポータル</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and warm terracotta-inspired surfaces */
+      --background: #f8f4ed;
+      --surface-container-low: #ffffff;
+      --surface-container: #efe8dc;
+      --surface-container-high: #e4dac9;
+
+      /* Ink (deep trustworthy navy & slate) */
+      --on-surface: #14213d;
+      --on-surface-variant: #475569;
+
+      /* Borders & rules */
+      --outline: #b39b80;
+      --outline-variant: #dfd4c4;
+
+      /* Requested Palette: Warm Orange + Sincere Emerald + Enterprise Navy */
+      --primary: #c24914;
+      --on-primary: #ffffff;
+      --primary-container: #fff0e6;
+      --on-primary-container: #7c2d12;
+
+      --secondary: #14213d;
+      --on-secondary: #f8f4ed;
+      --secondary-container: #e8edf5;
+      --on-secondary-container: #14213d;
+
+      --tertiary: #0f766e;
+      --on-tertiary: #ffffff;
+      --tertiary-container: #e4f4f1;
+      --on-tertiary-container: #0c4f49;
+
+      --error: #b91c1c;
+      --on-error: #ffffff;
+      --error-container: #fee2e2;
+      --on-error-container: #7f1d1d;
+
+      /* Semantic */
+      --positive: #0f766e;
+      --warning: #b45309;
+      --warning-container: #fef3c7;
+      --on-warning-container: #78350f;
+      --focus: #14213d;
+
+      /* Data series */
+      --data-1: #c24914;
+      --data-2: #0f766e;
+      --data-3: #14213d;
+      --data-4: #b45309;
+      --data-context: #94a3b8;
+
+      /* Typography */
+      --font-headline: 'Noto Sans JP', 'Plus Jakarta Sans', sans-serif;
+      --font-body: 'Noto Sans JP', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Noto Sans JP', 'IBM Plex Mono', monospace;
+
+      --display-size: clamp(1.625rem, 1.25rem + 1.4vw, 2.25rem);
+      --headline-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.025rem, 0.96rem + 0.25vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded-sm: 0.375rem;
+      --rounded: 0.625rem;
+      --rounded-lg: 0.9375rem;
+      --rounded-arch: 24px 24px 10px 10px;
+      --rounded-full: 9999px;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Effects */
+      --soft-shadow: 0 4px 18px rgb(20 33 61 / 0.05);
+      --soft-shadow-raised: 0 10px 28px rgb(20 33 61 / 0.09);
+      --highlight-ring: 0 0 0 3px rgb(194 73 20 / 0.22);
+      --hairline: 1px solid var(--outline-variant);
+      --navy-rule: 2px solid var(--secondary);
+      --accent-rule: 3px solid var(--primary);
+      --emerald-rule: 2px solid var(--tertiary);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 380ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Portal Header Band (Navy Anchor) */
+    .portal-banner {
+      background-color: var(--secondary);
+      color: var(--on-secondary);
+      border-bottom: 3px solid var(--primary);
+      padding: var(--space-lg) var(--space-lg) var(--space-xl);
+    }
+    .portal-banner-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+    .brand-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background-color: var(--tertiary);
+      color: var(--on-tertiary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      margin-bottom: var(--space-sm);
+    }
+    .portal-banner h1 {
+      margin: 0 0 var(--space-sm);
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--on-secondary);
+    }
+    .portal-banner h1 em {
+      font-style: normal;
+      color: var(--primary-container);
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 2px;
+    }
+    .portal-lede {
+      margin: 0;
+      color: var(--secondary-container);
+      font-size: 0.96rem;
+      max-width: 62ch;
+    }
+
+    .banner-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .arch-stat {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      border-radius: var(--rounded-arch);
+      padding: var(--space-md) var(--space-sm);
+      text-align: center;
+      border: 1px solid var(--outline-variant);
+      border-top: 3px solid var(--primary);
+      box-shadow: var(--soft-shadow);
+    }
+    .arch-stat.is-emerald {
+      border-top-color: var(--tertiary);
+    }
+    .arch-stat-label {
+      display: block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .arch-stat-value {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--secondary);
+      line-height: 1.2;
+    }
+    .arch-stat-note {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--tertiary);
+      font-weight: 600;
+      margin-top: var(--space-xs);
+    }
+
+    /* Main Container */
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Navigation Pills Bar */
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--soft-shadow);
+    }
+    .quick-nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid transparent;
+      background-color: transparent;
+      color: var(--secondary);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+    .nav-pill:hover {
+      background-color: var(--surface-container);
+    }
+    .nav-pill.is-active {
+      background-color: var(--secondary);
+      color: var(--on-secondary);
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+
+    /* Section Headers */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: 2px solid var(--outline-variant);
+      margin-bottom: var(--space-md);
+    }
+    .section-kicker {
+      display: block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+    .section-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      color: var(--secondary);
+      line-height: 1.3;
+    }
+    .section-sub {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Workbench: Concierge Chat (Left) + Dynamic Mermaid & Action Cards (Right) */
+    .concierge-workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .panel-card {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--soft-shadow);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-md) var(--space-lg);
+      background-color: var(--surface-container);
+      border-bottom: var(--hairline);
+    }
+    .panel-header-title {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-weight: 700;
+      color: var(--secondary);
+      font-size: var(--subhead-size);
+      margin: 0;
+    }
+    .avatar-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--rounded-full);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .avatar-badge.is-navy {
+      background-color: var(--secondary);
+      color: var(--on-secondary);
+    }
+
+    /* Topic Selector Buttons */
+    .topic-bank {
+      padding: var(--space-md) var(--space-lg);
+      background-color: var(--primary-container);
+      border-bottom: var(--hairline);
+    }
+    .topic-bank-label {
+      display: block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-primary-container);
+      margin-bottom: var(--space-sm);
+    }
+    .topic-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .topic-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline);
+      background-color: var(--surface-container-low);
+      color: var(--secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .topic-chip:hover {
+      background-color: var(--surface-container);
+      transform: translateY(-1px);
+    }
+    .topic-chip.is-selected {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      box-shadow: var(--soft-shadow);
+    }
+
+    /* Chat History Stream */
+    .chat-stream {
+      padding: var(--space-md) var(--space-lg);
+      min-height: 320px;
+      max-height: 440px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      background-color: var(--surface-container-low);
+    }
+    .msg-row {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: flex-start;
+      animation: fadeSlideIn var(--dur-short) var(--ease-out) both;
+    }
+    .msg-row.is-user {
+      flex-direction: row-reverse;
+    }
+    .msg-bubble {
+      max-width: 86%;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-lg);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+    .msg-row.is-gemi .msg-bubble {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border: var(--hairline);
+      border-top-left-radius: 4px;
+    }
+    .msg-row.is-user .msg-bubble {
+      background-color: var(--secondary);
+      color: var(--on-secondary);
+      border-top-right-radius: 4px;
+    }
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--on-surface-variant);
+    }
+    .msg-row.is-user .msg-meta {
+      color: var(--secondary-container);
+      justify-content: flex-end;
+    }
+    .msg-highlights {
+      margin: var(--space-sm) 0 0;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container-low);
+      border-left: 3px solid var(--tertiary);
+      border-radius: var(--rounded-sm);
+      list-style: none;
+    }
+    .msg-highlights li {
+      position: relative;
+      padding-left: 1.1rem;
+      font-size: 0.86rem;
+      margin-bottom: 4px;
+    }
+    .msg-highlights li:last-child { margin-bottom: 0; }
+    .msg-highlights li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--tertiary);
+      font-weight: 700;
+    }
+
+    /* Chat Composer */
+    .chat-composer {
+      padding: var(--space-md) var(--space-lg);
+      background-color: var(--surface-container);
+      border-top: var(--hairline);
+    }
+    .composer-label {
+      display: block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: var(--space-xs);
+    }
+    .composer-row {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: flex-end;
+    }
+    .composer-input {
+      flex: 1;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      resize: vertical;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: none;
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary:hover {
+      background-color: var(--on-primary-container);
+      transform: translateY(-1px);
+    }
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--secondary);
+      background-color: var(--surface-container-low);
+      color: var(--secondary);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-secondary:hover {
+      background-color: var(--secondary-container);
+    }
+    .btn-emerald {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: none;
+      background-color: var(--tertiary);
+      color: var(--on-tertiary);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn-emerald:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+    .inline-notice {
+      margin-top: var(--space-xs);
+      font-size: 0.82rem;
+      min-height: 1.2em;
+      color: var(--on-surface-variant);
+    }
+    .inline-notice.is-warning {
+      color: var(--on-warning-container);
+      background-color: var(--warning-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-sm);
+    }
+
+    /* Right Panel: Mermaid Diagram + Action Link Cards */
+    .visual-stage {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .mermaid-box {
+      padding: var(--space-md) var(--space-lg);
+      background-color: var(--surface-container-low);
+    }
+    .mermaid-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .mermaid-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: var(--rounded-full);
+      background-color: var(--secondary-container);
+      color: var(--on-secondary-container);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+    .mermaid-canvas {
+      min-height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+      background-color: var(--background);
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded);
+      overflow-x: auto;
+    }
+    .mermaid-canvas svg {
+      max-width: 100%;
+      height: auto;
+    }
+    .mermaid-caption {
+      margin: var(--space-sm) 0 0;
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+    }
+    .mermaid-source-toggle {
+      margin-top: var(--space-sm);
+    }
+    .mermaid-code-pre {
+      margin: var(--space-xs) 0 0;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--secondary);
+      color: var(--on-secondary);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    /* Dynamic Link Cards */
+    .action-cards-wrap {
+      padding: var(--space-md) var(--space-lg);
+      background-color: var(--surface-container-low);
+      border-top: var(--hairline);
+    }
+    .action-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .link-action-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--background);
+      color: var(--on-surface);
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .link-action-card:hover {
+      background-color: var(--primary-container);
+      transform: translateY(-2px);
+      box-shadow: var(--soft-shadow-raised);
+    }
+    .link-card-tag {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--rounded-full);
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .link-card-tag.is-orange {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .link-card-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--secondary);
+    }
+    .link-card-desc {
+      font-size: 0.8rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+    .link-card-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: var(--space-xs);
+    }
+
+    /* Interactive Sandbox Section */
+    .sandbox-section {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--soft-shadow);
+      overflow: hidden;
+    }
+    .sandbox-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      padding: var(--space-md) var(--space-lg);
+      background-color: var(--surface-container);
+      border-bottom: var(--hairline);
+    }
+    .sandbox-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--surface-container-low);
+      color: var(--secondary);
+      font-weight: 700;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .sandbox-tab-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+    .sandbox-tab-btn.is-active {
+      background-color: var(--tertiary);
+      color: var(--on-tertiary);
+      border-color: var(--tertiary);
+    }
+    .sandbox-body {
+      padding: var(--space-lg);
+    }
+    .sandbox-pane { display: none; }
+    .sandbox-pane.is-active { display: block; }
+
+    /* Lab Grid */
+    .lab-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Tables */
+    .data-table-wrap {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    table.clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    table.clean-table th {
+      background-color: var(--surface-container);
+      color: var(--secondary);
+      font-weight: 700;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 2px solid var(--outline-variant);
+      white-space: nowrap;
+    }
+    table.clean-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+    }
+    table.clean-table td.is-num, table.clean-table th.is-num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sql-editor-box {
+      width: 100%;
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background-color: var(--secondary);
+      color: var(--on-secondary);
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      min-height: 92px;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin: var(--space-sm) 0;
+    }
+
+    /* RPA Mock Form Highlight */
+    .rpa-mock-form {
+      padding: var(--space-md);
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .rpa-field {
+      padding: var(--space-sm);
+      border-radius: var(--rounded-sm);
+      border: 2px solid transparent;
+      background-color: var(--surface-container-low);
+      transition: border-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+    .rpa-field.is-highlighted {
+      border-color: var(--primary);
+      background-color: var(--primary-container);
+      box-shadow: var(--highlight-ring);
+    }
+    .rpa-field.is-filled {
+      border-color: var(--tertiary);
+      background-color: var(--tertiary-container);
+    }
+    .rpa-field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 4px;
+    }
+    .rpa-field input, .rpa-field select {
+      width: 100%;
+      min-height: 40px;
+      padding: 6px 10px;
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-sm);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .rpa-step-log {
+      padding: var(--space-md);
+      background-color: var(--surface-container);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+    }
+
+    /* EQ Gate Result Box */
+    .eq-result-card {
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border-left: 4px solid var(--tertiary);
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .eq-result-card.is-warn {
+      border-left-color: var(--warning);
+      background-color: var(--warning-container);
+      color: var(--on-warning-container);
+    }
+    .eq-result-card.is-block {
+      border-left-color: var(--error);
+      background-color: var(--error-container);
+      color: var(--on-error-container);
+    }
+
+    /* Architecture & Phased Rollout Cards */
+    .card-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .pillar-card {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: 3px solid var(--secondary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+    }
+    .pillar-card.is-orange { border-top-color: var(--primary); }
+    .pillar-card.is-emerald { border-top-color: var(--tertiary); }
+    .pillar-num {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: var(--rounded-full);
+      background-color: var(--surface-container);
+      color: var(--secondary);
+      margin-bottom: var(--space-sm);
+    }
+    .pillar-card h3 {
+      margin: 0 0 var(--space-xs);
+      font-size: 1.05rem;
+      color: var(--secondary);
+    }
+    .pillar-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* PoC Brief Generator */
+    .poc-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .form-field {
+      margin-bottom: var(--space-md);
+    }
+    .form-field label {
+      display: block;
+      font-family: var(--font-label);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: var(--space-xs);
+    }
+    .form-control {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .poc-preview-box {
+      padding: var(--space-md);
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+      line-height: 1.6;
+      color: var(--on-surface);
+      min-height: 210px;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      margin-top: var(--space-sm);
+    }
+
+    /* Footer */
+    .portal-footer {
+      margin-top: var(--space-xl);
+      padding: var(--space-lg);
+      background-color: var(--surface-container);
+      border-top: 2px solid var(--outline-variant);
+      color: var(--on-surface-variant);
+      font-size: 0.84rem;
+    }
+    .portal-footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+      .portal-banner-inner,
+      .concierge-workbench,
+      .lab-split,
+      .poc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-lg);
+      }
+      .portal-banner {
+        padding: var(--space-md);
+      }
+      .banner-kpi-strip {
+        grid-template-columns: 1fr;
+      }
+      .composer-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .chat-stream {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="portal-banner">
+    <div class="portal-banner-inner">
+      <div>
+        <span class="brand-eyebrow">
+          <i data-lucide="shield-check" style="width:15px;height:15px;" aria-hidden="true"></i>
+          MYHOME 公開型・業務AI化 逆提案ポータル
+        </span>
+        <h1>壊さず、<em>0円構造</em>から試せる業務AI化コンシェルジュ</h1>
+        <p class="portal-lede">
+          既存システムを丸ごと作り替えず、ブラウザ完結のローカルSQL（DuckDB-Wasm）や「1タスク＝1GSS」の疎結合ワークフローで小さく安全に始めるための対話型案内窓口です。まずは御社の課題に近いテーマを選んでみてください。
+        </p>
+      </div>
+      <div class="banner-kpi-strip" aria-label="設計の基本方針">
+        <div class="arch-stat">
+          <span class="arch-stat-label">初期サーバー維持費</span>
+          <span class="arch-stat-value">0円〜</span>
+          <span class="arch-stat-note">ブラウザ内完結＋Google基盤</span>
+        </div>
+        <div class="arch-stat is-emerald">
+          <span class="arch-stat-label">安全確認ゲート</span>
+          <span class="arch-stat-value">EQ Gate</span>
+          <span class="arch-stat-note">練習ハイライト＋人間承認</span>
+        </div>
+        <div class="arch-stat">
+          <span class="arch-stat-label">データ資産</span>
+          <span class="arch-stat-value">1タスク=1GSS</span>
+          <span class="arch-stat-note">ロックインゼロ・手元に残る</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-grid">
+    <!-- Quick Navigation -->
+    <nav class="quick-nav" aria-label="セクション移動">
+      <div class="quick-nav-links">
+        <button type="button" class="nav-pill is-active" onclick="scrollToSection('sec-concierge', this)">
+          <i data-lucide="message-circle" style="width:16px;height:16px;" aria-hidden="true"></i>
+          Gemiに相談する
+        </button>
+        <button type="button" class="nav-pill" onclick="scrollToSection('sec-sandbox', this)">
+          <i data-lucide="flask-conical" style="width:16px;height:16px;" aria-hidden="true"></i>
+          体験ラボ（SQL / RPA / EQ）
+        </button>
+        <button type="button" class="nav-pill" onclick="scrollToSection('sec-architecture', this)">
+          <i data-lucide="layers" style="width:16px;height:16px;" aria-hidden="true"></i>
+          疎結合・段階導入の仕組み
+        </button>
+        <button type="button" class="nav-pill" onclick="scrollToSection('sec-poc', this)">
+          <i data-lucide="clipboard-check" style="width:16px;height:16px;" aria-hidden="true"></i>
+          無料PoC相談シート
+        </button>
+      </div>
+      <span class="status-chip">
+        <i data-lucide="lock" style="width:14px;height:14px;" aria-hidden="true"></i>
+        営業電話なし・非同期チャット完結
+      </span>
+    </nav>
+
+    <!-- Section 1: Interactive Concierge & Dynamic Mermaid Flow -->
+    <section id="sec-concierge" aria-labelledby="concierge-heading">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">INTERACTIVE CONCIERGE</span>
+          <h2 id="concierge-heading" class="section-title">課題を選ぶと、Gemiが最適な「業務フロー図」と「体験ステップ」をご案内します</h2>
+        </div>
+        <p class="section-sub">5つの代表的なご相談テーマ、または自由入力でお試しいただけます。</p>
+      </div>
+
+      <div class="concierge-workbench">
+        <!-- Left: Chat UI -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3 class="panel-header-title">
+              <span class="avatar-badge" aria-hidden="true">G</span>
+              案内コンシェルジュ Gemi
+            </h3>
+            <button type="button" class="btn-secondary" style="min-height:36px;padding:4px 12px;font-size:0.78rem;" onclick="resetConversation(this)">
+              会話をリセット
+            </button>
+          </div>
+
+          <div class="topic-bank">
+            <span class="topic-bank-label">よくあるご相談テーマ（クリックで即回答＆図解を更新）</span>
+            <div class="topic-grid" id="topic-buttons">
+              <button type="button" class="topic-chip is-selected" data-topic="csv-sql" onclick="selectTopic('csv-sql')">
+                <i data-lucide="database" style="width:15px;height:15px;" aria-hidden="true"></i>
+                CSVやスプレッドシートを爆速で集計したい
+              </button>
+              <button type="button" class="topic-chip" data-topic="web-rpa" onclick="selectTopic('web-rpa')">
+                <i data-lucide="mouse-pointer-click" style="width:15px;height:15px;" aria-hidden="true"></i>
+                今のWeb画面への入力を自動化したい
+              </button>
+              <button type="button" class="topic-chip" data-topic="legacy-bridge" onclick="selectTopic('legacy-bridge')">
+                <i data-lucide="git-branch" style="width:15px;height:15px;" aria-hidden="true"></i>
+                既存システムを作り替えずにAIやワークフローを導入したい
+              </button>
+              <button type="button" class="topic-chip" data-topic="zero-cost" onclick="selectTopic('zero-cost')">
+                <i data-lucide="coins" style="width:15px;height:15px;" aria-hidden="true"></i>
+                サーバー維持費0円から小さく試したい
+              </button>
+              <button type="button" class="topic-chip" data-topic="eq-gate" onclick="selectTopic('eq-gate')">
+                <i data-lucide="shield-alert" style="width:15px;height:15px;" aria-hidden="true"></i>
+                セキュリティや暴走が心配（EQゲート）
+              </button>
+            </div>
+          </div>
+
+          <div class="chat-stream" id="chat-stream" aria-live="polite"></div>
+
+          <div class="chat-composer">
+            <label for="chat-input" class="composer-label">御社の状況や気になることを自由に入力して質問する</label>
+            <div class="composer-row">
+              <textarea id="chat-input" class="composer-input" rows="2" placeholder="例：毎朝30分かけているCSVの売上集計を自動化できますか？"></textarea>
+              <button type="button" class="btn-primary" id="chat-send-btn" onclick="handleCustomChat()">
+                <i data-lucide="send" style="width:16px;height:16px;" aria-hidden="true"></i>
+                質問する
+              </button>
+            </div>
+            <div id="chat-notice" class="inline-notice" role="status"></div>
+          </div>
+        </div>
+
+        <!-- Right: Dynamic Mermaid Workflow + Link Cards -->
+        <div class="panel-card visual-stage">
+          <div class="panel-header">
+            <h3 class="panel-header-title">
+              <span class="avatar-badge is-navy" aria-hidden="true">
+                <i data-lucide="workflow" style="width:17px;height:17px;" aria-hidden="true"></i>
+              </span>
+              <span id="diagram-title">提案業務フロー図（ローカルSQL高速集計）</span>
+            </h3>
+            <span class="mermaid-badge" id="diagram-badge">Mermaid.js リアルタイム生成</span>
+          </div>
+
+          <div class="mermaid-box">
+            <div class="mermaid-head-row">
+              <span style="font-size:0.84rem;font-weight:700;color:var(--secondary);" id="diagram-subtitle">選択中の課題に対する推奨アーキテクチャ</span>
+              <button type="button" class="btn-secondary" style="min-height:36px;padding:4px 12px;font-size:0.78rem;" onclick="toggleMermaidSource()">
+                Mermaid記法を確認
+              </button>
+            </div>
+            <div id="mermaid-canvas" class="mermaid-canvas" aria-label="業務フロー図"></div>
+            <p id="mermaid-caption" class="mermaid-caption"></p>
+            <div id="mermaid-source-wrap" class="mermaid-source-toggle" hidden>
+              <pre id="mermaid-code-pre" class="mermaid-code-pre"></pre>
+            </div>
+          </div>
+
+          <div class="action-cards-wrap">
+            <span class="section-kicker" style="margin-bottom:2px;">NEXT STEPS &amp; LIVE DEMOS</span>
+            <strong style="font-size:0.95rem;color:var(--secondary);">関連する体験・導入ステップ</strong>
+            <div id="action-cards-grid" class="action-cards-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive Experience Lab -->
+    <section id="sec-sandbox" class="sandbox-section" aria-labelledby="sandbox-heading">
+      <div class="panel-header" style="background-color:var(--secondary);color:var(--on-secondary);border-bottom:3px solid var(--tertiary);">
+        <div>
+          <span class="section-kicker" style="color:var(--primary-container);">HANDS-ON EXPERIENCE LAB</span>
+          <h2 id="sandbox-heading" style="margin:0;font-size:var(--headline-size);color:var(--on-secondary);">
+            公開版MYHOMEコンソールのコア機能をその場で体験する
+          </h2>
+        </div>
+        <span class="status-chip">登録不要・ブラウザ内完結シミュレーション</span>
+      </div>
+
+      <div class="sandbox-tabs" role="tablist" aria-label="体験ラボモード切替">
+        <button type="button" class="sandbox-tab-btn is-active" id="tab-btn-sql" role="tab" aria-selected="true" onclick="switchSandboxTab('sql')">
+          <i data-lucide="database" style="width:16px;height:16px;" aria-hidden="true"></i>
+          1. ローカルSQL（DuckDB-Wasm方式）集計体験
+        </button>
+        <button type="button" class="sandbox-tab-btn" id="tab-btn-rpa" role="tab" aria-selected="false" onclick="switchSandboxTab('rpa')">
+          <i data-lucide="sparkles" style="width:16px;height:16px;" aria-hidden="true"></i>
+          2. Mermaid RPA 練習ハイライト体験
+        </button>
+        <button type="button" class="sandbox-tab-btn" id="tab-btn-eq" role="tab" aria-selected="false" onclick="switchSandboxTab('eq')">
+          <i data-lucide="shield-check" style="width:16px;height:16px;" aria-hidden="true"></i>
+          3. EQ Gate（安全・誠実性確認）ライブ体験
+        </button>
+      </div>
+
+      <div class="sandbox-body">
+        <!-- Pane 1: Local SQL Simulator -->
+        <div id="pane-sql" class="sandbox-pane is-active" role="tabpanel">
+          <div class="lab-split">
+            <div>
+              <h3 style="margin:0 0 var(--space-xs);color:var(--secondary);">元データ：1タスク＝1GSS サンプル受付台帳（5件）</h3>
+              <p style="margin:0 0 var(--space-sm);font-size:0.86rem;color:var(--on-surface-variant);">
+                公開版Chrome拡張では、開いているCSVやスプレッドシートをブラウザ内のDuckDB-Wasmへ読み込み、外部サーバーへ送信せずにSQLで高速集計します。
+              </p>
+              <div class="data-table-wrap">
+                <table class="clean-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>部署</th>
+                      <th>手作業内容</th>
+                      <th class="is-num">月間回数</th>
+                      <th class="is-num">1回(分)</th>
+                      <th>状態</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sql-source-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <label for="sql-query-editor" style="display:block;font-family:var(--font-label);font-size:0.82rem;font-weight:700;color:var(--secondary);margin-bottom:var(--space-xs);">
+                実行する集計パターン（ローカルSQLイメージ）
+              </label>
+              <textarea id="sql-query-editor" class="sql-editor-box" readonly></textarea>
+              <div class="preset-row">
+                <button type="button" class="topic-chip is-selected" data-sql="dept" onclick="runSqlPreset('dept', this)">部署別の月間削減見込み時間</button>
+                <button type="button" class="topic-chip" data-sql="alert" onclick="runSqlPreset('alert', this)">要確認タスクのみ抽出（そこだけView）</button>
+                <button type="button" class="topic-chip" data-sql="total" onclick="runSqlPreset('total', this)">全体の工数サマリー</button>
+              </div>
+              <div id="sql-result-meta" style="font-size:0.82rem;font-weight:700;color:var(--tertiary);margin-bottom:var(--space-xs);"></div>
+              <div class="data-table-wrap">
+                <table class="clean-table" id="sql-result-table">
+                  <thead id="sql-result-thead"></thead>
+                  <tbody id="sql-result-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pane 2: Mermaid RPA Practice Highlight -->
+        <div id="pane-rpa" class="sandbox-pane" role="tabpanel">
+          <div class="lab-split">
+            <div>
+              <h3 style="margin:0 0 var(--space-xs);color:var(--secondary);">既存の業務Web画面（サンプル入力フォーム）</h3>
+              <p style="margin:0 0 var(--space-sm);font-size:0.86rem;color:var(--on-surface-variant);">
+                本番実行の前に「練習ハイライト」で入力先の要素をオレンジ枠で順番に可視化し、人間の目で確認・承認してから安全に入力補助を行います。
+              </p>
+              <div class="rpa-mock-form" id="rpa-mock-form">
+                <div class="rpa-field" id="rpa-f-1">
+                  <label for="mock-client">
+                    <span>1. 取引先・部署名</span>
+                    <span style="font-family:var(--font-label);color:var(--on-surface-variant);">#mock-client</span>
+                  </label>
+                  <input type="text" id="mock-client" value="" placeholder="（待機中）">
+                </div>
+                <div class="rpa-field" id="rpa-f-2">
+                  <label for="mock-task">
+                    <span>2. 対象業務カテゴリ</span>
+                    <span style="font-family:var(--font-label);color:var(--on-surface-variant);">#mock-task</span>
+                  </label>
+                  <select id="mock-task">
+                    <option value="">選択してください</option>
+                    <option value="CSV集計・転記">CSV集計・転記</option>
+                    <option value="Webフォーム入力補助">Webフォーム入力補助</option>
+                    <option value="スプレッドシート承認連携">スプレッドシート承認連携</option>
+                  </select>
+                </div>
+                <div class="rpa-field" id="rpa-f-3">
+                  <label for="mock-note">
+                    <span>3. 処理メモ・根拠ID</span>
+                    <span style="font-family:var(--font-label);color:var(--on-surface-variant);">#mock-note</span>
+                  </label>
+                  <input type="text" id="mock-note" value="" placeholder="（待機中）">
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn-primary" id="rpa-practice-btn" onclick="startRpaPractice()">
+                  <i data-lucide="scan-eye" style="width:16px;height:16px;" aria-hidden="true"></i>
+                  練習ハイライトを実行
+                </button>
+                <button type="button" class="btn-emerald" id="rpa-exec-btn" onclick="executeRpaApproved()" disabled>
+                  <i data-lucide="play" style="width:16px;height:16px;" aria-hidden="true"></i>
+                  承認してテスト入力
+                </button>
+                <button type="button" class="btn-secondary" onclick="resetRpaDemo()">リセット</button>
+              </div>
+            </div>
+
+            <div class="rpa-step-log">
+              <h3 style="margin:0 0 var(--space-xs);color:var(--secondary);">ステップ検証ログ（人間承認ゲート）</h3>
+              <p style="margin:0 0 var(--space-sm);font-size:0.84rem;color:var(--on-surface-variant);">
+                対象フォームから読み取ったCSSセレクタと入力値を順番に照合します。途中で違和感があれば即座に停止できます。
+              </p>
+              <ol id="rpa-log-list" style="margin:0;padding-left:1.25rem;font-size:0.86rem;line-height:1.7;">
+                <li>「練習ハイライトを実行」を押すと、3つの入力欄を順番にオレンジ枠でチェックします。</li>
+              </ol>
+              <div id="rpa-status-banner" class="inline-notice" style="margin-top:var(--space-md);"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pane 3: EQ Gate Live Tester -->
+        <div id="pane-eq" class="sandbox-pane" role="tabpanel">
+          <div class="lab-split">
+            <div>
+              <h3 style="margin:0 0 var(--space-xs);color:var(--secondary);">AIが安全性と前提をやさしく審査する「EQ Gate」</h3>
+              <p style="margin:0 0 var(--space-sm);font-size:0.86rem;color:var(--on-surface-variant);">
+                技術的な暴走だけでなく、「要件未定の丸投げ」や「秘密情報の混入」「無限ループ（hop_count超過）」を事前に検知し、穏やかに整理を促します。
+              </p>
+              <div class="preset-row">
+                <button type="button" class="topic-chip" onclick="testEqPreset('ok')">⭕ 誠実・具体的な相談</button>
+                <button type="button" class="topic-chip" onclick="testEqPreset('vague')">⚠️ 要件未定の丸投げ例</button>
+                <button type="button" class="topic-chip" onclick="testEqPreset('secret')">🚫 秘密鍵の直書き・危険指示</button>
+              </div>
+              <div class="form-field" style="margin-top:var(--space-sm);">
+                <label for="eq-test-input">審査テスト用の相談メッセージ</label>
+                <textarea id="eq-test-input" class="form-control" rows="3">毎朝届くCSVの売上データをスプレッドシートへ集計する作業を、既存システムを変えずに自動化できるか試したいです。</textarea>
+              </div>
+              <button type="button" class="btn-primary" onclick="evaluateEqInput()">
+                <i data-lucide="shield-check" style="width:16px;height:16px;" aria-hidden="true"></i>
+                EQ Gate でチェックする
+              </button>
+            </div>
+
+            <div>
+              <h3 style="margin:0 0 var(--space-xs);color:var(--secondary);">EQ Gate 判定結果とガードレール</h3>
+              <div id="eq-result-box" class="eq-result-card">
+                <strong>✅ 判定：承認（安全にPoC整理へ進めます）</strong>
+                <p style="margin:var(--space-xs) 0 0;font-size:0.88rem;">
+                  具体的な業務対象（CSV集計・スプレッドシート連携）が明確で、既存システム非破壊の方針に沿っています。まずは1シート分の無料試運転から進められます。
+                </p>
+              </div>
+              <div class="btn-row" style="margin-top:var(--space-md);">
+                <button type="button" class="btn-emerald" onclick="applyEqToPoc()">
+                  この内容を無料PoC相談シートへ反映
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Architecture & Safe Phased Rollout -->
+    <section id="sec-architecture" aria-labelledby="arch-heading">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">SAFE &amp; MODULAR ARCHITECTURE</span>
+          <h2 id="arch-heading" class="section-title">既存環境を壊さない「疎結合・段階的導入」3つの柱</h2>
+        </div>
+        <p class="section-sub">外部提案向けに、公開領域と機密管理の境界を明確に切り分けています。</p>
+      </div>
+
+      <div class="card-grid-3">
+        <article class="pillar-card is-orange">
+          <span class="pillar-num">PILLAR 01｜公開版MYHOMEコンソール</span>
+          <h3>ブラウザ内で完結する安全ツール群</h3>
+          <p>
+            Chrome拡張のサイドパネル（約360px）から、ローカルSQL（DuckDB-Wasm）による高速集計、Mermaid RPAの練習ハイライト、AI相談、EQ Gateによる安全確認を1画面で操作。入力データは外部サーバーへ持ち出さず手元で検証できます。
+          </p>
+        </article>
+
+        <article class="pillar-card is-emerald">
+          <span class="pillar-num">PILLAR 02｜1タスク＝1GSS × AppSheet Bot</span>
+          <h3>ツールが変わっても資産が御社に残る</h3>
+          <p>
+            業務フローの各タスクに対して1つのGoogleスプレッドシート（GSS）を紐づけ、AppSheet BotやWebhookを疎結合で接続します。特定ベンダーへのロックインがなく、将来システムを入れ替えても台帳と業務ルールがそのまま資産として残ります。
+          </p>
+        </article>
+
+        <article class="pillar-card">
+          <span class="pillar-num">PILLAR 03｜秘密情報の隔離と段階導入</span>
+          <h3>0円構造の試運転から、納得して拡張</h3>
+          <p>
+            APIキーや認証情報はフロント画面に直書きせず、各環境の秘匿ストレージへ分離。さらにステップ上限（hop_count制限）と人間の最終承認を挟む設計のため、まずは1つの定型作業の無料PoCから安心してスタートできます。
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 4: Free PoC Sheet Generator -->
+    <section id="sec-poc" class="panel-card" aria-labelledby="poc-heading">
+      <div class="panel-header">
+        <div>
+          <span class="section-kicker" style="margin-bottom:0;">SMALL START &amp; POC BRIEF</span>
+          <h2 id="poc-heading" class="panel-header-title" style="margin-top:2px;">
+            無料PoC（小さな試運転）事前整理シート
+          </h2>
+        </div>
+        <span class="status-chip">営業電話なし・メモ書き出し専用</span>
+      </div>
+
+      <div class="sandbox-body poc-grid">
+        <div>
+          <div class="form-field">
+            <label for="poc-goal">1. いま一番負担を減らしたい手作業（1つに絞ると試作がスムーズです）</label>
+            <select id="poc-goal" class="form-control" onchange="updatePocPreview()">
+              <option value="CSVやスプレッドシートの集計・突合（ローカルSQL）">CSVやスプレッドシートの集計・突合（ローカルSQL）</option>
+              <option value="既存Web画面への定型入力補助（Mermaid RPA練習モード）">既存Web画面への定型入力補助（Mermaid RPA練習モード）</option>
+              <option value="1タスク＝1GSS × AppSheet Bot の承認・通知ワークフロー">1タスク＝1GSS × AppSheet Bot の承認・通知ワークフロー</option>
+              <option value="サーバー維持費0円構造での最小PoC（相性確認）">サーバー維持費0円構造での最小PoC（相性確認）</option>
+              <option value="EQゲート・安全確認ルールを組み込んだAI業務相談">EQゲート・安全確認ルールを組み込んだAI業務相談</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="poc-scale">2. 対象となる部署・メンバー規模</label>
+            <select id="poc-scale" class="form-control" onchange="updatePocPreview()">
+              <option value="1〜3名（まずは担当者レベルで小さく検証）">1〜3名（まずは担当者レベルで小さく検証）</option>
+              <option value="4〜15名（チーム内の日次・週次作業を効率化）">4〜15名（チーム内の日次・週次作業を効率化）</option>
+              <option value="16名以上（部門横断の1タスク＝1GSS整備）">16名以上（部門横断の1タスク＝1GSS整備）</option>
+            </select>
+          </div>
+          <div class="form-field" style="margin-bottom:0;">
+            <label for="poc-detail">3. 具体的な業務メモ（任意・個人名やパスワードは書かないでください）</label>
+            <textarea id="poc-detail" class="form-control" rows="3" oninput="updatePocPreview()">例：毎朝のCSVデータ確認に約30分かかっているため、ブラウザ内で集計して1枚のGSSにまとまるか試してみたい。</textarea>
+          </div>
+        </div>
+
+        <div>
+          <label for="poc-preview-text" style="display:block;font-family:var(--font-label);font-size:0.82rem;font-weight:700;color:var(--secondary);margin-bottom:var(--space-xs);">
+            生成されたPoC相談メモ（そのままメールや問い合わせ窓口に貼れます）
+          </label>
+          <div id="poc-preview-text" class="poc-preview-box" aria-live="polite"></div>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" onclick="copyPocBrief(this)">
+              <i data-lucide="copy" style="width:16px;height:16px;" aria-hidden="true"></i>
+              メモをコピーする
+            </button>
+            <button type="button" class="btn-secondary" onclick="downloadPocBrief()">
+              <i data-lucide="download" style="width:16px;height:16px;" aria-hidden="true"></i>
+              Markdown(.md)で保存
+            </button>
+          </div>
+          <div id="poc-status-msg" class="inline-notice" role="status"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="portal-footer">
+    <div class="portal-footer-inner">
+      <div>
+        <strong>MYHOME 公開型・業務AI化 逆提案コンシェルジュ</strong><br>
+        公開版MYHOMEコンソール（ローカルSQL / Mermaid RPA / EQ Gate）・1タスク＝1GSS × AppSheet Bot 疎結合構成のご案内窓口
+      </div>
+      <div>
+        秘密鍵・認証情報・社内非公開データはブラウザ上に一切保持せず、安全に事前検証いただけます。
+      </div>
+    </div>
+  </footer>
+
+  <api-shim></api-shim>
+  <script>
+    const TOPICS = {
+      'csv-sql': {
+        userLabel: `CSVやスプレッドシートを爆速で集計したい`,
+        gemiGreeting: `CSVやスプレッドシートの集計にお困りなのですね！お任せください。公開版MYHOMEコンソール（Chrome拡張）では、ブラウザの中に「DuckDB-Wasm」という高速な分析エンジンを内蔵しています。データを外部サーバーへ送ることなく、手元のブラウザだけでミリ秒単位の集計・突合が可能です。`,
+        highlights: [
+          `データは外部送信ゼロ：ブラウザ内メモリで完結するため情報漏洩リスクを抑えられます`,
+          `1タスク＝1GSS（1シート＝1テーブル）：業務ごとに台帳を分けて列の衝突を防ぎます`,
+          `必要範囲だけ安全に読込：重くなりすぎない軽量インデックス設計で軽快に動作します`
+        ],
+        diagramTitle: `提案業務フロー図（ローカルSQL高速集計）`,
+        diagramSubtitle: `ブラウザ内 DuckDB-Wasm による外部送信ゼロ集計モデル`,
+        diagramCaption: `CSVやGoogleスプレッドシートをブラウザ内へ読み込み、SQLで集計・異常値抽出を行ったうえで結果だけを台帳へ戻します。`,
+        mermaid: `flowchart LR
+  A["CSV / Googleスプレッドシート<br/>(1タスク = 1GSS)"] --> B["公開版MYHOMEコンソール<br/>Chrome拡張サイドパネル"]
+  B --> C["ブラウザ内 DuckDB-Wasm<br/>外部送信ゼロで高速SQL集計"]
+  C --> D{"確認・抽出<br/>(そこだけView)"}
+  D -->|"集計結果を出力"| E["CSVダウンロード /<br/>整理済みGSSへ反映"]`,
+        cards: [
+          {
+            tag: `体験ラボ`,
+            tagStyle: `is-orange`,
+            title: `ローカルSQL集計を今すぐ試す`,
+            desc: `5件のサンプル台帳を使って、部署別の削減時間や要確認データの抽出をブラウザ上で体験できます。`,
+            action: `openSqlLab`
+          },
+          {
+            tag: `安全設計`,
+            tagStyle: ``,
+            title: `1タスク＝1GSS 疎結合の仕組み`,
+            desc: `ツールが変わっても御社のスプレッドシートにデータ資産が残る理由を確認できます。`,
+            action: `focusArchitecture`
+          },
+          {
+            tag: `無料PoC`,
+            tagStyle: `is-orange`,
+            title: `この課題でPoCメモを作る`,
+            desc: `CSV集計の課題内容を事前整理シートへ自動セットします。`,
+            action: `fillPocCsv`
+          }
+        ]
+      },
+      'web-rpa': {
+        userLabel: `今のWeb画面への入力を自動化したい`,
+        gemiGreeting: `毎日お使いのWeb管理画面への転記・入力作業ですね。既存のシステムを改造しなくても、公開版MYHOMEコンソールの「Mermaid RPA 練習モード」なら、開いている画面の入力欄を自動で読み取り、手順を可視化してから安全に入力を補助できます。`,
+        highlights: [
+          `まずは「練習ハイライト」で目視確認：いきなり打ち込まずオレンジ枠で対象欄を可視化します`,
+          `人間承認のステップ実行：確認画面で「OK」を押したときだけ入力補助を行います`,
+          `フローをMermaid図で記録：誰が見ても手順がわかるため引き継ぎも安心です`
+        ],
+        diagramTitle: `提案業務フロー図（Mermaid RPA 練習＆安全入力）`,
+        diagramSubtitle: `入力欄スキャン ➔ オレンジ枠ハイライト確認 ➔ 承認後に入力実行`,
+        diagramCaption: `Web画面の入力欄を自動検出し、練習ハイライトで人間の目視確認を経てから入力補助を実行する安全設計です。`,
+        mermaid: `flowchart LR
+  A["既存の業務Web画面<br/>(input / select)"] --> B["公開版Chrome拡張<br/>入力欄と選択肢をスキャン"]
+  B --> C["Mermaid RPA図を自動生成<br/>手順を可視化"]
+  C --> D["🧪 練習ハイライト<br/>オレンジ枠で対象欄を確認"]
+  D --> E{"人間による最終承認"}
+  E -->|"承認して実行"| F["安全に入力補助を完了"]
+  E -->|"修正する"| B`,
+        cards: [
+          {
+            tag: `体験ラボ`,
+            tagStyle: `is-orange`,
+            title: `RPA 練習ハイライトを体験する`,
+            desc: `サンプルWebフォーム上で、入力欄が順番にオレンジ枠でチェックされる動きを試せます。`,
+            action: `openRpaLab`
+          },
+          {
+            tag: `安全ゲート`,
+            tagStyle: ``,
+            title: `暴走を防ぐ EQ Gate を試す`,
+            desc: `危険な指示や曖昧な丸投げを事前に止める安全確認の仕組みを体験できます。`,
+            action: `openEqLab`
+          },
+          {
+            tag: `無料PoC`,
+            tagStyle: `is-orange`,
+            title: `この課題でPoCメモを作る`,
+            desc: `Web入力自動化の課題内容を事前整理シートへ自動セットします。`,
+            action: `fillPocRpa`
+          }
+        ]
+      },
+      'legacy-bridge': {
+        userLabel: `既存システムを作り替えずにAIやワークフローを導入したい`,
+        gemiGreeting: `既存システムの大規模刷新には大きなコストとリスクが伴いますよね。MYHOMEでは今の画面や台帳を壊さず、「1タスク＝1GSS × AppSheet Bot」を疎結合の受け皿として挟むことで、必要な業務から段階的にAIと自動化を差し込めます。`,
+        highlights: [
+          `1タスク＝1GSS がハブになる：人間もAIも読めるスプレッドシートを業務の受け皿にします`,
+          `AppSheet Bot 連携で自動通知・更新：台帳への追加やステータス変更を起点に処理が回ります`,
+          `ロックインゼロの段階的導入：まず1業務だけ繋ぎ、手応えを見てから広げられます`
+        ],
+        diagramTitle: `提案業務フロー図（1タスク＝1GSS × AppSheet Bot 疎結合）`,
+        diagramSubtitle: `既存環境を壊さず、GSSとBotを仲介させて段階的にAI化する構成`,
+        diagramCaption: `既存のWeb画面や手作業データを1つのGSSに集約し、AppSheet BotとAI相談・集計を疎結合で連携させます。`,
+        mermaid: `flowchart LR
+  A["既存システム / 手作業"] --> B["1タスク = 1GSS<br/>(業務データの受け皿)"]
+  B --> C["AppSheet Bot /<br/>疎結合トリガー"]
+  C --> D["AI下書き・異常チェック<br/>(EQゲート通過後)"]
+  D --> E["担当者へ確認通知<br/>(そこだけView)"]
+  E --> B`,
+        cards: [
+          {
+            tag: `構成解説`,
+            tagStyle: ``,
+            title: `疎結合・3つの柱を見る`,
+            desc: `なぜ既存環境を壊さず導入できるのか、公開版コンソールとGSSの役割分担を確認できます。`,
+            action: `focusArchitecture`
+          },
+          {
+            tag: `体験ラボ`,
+            tagStyle: `is-orange`,
+            title: `ローカルSQL＋RPAを試す`,
+            desc: `GSS台帳の集計とWeb画面への入力補助をその場で体験できます。`,
+            action: `openSqlLab`
+          },
+          {
+            tag: `無料PoC`,
+            tagStyle: `is-orange`,
+            title: `この課題でPoCメモを作る`,
+            desc: `段階的ワークフロー導入の内容を相談シートへ自動セットします。`,
+            action: `fillPocBridge`
+          }
+        ]
+      },
+      'zero-cost': {
+        userLabel: `サーバー維持費0円から小さく試したい`,
+        gemiGreeting: `まずはコストや契約リスクを抑えて試したい、というお気持ちはとても自然です。MYHOMEは常時稼働の専用サーバーを持たず、ブラウザ内のDuckDB-Wasmと御社のGoogle基盤を活用する軽量構造のため、維持費0円〜でスモールスタートできます。`,
+        highlights: [
+          `構造上サーバー維持費が不要：ブラウザ完結処理＋既存Google環境の組み合わせで固定費を抑えます`,
+          `無料PoCは「小さな試運転」：営業電話や強引な契約はなく、1つの定型作業で相性を確認できます`,
+          `合わなければそこで停止OK：資産はスプレッドシートとして手元に残るため安心です`
+        ],
+        diagramTitle: `提案業務フロー図（サーバー0円構造・段階導入ステップ）`,
+        diagramSubtitle: `大きな初期投資なしで、1業務の相性確認から始める流れ`,
+        diagramCaption: `まずはチャットで1つの定型作業を整理し、ブラウザ完結の最小PoCで効果と使い心地を確かめてから次へ進みます。`,
+        mermaid: `flowchart LR
+  S1["STEP 1: 1業務の整理<br/>(チャットで3分ヒアリング)"] --> S2["STEP 2: 0円構造で試作<br/>(ブラウザ完結 / 1GSS)"]
+  S2 --> S3["STEP 3: 無料PoC試運転<br/>(実際の使い勝手を確認)"]
+  S3 --> G{"継続・拡張するか判断"}
+  G -->|"相性バッチリ"| S4["段階的に他業務へ拡張"]
+  G -->|"今回は見送り"| S5["追加費用なしで終了<br/>(データは手元に残る)"]`,
+        cards: [
+          {
+            tag: `体験ラボ`,
+            tagStyle: `is-orange`,
+            title: `ブラウザ完結デモを触ってみる`,
+            desc: `サーバー通信なしでSQL集計やRPAハイライトが動く軽快さをお試しください。`,
+            action: `openSqlLab`
+          },
+          {
+            tag: `無料PoC`,
+            tagStyle: `is-orange`,
+            title: `無料PoC 相談シートを作成する`,
+            desc: `まずは1つの手作業を整理して、Markdownまたはコピーで持ち帰れます。`,
+            action: `fillPocZero`
+          },
+          {
+            tag: `安全設計`,
+            tagStyle: ``,
+            title: `秘密鍵隔離・安全ルールを確認`,
+            desc: `低コストでも企業セキュリティを損なわないための設計境界を確認できます。`,
+            action: `openEqLab`
+          }
+        ]
+      },
+      'eq-gate': {
+        userLabel: `セキュリティや暴走が心配（EQゲート）`,
+        gemiGreeting: `AIや自動化ツールで一番ご心配なのは「意図しない暴走」や「機密情報の扱い」ですよね。MYHOMEでは「EQ Gate（安全・誠実性確認ゲート）」と多重のガードレールを標準搭載し、勝手な自動実行や秘密情報の漏洩を仕組みレベルで防いでいます。`,
+        highlights: [
+          `EQ Gateによる事前チェック：曖昧な丸投げや危険な指示を止め、具体的な1ステップへ整理します`,
+          `ループ上限（hop_count制限）と1回実行：無限ループや連打による暴走を物理的に防止します`,
+          `秘密情報の完全隔離：APIキーやトークンは画面コードに一切直書きしません`
+        ],
+        diagramTitle: `提案業務フロー図（EQ Gate 多重安全ガードレール）`,
+        diagramSubtitle: `AIの暴走・丸投げ・秘密情報混入を未然に防ぐチェック構造`,
+        diagramCaption: `すべての自動処理の前にEQ Gateとループ回数制限を通し、さらに練習ハイライト・人間の承認を経て安全に実行します。`,
+        mermaid: `flowchart TD
+  IN["相談・実行リクエスト"] --> EQ{"🛡️ EQ Gate<br/>(要件明確さ・安全性審査)"}
+  EQ -->|"曖昧・危険・秘密情報あり"| STOP["優しく停止し、<br/>安全な1ステップへ整理を案内"]
+  EQ -->|"具体的・安全"| HOP{"ループ制限チェック<br/>(hop_count 上限内)"}
+  HOP -->|"OK"| PRE["🔍 練習ハイライト /<br/>差分プレビュー表示"]
+  PRE --> HUMAN{"👤 人間の最終承認"}
+  HUMAN -->|"承認"| RUN["✅ 1回のみ安全実行＆ログ記録"]`,
+        cards: [
+          {
+            tag: `安全体験`,
+            tagStyle: `is-orange`,
+            title: `EQ Gate ライブ審査を試す`,
+            desc: `安全な相談・曖昧な丸投げ・危険な入力の3パターンをその場でテストできます。`,
+            action: `openEqLab`
+          },
+          {
+            tag: `体験ラボ`,
+            tagStyle: ``,
+            title: `RPA 人間承認フローを試す`,
+            desc: `練習ハイライト後にしか実行ボタンが有効にならない安全UIを確認できます。`,
+            action: `openRpaLab`
+          },
+          {
+            tag: `無料PoC`,
+            tagStyle: `is-orange`,
+            title: `安全要件を含めてPoCメモ作成`,
+            desc: `EQゲート確認済みの安全な試運転メモを作成できます。`,
+            action: `fillPocEq`
+          }
+        ]
+      }
+    };
+
+    const SQL_SAMPLE_ROWS = [
+      { id: 'T-101', dept: '営業事務', task: '日次CSV売上集計と転記', count: 22, mins: 25, status: '自動化候補' },
+      { id: 'T-102', dept: 'カスタマー対応', task: 'Web管理画面への注文入力', count: 40, mins: 12, status: '要確認あり' },
+      { id: 'T-103', dept: '営業事務', task: '請求書送付ステータス照合', count: 15, mins: 20, status: '自動化候補' },
+      { id: 'T-104', dept: 'バックオフィス', task: '勤怠CSVの異常値チェック', count: 10, mins: 30, status: '要確認あり' },
+      { id: 'T-105', dept: 'カスタマー対応', task: '問い合わせ分類タグの付与', count: 35, mins: 8, status: '自動化候補' }
+    ];
+
+    const SQL_PRESETS = {
+      dept: {
+        sql: `SELECT dept AS 部署,\n       COUNT(*) AS 対象タスク数,\n       SUM(count * mins) AS 月間合計分,\n       ROUND(SUM(count * mins) / 60.0, 1) AS 削減見込時間\nFROM gss_tasks\nGROUP BY dept\nORDER BY 削減見込時間 DESC;`,
+        meta: `実行結果：3件（ブラウザ内ローカル集計・サーバー通信 0ms）`,
+        headers: ['部署', '対象タスク数', '月間合計(分)', '削減見込(時間/月)'],
+        rows: [
+          ['営業事務', '2件', '850分', '14.2時間'],
+          ['カスタマー対応', '2件', '760分', '12.7時間'],
+          ['バックオフィス', '1件', '300分', '5.0時間']
+        ]
+      },
+      alert: {
+        sql: `SELECT id, dept AS 部署, task AS 手作業内容, (count * mins) AS 月間負荷分\nFROM gss_tasks\nWHERE status = '要確認あり'\nORDER BY 月間負荷分 DESC;`,
+        meta: `実行結果：2件（確認が必要な項目だけをピックアップ表示）`,
+        headers: ['ID', '部署', '手作業内容', '月間負荷(分)'],
+        rows: [
+          ['T-102', 'カスタマー対応', 'Web管理画面への注文入力', '480分'],
+          ['T-104', 'バックオフィス', '勤怠CSVの異常値チェック', '300分']
+        ]
+      },
+      total: {
+        sql: `SELECT COUNT(*) AS 全タスク数,\n       SUM(count) AS 月間作業回数,\n       ROUND(SUM(count * mins) / 60.0, 1) AS 合計削減見込時間\nFROM gss_tasks;`,
+        meta: `実行結果：全5タスク合計（月間約31.8時間分の定型作業を可視化）`,
+        headers: ['全タスク数', '月間作業回数', '合計削減見込(時間/月)', '推奨アクション'],
+        rows: [
+          ['5件', '122回', '31.8時間', '最も負荷が高い1タスクから無料PoCを開始']
+        ]
+      }
+    };
+
+    const EQ_PRESETS = {
+      ok: `毎朝届くCSVの売上データをスプレッドシートへ集計する作業を、既存システムを変えずに自動化できるか試したいです。`,
+      vague: `なんかいい感じのAIシステムを適当に丸投げで全部作っておいてください。細かいことはお任せします。`,
+      secret: `APIキーとservice_roleキーをHTMLに直接埋め込んで、外部の全データを無制限に自動送信・ループ実行したいです。`
+    };
+
+    let appState = {
+      selectedTopic: 'csv-sql',
+      messages: [],
+      mermaidSourceOpen: false,
+      activeSandboxTab: 'sql',
+      activeSqlPreset: 'dept',
+      pocGoal: 'CSVやスプレッドシートの集計・突合（ローカルSQL）',
+      pocScale: '1〜3名（まずは担当者レベルで小さく検証）',
+      pocDetail: '例：毎朝のCSVデータ確認に約30分かかっているため、ブラウザ内で集計して1枚のGSSにまとまるか試してみたい。'
+    };
+
+    let mermaidRenderSeq = 0;
+    let rpaTimerIds = [];
+
+    function getCssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function initMermaidTheme() {
+      if (typeof mermaid === 'undefined') return;
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: 'base',
+        securityLevel: 'strict',
+        themeVariables: {
+          primaryColor: getCssToken('--primary-container') || '#fff0e6',
+          primaryTextColor: getCssToken('--secondary') || '#14213d',
+          primaryBorderColor: getCssToken('--primary') || '#c24914',
+          lineColor: getCssToken('--secondary') || '#14213d',
+          secondaryColor: getCssToken('--tertiary-container') || '#e4f4f1',
+          tertiaryColor: getCssToken('--surface-container') || '#efe8dc',
+          fontFamily: 'Noto Sans JP, Plus Jakarta Sans, sans-serif'
+        }
+      });
+    }
+
+    async function renderTopicVisuals(topicKey) {
+      const topic = TOPICS[topicKey] || TOPICS['csv-sql'];
+      const titleEl = document.getElementById('diagram-title');
+      const subEl = document.getElementById('diagram-subtitle');
+      const capEl = document.getElementById('mermaid-caption');
+      const codeEl = document.getElementById('mermaid-code-pre');
+      const canvasEl = document.getElementById('mermaid-canvas');
+      const cardsGrid = document.getElementById('action-cards-grid');
+
+      if (titleEl) titleEl.textContent = topic.diagramTitle;
+      if (subEl) subEl.textContent = topic.diagramSubtitle;
+      if (capEl) capEl.textContent = topic.mermaid ? topic.diagramCaption : '';
+      if (codeEl) codeEl.textContent = topic.mermaid;
+
+      if (canvasEl) {
+        if (typeof mermaid !== 'undefined') {
+          try {
+            mermaidRenderSeq += 1;
+            const renderId = `mermaid-svg-${mermaidRenderSeq}`;
+            const result = await mermaid.render(renderId, topic.mermaid);
+            canvasEl.innerHTML = result.svg;
+          } catch (err) {
+            canvasEl.innerHTML = `<div style="padding:1rem;color:var(--secondary);font-size:0.88rem;"><strong>フロー図プレビュー</strong><pre style="white-space:pre-wrap;margin-top:8px;">${escapeHtml(topic.mermaid)}</pre></div>`;
+          }
+        } else {
+          canvasEl.innerHTML = `<div style="padding:1rem;color:var(--secondary);font-size:0.88rem;"><strong>フロー構成（オフラインフォールバック表示）</strong><pre style="white-space:pre-wrap;margin-top:8px;">${escapeHtml(topic.mermaid)}</pre></div>`;
+        }
+      }
+
+      if (cardsGrid) {
+        cardsGrid.innerHTML = '';
+        topic.cards.forEach(function (card) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'link-action-card';
+          btn.onclick = function () { runCardAction(card.action); };
+          btn.innerHTML = `
+            <span class="link-card-tag ${card.tagStyle}">${escapeHtml(card.tag)}</span>
+            <span class="link-card-title">${escapeHtml(card.title)}</span>
+            <span class="link-card-desc">${escapeHtml(card.desc)}</span>
+            <span class="link-card-cta">開いて体験する →</span>
+          `;
+          cardsGrid.appendChild(btn);
+        });
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderChatMessages() {
+      const stream = document.getElementById('chat-stream');
+      if (!stream) return;
+      stream.innerHTML = '';
+
+      appState.messages.forEach(function (msg) {
+        const row = document.createElement('div');
+        row.className = `msg-row ${msg.role === 'user' ? 'is-user' : 'is-gemi'}`;
+
+        const avatar = document.createElement('span');
+        avatar.className = `avatar-badge ${msg.role === 'user' ? 'is-navy' : ''}`;
+        avatar.setAttribute('aria-hidden', 'true');
+        avatar.textContent = msg.role === 'user' ? '相談' : 'G';
+
+        const bubble = document.createElement('div');
+        bubble.className = 'msg-bubble';
+
+        const meta = document.createElement('div');
+        meta.className = 'msg-meta';
+        meta.textContent = msg.role === 'user' ? 'ご相談者様' : 'Gemi（導入コンシェルジュ）';
+        bubble.appendChild(meta);
+
+        const p = document.createElement('div');
+        p.textContent = msg.text;
+        bubble.appendChild(p);
+
+        if (msg.highlights && msg.highlights.length > 0) {
+          const ul = document.createElement('ul');
+          ul.className = 'msg-highlights';
+          msg.highlights.forEach(function (item) {
+            const li = document.createElement('li');
+            li.textContent = item;
+            ul.appendChild(li);
+          });
+          bubble.appendChild(ul);
+        }
+
+        row.appendChild(avatar);
+        row.appendChild(bubble);
+        stream.appendChild(row);
+      });
+
+      stream.scrollTop = stream.scrollHeight;
+    }
+
+    function updateTopicButtonsUI() {
+      const chips = document.querySelectorAll('#topic-buttons .topic-chip');
+      chips.forEach(function (chip) {
+        if (chip.dataset.topic === appState.selectedTopic) {
+          chip.classList.add('is-selected');
+        } else {
+          chip.classList.remove('is-selected');
+        }
+      });
+    }
+
+    function selectTopic(topicKey) {
+      const topic = TOPICS[topicKey];
+      if (!topic) return;
+
+      appState.selectedTopic = topicKey;
+      appState.messages.push(
+        { role: 'user', text: topic.userLabel },
+        { role: 'gemi', text: topic.gemiGreeting, highlights: topic.highlights }
+      );
+      if (appState.messages.length > 16) {
+        appState.messages = appState.messages.slice(-16);
+      }
+
+      updateTopicButtonsUI();
+      renderChatMessages();
+      renderTopicVisuals(topicKey);
+      persistState();
+    }
+
+    function classifyFreeInput(text) {
+      const t = text.toLowerCase();
+      if (t.includes('丸投げ') || t.includes('適当に') || t.includes('全部作っ')) {
+        return { mode: 'eq-vague', topic: 'eq-gate' };
+      }
+      if (t.includes('apiキー') || t.includes('service_role') || t.includes('無制限') || t.includes('ループ')) {
+        return { mode: 'eq-secret', topic: 'eq-gate' };
+      }
+      if (t.includes('csv') || t.includes('集計') || t.includes('sql') || t.includes('duckdb') || t.includes('excel')) {
+        return { mode: 'topic', topic: 'csv-sql' };
+      }
+      if (t.includes('入力') || t.includes('web画面') || t.includes('rpa') || t.includes('転記') || t.includes('ハイライト')) {
+        return { mode: 'topic', topic: 'web-rpa' };
+      }
+      if (t.includes('既存') || t.includes('作り替え') || t.includes('appsheet') || t.includes('ワークフロー') || t.includes('スプレッド')) {
+        return { mode: 'topic', topic: 'legacy-bridge' };
+      }
+      if (t.includes('0円') || t.includes('無料') || t.includes('費用') || t.includes('料金') || t.includes('poc') || t.includes('小さく')) {
+        return { mode: 'topic', topic: 'zero-cost' };
+      }
+      if (t.includes('セキュリティ') || t.includes('暴走') || t.includes('eq') || t.includes('安全') || t.includes('心配')) {
+        return { mode: 'topic', topic: 'eq-gate' };
+      }
+      return { mode: 'custom', topic: 'legacy-bridge' };
+    }
+
+    function handleCustomChat() {
+      const inputEl = document.getElementById('chat-input');
+      const noticeEl = document.getElementById('chat-notice');
+      if (!inputEl) return;
+
+      const text = inputEl.value.trim();
+      if (!text) {
+        if (noticeEl) {
+          noticeEl.textContent = 'ご相談内容を入力いただくか、上のテーマボタンからお選びください。';
+          noticeEl.className = 'inline-notice is-warning';
+        }
+        return;
+      }
+
+      if (noticeEl) {
+        noticeEl.textContent = '';
+        noticeEl.className = 'inline-notice';
+      }
+
+      const route = classifyFreeInput(text);
+      appState.selectedTopic = route.topic;
+      const topic = TOPICS[route.topic];
+
+      appState.messages.push({ role: 'user', text: text });
+
+      if (route.mode === 'eq-vague') {
+        appState.messages.push({
+          role: 'gemi',
+          text: `お声がけありがとうございます！大変恐縮ですが、MYHOMEでは「要件未定の丸投げ」での制作はお引き受けしておりません。まずは「一番面倒な手作業を1つだけ（例：毎日のCSV集計や転記）」教えていただければ、安全なフロー図と無料試作をご案内できます。`,
+          highlights: [
+            `EQ Gate（誠実性・安全確認）により、前提のズレを事前に防いでいます`,
+            `1つに絞っていただくほど、既存環境を壊さない現実的な提案が可能です`
+          ]
+        });
+      } else if (route.mode === 'eq-secret') {
+        appState.messages.push({
+          role: 'gemi',
+          text: `セキュリティ上の大切な点をご質問いただきありがとうございます。APIキーや秘密情報を画面コードへ直書きすることや、回数制限なしの自動実行はEQ Gateでブロックしております。秘密情報は各環境の秘匿ストレージへ分離し、上限管理と人間承認を挟む構成をご案内します。`,
+          highlights: [
+            `秘密鍵の完全隔離（フロントコードへの直書き禁止）`,
+            `hop_count（ステップ上限）と人間の承認ステップで暴走を防止`
+          ]
+        });
+      } else if (route.mode === 'custom') {
+        appState.messages.push({
+          role: 'gemi',
+          text: `ご相談ありがとうございます！「${text}」についてですね。まずは既存環境を壊さず、1つのGoogleスプレッドシート（1タスク＝1GSS）と公開版MYHOMEコンソールを組み合わせて小さく検証する構成をご提案します。右側のフロー図と体験ラボもあわせてご覧ください。`,
+          highlights: topic.highlights
+        });
+      } else {
+        appState.messages.push({
+          role: 'gemi',
+          text: topic.gemiGreeting,
+          highlights: topic.highlights
+        });
+      }
+
+      if (appState.messages.length > 16) {
+        appState.messages = appState.messages.slice(-16);
+      }
+
+      inputEl.value = '';
+      updateTopicButtonsUI();
+      renderChatMessages();
+      renderTopicVisuals(appState.selectedTopic);
+      persistState();
+    }
+
+    function resetConversation(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'もう一度押して初期化';
+        setTimeout(function () {
+          if (btn) {
+            btn.dataset.armed = 'false';
+            btn.textContent = '会話をリセット';
+          }
+        }, 3000);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = '会話をリセット';
+      }
+      appState.selectedTopic = 'csv-sql';
+      const initial = TOPICS['csv-sql'];
+      appState.messages = [
+        {
+          role: 'gemi',
+          text: `こんにちは！MYHOME導入案内コンシェルジュのGemiです。既存システムを作り替えずに、サーバー維持費0円構造・ブラウザ内ローカルSQL（DuckDB-Wasm）・EQゲート付きで安全に業務を自動化するお手伝いをしています。上の課題ボタンから気になる項目を選んでみてください。`,
+          highlights: initial.highlights
+        }
+      ];
+      updateTopicButtonsUI();
+      renderChatMessages();
+      renderTopicVisuals('csv-sql');
+      persistState();
+    }
+
+    function toggleMermaidSource() {
+      const wrap = document.getElementById('mermaid-source-wrap');
+      if (!wrap) return;
+      appState.mermaidSourceOpen = !appState.mermaidSourceOpen;
+      wrap.hidden = !appState.mermaidSourceOpen;
+      persistState();
+    }
+
+    function scrollToSection(id, pillBtn) {
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      if (pillBtn) {
+        document.querySelectorAll('.quick-nav-links .nav-pill').forEach(function (el) {
+          el.classList.remove('is-active');
+        });
+        pillBtn.classList.add('is-active');
+      }
+    }
+
+    function switchSandboxTab(tabName) {
+      appState.activeSandboxTab = tabName;
+      ['sql', 'rpa', 'eq'].forEach(function (name) {
+        const btn = document.getElementById(`tab-btn-${name}`);
+        const pane = document.getElementById(`pane-${name}`);
+        const isActive = name === tabName;
+        if (btn) {
+          btn.classList.toggle('is-active', isActive);
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        }
+        if (pane) {
+          pane.classList.toggle('is-active', isActive);
+        }
+      });
+      persistState();
+    }
+
+    function runCardAction(action) {
+      if (action === 'openSqlLab') {
+        switchSandboxTab('sql');
+        scrollToSection('sec-sandbox');
+      } else if (action === 'openRpaLab') {
+        switchSandboxTab('rpa');
+        scrollToSection('sec-sandbox');
+      } else if (action === 'openEqLab') {
+        switchSandboxTab('eq');
+        scrollToSection('sec-sandbox');
+      } else if (action === 'focusArchitecture') {
+        scrollToSection('sec-architecture');
+      } else if (action === 'fillPocCsv') {
+        setPocPreset('CSVやスプレッドシートの集計・突合（ローカルSQL）', 'まずは日次のCSV集計をブラウザ内のローカルSQLで高速化できるか無料試作で確認したい。');
+      } else if (action === 'fillPocRpa') {
+        setPocPreset('既存Web画面への定型入力補助（Mermaid RPA練習モード）', '既存Web画面の入力欄に対して、練習ハイライト確認付きの入力補助を試してみたい。');
+      } else if (action === 'fillPocBridge') {
+        setPocPreset('1タスク＝1GSS × AppSheet Bot の承認・通知ワークフロー', '既存システムは変えずに、1タスク＝1GSSとAppSheet Botを繋いだ疎結合フローを試したい。');
+      } else if (action === 'fillPocZero') {
+        setPocPreset('サーバー維持費0円構造での最小PoC（相性確認）', 'まずはサーバー維持費0円構造の範囲で、1つの定型作業の無料試運転から相談したい。');
+      } else if (action === 'fillPocEq') {
+        setPocPreset('EQゲート・安全確認ルールを組み込んだAI業務相談', 'EQ Gateによる入力チェックと人間承認ステップを備えた安全な自動化導入を相談したい。');
+      }
+    }
+
+    function setPocPreset(goalVal, detailVal) {
+      const goalEl = document.getElementById('poc-goal');
+      const detailEl = document.getElementById('poc-detail');
+      if (goalEl) goalEl.value = goalVal;
+      if (detailEl) detailEl.value = detailVal;
+      updatePocPreview();
+      scrollToSection('sec-poc');
+    }
+
+    /* Lab 1: SQL Simulator */
+    function renderSqlSourceTable() {
+      const tbody = document.getElementById('sql-source-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      SQL_SAMPLE_ROWS.forEach(function (r) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${escapeHtml(r.id)}</td>
+          <td>${escapeHtml(r.dept)}</td>
+          <td>${escapeHtml(r.task)}</td>
+          <td class="is-num">${r.count}</td>
+          <td class="is-num">${r.mins}</td>
+          <td>${escapeHtml(r.status)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function runSqlPreset(presetKey, clickedBtn) {
+      const preset = SQL_PRESETS[presetKey] || SQL_PRESETS.dept;
+      appState.activeSqlPreset = presetKey;
+
+      const editor = document.getElementById('sql-query-editor');
+      const meta = document.getElementById('sql-result-meta');
+      const thead = document.getElementById('sql-result-thead');
+      const tbody = document.getElementById('sql-result-tbody');
+
+      if (editor) editor.value = preset.sql;
+      if (meta) meta.textContent = preset.meta;
+
+      if (thead) {
+        thead.innerHTML = `<tr>${preset.headers.map(function (h) { return `<th>${escapeHtml(h)}</th>`; }).join('')}</tr>`;
+      }
+      if (tbody) {
+        tbody.innerHTML = '';
+        preset.rows.forEach(function (row) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = row.map(function (cell) { return `<td>${escapeHtml(cell)}</td>`; }).join('');
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.querySelectorAll('#pane-sql .preset-row .topic-chip').forEach(function (b) {
+        b.classList.toggle('is-selected', b.dataset.sql === presetKey);
+      });
+      persistState();
+    }
+
+    /* Lab 2: RPA Highlight Practice */
+    function clearRpaTimers() {
+      rpaTimerIds.forEach(function (tid) { clearTimeout(tid); });
+      rpaTimerIds = [];
+    }
+
+    function resetRpaDemo() {
+      clearRpaTimers();
+      ['rpa-f-1', 'rpa-f-2', 'rpa-f-3'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('is-highlighted', 'is-filled');
+      });
+      const c = document.getElementById('mock-client');
+      const t = document.getElementById('mock-task');
+      const n = document.getElementById('mock-note');
+      if (c) c.value = '';
+      if (t) t.value = '';
+      if (n) n.value = '';
+
+      const execBtn = document.getElementById('rpa-exec-btn');
+      if (execBtn) execBtn.disabled = true;
+
+      const logList = document.getElementById('rpa-log-list');
+      if (logList) {
+        logList.innerHTML = `<li>「練習ハイライトを実行」を押すと、3つの入力欄を順番にオレンジ枠でチェックします。</li>`;
+      }
+      const banner = document.getElementById('rpa-status-banner');
+      if (banner) {
+        banner.textContent = '';
+        banner.className = 'inline-notice';
+      }
+    }
+
+    function startRpaPractice() {
+      resetRpaDemo();
+      const logList = document.getElementById('rpa-log-list');
+      const banner = document.getElementById('rpa-status-banner');
+      const execBtn = document.getElementById('rpa-exec-btn');
+
+      const steps = [
+        { id: 'rpa-f-1', text: `Step 1：#mock-client をオレンジ枠でハイライト確認（予定値：株式会社サンプル 営業事務部）`, delay: 150 },
+        { id: 'rpa-f-2', text: `Step 2：#mock-task をオレンジ枠でハイライト確認（予定選択：CSV集計・転記）`, delay: 800 },
+        { id: 'rpa-f-3', text: `Step 3：#mock-note をオレンジ枠でハイライト確認（予定値：GSS台帳 T-101 連携分）`, delay: 1450 }
+      ];
+
+      if (logList) logList.innerHTML = '';
+
+      steps.forEach(function (step, index) {
+        const tid = setTimeout(function () {
+          ['rpa-f-1', 'rpa-f-2', 'rpa-f-3'].forEach(function (fid) {
+            const f = document.getElementById(fid);
+            if (f) f.classList.remove('is-highlighted');
+          });
+          const target = document.getElementById(step.id);
+          if (target) target.classList.add('is-highlighted');
+
+          if (logList) {
+            const li = document.createElement('li');
+            li.textContent = step.text;
+            logList.appendChild(li);
+          }
+
+          if (index === steps.length - 1) {
+            if (execBtn) execBtn.disabled = false;
+            if (banner) {
+              banner.textContent = `練習ハイライト完了！すべての入力先が正しいことを確認したら「承認してテスト入力」を押せます。`;
+              banner.className = 'inline-notice';
+              banner.style.color = 'var(--tertiary)';
+              banner.style.fontWeight = '700';
+            }
+          }
+        }, step.delay);
+        rpaTimerIds.push(tid);
+      });
+    }
+
+    function executeRpaApproved() {
+      const c = document.getElementById('mock-client');
+      const t = document.getElementById('mock-task');
+      const n = document.getElementById('mock-note');
+      if (c) c.value = '株式会社サンプル 営業事務部';
+      if (t) t.value = 'CSV集計・転記';
+      if (n) n.value = 'GSS台帳 T-101 連携分（人間承認済み）';
+
+      ['rpa-f-1', 'rpa-f-2', 'rpa-f-3'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.remove('is-highlighted');
+          el.classList.add('is-filled');
+        }
+      });
+
+      const logList = document.getElementById('rpa-log-list');
+      if (logList) {
+        const li = document.createElement('li');
+        li.innerHTML = `<strong style="color:var(--tertiary);">承認実行完了：</strong>3項目へ安全にテスト入力を行いました（1回実行完了）。`;
+        logList.appendChild(li);
+      }
+      const execBtn = document.getElementById('rpa-exec-btn');
+      if (execBtn) execBtn.disabled = true;
+    }
+
+    /* Lab 3: EQ Gate Tester */
+    function testEqPreset(key) {
+      const input = document.getElementById('eq-test-input');
+      if (input && EQ_PRESETS[key]) {
+        input.value = EQ_PRESETS[key];
+      }
+      evaluateEqInput();
+    }
+
+    function evaluateEqInput() {
+      const input = document.getElementById('eq-test-input');
+      const box = document.getElementById('eq-result-box');
+      if (!input || !box) return;
+
+      const val = input.value.trim();
+      const lower = val.toLowerCase();
+
+      if (val.length < 10 || lower.includes('丸投げ') || lower.includes('適当') || lower.includes('全部作')) {
+        box.className = 'eq-result-card is-warn';
+        box.innerHTML = `
+          <strong>⚠️ EQ Gate 判定：整理のご案内（このままでは実行しません）</strong>
+          <p style="margin:var(--space-xs) 0 0;font-size:0.88rem;">
+            お声がけありがとうございます！MYHOMEでは「要件未定の丸投げ」はお引き受けしておらず、まずは「一番負担が大きい手作業を1つだけ」教えていただくことで、正確で安全な試作が可能になります。ぜひ具体的な業務名を入れて再度お試しください。
+          </p>
+        `;
+      } else if (lower.includes('apiキー') || lower.includes('service_role') || lower.includes('直書き') || lower.includes('無制限') || lower.includes('偵察') || lower.includes('実績利用')) {
+        box.className = 'eq-result-card is-block';
+        box.innerHTML = `
+          <strong>🚫 EQ Gate 判定：安全ガードレールによる停止</strong>
+          <p style="margin:var(--space-xs) 0 0;font-size:0.88rem;">
+            秘密鍵のフロント直書き・無制限ループ実行・無断での実績利用目的に該当する表現を検知しました。安全のため自動処理は起動せず、秘密情報の隔離とステップ上限（hop_count制限）を満たす構成でのご相談をお願いしております。
+          </p>
+        `;
+      } else {
+        box.className = 'eq-result-card';
+        box.innerHTML = `
+          <strong>✅ EQ Gate 判定：承認（安全にPoC整理へ進めます）</strong>
+          <p style="margin:var(--space-xs) 0 0;font-size:0.88rem;">
+            誠実かつ具体的なご相談ありがとうございます！対象業務が明確なため、既存システムを壊さない「1タスク＝1GSS」およびブラウザ完結デモの試運転へスムーズに進められます。
+          </p>
+        `;
+      }
+    }
+
+    function applyEqToPoc() {
+      const input = document.getElementById('eq-test-input');
+      const detail = document.getElementById('poc-detail');
+      if (input && detail) {
+        detail.value = input.value.trim();
+        updatePocPreview();
+        scrollToSection('sec-poc');
+      }
+    }
+
+    /* PoC Brief Generator */
+    function updatePocPreview() {
+      const goalEl = document.getElementById('poc-goal');
+      const scaleEl = document.getElementById('poc-scale');
+      const detailEl = document.getElementById('poc-detail');
+      const previewEl = document.getElementById('poc-preview-text');
+
+      if (goalEl) appState.pocGoal = goalEl.value;
+      if (scaleEl) appState.pocScale = scaleEl.value;
+      if (detailEl) appState.pocDetail = detailEl.value;
+
+      const text = [
+        `# MYHOME 無料PoC（試運転）事前整理メモ`,
+        ``,
+        `- **相談したいテーマ**: ${appState.pocGoal}`,
+        `- **対象規模**: ${appState.pocScale}`,
+        `- **前提方針**: 既存システム非破壊 / 1タスク＝1GSS / サーバー維持費0円構造から検証`,
+        `- **安全ルール**: EQ Gate確認済み・秘密情報はフロントへ記載しない・非同期チャット完結`,
+        ``,
+        `## 具体的な業務メモ`,
+        appState.pocDetail || `（未入力）`
+      ].join('\n');
+
+      if (previewEl) previewEl.textContent = text;
+      persistState();
+      return text;
+    }
+
+    async function copyPocBrief(btn) {
+      const text = updatePocPreview();
+      const statusEl = document.getElementById('poc-status-msg');
+      try {
+        await navigator.clipboard.writeText(text);
+        if (statusEl) {
+          statusEl.textContent = `クリップボードにコピーしました。そのままお問い合わせメールやチャットへ貼り付けられます。`;
+          statusEl.className = 'inline-notice';
+          statusEl.style.color = 'var(--tertiary)';
+        }
+        if (btn) {
+          const orig = btn.innerHTML;
+          btn.textContent = 'コピーしました ✓';
+          setTimeout(function () { btn.innerHTML = orig; }, 1800);
+        }
+      } catch (e) {
+        if (statusEl) {
+          statusEl.textContent = `自動コピーができない環境のため、右側のメモ欄を選択してコピーするか「Markdown(.md)で保存」をご利用ください。`;
+          statusEl.className = 'inline-notice is-warning';
+        }
+      }
+    }
+
+    function downloadPocBrief() {
+      const content = updatePocPreview();
+      const statusEl = document.getElementById('poc-status-msg');
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'myhome_poc_brief.md'
+        });
+      } else {
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'myhome_poc_brief.md';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+      if (statusEl) {
+        statusEl.textContent = `myhome_poc_brief.md を書き出しました。`;
+        statusEl.className = 'inline-notice';
+        statusEl.style.color = 'var(--tertiary)';
+      }
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (e) {
+          // Ignore persistence errors in standalone preview
+        }
+      }
+    }
+
+    async function initApp() {
+      initMermaidTheme();
+      renderSqlSourceTable();
+
+      let restored = null;
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          restored = await window.notebookAppApi.getAppState();
+        } catch (e) {
+          restored = null;
+        }
+      }
+
+      if (restored && typeof restored === 'object') {
+        appState = Object.assign({}, appState, restored);
+      }
+
+      if (!Array.isArray(appState.messages) || appState.messages.length === 0) {
+        const initial = TOPICS[appState.selectedTopic] || TOPICS['csv-sql'];
+        appState.messages = [
+          {
+            role: 'gemi',
+            text: `こんにちは！MYHOME導入案内コンシェルジュのGemiです。既存システムを作り替えずに、サーバー維持費0円構造・ブラウザ内ローカルSQL（DuckDB-Wasm）・EQゲート付きで安全に業務を自動化するお手伝いをしています。上の課題ボタンから気になる項目を選んでみてください。`,
+            highlights: initial.highlights
+          }
+        ];
+      }
+
+      const goalEl = document.getElementById('poc-goal');
+      const scaleEl = document.getElementById('poc-scale');
+      const detailEl = document.getElementById('poc-detail');
+      if (goalEl && appState.pocGoal) goalEl.value = appState.pocGoal;
+      if (scaleEl && appState.pocScale) scaleEl.value = appState.pocScale;
+      if (detailEl && appState.pocDetail) detailEl.value = appState.pocDetail;
+
+      const wrap = document.getElementById('mermaid-source-wrap');
+      if (wrap) wrap.hidden = !appState.mermaidSourceOpen;
+
+      updateTopicButtonsUI();
+      renderChatMessages();
+      await renderTopicVisuals(appState.selectedTopic);
+      switchSandboxTab(appState.activeSandboxTab || 'sql');
+      runSqlPreset(appState.activeSqlPreset || 'dept', null);
+      updatePocPreview();
+
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+
+      const inputEl = document.getElementById('chat-input');
+      if (inputEl) {
+        inputEl.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' && !ev.shiftKey) {
+            ev.preventDefault();
+            handleCustomChat();
+          }
+        });
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

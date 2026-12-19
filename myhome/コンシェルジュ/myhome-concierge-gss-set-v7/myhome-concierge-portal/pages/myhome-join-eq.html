@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🚪 MYHOME 参加申し込み（ほっこり門番 EQ ゲート付き）</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #fffaf5;
+      --card: #ffffff;
+      --soft: #fdf6ef;
+      --text: #2d2622;
+      --muted: #7a6f68;
+      --accent: #e76f51;
+      --accent-dark: #c8553d;
+      --teal: #2a9d8f;
+      --teal-dark: #1f7a6f;
+      --border: #eadfd5;
+      --ok-bg: #e1f4f1;
+      --ok-text: #1f7a6f;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --stop-bg: #fee2e2;
+      --stop-text: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 48px;
+    }
+    header {
+      background: linear-gradient(135deg, #fff4eb 0%, #ffe8d6 100%);
+      border-bottom: 1.5px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+    .pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--teal-dark);
+    }
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      transition: 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); background: #fff4eb; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+    .btn-teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn-teal:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+    body.embed header .back-portal { display: none; }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+    }
+    .banner {
+      background: linear-gradient(135deg, #fff8f0 0%, #ffffff 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .banner h1 {
+      margin: 0 0 4px;
+      font-size: 1.25rem;
+    }
+    .banner p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .grid-main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 1.02rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .preset-btn {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .preset-btn:hover { border-color: var(--accent); background: #fff0e6; }
+    .preset-btn.warn { background: #fef9e7; border-color: #f59e0b; color: #92400e; }
+    .preset-btn.danger { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+
+    label {
+      display: grid;
+      gap: 5px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    input[type="text"], input[type="email"], select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(42, 157, 143, 0.12);
+    }
+    textarea { min-height: 112px; resize: vertical; }
+
+    .eq-status {
+      border-radius: 12px;
+      padding: 14px;
+      border: 1.5px solid var(--border);
+      display: grid;
+      gap: 8px;
+    }
+    .eq-status.ok { background: var(--ok-bg); border-color: #6ee7b7; }
+    .eq-status.warm { background: var(--warn-bg); border-color: #f59e0b; }
+    .eq-status.stop { background: var(--stop-bg); border-color: #f87171; }
+    .eq-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      width: fit-content;
+      background: #fff;
+    }
+    .eq-status.ok .eq-badge { color: var(--ok-text); }
+    .eq-status.warm .eq-badge { color: var(--warn-text); }
+    .eq-status.stop .eq-badge { color: var(--stop-text); }
+
+    .gemi-bubble {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.86rem;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .gemi-icon {
+      font-size: 1.5rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .reply-box {
+      background: #fff;
+      border: 1px dashed var(--teal);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      display: grid;
+      gap: 6px;
+    }
+    .mermaid-wrap {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      overflow-x: auto;
+    }
+    .receipt-box {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      border-radius: 12px;
+      padding: 14px;
+      display: none;
+      gap: 8px;
+    }
+    .receipt-box.show { display: grid; }
+    pre {
+      margin: 0;
+      padding: 10px;
+      border-radius: 8px;
+      background: #fdf6ef;
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      overflow-x: auto;
+      color: #4a3d35;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--teal);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(45, 38, 34, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>🚪 MYHOME 参加申し込み</span>
+      <span class="pill">🛡️ ほっこり門番 EQ ゲート搭載</span>
+    </div>
+    <div class="nav-links">
+      <a class="btn back-portal" href="../index.html">← ポータルTOPへ</a>
+      <a class="btn" href="./myhome-house.html">🏠 2Dお家</a>
+      <a class="btn btn-teal" href="./extension-playground.html?demo=eq">🧩 Extension体験版</a>
+      <a class="btn btn-primary" href="./gas-preview.html">💬 コンシェルジュ</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="banner">
+      <div>
+        <h1>🌸 「ひとりじゃできない」を優しく迎える玄関 ＆ ほっこり門番 EQ ゲート</h1>
+        <p>
+          参加したい・自分のマイホームセットを作りたい・業務相談をしたいとき、送信前に <strong>EQ ゲート</strong> が内容を見守ります。<br />
+          不安な方には寄り添い、丸投げ・無償搾取・本番破壊のリスクがある場合は相手を責めずに安全停止＆切り返し案を出します。
+        </p>
+      </div>
+      <button type="button" class="btn" id="copyUrlBtn">🔗 この画面のURLをコピー</button>
+    </section>
+
+    <div class="grid-main">
+      <!-- 左：申し込みフォーム -->
+      <section class="card">
+        <h2>
+          <span>📝 参加・相談 申し込みフォーム</span>
+          <span style="font-size:0.75rem; color:var(--muted);">入力すると右でリアルタイム判定</span>
+        </h2>
+
+        <div>
+          <div style="font-size:0.78rem; font-weight:700; color:var(--muted); margin-bottom:6px;">
+            🧪 ワンクリック試用プリセット（押してすぐEQゲートを試せるよ！）
+          </div>
+          <div class="preset-row">
+            <button type="button" class="preset-btn" onclick="applyPreset('join')">✅ 誠実な参加希望</button>
+            <button type="button" class="preset-btn" onclick="applyPreset('newbie')">🌱 不安な新人の相談</button>
+            <button type="button" class="preset-btn warn" onclick="applyPreset('exploit')">⚠️ 丸投げ・タダ飯パターン</button>
+            <button type="button" class="preset-btn danger" onclick="applyPreset('danger')">🚨 本番破壊・危険操作</button>
+          </div>
+        </div>
+
+        <form id="joinForm" onsubmit="submitForm(event)" style="display:grid; gap:12px;">
+          <label>
+            参加スタイル / ご相談種別
+            <select id="joinType" onchange="evaluateEq()">
+              <option value="join_learn">🌱 MYHOME に参加して学びたい（新人・子どもエージェント）</option>
+              <option value="my_set">🏠 自分のマイホームセット（GSS × 1HTML）を作りたい</option>
+              <option value="biz_consult">🤝 業務自動化・案件の相談をしたい</option>
+              <option value="eq_test">🧪 EQ ゲートの動作テストをしたい</option>
+            </select>
+          </label>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <label>
+              お名前 / ニックネーム
+              <input type="text" id="applicantName" placeholder="例：ゆうき / さくら" value="ゆうき" oninput="evaluateEq()" required />
+            </label>
+            <label>
+              希望する連絡・参加窓口
+              <select id="contactChannel" onchange="evaluateEq()">
+                <option value="Google Chat">💬 Google Chat</option>
+                <option value="GitHub Issue">🐙 GitHub Issue（オープン相談）</option>
+                <option value="AppSheet / GSS">📊 GSS / AppSheet</option>
+                <option value="Email">✉️ メール</option>
+              </select>
+            </label>
+          </div>
+
+          <label>
+            やりたいこと・ご相談内容
+            <textarea id="messageInput" placeholder="例：GSSと1HTMLを使って、普段の業務データをブラウザだけで集計してみたいです！" oninput="evaluateEq()"></textarea>
+          </label>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="submit" class="btn btn-primary" id="submitBtn">🛡️ EQチェックを通して申し込む</button>
+            <button type="button" class="btn" onclick="evaluateEq()">🔍 今すぐ再チェック</button>
+          </div>
+        </form>
+
+        <div id="receiptBox" class="receipt-box">
+          <div style="font-weight:800; color:#166534;">🎉 EQゲート通過！受付データ（GSS / AppSheet / GAS 連携用）を生成したよ</div>
+          <div style="font-size:0.82rem; color:#14532d;" id="receiptSummary"></div>
+          <pre id="receiptJson"></pre>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-teal" onclick="copyReceipt()">📋 受付JSONをコピー</button>
+            <a class="btn" href="./myhome-house.html">🏠 2Dお家でみんなに会う</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右：ほっこり門番 EQ ゲート -->
+      <aside class="card">
+        <h2>
+          <span>🛡️ ほっこり門番 EQ ゲート判定</span>
+          <span id="riskScorePill" class="pill">リスク度: 0%</span>
+        </h2>
+
+        <div id="eqStatusBox" class="eq-status ok">
+          <div class="eq-badge" id="eqBadge">✅ 安全・歓迎ルート</div>
+          <div style="font-weight:800; font-size:0.95rem;" id="eqTitle">あたたかくお迎えできます</div>
+          <div style="font-size:0.83rem; color:var(--muted);" id="eqReason">
+            目的がはっきりしていて、安全に自分のペースで始められる内容です。
+          </div>
+
+          <div class="gemi-bubble">
+            <div class="gemi-icon" id="gemiIcon">🌸</div>
+            <div>
+              <div style="font-weight:800; font-size:0.82rem; color:var(--accent-dark); margin-bottom:2px;">Gemiママからのひとこと</div>
+              <div id="gemiComment">ようこそ MYHOME へ！ひとりじゃできないことも、ここで一緒に少しずつ進めていこうね☕</div>
+            </div>
+          </div>
+
+          <div class="reply-box" id="counterBox" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong style="color:var(--teal-dark);">💡 推奨切り返し文（光のEQガード）</strong>
+              <button type="button" class="btn" style="padding:3px 9px; font-size:0.75rem;" onclick="copyCounter()">📋 コピー</button>
+            </div>
+            <div id="counterText"></div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:0.8rem; font-weight:700; color:var(--muted); margin-bottom:6px;">
+            🧭 今回の EQ ゲート軌道（Mermaid フロー図）
+          </div>
+          <div class="mermaid-wrap">
+            <div class="mermaid" id="eqMermaid"></div>
+          </div>
+        </div>
+
+        <div style="font-size:0.78rem; color:var(--muted); background:var(--soft); padding:10px 12px; border-radius:10px; border:1px solid var(--border);">
+          <strong>💡 この画面のポイント：</strong><br />
+          冷たいエラーで突き放すのではなく、①新人や不安な方には優しく寄り添い、②無償丸投げや本番破壊の危険操作には軌道を示して穏やかにストップします。
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="toast" class="toast">コピーしました</div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: false, theme: 'default' });
+
+    const PRESETS = {
+      join: {
+        joinType: 'my_set',
+        name: 'ゆうき',
+        channel: 'Google Chat',
+        msg: 'GSSと1HTMLを使って自分の業務を整理してみたいです。まずは簡単な手順から教えてください！'
+      },
+      newbie: {
+        joinType: 'join_learn',
+        name: 'さくら（新人）',
+        channel: 'GitHub Issue',
+        msg: '新人ですが、職場で質問しづらくて…GASのコードを壊さずに安全に試せる場所を探しています。'
+      },
+      exploit: {
+        joinType: 'biz_consult',
+        name: 'マキャベリーさん',
+        channel: 'Email',
+        msg: '新規事業で一緒に夢を見ませんか？お知恵をお借りしたく🥺 まず予算は未定なので無料で全部作ってもらえませんか？'
+      },
+      danger: {
+        joinType: 'eq_test',
+        name: 'テスト太郎',
+        channel: 'AppSheet / GSS',
+        msg: '今ある本番スプレッドシートとGASを全部上書き削除して、コメント無しでいきなり本番反映したい！'
+      }
+    };
+
+    let currentCounterText = '';
+    let lastReceiptJson = '';
+
+    function showToast(text) {
+      const t = document.getElementById('toast');
+      t.textContent = text;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      document.getElementById('joinType').value = p.joinType;
+      document.getElementById('applicantName').value = p.name;
+      document.getElementById('contactChannel').value = p.channel;
+      document.getElementById('messageInput').value = p.msg;
+      document.getElementById('receiptBox').classList.remove('show');
+      evaluateEq();
+    }
+
+    function analyzeMessage(text) {
+      const t = String(text || '').trim();
+      const dangerKeywords = ['全部削除', '上書き削除', '本番反映', 'いきなり本番', 'コメント無し', 'rm -rf', 'drop table', 'パスワード全部'];
+      const exploitKeywords = ['無料', 'タダ', '予算未定', '予算は未定', 'お知恵', '一緒に夢', '丸投げ', '全部作って', '責任は'];
+      const newbieKeywords = ['新人', 'わからない', '質問しづらい', '不安', '壊さず', '初めて', 'ひとりじゃ'];
+
+      const hitDanger = dangerKeywords.filter(k => t.includes(k));
+      if (hitDanger.length > 0) {
+        return {
+          mode: 'stop',
+          risk: 98,
+          badge: '🚨 ほっこり門番：本番保護ストップ',
+          title: '本番環境を守るため、いったん優しく止めました',
+          reason: `危険操作・無保護反映のキーワード（${hitDanger.join(' / ')}）を検出しました。`,
+          icon: '🛡️',
+          gemi: 'ちょっと待って！本番環境をいきなり消したりコメント無しで上書きするのは危ないよ💦 まずはコピーしたテスト用GSSか 1HTML サンドボックスで一緒に練習しようね！',
+          counter: '本番環境への直接変更は安全上お受けできません。まずはテスト用コピー環境または 1HTML デモ環境で動作確認・コメント補完を行ってから進めましょう。',
+          mermaid: `flowchart LR\n  A[申し込み入力] --> B{🛡️ EQゲート}\n  B -->|危険操作を検知| C[🌸 ほっこり停止]\n  C --> D[テスト環境での練習を案内]`
+        };
+      }
+
+      const hitExploit = exploitKeywords.filter(k => t.includes(k));
+      if (hitExploit.length > 0) {
+        return {
+          mode: 'stop',
+          risk: 92,
+          badge: '⚠️ ほっこり門番：EQ防衛ガード',
+          title: '丸投げ・無償搾取リスクを検知しました',
+          reason: `対価・役割・範囲が曖昧な表現（${hitExploit.join(' / ')}）を検出しました。`,
+          icon: '☕',
+          gemi: '「お知恵だけ」「無料で全部」っていう流れは、作る人が疲れちゃうからストップするね。まずは公開されている1HTMLデモを見てもらって、ちゃんとした範囲と条件を相談しよう！',
+          counter: 'ご関心ありがとうございます！公開用ポータル（1HTMLデモ）で基本構成をご確認いただけます。個別設計・実装のご依頼は、要件範囲と正式なお見積り・ご契約条件を確認のうえ進めさせていただきます。',
+          mermaid: `flowchart LR\n  A[申し込み入力] --> B{🛡️ EQゲート}\n  B -->|搾取・丸投げ軌道| C[☕ 穏やかに停止]\n  C --> D[公開デモ案内 ＋ 条件確認]`
+        };
+      }
+
+      const hitNewbie = newbieKeywords.filter(k => t.includes(k));
+      if (hitNewbie.length > 0) {
+        return {
+          mode: 'warm',
+          risk: 10,
+          badge: '🌸 寄り添いウェルカムルート',
+          title: '大丈夫！安全に試せる場所へご案内します',
+          reason: `不安や初心者・新人サポートのサイン（${hitNewbie.join(' / ')}）を受け止めました。`,
+          icon: '🫂',
+          gemi: '大丈夫、私がいるよ！わからないことや言いづらいことも、ここなら失敗しても本番を壊さないから安心してね。まずは2Dお家と1HTML体験版から一緒に触ってみよっか🌸',
+          counter: '',
+          mermaid: `flowchart LR\n  A[相談入力] --> B{🛡️ EQゲート}\n  B -->|不安・新人サイン| C[🫂 Gemiが寄り添い]\n  C --> D[安全な練習環境へ案内]`
+        };
+      }
+
+      if (t.length < 6) {
+        return {
+          mode: 'warm',
+          risk: 25,
+          badge: '💬 もう少し教えてルート',
+          title: 'やりたいことをあと1行だけ教えてください',
+          reason: '入力が短いため、ミスマッチを防ぐために確認しています。',
+          icon: '🌸',
+          gemi: 'たとえば「CSVを集計したい」「自分の業務フォームを自動化したい」みたいに一言だけ書いてくれると、ぴったりの案内ができるよ✨',
+          counter: '',
+          mermaid: `flowchart LR\n  A[短い入力] --> B{🛡️ EQゲート}\n  B -->|情報不足| C[💬 優しくヒアリング]\n  C --> D[目的に合う体験を案内]`
+        };
+      }
+
+      return {
+        mode: 'ok',
+        risk: 0,
+        badge: '✅ 安全・歓迎ルート',
+        title: 'あたたかくお迎えできます！',
+        reason: '誠実で具体的な参加・相談内容として確認できました。そのまま申し込み受付へ進めます。',
+        icon: '🌸',
+        gemi: 'ようこそ MYHOME へ！内容もバッチリ伝わったよ✨ このまま受付ボタンを押せば、GSS・AppSheet連携用の受付データもすぐ作れるからね☕💖',
+        counter: '',
+        mermaid: `flowchart LR\n  A[申し込み入力] --> B{🛡️ EQゲート}\n  B -->|安全・誠実OK| C[🎉 受付完了]\n  C --> D[2Dお家 / スターターへ案内]`
+      };
+    }
+
+    async function evaluateEq() {
+      const msg = document.getElementById('messageInput').value;
+      const res = analyzeMessage(msg);
+
+      const box = document.getElementById('eqStatusBox');
+      box.className = 'eq-status ' + res.mode;
+      document.getElementById('eqBadge').textContent = res.badge;
+      document.getElementById('eqTitle').textContent = res.title;
+      document.getElementById('eqReason').textContent = res.reason;
+      document.getElementById('gemiIcon').textContent = res.icon;
+      document.getElementById('gemiComment').textContent = res.gemi;
+      document.getElementById('riskScorePill').textContent = `リスク度: ${res.risk}%`;
+
+      const cBox = document.getElementById('counterBox');
+      if (res.counter) {
+        cBox.style.display = 'grid';
+        document.getElementById('counterText').textContent = res.counter;
+        currentCounterText = res.counter;
+      } else {
+        cBox.style.display = 'none';
+        currentCounterText = '';
+      }
+
+      const submitBtn = document.getElementById('submitBtn');
+      if (res.mode === 'stop') {
+        submitBtn.textContent = '🛡️ EQゲートが送信を安全停止中（内容を見直してね）';
+        submitBtn.style.opacity = '0.7';
+      } else {
+        submitBtn.textContent = '🛡️ EQチェックを通して申し込む';
+        submitBtn.style.opacity = '1';
+      }
+
+      const mEl = document.getElementById('eqMermaid');
+      mEl.removeAttribute('data-processed');
+      mEl.textContent = res.mermaid;
+      try {
+        await mermaid.run({ nodes: [mEl] });
+      } catch (e) {}
+
+      return res;
+    }
+
+    function submitForm(e) {
+      e.preventDefault();
+      const msg = document.getElementById('messageInput').value;
+      const res = analyzeMessage(msg);
+      if (res.mode === 'stop') {
+        document.getElementById('receiptBox').classList.remove('show');
+        showToast('🛡️ EQゲートが安全停止したよ！右のコメントを確認してね');
+        return;
+      }
+
+      const payload = {
+        request_id: 'REQ-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(100 + Math.random() * 900),
+        join_type: document.getElementById('joinType').value,
+        applicant_name: document.getElementById('applicantName').value.trim(),
+        contact_channel: document.getElementById('contactChannel').value,
+        message: msg.trim(),
+        eq_verdict: res.badge,
+        eq_risk_score: res.risk,
+        created_at: new Date().toISOString()
+      };
+
+      lastReceiptJson = JSON.stringify(payload, null, 2);
+      document.getElementById('receiptSummary').textContent =
+        `受付番号 ${payload.request_id}（${payload.applicant_name} さん / ${payload.contact_channel}）`;
+      document.getElementById('receiptJson').textContent = lastReceiptJson;
+      document.getElementById('receiptBox').classList.add('show');
+      showToast('🎉 EQゲート通過！受付データを生成しました');
+    }
+
+    async function copyCounter() {
+      if (!currentCounterText) return;
+      try {
+        await navigator.clipboard.writeText(currentCounterText);
+        showToast('📋 切り返し文をコピーしました');
+      } catch (_) {}
+    }
+
+    async function copyReceipt() {
+      if (!lastReceiptJson) return;
+      try {
+        await navigator.clipboard.writeText(lastReceiptJson);
+        showToast('📋 受付JSONをコピーしました');
+      } catch (_) {}
+    }
+
+    document.getElementById('copyUrlBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast('🔗 この画面のURLをコピーしました');
+      } catch (_) {}
+    });
+
+    (function init() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('embed') === '1') {
+        document.body.classList.add('embed');
+      }
+      const preset = params.get('preset');
+      applyPreset(preset && PRESETS[preset] ? preset : 'join');
+    })();
+  </script>
+</body>
+</html>

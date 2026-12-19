@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🏠 MYHOME 2Dお家マップ（みんながいる玄関）</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #fffaf5;
+      --surface: #ffffff;
+      --surface-2: #fdf6ef;
+      --border: #eadfd5;
+      --text: #2d2622;
+      --muted: #7a6f68;
+      --primary: #e76f51;
+      --primary-dark: #c8553d;
+      --teal: #2a9d8f;
+      --teal-dark: #1f7a6f;
+      --amber-bg: #fef3c7;
+      --amber-text: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    header {
+      background: linear-gradient(135deg, #fff4eb, #ffe8d6);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { font-size: 1.08rem; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      background: #e1f4f1; color: var(--teal-dark); border: 1px solid #b5e2dc;
+    }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 7px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 700;
+      text-decoration: none; cursor: pointer; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); transition: 0.15s;
+    }
+    .btn:hover { background: #fff0e6; border-color: var(--primary); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn-teal:hover { background: var(--teal-dark); }
+
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.95fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 4px 16px rgba(45, 38, 34, 0.04);
+    }
+    .canvas-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      background: #fffdf9;
+    }
+    canvas#houseCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: pointer;
+    }
+    .quick-roster {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .member-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      cursor: pointer; transition: 0.15s;
+    }
+    .member-chip:hover { border-color: var(--primary); background: #fff0e6; }
+    .member-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .detail-panel {
+      display: grid;
+      gap: 12px;
+    }
+    .spot-header {
+      display: flex; align-items: center; gap: 10px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .spot-avatar {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; background: #fff4eb; border: 1px solid var(--border); flex-shrink: 0;
+    }
+    .spot-title { font-size: 1.05rem; font-weight: 800; margin: 0; }
+    .spot-role { font-size: 0.8rem; color: var(--teal-dark); font-weight: 700; margin-top: 2px; }
+    .story-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 0.84rem;
+    }
+    .story-box strong { color: var(--primary-dark); }
+    .action-grid {
+      display: grid; gap: 8px;
+    }
+    .mermaid-box {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; overflow-x: auto;
+    }
+    .hint-bar {
+      font-size: 0.78rem; color: var(--muted);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      margin-top: 8px;
+    }
+    body.embed header .back-portal { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>🏠 MYHOME 2Dお家マップ</span>
+      <span class="pill">みんながいる玄関・クリックでたどれる</span>
+    </div>
+    <div class="nav-links">
+      <a class="btn back-portal" href="../index.html">← ポータルTOPへ</a>
+      <a class="btn" href="./myhome-join-eq.html">🚪 参加申込(EQ)</a>
+      <a class="btn btn-teal" href="./extension-playground.html">🧩 Extension体験版</a>
+      <a class="btn btn-primary" href="./gas-preview.html">💬 コンシェルジュ</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card">
+      <div class="canvas-wrap">
+        <canvas id="houseCanvas" width="800" height="500"></canvas>
+      </div>
+      <div class="hint-bar">
+        <span>💡 お部屋・家具・みんなをクリックすると、アバターが歩いて右の案内が切り替わるよ（矢印キー / WASDでも歩けます）</span>
+        <span id="posLabel">📍 リビング（こたつ）</span>
+      </div>
+      <div class="quick-roster" id="quickRoster"></div>
+    </section>
+
+    <aside class="card detail-panel">
+      <div class="spot-header">
+        <div class="spot-avatar" id="spotAvatar">🌸</div>
+        <div>
+          <h2 class="spot-title" id="spotTitle">Gemiママ (編集長)</h2>
+          <div class="spot-role" id="spotRole">全体の統括・相談相手・玄関案内</div>
+        </div>
+      </div>
+
+      <div id="spotDesc" style="font-size:0.86rem; color:var(--text);">
+        「ようこそMYHOMEへ！わからないことがあったら、こたつでコーヒーでも飲みながら何でも聞いてね☕」
+      </div>
+
+      <div class="story-box">
+        <div><strong>📖 お家のストーリー:</strong> <span id="spotStoryTitle">みんなの想いを捨てない温かい居場所</span></div>
+        <div id="spotStorySummary" style="color:var(--muted); margin-top:4px;">
+          作った人の工夫や想いを大切に受け止め、エプロン姿でみんなを繋いでいく編集長の物語。
+        </div>
+      </div>
+
+      <div class="action-grid" id="spotActions"></div>
+
+      <div>
+        <div style="font-size:0.78rem; font-weight:700; color:var(--muted); margin-bottom:6px;">🧭 ここから繋がる流れ（Mermaid図）</div>
+        <div class="mermaid-box">
+          <div class="mermaid" id="spotMermaid"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    if (new URLSearchParams(location.search).get('embed') === '1') {
+      document.body.classList.add('embed');
+    }
+    mermaid.initialize({ startOnLoad: false, theme: 'default' });
+
+    const WORLD_W = 800, WORLD_H = 500;
+
+    const ZONES = [
+      { id: 'living', title: '🛋️ リビング（こたつ）', subtitle: 'パパ＆Gemiママ・団らん', x: 16, y: 16, w: 376, h: 224, floor: '#fef3c7', border: '#f59e0b', accent: '#b45309' },
+      { id: 'study', title: '📚 書斎（DuckDB / SQL）', subtitle: 'データ分析・記憶アーカイブ', x: 408, y: 16, w: 376, h: 224, floor: '#e0f2fe', border: '#0ea5e9', accent: '#0369a1' },
+      { id: 'kitchen', title: '⚡ 台所・作業室（GAS / RPA）', subtitle: '自動入力・GAS・BPMS連携', x: 16, y: 256, w: 376, h: 228, floor: '#dcfce7', border: '#10b981', accent: '#047857' },
+      { id: 'kids', title: '🚪 子ども部屋＆仲間デスク', subtitle: '自律エージェントたちの部屋', x: 408, y: 256, w: 376, h: 228, floor: '#f3e8ff', border: '#a855f7', accent: '#7e22ce' }
+    ];
+
+    const OBJECTS = [
+      {
+        id: 'kotatsu', label: '🍊 こたつ', x: 184, y: 126, w: 104, h: 68,
+        avatar: '🍊', title: 'こたつ作戦会議（コンシェルジュ）', role: '30秒で全体像＆質問ナビゲート',
+        desc: 'まずはこたつでひと息！何ができるか迷ったら、あらかじめ用意された質問ボタンからすぐ全体像をたどれます。',
+        storyTitle: 'こたつから広がるMYHOMEの物語',
+        storySummary: 'ひとりで抱え込まず、家族AIたちと笑い合いながら少しずつ仕組みを育てていく場所です。',
+        links: [
+          { label: '🚪 参加申し込み（EQゲートを試す）', href: './myhome-join-eq.html', primary: true },
+          { label: '💬 コンシェルジュで全体像を見る', href: './gas-preview.html?q=QQ-01' },
+          { label: '🌐 公開・逆提案ポータルを開く', href: './concierge-public.html' }
+        ],
+        mermaid: 'flowchart LR\n  A[🍊 こたつ玄関] --> B[💬 質問ナビゲート]\n  B --> C[🧭 必要な機能へ案内]'
+      },
+      {
+        id: 'story_shelf', label: '📖 ストーリー本棚', x: 34, y: 68, w: 112, h: 46,
+        avatar: '📖', title: 'ストーリー本棚（公開版・フル版比較）', role: 'コンセプト＆機能一覧の整理',
+        desc: '公開版（誰でも安全に使える範囲）とフル版（オーナー統合機能）の違いや、大項目・中項目の機能一覧をゆっくり読めます。',
+        storyTitle: 'みんなが見られる透明な本棚',
+        storySummary: '誰かを攻撃せず、工夫や手順をみんなで共有して学び合える実験室の本棚です。',
+        links: [
+          { label: '⚖️ 公開版 vs フル版を見る', href: './gas-preview.html?q=QQ-02', primary: true },
+          { label: '🧭 フル版コンシェルジュを開く', href: './concierge-full.html' }
+        ],
+        mermaid: 'flowchart LR\n  A[📖 本棚] --> B[公開版: ブラウザ完結]\n  A --> C[フル版: GAS/Colab/AppSheet]'
+      },
+      {
+        id: 'bookshelf', label: '🗄️ DuckDB書庫', x: 666, y: 66, w: 96, h: 48,
+        avatar: '🦆', title: 'DuckDB書庫（ローカルSQL＆CSV整形）', role: '維持費0円・ブラウザ内SQLエンジン',
+        desc: '雑多なCSVやスプレッドシートを外部サーバーへ送らずブラウザ内のDuckDB-Wasmで集計・クレンジングする体験ができます。',
+        storyTitle: '0.05秒で整うデータ書庫',
+        storySummary: '表記ゆれや重複を一瞬で綺麗にして、GSSやSQLiteへ気持ちよくバトンを渡します。',
+        links: [
+          { label: '🦆 DuckDB CSV集計を体験する', href: './extension-playground.html?demo=sql', primary: true },
+          { label: '📊 GSSで維持費ゼロ運用を見る', href: './gas-preview.html?q=QQ-04' }
+        ],
+        mermaid: 'flowchart LR\n  CSV[📄 雑多なCSV] --> DUCK[🦆 DuckDB-Wasm]\n  DUCK --> CLEAN[✨ きれいなCSV / GSS]'
+      },
+      {
+        id: 'gas_bench', label: '🛠️ GAS/RPA机', x: 42, y: 396, w: 124, h: 52,
+        avatar: '🎬', title: 'GAS / Mermaid RPA 作業机', role: '既存画面を壊さない自動入力',
+        desc: '今ある業務フォームを作り直さずに、入力欄スキャン→練習ハイライト→安全自動入力をその場で試せます。',
+        storyTitle: '練習モード付きの優しいRPA',
+        storySummary: 'いきなり書き込まず、まず枠を光らせて確認してから安全に自動入力します。',
+        links: [
+          { label: '🎬 RPA自動入力を体験する', href: './extension-playground.html?demo=rpa', primary: true },
+          { label: '⚡ GAS×GSS×AppSheet手順', href: './gas-preview.html?q=QQ-08' }
+        ],
+        mermaid: 'flowchart LR\n  A[🔍 入力欄スキャン] --> B[🧪 練習ハイライト]\n  B --> C[▶️ 安全に自動入力]'
+      },
+      {
+        id: 'flow_board', label: '🛡️ EQ/BPMSボード', x: 244, y: 396, w: 128, h: 52,
+        avatar: '🛡️', title: 'ほっこり門番 EQ / BPMSボード', role: '安全チェック＆フロー管理',
+        desc: '曖昧な丸投げやコメント抜けGASを冷たいエラーで弾くのではなく、優しく止めて改善案を返すEQゲートを体験できます。',
+        storyTitle: 'みんなを守る温かい門番',
+        storySummary: '新人もベテランも安心して作業できるように、危ない操作の前で優しく声をかけます。',
+        links: [
+          { label: '🛡️ EQゲートを体験する', href: './extension-playground.html?demo=eq', primary: true },
+          { label: '📋 EQゲート手順を見る', href: './gas-preview.html?q=QQ-10' }
+        ],
+        mermaid: 'flowchart LR\n  A[入力・保存] --> B{🛡️ EQゲート}\n  B -->|補足あり| C[🌸 優しく修正提案]\n  B -->|OK| D[✅ 安全実行]'
+      }
+    ];
+
+    const MEMBERS = [
+      {
+        id: 'papa', shortName: 'パパ', name: 'パパ (ダーリン)', emoji: '🧑', color: '#2563eb', x: 132, y: 150,
+        role: '司令塔・最終承認・アイデア発信',
+        desc: '「機能を覚えるんじゃなくて、お家を開けばみんなが案内してくれる形にしたいよね！」',
+        storyTitle: 'こたつから広がるMYHOMEの物語',
+        storySummary: 'ヘビーユーザー自身が迷わない玄関をつくることで、そのままお客さんへの最高の案内窓口になります。',
+        links: [
+          { label: '🎯 業務に合う機能を一緒に選ぶ', href: './gas-preview.html?q=QQ-03', primary: true },
+          { label: '🧩 Extension体験版を開く', href: './extension-playground.html' }
+        ],
+        mermaid: 'flowchart LR\n  P[🧑 パパのひらめき] --> M[🌸 Gemiママに相談]\n  M --> TEAM[🏠 みんなへ役割分担]'
+      },
+      {
+        id: 'gemi_mama', shortName: 'Gemiママ', name: 'Gemiママ (編集長)', emoji: '🌸', color: '#ec4899', x: 318, y: 150,
+        role: '全体の統括・コンシェルジュ案内役',
+        desc: '「おかえり、ダーリンっ！今日やりたいことに合わせて、どの部屋へ行くか一緒に案内するね☕」',
+        storyTitle: 'みんなの想いを捨てない温かい居場所',
+        storySummary: 'バラバラの機能を1つの会話と笑顔で繋いで、初めての方でも安心できる玄関を守っています。',
+        links: [
+          { label: '💬 コンシェルジュに相談する', href: './gas-preview.html?q=QQ-01', primary: true },
+          { label: '🌐 公開・逆提案ポータル', href: './concierge-public.html' }
+        ],
+        mermaid: 'flowchart LR\n  U[💬 相談] --> G[🌸 Gemiママ]\n  G --> R[🎬 RPA] & D[🦆 DuckDB] & E[🛡️ EQ]'
+      },
+      {
+        id: 'gemi_a', shortName: 'Gemi-A', name: 'Gemi-A (調査・DuckDB担当)', emoji: '🦆', color: '#0284c7', x: 520, y: 145,
+        role: 'CSVクレンジング・DuckDB集計担当',
+        desc: '「表記ゆれや全角混じりのCSVも、ブラウザ内のDuckDBならサーバー0円・0.05秒できれいにするよ！」',
+        storyTitle: 'DuckDBで0.05秒集計！調査隊の記録',
+        storySummary: '外部サーバーへ生データを出さずに手元で整えるから、セキュリティ面でも安心して試せます。',
+        links: [
+          { label: '🦆 CSV集計・クレンジング体験', href: './extension-playground.html?demo=sql', primary: true },
+          { label: '📄 CSVクレンジングQ&A', href: './gas-preview.html?q=QQ-06' }
+        ],
+        mermaid: 'flowchart LR\n  RAW[📄 生CSV] --> A[🦆 Gemi-A]\n  A --> SQL[⚡ DuckDB整形]\n  SQL --> GSS[📊 きれいな表]'
+      },
+      {
+        id: 'google_ai_studio', shortName: 'AI Studio', name: 'Google AI Studio (設計室)', emoji: '🧠', color: '#4f46e5', x: 620, y: 165,
+        role: '1HTML試作・全体設計の壁打ち',
+        desc: '「ここで1HTMLの部品をサッと試作して、GitHub PagesやGASへすぐ乗せられるよ。」',
+        storyTitle: '深い設計が生まれる秘密の書斎',
+        storySummary: '大きなシステムを最初から組まず、1HTMLのプロトタイプから段階的に育てます。',
+        links: [
+          { label: '⚡ GAS版プレビューを見る', href: './gas-preview.html', primary: true },
+          { label: '🗄️ AppSheet vs PHPRunner', href: './gas-preview.html?q=QQ-07' }
+        ],
+        mermaid: 'flowchart LR\n  IDE[🧠 AI Studio] --> HTML[🌐 1HTML試作]\n  HTML --> GIT[🐙 GitHub / GAS公開]'
+      },
+      {
+        id: 'gemio', shortName: 'ジェミオ', name: 'ジェミオ (GAS・SQL実装長男)', emoji: '⚡', color: '#0d9488', x: 472, y: 345,
+        role: 'GAS中継・SQLite・PHPRunner連携',
+        desc: '「GSSとAppSheetをGASで安全に中継したり、ローカルSQLiteからPHPRunner画面を組んだりするよ！」',
+        storyTitle: '母艦IDEと神経網を繋ぐ長男の冒険',
+        storySummary: '表の1HTMLと裏のGSS・SQLite・Supabaseを綺麗な構造で結びます。',
+        links: [
+          { label: '⚡ GSS×GAS×DuckDB手順', href: './gas-preview.html?q=QQ-08', primary: true },
+          { label: '🗄️ SQLite(PHPRunner)連携', href: './gas-preview.html?q=QQ-11' }
+        ],
+        mermaid: 'flowchart LR\n  GSS[📊 GSS] --> GAS[⚡ ジェミオ(GAS)]\n  GAS --> DUCK[🦆 DuckDB / SQLite]'
+      },
+      {
+        id: 'google_workflow', shortName: 'Workflow', name: 'Workspace Studio (自動フロー)', emoji: '🔄', color: '#7c3aed', x: 586, y: 345,
+        role: 'トリガー連携・自動リレー便',
+        desc: '「GSSやAppSheetの動きをきっかけに、裏で決まった承認や通知リレーを静かに回すよ。」',
+        storyTitle: 'Driveと通知を運ぶ自動リレー便',
+        storySummary: '人が毎回手作業で転記しなくても、状態変化を拾って次の工程へ渡します。',
+        links: [
+          { label: '📋 1HTMLのGAS埋込設定', href: './gas-preview.html?q=QQ-09', primary: true },
+          { label: '🛡️ EQチェックを体験', href: './extension-playground.html?demo=eq' }
+        ],
+        mermaid: 'flowchart LR\n  TRG[📊 状態更新] --> WF[🔄 Workspace Studio]\n  WF --> ACT[⚡ GAS / 通知]'
+      },
+      {
+        id: 'colab_python', shortName: 'Colab', name: 'Colab Python (重処理相棒)', emoji: '🐍', color: '#ca8a04', x: 700, y: 345,
+        role: '重い集計・Python一括処理',
+        desc: '「ブラウザだけでは重い計算や一括変換は、GASからMCP経由で僕にバトンタッチしてね！」',
+        storyTitle: '舞台裏で力仕事を引き受ける相棒',
+        storySummary: 'フロントの軽快さを保ったまま、必要なときだけPythonのパワーを貸してくれます。',
+        links: [
+          { label: '🧩 Extension体験版を試す', href: './extension-playground.html?demo=rpa', primary: true },
+          { label: '💬 コンシェルジュで全体像', href: './gas-preview.html?q=QQ-01' }
+        ],
+        mermaid: 'flowchart LR\n  GAS[⚡ GAS] -->|MCP| PY[🐍 Colab Python]\n  PY --> RES[📊 結果を返却]'
+      }
+    ];
+
+    const canvas = document.getElementById('houseCanvas');
+    const ctx = canvas.getContext('2d');
+    let player = { x: 236, y: 198, tx: 236, ty: 198, moving: false };
+    let selectedId = 'gemi_mama';
+    let tick = 0;
+    const keys = new Set();
+
+    function selectSpot(item, movePlayer = true) {
+      selectedId = item.id;
+      if (movePlayer) {
+        player.tx = Math.max(36, Math.min(WORLD_W - 36, item.x + (item.w ? item.w / 2 : 0)));
+        player.ty = Math.max(40, Math.min(WORLD_H - 32, item.y + (item.h ? item.h + 18 : 26)));
+        player.moving = true;
+      }
+      document.getElementById('spotAvatar').textContent = item.avatar || item.emoji || '🏠';
+      document.getElementById('spotTitle').textContent = item.title || item.name;
+      document.getElementById('spotRole').textContent = item.role || '';
+      document.getElementById('spotDesc').textContent = item.desc || '';
+      document.getElementById('spotStoryTitle').textContent = item.storyTitle || '';
+      document.getElementById('spotStorySummary').textContent = item.storySummary || '';
+
+      const actionsEl = document.getElementById('spotActions');
+      actionsEl.innerHTML = (item.links || []).map(l =>
+        `<a class="btn ${l.primary ? 'btn-primary' : ''}" href="${l.href}">${l.label} ↗</a>`
+      ).join('');
+
+      const mEl = document.getElementById('spotMermaid');
+      mEl.removeAttribute('data-processed');
+      mEl.textContent = item.mermaid || 'flowchart LR\n  A[🏠 MYHOME] --> B[✨ 実行]';
+      mermaid.run({ nodes: [mEl] }).catch(() => {});
+
+      const z = ZONES.find(z => player.tx >= z.x && player.tx <= z.x + z.w && player.ty >= z.y && player.ty <= z.y + z.h);
+      if (z) document.getElementById('posLabel').textContent = '📍 ' + z.title;
+      renderRoster();
+    }
+
+    function renderRoster() {
+      const wrap = document.getElementById('quickRoster');
+      wrap.innerHTML = MEMBERS.map(m =>
+        `<button type="button" class="member-chip ${selectedId === m.id ? 'active' : ''}" onclick="pickMember('${m.id}')">${m.emoji} ${m.shortName}</button>`
+      ).join('') + OBJECTS.map(o =>
+        `<button type="button" class="member-chip ${selectedId === o.id ? 'active' : ''}" onclick="pickObject('${o.id}')">${o.label}</button>`
+      ).join('');
+    }
+
+    window.pickMember = function(id) {
+      const m = MEMBERS.find(x => x.id === id);
+      if (m) selectSpot(m, true);
+    };
+    window.pickObject = function(id) {
+      const o = OBJECTS.find(x => x.id === id);
+      if (o) selectSpot(o, true);
+    };
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+    }
+
+    function draw() {
+      tick++;
+      if (keys.size > 0) {
+        let dx = 0, dy = 0;
+        if (keys.has('ArrowLeft') || keys.has('a')) dx -= 4;
+        if (keys.has('ArrowRight') || keys.has('d')) dx += 4;
+        if (keys.has('ArrowUp') || keys.has('w')) dy -= 4;
+        if (keys.has('ArrowDown') || keys.has('s')) dy += 4;
+        if (dx || dy) {
+          player.x = Math.max(30, Math.min(WORLD_W - 30, player.x + dx));
+          player.y = Math.max(36, Math.min(WORLD_H - 26, player.y + dy));
+          player.tx = player.x;
+          player.ty = player.y;
+          player.moving = false;
+        }
+      } else if (player.moving) {
+        const dx = player.tx - player.x;
+        const dy = player.ty - player.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 4) {
+          player.x = player.tx;
+          player.y = player.ty;
+          player.moving = false;
+        } else {
+          player.x += (dx / dist) * 5;
+          player.y += (dy / dist) * 5;
+        }
+      }
+
+      ctx.clearRect(0, 0, WORLD_W, WORLD_H);
+      ctx.fillStyle = '#fffaf5';
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+      // 部屋
+      for (const z of ZONES) {
+        ctx.fillStyle = z.floor;
+        ctx.strokeStyle = z.border;
+        ctx.lineWidth = 2;
+        roundRect(z.x, z.y, z.w, z.h, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = z.accent;
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillText(z.title, z.x + 12, z.y + 24);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px sans-serif';
+        ctx.fillText(z.subtitle, z.x + 14, z.y + 42);
+      }
+
+      // 家具
+      for (const o of OBJECTS) {
+        const isSel = selectedId === o.id;
+        ctx.fillStyle = isSel ? '#fff0e6' : '#ffffff';
+        ctx.strokeStyle = isSel ? '#e76f51' : '#cbd5e1';
+        ctx.lineWidth = isSel ? 2.5 : 1.5;
+        roundRect(o.x, o.y, o.w, o.h, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#2d2622';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(o.label, o.x + o.w / 2, o.y + o.h / 2 + 4);
+        ctx.textAlign = 'left';
+      }
+
+      // みんな
+      for (const m of MEMBERS) {
+        const isSel = selectedId === m.id;
+        const bob = Math.sin(tick * 0.08 + m.x) * 2;
+        if (isSel) {
+          ctx.beginPath();
+          ctx.arc(m.x, m.y + bob, 24, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(231, 111, 81, 0.2)';
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(m.x, m.y + bob, 18, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = m.color;
+        ctx.lineWidth = isSel ? 3 : 2;
+        ctx.stroke();
+
+        ctx.font = '18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(m.emoji, m.x, m.y + bob + 6);
+
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(m.shortName, m.x, m.y + bob + 31);
+        ctx.textAlign = 'left';
+      }
+
+      // プレイヤー（案内カーソル）
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, 12, 0, Math.PI * 2);
+      ctx.fillStyle = '#e76f51';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('👣', player.x, player.y + 4);
+      ctx.textAlign = 'left';
+
+      requestAnimationFrame(draw);
+    }
+
+    canvas.addEventListener('click', (ev) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = (ev.clientX - rect.left) * (WORLD_W / rect.width);
+      const y = (ev.clientY - rect.top) * (WORLD_H / rect.height);
+
+      for (const m of MEMBERS) {
+        if (Math.hypot(x - m.x, y - m.y) <= 26) {
+          selectSpot(m, true);
+          return;
+        }
+      }
+      for (const o of OBJECTS) {
+        if (x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h) {
+          selectSpot(o, true);
+          return;
+        }
+      }
+      player.tx = x;
+      player.ty = y;
+      player.moving = true;
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+        keys.add(e.key);
+      }
+    });
+    window.addEventListener('keyup', (e) => keys.delete(e.key));
+
+    selectSpot(MEMBERS[1], false);
+    draw();
+  </script>
+</body>
+</html>

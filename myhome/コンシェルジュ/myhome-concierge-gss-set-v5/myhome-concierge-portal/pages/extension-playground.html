@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MYHOME Extension Web体験版（触りながら質問できるコンシェルジュ）</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #fffaf5;
+      --card: #ffffff;
+      --text: #2d2622;
+      --muted: #7a6f68;
+      --accent: #e76f51;
+      --accent-dark: #c8553d;
+      --teal: #2a9d8f;
+      --teal-dark: #1f7a6f;
+      --border: #eadfd5;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .topbar {
+      background: linear-gradient(135deg, #fff4eb, #ffe8d6);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #e1f4f1;
+      color: var(--teal-dark);
+    }
+    .demo-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .dtab {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.85);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .dtab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-sm {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 11.5px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-sm:hover { border-color: var(--accent); background: #fff4eb; }
+
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: #f8f2ec;
+    }
+    .url-bar {
+      padding: 6px 12px;
+      background: #fdf6ef;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .url-chip {
+      flex: 1;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #demo-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: var(--bg);
+    }
+
+    /* 右側：Chrome拡張風 ほっこりサイドパネル */
+    .sidepanel {
+      width: 400px;
+      max-width: 100%;
+      border-left: 2px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      flex-shrink: 0;
+    }
+    .sp-head {
+      padding: 10px 12px;
+      background: linear-gradient(135deg, #fff4eb, #ffe8d6);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .sp-title { font-weight: 800; font-size: 13.5px; }
+    .sp-sub { font-size: 11px; color: var(--muted); }
+
+    .sp-context-box {
+      padding: 10px 12px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .ctx-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--teal-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ctx-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .ctx-btn {
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fffaf5;
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ctx-btn.teal {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    .ctx-btn.accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .qq-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .qq-chip {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff4eb;
+      color: var(--accent-dark);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    .qq-chip:hover { border-color: var(--accent); background: #ffe8d6; }
+
+    .chat-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .msg {
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      max-width: 95%;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: #fff0e6;
+      border: 1px solid #f5cdb9;
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      width: 100%;
+    }
+    .mermaid-box {
+      background: #fffaf5;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      margin-top: 7px;
+      overflow-x: auto;
+    }
+    .chat-foot {
+      padding: 9px 10px;
+      border-top: 1px solid var(--border);
+      background: #fff;
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .chat-foot input {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 12.5px;
+    }
+    .chat-foot button {
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      background: var(--teal);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 880px) {
+      body { overflow: auto; height: auto; }
+      .workspace { flex-direction: column; }
+      .stage { height: 420px; }
+      .sidepanel { width: 100%; border-left: none; border-top: 2px solid var(--border); height: 520px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar" id="topbar">
+    <div class="topbar-left">
+      <a class="btn-sm" href="../index.html">← ポータルへ</a>
+      <span class="brand">🧩 MYHOME Extension Web体験版 <span class="pill">インストール不要</span></span>
+    </div>
+    <div class="demo-tabs">
+      <button class="dtab" data-demo="rpa" onclick="switchDemo('rpa')">🎬 1. RPA自動入力</button>
+      <button class="dtab" data-demo="sql" onclick="switchDemo('sql')">⚡ 2. DuckDB集計</button>
+      <button class="dtab" data-demo="eq" onclick="switchDemo('eq')">🛡️ 3. 門番EQゲート</button>
+      <button class="btn-sm" onclick="copyShareUrl()">🔗 この画面URLコピー</button>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="stage">
+      <div class="url-bar">
+        <span>🌐 体験中ページ:</span>
+        <span class="url-chip" id="url-chip">./demo/rpa-form.html</span>
+        <a class="btn-sm" id="open-raw-link" href="./demo/rpa-form.html" target="_blank" rel="noopener">単体で開く ↗</a>
+      </div>
+      <iframe id="demo-frame" src="./demo/rpa-form.html"></iframe>
+    </div>
+
+    <aside class="sidepanel">
+      <div class="sp-head">
+        <div>
+          <div class="sp-title">🏠 Myホーム コンソール（横付け体験）</div>
+          <div class="sp-sub">左の画面を触りながら、そのまま下で相談できます</div>
+        </div>
+      </div>
+
+      <div class="sp-context-box" id="ctx-box"></div>
+
+      <div class="chat-body" id="chat-body">
+        <div class="msg bot">
+          ようこそ！左の体験画面を触りながら、上の<b>「操作ボタン」</b>や<b>「よくある質問チップ」</b>を押してみてね。<br/>
+          本番でどう動くか、<b>Mermaid図</b>と一緒にすぐ説明するよ✨
+        </div>
+      </div>
+
+      <div class="chat-foot">
+        <input type="text" id="chat-input" placeholder="この画面について質問する..." onkeydown="if(event.key==='Enter') sendFreeChat()" />
+        <button onclick="sendFreeChat()">送信</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast">URLをコピーしました</div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: false, theme: 'default' });
+
+    const DEMOS = {
+      rpa: {
+        title: '🎬 既存画面 × Mermaid RPA 自動入力',
+        src: './demo/rpa-form.html',
+        msgType: 'MYHOME_DEMO_RPA',
+        actions: [
+          { label: '🔍 入力欄スキャン', action: 'scan', cls: 'teal' },
+          { label: '🧪 練習ハイライト', action: 'highlight', cls: '' },
+          { label: '▶️ サンプル自動入力', action: 'fill', cls: 'accent' },
+          { label: '🧹 クリア', action: 'reset', cls: '' }
+        ],
+        questions: [
+          {
+            q: 'この自動入力、本番の社内画面でも使える？',
+            a: 'はい！今お使いの社内Webシステムやクラウド画面を作り直す必要はありません。Chrome拡張のサイドパネルを横に開いて「入力欄スキャン」を押すだけで、開いている画面の入力項目をそのまま読み取れます。',
+            mermaid: 'flowchart LR\n  OLD[🖥️ 既存の業務画面] --- EXT[🧩 サイドパネル]\n  EXT --> SCAN[🔍 入力欄スキャン]\n  SCAN --> TEST[🧪 練習ハイライト]\n  TEST --> FILL[▶️ 安全に自動入力]'
+          },
+          {
+            q: '「練習ハイライト」は何のためにあるの？',
+            a: 'いきなり値を書き込んで誤登録するのを防ぐためです。最初にオレンジ枠で「ここに入れますよ」と視覚的に確認してから実行できるので、現場の担当者さんも安心して使えます。',
+            mermaid: 'flowchart LR\n  A[🧪 練習モード] --> B{対象欄は合ってる？}\n  B -->|OK| C[▶️ 本番入力実行]\n  B -->|修正| D[ルール調整]'
+          }
+        ]
+      },
+      sql: {
+        title: '⚡ ブラウザ内ローカルSQL（DuckDB-Wasm）',
+        src: './demo/duckdb-csv.html',
+        msgType: 'MYHOME_DEMO_SQL',
+        actions: [
+          { label: '✨ 表記ゆれクレンジング', action: 'cleanse', cls: 'teal' },
+          { label: '📊 部署別集計', action: 'aggregate', cls: 'accent' },
+          { label: '🔄 元データに戻す', action: 'reset', cls: '' }
+        ],
+        questions: [
+          {
+            q: 'データは外部サーバーに送られないの？',
+            a: 'はい、DuckDB-Wasm はブラウザの中のメモリだけで動くため、読み込んだ CSV や業務データが外部サーバーへ送信されることはありません。維持費ゼロ・高速に集計や整形ができます。',
+            mermaid: 'flowchart LR\n  CSV[📄 手元CSV] --> DUCK[🦆 ブラウザ内DuckDB\n外部送信なし・0円]\n  DUCK --> OUT[✨ きれいなCSV / GSS]'
+          },
+          {
+            q: 'きれいになったデータを GSS や AppSheet に戻せる？',
+            a: 'はい！クレンジング後の結果を CSV 保存して GSS に貼ることも、フル版では GAS 経由でそのままスプレッドシートへ書き戻すこともできます。',
+            mermaid: 'flowchart LR\n  DUCK[🦆 DuckDB整形] -->|CSV / GAS| GSS[📊 GSS 1シート=1テーブル]\n  GSS --> AS[📱 AppSheet]'
+          }
+        ]
+      },
+      eq: {
+        title: '🛡️ ほっこり門番 EQ ゲート＆安全チェック',
+        src: './demo/eq-flow.html',
+        msgType: 'MYHOME_DEMO_EQ',
+        actions: [
+          { label: '✅ 安全な相談例', preset: 'safe', cls: 'teal' },
+          { label: '⚠️ 丸投げリスク例', preset: 'exploit', cls: 'accent' },
+          { label: '🛑 NGコード保存例', preset: 'nocode', cls: '' }
+        ],
+        questions: [
+          {
+            q: 'なぜ冷たいエラーじゃなく「優しく止める」の？',
+            a: '新しいツールに不慣れな方や新人さんが「エラーが出た、怖い」と手を止めてしまわないようにするためです。危険な操作はしっかり止めつつ、「大丈夫、ここを直せば進むよ」と寄り添ってガイドします。',
+            mermaid: 'flowchart LR\n  ACT[📝 操作・相談] --> GATE{🛡️ EQゲート}\n  GATE -->|安全| GO[✅ そのまま実行]\n  GATE -->|リスク検知| STOP[🌸 優しく停止 + 改善案]'
+          },
+          {
+            q: '本番環境を壊さない仕組みはどうなってるの？',
+            a: 'いきなり本番プロジェクトへ上書きせず、JSDocや業務コメントの有無をチェックしたうえで、まずは検証環境でテスト確認してから本番へ反映する二段階ルールを採用しています。',
+            mermaid: 'flowchart LR\n  CODE[📝 コード] --> CHECK[🛡️ コメント/危険操作チェック]\n  CHECK --> DEV[🧪 検証環境でテスト]\n  DEV --> PROD[☁️ 本番反映]'
+          }
+        ]
+      }
+    };
+
+    let currentDemo = 'rpa';
+
+    function switchDemo(key) {
+      if (!DEMOS[key]) key = 'rpa';
+      currentDemo = key;
+      const cfg = DEMOS[key];
+
+      document.querySelectorAll('.dtab').forEach(b => b.classList.toggle('active', b.dataset.demo === key));
+      document.getElementById('demo-frame').src = cfg.src;
+      document.getElementById('url-chip').textContent = cfg.src;
+      document.getElementById('open-raw-link').href = cfg.src;
+
+      const url = new URL(window.location.href);
+      url.searchParams.set('demo', key);
+      window.history.replaceState({}, '', url.toString());
+
+      renderContextBox();
+    }
+
+    function renderContextBox() {
+      const cfg = DEMOS[currentDemo];
+      const box = document.getElementById('ctx-box');
+      box.innerHTML = `
+        <div class="ctx-label">
+          <span>${cfg.title}</span>
+          <span style="font-size:10px; color:var(--muted);">左の画面と連動中</span>
+        </div>
+        <div class="ctx-actions">
+          ${cfg.actions.map((a, idx) =>
+            `<button type="button" class="ctx-btn ${a.cls || ''}" onclick="triggerDemoAction(${idx})">${a.label}</button>`
+          ).join('')}
+        </div>
+        <div style="font-size:11px; font-weight:700; color:var(--muted);">💬 この画面でよくある質問（クリックで即回答）:</div>
+        <div class="qq-chips">
+          ${cfg.questions.map((q, idx) =>
+            `<button type="button" class="qq-chip" onclick="askContextQuestion(${idx})">❓ ${q.q}</button>`
+          ).join('')}
+        </div>
+      `;
+    }
+
+    function triggerDemoAction(idx) {
+      const cfg = DEMOS[currentDemo];
+      const act = cfg.actions[idx];
+      if (!act) return;
+      const frame = document.getElementById('demo-frame');
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage({ type: cfg.msgType, action: act.action, preset: act.preset }, '*');
+      }
+    }
+
+    async function askContextQuestion(idx) {
+      const item = DEMOS[currentDemo].questions[idx];
+      if (!item) return;
+      await appendBotReply(item.q, item.a, item.mermaid);
+    }
+
+    async function sendFreeChat() {
+      const input = document.getElementById('chat-input');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+
+      const allQs = Object.values(DEMOS).flatMap(d => d.questions);
+      const ql = q.toLowerCase();
+      const hit = allQs.find(item =>
+        ql.split(/[\s、。？?]+/).some(tok => tok && (item.q + item.a).toLowerCase().includes(tok))
+      );
+
+      if (hit) {
+        await appendBotReply(q, hit.a, hit.mermaid);
+      } else {
+        const cur = DEMOS[currentDemo].questions[0];
+        await appendBotReply(
+          q,
+          `いま開いている「${DEMOS[currentDemo].title}」に関連して、まずは下の構成も参考になるよ！具体的な業務データや画面があれば、公開版拡張機能や GSS セットでそのまま試せます。`,
+          cur.mermaid
+        );
+      }
+    }
+
+    async function appendBotReply(userText, answerText, mermaidCode) {
+      const body = document.getElementById('chat-body');
+      body.insertAdjacentHTML('beforeend', `<div class="msg user">${escapeHtml(userText)}</div>`);
+      const mId = 'm_' + Date.now();
+      body.insertAdjacentHTML('beforeend', `
+        <div class="msg bot">
+          <div>${escapeHtml(answerText)}</div>
+          ${mermaidCode ? `<div class="mermaid-box"><div class="mermaid" id="${mId}">${escapeHtml(mermaidCode)}</div></div>` : ''}
+          <div style="margin-top:6px; font-size:11px;">
+            <a href="./concierge-public.html" target="_blank" style="color:var(--teal-dark); font-weight:700;">🔗 詳しい全体ガイドを開く</a>
+          </div>
+        </div>
+      `);
+      try {
+        await mermaid.run({ querySelector: `#${mId}` });
+      } catch (e) {}
+      body.scrollTop = body.scrollHeight;
+    }
+
+    function copyShareUrl() {
+      const url = window.location.href;
+      navigator.clipboard.writeText(url).then(() => {
+        const t = document.getElementById('toast');
+        t.textContent = 'コピーしました: ' + url;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2200);
+      }).catch(() => prompt('このURLをコピーしてね', url));
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('embed') === '1') {
+        const tb = document.getElementById('topbar');
+        const back = tb.querySelector('a[href="../index.html"]');
+        if (back) back.style.display = 'none';
+      }
+      switchDemo(params.get('demo') || 'rpa');
+    });
+  </script>
+</body>
+</html>
