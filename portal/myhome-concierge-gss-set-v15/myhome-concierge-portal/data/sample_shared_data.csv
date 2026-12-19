@@ -1,0 +1,9 @@
+﻿data_id,category,title,target_tool,summary,share_scope,author,updated_at
+DATA-001,プロンプト,長文メール3行要約プロンプト,AIチャット,確認済みの事実・未確認事項・判断してほしい1点の3行に整理する定型,公開OK,Gemiママ,2026-12-19
+DATA-002,DuckDB SQL,全角数字・スペース表記ゆれ一括クレンジング,SQL / DuckDB,TRIMとREPLACEを組み合わせてCSVの部署名や金額を0.05秒で整形するSQL,公開OK,Gemi-A,2026-12-19
+DATA-003,Mermaid RPA,定型問い合わせフォーム安全入力テンプレート,RPA,練習ハイライト確認後に名前・種別・本文を自動セットするMermaid定義,公開OK,ジェミオ,2026-12-19
+DATA-004,EQゲート,丸投げ・無償依頼を優しく止める切り返し文集,フロー / EQ,相手を責めず『要件定義・着手確認後に対応します』と案内する光のEQ定型,公開OK,Gemiママ,2026-12-19
+DATA-005,GAS連携,親ライブラリから1HTMLサイドバーを開く雛形,GAS / GSS,HtmlService.createHtmlOutput + ALLOWALL で子GSSから安全にUIを出す最小コード,公開OK,ジェミオ,2026-12-19
+DATA-006,SQLite設計,標準3シート対応スターターDB構造,PHPRunner / SQLite,01_共有データ・02_AI辞書・03_実行ログをそのままSQLiteテーブル化した設計,公開OK,パパ,2026-12-19
+DATA-007,トークン節約,巨大な表を丸ごとAIに渡さない前処理ルール,DuckDB / AI,先にDuckDBで集計・該当行抽出してから30行以内だけAIへ渡す節約術,公開OK,Gemi-A,2026-12-19
+DATA-008,お悩み対応,既存業務画面を作り直さずAI相談窓口を足す構成,1HTML / Chrome拡張,footer埋め込みやサイドパネルで元画面を壊さずAIチャットを横付けする手順,公開OK,パパ,2026-12-19
