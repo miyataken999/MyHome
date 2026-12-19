@@ -1,137 +1,67 @@
 <?php
 $runnerProjectSettings = array(
-	'restAPIReturnEncodedBinary' => '',
-	'restAPIAcceptEncodedBinary' => '',
+	'restAPIReturnEncodedBinary' => true,
 	'restAPIAuthType' => 'basic',
-	'emailTemplates' => array(
-		'English' => array(
-			 
-		) 
-	),
-	'landingSettings' => array(
-		'type' => 1,
-		'table' => 'newsmain',
-		'pageId' => '',
-		'page' => 'list',
-		'url' => 'newsmain_list.php' 
-	),
-	'richTextEnabled' => true,
 	'menuIds' => array( 
-		'main',
-		'secondary' 
+		'main' 
 	),
 	'tablesAdvSecurity' => array(
-		'newscategory' => array(
-			'usersOwnerIdField' => 'id',
-			'table' => 378841 
+		'sqlite_sequence' => array(
+			'table' => 379293 
 		),
-		'newsmain' => array(
-			'usersOwnerIdField' => 'id',
-			'table' => 378857 
+		'concierge_qa_logs' => array(
+			'table' => 379313 
 		),
-		'newssubcategory' => array(
-			'usersOwnerIdField' => 'id',
-			'table' => 378897 
+		'extension_features' => array(
+			'table' => 379355 
 		),
-		'newsusers' => array(
-			'usersOwnerIdField' => 'id',
-			'table' => 378914 
+		'feature_categories' => array(
+			'table' => 379409 
 		),
-		'newsreplyfriend' => array(
-			'table' => 378934 
+		'portal_links' => array(
+			'table' => 379442 
 		),
-		'newsadmin_main' => array(
-			'usersOwnerIdField' => 'id',
-			'table' => 378949 
+		'sqlite_sequence1' => array(
+			'table' => 379481 
 		),
-		'newsall_news' => array(
-			'usersOwnerIdField' => 'id',
-			'table' => 378981 
+		'v_active_features_summary' => array(
+			'table' => 379500 
 		) 
-	),
-	'hasCustomCss' => true,
-	'hasCustomFunctionsJs' => true,
-	'connEncryptInfo' => array(
-		'Tables' => array(
-			'encryptMethod' => 0,
-			'encryptAlgorithm' => 128,
-			'encryptKey' => '',
-			'symmetricKey' => '',
-			'certificate' => '',
-			'connId' => 'Tables' 
-		) 
-	),
-	'userTableKeys' => array( 
-		'id' 
 	),
 	'phpSpreadsheet' => false,
 	'ext' => 'php',
 	'security' => array(
-		'projectName' => 'News4',
-		'loginDataSource' => 'newsusers',
-		'loginForm' => 0,
+		'projectName' => '',
+		'loginDataSource' => '',
+		'loginForm' => 3,
 		'dynamicPermissions' => false,
 		'dpTablePrefix' => '',
-		'dpTableConnId' => 'Tables',
+		'dpTableConnId' => '',
 		'providers' => array( 
-			array(
-				'type' => '%db',
-				'activationField' => '',
-				'active' => true,
-				'code' => '00',
-				'codeField' => '',
-				'emailField' => 'email',
-				'extUserIdField' => '',
-				'fullnameField' => 'username',
-				'label' => array(
-					'text' => 'Database',
-					'type' => 0 
-				),
-				'name' => 'db',
-				'passwordField' => 'password',
-				'phoneField' => '',
-				'resetDateField' => '',
-				'resetTokenField' => '',
-				'table' => array(
-					'connId' => 'Tables',
-					'table' => 'newsusers' 
-				),
-				'twoFactorField' => '',
-				'userGroupField' => 'group',
-				'usernameField' => 'username',
-				'userpicField' => '' 
-			) 
+			 
 		),
-		'enabled' => true,
-		'advancedSecurityAvailable' => true,
-		'userGroupsAvailable' => true,
+		'enabled' => false,
+		'advancedSecurityAvailable' => false,
+		'userGroupsAvailable' => false,
 		'hardcodedLogin' => false,
-		'defaultProviderCode' => '00',
+		'defaultProviderCode' => '',
 		'adOnlyLogin' => false,
 		'sessionControl' => array(
 			'lifeTime' => 15,
-			'sessionName' => 'qkQGQ5AVmkF7JivDG2Pj',
-			'JWTSecret' => 'Ds4ub6CgTWUEXi4njyyQ' 
+			'sessionName' => '2Xc2hi5CNszvi9H78rv0',
+			'JWTSecret' => 'ckRkbClsSfAmvGfAOlBK' 
 		),
 		'registration' => array(
 			'remindMethod' => 0,
 			'hashAlgorithm' => 0,
-			'adminEmail' => '',
-			'caseInsensitiveLogin' => false,
-			'changePasswordPage' => false,
-			'hashPassword' => false,
-			'notifyAdmin' => false,
-			'notifyUser' => false,
-			'registerPage' => false,
-			'remindPasswordPage' => false,
-			'sendActivationLink' => false,
 			'passwordValidation' => array(
 				'strong' => false,
 				'minimumLength' => 8,
 				'uniqueCharacters' => 4,
 				'digitsAndSymbols' => 2,
 				'upperAndLowerCase' => false 
-			) 
+			),
+			'registerPage' => false 
 		),
 		'captchaSettings' => array(
 			'captchaType' => 0,
@@ -141,7 +71,7 @@ $runnerProjectSettings = array(
 		),
 		'emailSettings' => array(
 			'fromEmail' => '',
-			'usePHPDefinedSMTP' => true,
+			'usePHPDefinedSMTP' => false,
 			'useBuiltInMailer' => false,
 			'SMTPServer' => 'localhost',
 			'SMTPPort' => 25,
@@ -150,12 +80,12 @@ $runnerProjectSettings = array(
 			'securityProtocol' => 0 
 		),
 		'advancedSecurity' => array(
-			'allowGuestLogin' => true 
+			'allowGuestLogin' => false 
 		),
 		'auditAndLocking' => array(
 			'loggingMode' => 0,
 			'loggingTable' => array(
-				'connId' => 'Tables',
+				'connId' => '',
 				'table' => '' 
 			),
 			'loggingFile' => 'audit.log',
@@ -163,7 +93,7 @@ $runnerProjectSettings = array(
 			'lockAfterUnsuccessfulLogin' => false,
 			'enableLocking' => false,
 			'lockingTable' => array(
-				'connId' => 'Tables',
+				'connId' => '',
 				'table' => '' 
 			),
 			'tables' => array(
@@ -176,177 +106,25 @@ $runnerProjectSettings = array(
 			'enable' => true,
 			'remember' => true,
 			'types' => array(
-				'totp' => true 
+				 
 			),
 			'twoFactorField' => '',
 			'emailField' => '',
 			'phoneField' => '',
 			'codeField' => '',
-			'projectName' => 'News' 
+			'projectName' => '' 
 		),
 		'staticPermissions' => array(
 			'groups' => array(
-				'<Default>' => array(
-					'permissions' => array(
-						'<global>' => array(
-							'mask' => 'ADESPI',
-							'table' => '<global>',
-							'restrictedPages' => array(
-								 
-							) 
-						),
-						'newsadmin_main' => array(
-							'mask' => 'AEDSP',
-							'table' => 'newsadmin_main',
-							'restrictedPages' => array(
-								 
-							) 
-						),
-						'newsall_news' => array(
-							'mask' => '',
-							'table' => 'newsall_news',
-							'restrictedPages' => array(
-								 
-							) 
-						),
-						'newscategory' => array(
-							'mask' => 'AEDSP',
-							'table' => 'newscategory',
-							'restrictedPages' => array(
-								 
-							) 
-						),
-						'newsmain' => array(
-							'mask' => '',
-							'table' => 'newsmain',
-							'restrictedPages' => array(
-								 
-							) 
-						),
-						'newsreplyfriend' => array(
-							'mask' => 'AEDSP',
-							'table' => 'newsreplyfriend',
-							'restrictedPages' => array(
-								 
-							) 
-						),
-						'newssubcategory' => array(
-							'mask' => 'AEDSP',
-							'table' => 'newssubcategory',
-							'restrictedPages' => array(
-								 
-							) 
-						),
-						'newsusers' => array(
-							'mask' => 'AEDSP',
-							'table' => 'newsusers',
-							'restrictedPages' => array(
-								 
-							) 
-						) 
-					),
-					'username' => '<Default>',
-					'admin' => false,
-					'wrAdmin' => false 
-				),
-				'<Guest>' => array(
-					'permissions' => array(
-						'<global>' => array(
-							'mask' => 'S',
-							'table' => '<global>',
-							'restrictedPages' => array(
-								 
-							) 
-						),
-						'newsadmin_main' => array(
-							'mask' => '',
-							'table' => 'newsadmin_main',
-							'restrictedPages' => array(
-								 
-							) 
-						),
-						'newsall_news' => array(
-							'mask' => 'SP',
-							'table' => 'newsall_news',
-							'restrictedPages' => array(
-								 
-							) 
-						),
-						'newscategory' => array(
-							'mask' => '',
-							'table' => 'newscategory',
-							'restrictedPages' => array(
-								 
-							) 
-						),
-						'newsmain' => array(
-							'mask' => 'SP',
-							'table' => 'newsmain',
-							'restrictedPages' => array(
-								 
-							) 
-						),
-						'newsreplyfriend' => array(
-							'mask' => 'A',
-							'table' => 'newsreplyfriend',
-							'restrictedPages' => array(
-								 
-							) 
-						),
-						'newssubcategory' => array(
-							'mask' => '',
-							'table' => 'newssubcategory',
-							'restrictedPages' => array(
-								 
-							) 
-						),
-						'newsusers' => array(
-							'mask' => '',
-							'table' => 'newsusers',
-							'restrictedPages' => array(
-								 
-							) 
-						) 
-					),
-					'username' => '<Guest>',
-					'admin' => false,
-					'wrAdmin' => false 
-				) 
+				 
 			) 
-		),
-		'dbProvider' => array(
-			'type' => '%db',
-			'activationField' => '',
-			'active' => true,
-			'code' => '00',
-			'codeField' => '',
-			'emailField' => 'email',
-			'extUserIdField' => '',
-			'fullnameField' => 'username',
-			'label' => array(
-				'text' => 'Database',
-				'type' => 0 
-			),
-			'name' => 'db',
-			'passwordField' => 'password',
-			'phoneField' => '',
-			'resetDateField' => '',
-			'resetTokenField' => '',
-			'table' => array(
-				'connId' => 'Tables',
-				'table' => 'newsusers' 
-			),
-			'twoFactorField' => '',
-			'userGroupField' => 'group',
-			'usernameField' => 'username',
-			'userpicField' => '' 
 		),
 		'adAdminGroups' => array( 
 			 
 		),
 		'showUserSource' => false,
 		'dbProviderCodes' => array( 
-			'00' 
+			 
 		) 
 	),
 	'notifications' => array(
@@ -357,135 +135,111 @@ $runnerProjectSettings = array(
 		) 
 	),
 	'allTables' => array(
-		'newscategory' => array(
-			'gid' => 378841,
-			'name' => 'newscategory',
-			'shortName' => 'newscategory',
+		'sqlite_sequence' => array(
+			'gid' => 379293,
+			'name' => 'sqlite_sequence',
+			'shortName' => 'sqlite_sequence',
 			'type' => 0,
 			'caption' => array(
-				'English' => 'Category' 
+				'English' => 'Sqlite Sequence' 
 			),
-			'connId' => 'Tables',
-			'color' => '',
-			'originalTable' => 'newscategory' 
+			'connId' => 'conn',
+			'color' => 'b22222',
+			'originalTable' => 'sqlite_sequence' 
 		),
-		'newsmain' => array(
-			'gid' => 378857,
-			'name' => 'newsmain',
-			'shortName' => 'newsmain',
+		'concierge_qa_logs' => array(
+			'gid' => 379313,
+			'name' => 'concierge_qa_logs',
+			'shortName' => 'concierge_qa_logs',
 			'type' => 0,
 			'caption' => array(
-				'English' => 'main' 
+				'English' => 'Concierge Qa Logs' 
 			),
-			'connId' => 'Tables',
-			'color' => '',
-			'originalTable' => 'newsmain' 
+			'connId' => 'conn1',
+			'color' => 'b22222',
+			'originalTable' => 'concierge_qa_logs' 
 		),
-		'newssubcategory' => array(
-			'gid' => 378897,
-			'name' => 'newssubcategory',
-			'shortName' => 'newssubcategory',
+		'extension_features' => array(
+			'gid' => 379355,
+			'name' => 'extension_features',
+			'shortName' => 'extension_features',
 			'type' => 0,
 			'caption' => array(
-				'English' => 'Subcategory' 
+				'English' => 'Extension Features' 
 			),
-			'connId' => 'Tables',
-			'color' => '000000',
-			'originalTable' => 'newssubcategory' 
+			'connId' => 'conn1',
+			'color' => 'b22222',
+			'originalTable' => 'extension_features' 
 		),
-		'newsusers' => array(
-			'gid' => 378914,
-			'name' => 'newsusers',
-			'shortName' => 'newsusers',
+		'feature_categories' => array(
+			'gid' => 379409,
+			'name' => 'feature_categories',
+			'shortName' => 'feature_categories',
 			'type' => 0,
 			'caption' => array(
-				'English' => 'Users' 
+				'English' => 'Feature Categories' 
 			),
-			'connId' => 'Tables',
-			'color' => '',
-			'originalTable' => 'newsusers' 
+			'connId' => 'conn1',
+			'color' => 'db7093',
+			'originalTable' => 'feature_categories' 
 		),
-		'newsreplyfriend' => array(
-			'gid' => 378934,
-			'name' => 'newsreplyfriend',
-			'shortName' => 'newsreplyfriend',
+		'portal_links' => array(
+			'gid' => 379442,
+			'name' => 'portal_links',
+			'shortName' => 'portal_links',
 			'type' => 0,
 			'caption' => array(
-				'English' => 'Newsreplyfriend' 
+				'English' => 'Portal Links' 
 			),
-			'connId' => 'Tables',
-			'color' => '',
-			'originalTable' => 'newsreplyfriend' 
+			'connId' => 'conn1',
+			'color' => '6b8e23',
+			'originalTable' => 'portal_links' 
 		),
-		'newsadmin_main' => array(
-			'gid' => 378949,
-			'name' => 'newsadmin_main',
-			'shortName' => 'newsadmin_main',
-			'type' => 1,
+		'sqlite_sequence1' => array(
+			'gid' => 379481,
+			'name' => 'sqlite_sequence1',
+			'shortName' => 'sqlite_sequence1',
+			'type' => 0,
 			'caption' => array(
-				'English' => 'Main' 
+				'English' => 'Sqlite Sequence1' 
 			),
-			'connId' => 'Tables',
-			'color' => '',
-			'originalTable' => 'newsmain' 
+			'connId' => 'conn1',
+			'color' => 'b22222',
+			'originalTable' => 'sqlite_sequence' 
 		),
-		'newsall_news' => array(
-			'gid' => 378981,
-			'name' => 'newsall_news',
-			'shortName' => 'newsall_news',
-			'type' => 1,
+		'v_active_features_summary' => array(
+			'gid' => 379500,
+			'name' => 'v_active_features_summary',
+			'shortName' => 'v_active_features_summary',
+			'type' => 0,
 			'caption' => array(
-				'English' => 'all_news' 
+				'English' => 'V Active Features Summary' 
 			),
-			'connId' => 'Tables',
-			'color' => '',
-			'originalTable' => 'newsmain' 
+			'connId' => 'conn1',
+			'color' => '4682b4',
+			'originalTable' => 'v_active_features_summary' 
 		) 
 	),
 	'tablesByShort' => array(
-		'newscategory' => 'newscategory',
-		'newsmain' => 'newsmain',
-		'newssubcategory' => 'newssubcategory',
-		'newsusers' => 'newsusers',
-		'newsreplyfriend' => 'newsreplyfriend',
-		'newsadmin_main' => 'newsadmin_main',
-		'newsall_news' => 'newsall_news' 
+		'sqlite_sequence' => 'sqlite_sequence',
+		'concierge_qa_logs' => 'concierge_qa_logs',
+		'extension_features' => 'extension_features',
+		'feature_categories' => 'feature_categories',
+		'portal_links' => 'portal_links',
+		'sqlite_sequence1' => 'sqlite_sequence1',
+		'v_active_features_summary' => 'v_active_features_summary' 
 	),
 	'tablesByGood' => array(
-		'newscategory' => 'newscategory',
-		'newsmain' => 'newsmain',
-		'newssubcategory' => 'newssubcategory',
-		'newsusers' => 'newsusers',
-		'newsreplyfriend' => 'newsreplyfriend',
-		'newsadmin_main' => 'newsadmin_main',
-		'newsall_news' => 'newsall_news' 
+		'sqlite_sequence' => 'sqlite_sequence',
+		'concierge_qa_logs' => 'concierge_qa_logs',
+		'extension_features' => 'extension_features',
+		'feature_categories' => 'feature_categories',
+		'portal_links' => 'portal_links',
+		'sqlite_sequence1' => 'sqlite_sequence1',
+		'v_active_features_summary' => 'v_active_features_summary' 
 	),
 	'events' => array( 
-		array(
-			'gid' => 378839,
-			'type' => 'EVENT_ONSCREEN',
-			'name' => 'background' 
-		),
-		array(
-			'gid' => 378840,
-			'type' => 'EVENT_ONSCREEN',
-			'name' => 'category_menu' 
-		),
-		array(
-			'gid' => 378838,
-			'type' => 'EVENT_ONSCREEN',
-			'name' => 'login_message' 
-		),
-		array(
-			'gid' => 378837,
-			'type' => 'EVENT_ONSCREEN',
-			'name' => 'newsmain_mobile_toogle' 
-		),
-		array(
-			'gid' => 378836,
-			'type' => 'EVENT_ONSCREEN',
-			'name' => 'tell_about' 
-		) 
+		 
 	),
 	'languages' => array( 
 		array(
@@ -502,16 +256,12 @@ $runnerProjectSettings = array(
 	'detectDefaultLanguage' => true,
 	'charset' => 'utf-8',
 	'codepage' => 65001,
-	'defaultConnID' => 'Tables',
+	'defaultConnID' => 'conn',
 	'wrConnectionID' => '',
-	'settingsTable' => array(
-		'connId' => '',
-		'table' => '' 
-	),
 	'wizardBuild' => '44023',
-	'projectBuild' => 'guXe5RqTf4CS',
-	'projectTheme' => 'spacelab',
-	'projectSize' => 'normal',
+	'projectBuild' => 'R1wpchvSskvH',
+	'projectTheme' => 'cerulean',
+	'projectSize' => 'small',
 	'customErrorMsg' => array(
 		'text' => 'Error occured.',
 		'type' => 0 

@@ -3,21 +3,21 @@ global $runnerMenus;
 $runnerMenus['main'] = array(
 	'name' => 'main',
 	'id' => 'main',
-	'treeLike' => false,
+	'treeLike' => true,
 	'root' => array(
 		'id' => '',
 		'parent' => '',
 		'children' => array( 
 			array(
 				'id' => '1',
-				'parent' => '0',
+				'parent' => '',
 				'children' => array( 
 					 
 				),
 				'data' => array(
 					'name' => array(
-						'text' => 'News',
-						'type' => 0 
+						'table' => 'sqlite_sequence',
+						'type' => 6 
 					),
 					'comments' => array(
 						'text' => '',
@@ -30,24 +30,24 @@ $runnerMenus['main'] = array(
 					'itemType' => 2,
 					'linkType' => 0,
 					'openType' => 0,
-					'iconType' => 0,
-					'iconName' => '',
+					'iconType' => 2,
+					'iconName' => 'glyphicon-leaf',
 					'iconStyle' => 0,
-					'showIconType' => 1,
+					'showIconType' => 2,
 					'linkToAnotherApp' => false,
-					'pageType' => 'list',
-					'table' => 378949 
+					'table' => 379293,
+					'pageType' => 'list' 
 				) 
 			),
 			array(
 				'id' => '2',
-				'parent' => '0',
+				'parent' => '',
 				'children' => array( 
 					 
 				),
 				'data' => array(
 					'name' => array(
-						'table' => 'newscategory',
+						'table' => 'concierge_qa_logs',
 						'type' => 6 
 					),
 					'comments' => array(
@@ -61,24 +61,24 @@ $runnerMenus['main'] = array(
 					'itemType' => 2,
 					'linkType' => 0,
 					'openType' => 0,
-					'iconType' => 0,
-					'iconName' => '',
+					'iconType' => 2,
+					'iconName' => 'glyphicon-star',
 					'iconStyle' => 0,
-					'showIconType' => 1,
+					'showIconType' => 2,
 					'linkToAnotherApp' => false,
-					'pageType' => 'list',
-					'table' => 378841 
+					'table' => 379313,
+					'pageType' => 'list' 
 				) 
 			),
 			array(
 				'id' => '3',
-				'parent' => '0',
+				'parent' => '',
 				'children' => array( 
 					 
 				),
 				'data' => array(
 					'name' => array(
-						'table' => 'newsusers',
+						'table' => 'extension_features',
 						'type' => 6 
 					),
 					'comments' => array(
@@ -92,13 +92,137 @@ $runnerMenus['main'] = array(
 					'itemType' => 2,
 					'linkType' => 0,
 					'openType' => 0,
-					'iconType' => 0,
-					'iconName' => '',
+					'iconType' => 2,
+					'iconName' => 'glyphicon-star',
 					'iconStyle' => 0,
-					'showIconType' => 1,
+					'showIconType' => 2,
 					'linkToAnotherApp' => false,
-					'pageType' => 'list',
-					'table' => 378914 
+					'table' => 379355,
+					'pageType' => 'list' 
+				) 
+			),
+			array(
+				'id' => '4',
+				'parent' => '',
+				'children' => array( 
+					 
+				),
+				'data' => array(
+					'name' => array(
+						'table' => 'feature_categories',
+						'type' => 6 
+					),
+					'comments' => array(
+						'text' => '',
+						'type' => 0 
+					),
+					'style' => '',
+					'href' => '',
+					'params' => '',
+					'pageId' => '',
+					'itemType' => 2,
+					'linkType' => 0,
+					'openType' => 0,
+					'iconType' => 2,
+					'iconName' => 'glyphicon-headphones',
+					'iconStyle' => 0,
+					'showIconType' => 2,
+					'linkToAnotherApp' => false,
+					'table' => 379409,
+					'pageType' => 'list' 
+				) 
+			),
+			array(
+				'id' => '5',
+				'parent' => '',
+				'children' => array( 
+					 
+				),
+				'data' => array(
+					'name' => array(
+						'table' => 'portal_links',
+						'type' => 6 
+					),
+					'comments' => array(
+						'text' => '',
+						'type' => 0 
+					),
+					'style' => '',
+					'href' => '',
+					'params' => '',
+					'pageId' => '',
+					'itemType' => 2,
+					'linkType' => 0,
+					'openType' => 0,
+					'iconType' => 2,
+					'iconName' => 'glyphicon-headphones',
+					'iconStyle' => 0,
+					'showIconType' => 2,
+					'linkToAnotherApp' => false,
+					'table' => 379442,
+					'pageType' => 'list' 
+				) 
+			),
+			array(
+				'id' => '6',
+				'parent' => '',
+				'children' => array( 
+					 
+				),
+				'data' => array(
+					'name' => array(
+						'table' => 'sqlite_sequence1',
+						'type' => 6 
+					),
+					'comments' => array(
+						'text' => '',
+						'type' => 0 
+					),
+					'style' => '',
+					'href' => '',
+					'params' => '',
+					'pageId' => '',
+					'itemType' => 2,
+					'linkType' => 0,
+					'openType' => 0,
+					'iconType' => 2,
+					'iconName' => 'glyphicon-barcode',
+					'iconStyle' => 0,
+					'showIconType' => 2,
+					'linkToAnotherApp' => false,
+					'table' => 379481,
+					'pageType' => 'list' 
+				) 
+			),
+			array(
+				'id' => '7',
+				'parent' => '',
+				'children' => array( 
+					 
+				),
+				'data' => array(
+					'name' => array(
+						'table' => 'v_active_features_summary',
+						'type' => 6 
+					),
+					'comments' => array(
+						'text' => '',
+						'type' => 0 
+					),
+					'style' => '',
+					'href' => '',
+					'params' => '',
+					'pageId' => '',
+					'itemType' => 2,
+					'linkType' => 0,
+					'openType' => 0,
+					'iconType' => 2,
+					'iconName' => 'glyphicon-camera',
+					'iconStyle' => 0,
+					'showIconType' => 2,
+					'linkToAnotherApp' => false,
+					'table' => 379500,
+					'pageType' => 'list' 
 				) 
 			) 
 		),

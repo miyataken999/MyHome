@@ -2,34 +2,46 @@
 global $runnerDbTables;
 $runnerDbTables = array( 
 	array(
-		'connId' => 'Tables',
-		'table' => 'newscategory',
+		'connId' => 'conn1',
+		'table' => 'concierge_qa_logs',
 		'schema' => '',
-		'filename' => 'newscategory' 
+		'filename' => 'concierge_qa_logs' 
 	),
 	array(
-		'connId' => 'Tables',
-		'table' => 'newsmain',
+		'connId' => 'conn',
+		'table' => 'sqlite_sequence',
 		'schema' => '',
-		'filename' => 'newsmain' 
+		'filename' => 'sqlite_sequence' 
 	),
 	array(
-		'connId' => 'Tables',
-		'table' => 'newsreplyfriend',
+		'connId' => 'conn1',
+		'table' => 'extension_features',
 		'schema' => '',
-		'filename' => 'newsreplyfriend' 
+		'filename' => 'extension_features' 
 	),
 	array(
-		'connId' => 'Tables',
-		'table' => 'newsusers',
+		'connId' => 'conn1',
+		'table' => 'portal_links',
 		'schema' => '',
-		'filename' => 'newsusers' 
+		'filename' => 'portal_links' 
 	),
 	array(
-		'connId' => 'Tables',
-		'table' => 'newssubcategory',
+		'connId' => 'conn1',
+		'table' => 'sqlite_sequence',
 		'schema' => '',
-		'filename' => 'newssubcategory' 
+		'filename' => 'sqlite_sequence1' 
+	),
+	array(
+		'connId' => 'conn1',
+		'table' => 'feature_categories',
+		'schema' => '',
+		'filename' => 'feature_categories' 
+	),
+	array(
+		'connId' => 'conn1',
+		'table' => 'v_active_features_summary',
+		'schema' => '',
+		'filename' => 'v_active_features_summary' 
 	) 
 );
 ?>

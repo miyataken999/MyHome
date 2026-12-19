@@ -73,8 +73,8 @@ $runnerProjectDefaults = array(
 				'__meta__' => 0,
 				'__object__' => array(
 					'lifeTime' => 15,
-					'sessionName' => '2k1UyCOYzr4DskVSjwxv',
-					'JWTSecret' => 'soAA9aB197zMejQocJeG' 
+					'sessionName' => '4iqbMlDWx5TOJVCvXzId',
+					'JWTSecret' => 'lzMk61zl6GAW687ra1vA' 
 				) 
 			),
 			'registration' => array(

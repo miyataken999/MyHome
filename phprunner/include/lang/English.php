@@ -807,7 +807,7 @@ $runnerLangMessages['English'] = array(
 	'customLabels' => array(
 		 
 	),
-	'projectLogo' => '<i class="fa fa-newspaper-o"></i><span><span class=\'b\'>News</span><span class=\'r\'>Project</span></span>',
+	'projectLogo' => 'Project4',
 	'cookieBannerText' => '' 
 );
 

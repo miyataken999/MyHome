@@ -1,130 +1,163 @@
 <?php
 $runnerPageInfo = array(
 	'allPages' => array(
-		'newsmain' => array(
-			'list' => array( 
-				'list' 
-			),
-			'search' => array( 
-				'search' 
-			),
-			'view' => array( 
-				'view' 
-			) 
-		),
-		'newssubcategory' => array(
-			'list' => array( 
-				'list' 
-			),
-			'search' => array( 
-				'search' 
-			) 
-		),
-		'newsusers' => array(
+		'sqlite_sequence' => array(
 			'add' => array( 
 				'add' 
+			),
+			'export' => array( 
+				'export' 
+			),
+			'import' => array( 
+				'import' 
+			),
+			'list' => array( 
+				'list' 
+			),
+			'print' => array( 
+				'print' 
+			) 
+		),
+		'concierge_qa_logs' => array(
+			'add' => array( 
+				'add' 
+			),
+			'export' => array( 
+				'export' 
+			),
+			'import' => array( 
+				'import' 
 			),
 			'edit' => array( 
 				'edit' 
 			),
-			'export' => array( 
-				'export' 
+			'view' => array( 
+				'view' 
 			),
 			'list' => array( 
 				'list' 
 			),
 			'print' => array( 
 				'print' 
-			),
-			'search' => array( 
-				'search' 
-			),
-			'view' => array( 
-				'view' 
 			) 
 		),
-		'newsreplyfriend' => array(
+		'extension_features' => array(
 			'add' => array( 
 				'add' 
 			),
-			'search' => array( 
-				'search' 
-			) 
-		),
-		'newsadmin_main' => array(
-			'add' => array( 
-				'add' 
+			'export' => array( 
+				'export' 
+			),
+			'import' => array( 
+				'import' 
 			),
 			'edit' => array( 
 				'edit' 
 			),
-			'export' => array( 
-				'export' 
+			'view' => array( 
+				'view' 
 			),
 			'list' => array( 
 				'list' 
 			),
 			'print' => array( 
 				'print' 
+			) 
+		),
+		'feature_categories' => array(
+			'add' => array( 
+				'add' 
 			),
-			'search' => array( 
-				'search' 
+			'export' => array( 
+				'export' 
+			),
+			'import' => array( 
+				'import' 
+			),
+			'edit' => array( 
+				'edit' 
 			),
 			'view' => array( 
 				'view' 
-			) 
-		),
-		'newsall_news' => array(
-			'export' => array( 
-				'export' 
 			),
 			'list' => array( 
 				'list' 
 			),
 			'print' => array( 
 				'print' 
+			) 
+		),
+		'portal_links' => array(
+			'add' => array( 
+				'add' 
 			),
-			'search' => array( 
-				'search' 
+			'export' => array( 
+				'export' 
+			),
+			'import' => array( 
+				'import' 
+			),
+			'edit' => array( 
+				'edit' 
 			),
 			'view' => array( 
 				'view' 
-			) 
-		),
-		'newscategory' => array(
+			),
 			'list' => array( 
 				'list' 
 			),
-			'masterlist' => array( 
-				'masterlist' 
+			'print' => array( 
+				'print' 
+			) 
+		),
+		'sqlite_sequence1' => array(
+			'add' => array( 
+				'add' 
 			),
-			'masterprint' => array( 
-				'masterprint' 
+			'export' => array( 
+				'export' 
 			),
-			'search' => array( 
-				'search' 
+			'import' => array( 
+				'import' 
+			),
+			'list' => array( 
+				'list' 
+			),
+			'print' => array( 
+				'print' 
+			) 
+		),
+		'v_active_features_summary' => array(
+			'add' => array( 
+				'add' 
+			),
+			'export' => array( 
+				'export' 
+			),
+			'import' => array( 
+				'import' 
+			),
+			'list' => array( 
+				'list' 
+			),
+			'print' => array( 
+				'print' 
 			) 
 		),
 		'<global>' => array(
-			'login' => array( 
-				'login_News1' 
-			),
 			'menu' => array( 
-				'menu_News1' 
-			),
-			'userinfo' => array( 
-				'userinfo_News' 
+				'menu' 
 			) 
 		) 
 	),
 	'tableMasks' => array(
-		'newscategory' => 'ADES',
-		'newsadmin_main' => 'ADESP',
-		'newsreplyfriend' => 'A',
-		'newsall_news' => 'ADESP',
-		'newsmain' => 'ADES',
-		'newsusers' => 'ADESP',
-		'newssubcategory' => 'ADES',
+		'concierge_qa_logs' => 'ADESPI',
+		'sqlite_sequence' => 'ADSPI',
+		'extension_features' => 'ADESPI',
+		'portal_links' => 'ADESPI',
+		'sqlite_sequence1' => 'ADSPI',
+		'feature_categories' => 'ADESPI',
+		'v_active_features_summary' => 'ADSPI',
 		'<global>' => 'S' 
 	) 
 );

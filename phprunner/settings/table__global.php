@@ -6,48 +6,28 @@ $runnerTableSettings[ GLOBAL_PAGES ] = array(
 	'shortName' => '_global',
 	'advancedSecurityType' => 0,
 	'pagesByType' => array(
-		'login' => array( 
-			'login_News1' 
-		),
 		'menu' => array( 
-			'menu_News1' 
-		),
-		'userinfo' => array( 
-			'userinfo_News' 
+			'menu' 
 		) 
 	),
 	'pageTypes' => array(
-		'login_News1' => 'login',
-		'menu_News1' => 'menu',
-		'userinfo_News' => 'userinfo' 
+		'menu' => 'menu' 
 	),
 	'defaultPages' => array(
-		'login' => 'login_News1',
-		'menu' => 'menu_News1',
-		'userinfo' => 'userinfo_News' 
+		'menu' => 'menu' 
 	),
 	'originalPagesByType' => array(
-		'login' => array( 
-			'login_News1' 
-		),
 		'menu' => array( 
-			'menu_News1' 
-		),
-		'userinfo' => array( 
-			'userinfo_News' 
+			'menu' 
 		) 
 	),
 	'originalPageTypes' => array(
-		'login_News1' => 'login',
-		'menu_News1' => 'menu',
-		'userinfo_News' => 'userinfo' 
+		'menu' => 'menu' 
 	),
 	'originalDefaultPages' => array(
-		'login' => 'login_News1',
-		'menu' => 'menu_News1',
-		'userinfo' => 'userinfo_News' 
+		'menu' => 'menu' 
 	),
-	'hasJsEvents' => true 
+	'hasJsEvents' => false 
 );
 
 global $runnerTableLabels;
