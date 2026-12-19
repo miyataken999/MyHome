@@ -1,0 +1,39 @@
+﻿feature_id,major_category,minor_category,feature_name,edition,description,ui_entry,tech_stack,doc_url,mermaid_sample,is_active
+FEAT-001,AI・対話支援,AIチャット,サイドパネルAIチャット,公開版,ブラウザのサイドパネルから離れずに調査・相談・ページ読込・プロンプト実行を行う,💬 チャット,Chrome Side Panel / Gemini API,https://sites.google.com/bpmchat.com/bpmchat/myhome,"flowchart LR
+  A[ページを開く] --> B[サイドパネルで質問]
+  B --> C[AIが回答・提案]",TRUE
+FEAT-002,AI・対話支援,ガバナンス・EQ,フロー / EQチェック,公開版,作業フローや入力内容の妥当性・EQ観点（搾取・丸投げ・NG操作）を事前チェックする,🧭 フロー / EQ,EQ Gate / Mermaid,https://sites.google.com/bpmchat.com/bpmchat/myhome,"flowchart LR
+  A[入力・相談] --> B{EQゲート判定}
+  B -->|OK| C[実行許可]
+  B -->|NG| D[優しく停止・提案]",TRUE
+FEAT-003,AI・対話支援,コード保護,gasup ＋ ほっこり門番EQゲート,フル版,JSDocや業務内容コメントが欠けたGASコードの保存を優しく停止し、AI修正後に安全保存する,💬 チャット（gasup）,GAS / EQ Gate / JSDoc,https://sites.google.com/bpmchat.com/bpmchat/myhome,"flowchart LR
+  A[gasup実行] --> B{JSDoc/業務コメント確認}
+  B -->|不足| C[門番が優しく停止]
+  C --> D[AI補完後に保存]",TRUE
+FEAT-004,RPA・画面操作,自動入力,Mermaid RPA自動入力,公開版,Mermaid定義をもとにブラウザ上の入力欄をスキャンし、練習ハイライト後に安全に自動入力する,🎬 RPA,Mermaid / DOM Selector,https://sites.google.com/bpmchat.com/bpmchat/myhome,"flowchart LR
+  A[🔍 入力欄→Gemi] --> B[🧪 練習ハイライト]
+  B --> C[▶️ 入力実行]",TRUE
+FEAT-005,RPA・画面操作,動的ブリッジ,google.script.run / MyHomeBridge,フル版,プレビュー内HTMLから拡張機能経由でGAS関数実行やタブ情報取得を直接呼び出す,👁️ プレビュー,MyHomeBridge / GAS,https://sites.google.com/bpmchat.com/bpmchat/myhome,"flowchart LR
+  A[1HTML画面] -->|postMessage| B[拡張Bridge]
+  B -->|API| C[GAS関数実行]",TRUE
+FEAT-006,データ分析・SQL,ローカルDB,ローカルSQL（DuckDB / CSV）,公開版,CSVやJSONデータをサーバー不要でブラウザ内のDuckDB-Wasmへ読み込み、SQLで高速集計する,⚡ SQL（DuckDB）,DuckDB-Wasm / CSV,https://sites.google.com/bpmchat.com/bpmchat/myhome,"flowchart LR
+  A[CSV/JSON読込] --> B[DuckDB-Wasm]
+  B --> C[SQL集計・クレンジング]",TRUE
+FEAT-007,画面・メディア,画像・表示,画像編集＆ライブプレビュー,公開版,ブラウザ上で画像のトリミング・調整や、生成した1HTMLの即時プレビュー確認を行う,🖼️ 画像 / プレビュー,Canvas / HTML Preview,https://sites.google.com/bpmchat.com/bpmchat/myhome,"flowchart LR
+  A[画像/HTML生成] --> B[プレビュー確認]
+  B --> C[調整・出力]",TRUE
+FEAT-008,ナビゲーション,ルート案内,ソフトウェアナビゲーター,フル版,目的別に標準ツール（Workspace Studio・GAS・GSS・Colab等）へ即遷移・QA連動する,🌐 サイト,Chrome Tabs / Site Links,https://sites.google.com/bpmchat.com/bpmchat/myhome,"flowchart LR
+  A[🌐 サイトタブ] --> B[🧭 ナビゲーター]
+  B --> C[対象ツールへ即遷移]",TRUE
+FEAT-009,開発・実行基盤,GAS連携,GASプロジェクト切替・クラウド保存,フル版,Drive / Apps Script API経由で全GASプロジェクトの検索・編集・直接実行を行う,🧩 母艦 / IDE,Apps Script API / Drive API,https://sites.google.com/bpmchat.com/bpmchat/myhome,"flowchart LR
+  A[プロジェクト選択] --> B[Code編集]
+  B --> C[GASへ直接保存・実行]",TRUE
+FEAT-010,開発・実行基盤,Python / Colab,Colab (.ipynb/.py) 編集＆実行,フル版,Drive上のノートブックをセル単位で読み込み、Colab MCP / GAS経由で実行・索引化する,🧩 母艦（Colab）,Colab MCP / Drive API,https://sites.google.com/bpmchat.com/bpmchat/myhome,"flowchart LR
+  A[Drive .ipynb読込] --> B[セル編集]
+  B --> C[Colab実行・結果取得]",TRUE
+FEAT-011,外部連携・BPMS,ワークフロー,Workspace Studio / AppSheet連携,フル版,onManageTriggerによるフロー発火や、AppSheet API v2（Find/Add/Edit）とのデータ同期を行う,📱 AppSheet / フロー,AppSheet API v2 / Workspace Studio,https://sites.google.com/bpmchat.com/bpmchat/myhome,"flowchart LR
+  A[GSS/AppSheet] -->|GAS中継| B[1HTML / DuckDB]
+  B -->|Trigger| C[Workspace Studio]",TRUE
+FEAT-012,外部連携・BPMS,クラウド同期,Supabase / GitHub / Drive連携,フル版,PostgreSQL・Storage同期、GitHub Issue起票、Driveバックアップを一括実行する,⚡ SQL / 🐙 GitHub,Supabase / GitHub API / Drive,https://sites.google.com/bpmchat.com/bpmchat/myhome,"flowchart LR
+  A[ローカル検証] --> B[Supabase同期]
+  B --> C[GitHub/Drive保存]",TRUE

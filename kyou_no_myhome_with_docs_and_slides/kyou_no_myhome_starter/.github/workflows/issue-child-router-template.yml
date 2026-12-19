@@ -1,0 +1,56 @@
+name: Route GitHub Issue Comment to Child Agent
+
+# 子ども別・用途別にワークフローを1ファイルずつ増やすためのテンプレートです。
+# 例: gemiA 用にコピーし、TARGET_MENTION と TARGET_SPACE を書き換えて使います。
+
+on:
+  issue_comment:
+    types: [created]
+
+jobs:
+  route-to-child:
+    runs-on: ubuntu-latest
+    # コメント本文にメンション（例: @gemiA）が含まれるときだけ発火
+    if: contains(github.event.comment.body, '@gemiA')
+    steps:
+      - name: Forward to Child Space in Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          TARGET_SPACE: "room_gemiA"
+          TARGET_ROLE: "gemiA"
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          SENDER: ${{ github.event.comment.user.login }}
+          BODY_TEXT: ${{ github.event.comment.body }}
+          HTML_URL: ${{ github.event.comment.html_url }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "SUPABASE_URL or SUPABASE_KEY is not set in repository Secrets."
+            exit 1
+          fi
+
+          jq -n \
+            --arg space "$TARGET_SPACE" \
+            --arg sender "$SENDER" \
+            --arg role "$TARGET_ROLE" \
+            --arg msg "[To ${TARGET_ROLE} | Issue #${ISSUE_NUMBER}: ${ISSUE_TITLE}] ${BODY_TEXT}" \
+            --arg url "$HTML_URL" \
+            --argjson num "$ISSUE_NUMBER" \
+            '{
+              space_name: $space,
+              sender_name: $sender,
+              message_text: $msg,
+              metadata: {
+                source: "github_actions_child_router",
+                target_role: $role,
+                issue_number: $num,
+                url: $url,
+                hop_count: 1
+              }
+            }' | curl -fsS -X POST "${SUPABASE_URL%/}/rest/v1/chat_messages" \
+            -H "apikey: ${SUPABASE_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_KEY}" \
+            -H "Content-Type: application/json" \
+            -H "Prefer: return=minimal" \
+            -d @-

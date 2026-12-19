@@ -1,0 +1,3203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="aurora">
+  <title>MYHOME 拡張機能コンシェルジュ（フル版）</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: deep oceanic slate steps (Aurora) */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      /* Text */
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      /* Borders */
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      /* Accents */
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      /* Semantic */
+      --positive: #87d69b;
+      --warning: #e8b954;
+      --focus: #63c7d6;
+
+      /* Fonts (Japanese first for non-Latin legibility) */
+      --font-headline: 'Noto Sans JP', 'Instrument Sans', sans-serif;
+      --font-body: 'Noto Sans JP', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans JP', monospace;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --panel-gradient-accent: linear-gradient(180deg, #162d33 0%, #111a1e 100%);
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.04em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --amber-tint: color-mix(in srgb, var(--warning) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --shadow-float: 0 20px 50px rgba(4, 10, 14, 0.78);
+
+      /* Type scale (Dashboard / Data Explorer) */
+      --display-size: clamp(1.65rem, 1.3rem + 1.1vw, 2.25rem);
+      --headline-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+      --subhead-size: clamp(1rem, 0.96rem + 0.25vw, 1.125rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      padding-bottom: calc(var(--space-2xl) + var(--space-xl));
+      max-width: 1260px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography helpers */
+    .title-display {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.35;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .lede {
+      color: var(--on-surface-variant);
+      max-width: 72ch;
+      margin: 0 0 var(--space-md) 0;
+    }
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .mono-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 2px var(--space-xs);
+      color: var(--primary);
+      word-break: break-all;
+    }
+
+    /* Header */
+    .hero-header {
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      margin-top: var(--space-xs);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary) 88%, var(--on-surface));
+      border-color: var(--primary);
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+    }
+    .btn-chip {
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-chip:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .btn-chip.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Panels & Metric tiles */
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-accent {
+      background: var(--panel-gradient-accent);
+      border: 1px solid color-mix(in srgb, var(--primary) 42%, var(--outline-variant));
+    }
+    .well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-value {
+      font-family: 'Instrument Sans', var(--font-headline);
+      font-size: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      line-height: 1.1;
+    }
+    .kpi-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+
+    /* Status chips */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border-radius: var(--rounded);
+      padding: 2px var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .badge-public {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+    }
+    .badge-full {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 38%, transparent);
+    }
+    .badge-limited {
+      background: var(--amber-tint);
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+    }
+    .badge-none {
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      border: var(--hairline);
+    }
+
+    /* Section header row */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      scroll-margin-top: var(--space-lg);
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+
+    /* Comparison asymmetric grid */
+    .compare-split {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .feature-bullets {
+      list-style: none;
+      padding: 0;
+      margin: var(--space-md) 0 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .feature-bullets li {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+      font-size: 0.9375rem;
+    }
+    .feature-bullets li:last-child { border-bottom: 0; padding-bottom: 0; }
+    .bullet-icon {
+      flex-shrink: 0;
+      margin-top: 3px;
+      color: var(--primary);
+    }
+    .bullet-icon.sage { color: var(--tertiary); }
+
+    /* Form controls */
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: flex-end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      flex: 1 1 220px;
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+    .input-control, .select-control, .textarea-control {
+      width: 100%;
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--body-size);
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .input-control, .select-control { min-height: 44px; }
+    .select-control { padding-right: var(--space-xl); }
+    .textarea-control {
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+    .input-control:focus, .select-control:focus, .textarea-control:focus {
+      border-color: var(--primary);
+      outline: none;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+    thead th {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline-strong);
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+    tbody tr:hover { background: var(--surface-container); }
+    tbody tr:last-child td { border-bottom: 0; }
+    .td-num {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Catalog & Inspector Split */
+    .explorer-split {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .feature-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .feature-card {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: var(--on-surface);
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .feature-card:hover { border-color: var(--outline); }
+    .feature-card.selected {
+      border-color: var(--primary);
+      background: var(--panel-gradient-accent);
+    }
+    .feature-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      width: 100%;
+    }
+    .inspector-panel {
+      position: sticky;
+      top: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .step-list {
+      margin: 0;
+      padding-left: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .mermaid-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      min-height: 200px;
+      overflow-x: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mermaid-box svg { max-width: 100%; height: auto; }
+    .mermaid-fallback {
+      margin: 0;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      white-space: pre-wrap;
+      width: 100%;
+    }
+
+    /* SQL Lab Split */
+    .sql-split {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .schema-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .schema-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      cursor: pointer;
+      min-height: 44px;
+      text-align: left;
+      width: 100%;
+    }
+    .schema-item:hover { border-color: var(--primary); }
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+
+    /* Related links */
+    .link-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--surface-container-high);
+      border: var(--hairline-strong);
+      color: var(--primary);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .link-pill:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    /* Toast feedback */
+    .toast-banner {
+      position: fixed;
+      left: var(--space-lg);
+      bottom: var(--space-lg);
+      z-index: 9500;
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      border: 1px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--label-size);
+      box-shadow: var(--shadow-float);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+      max-width: min(440px, calc(100vw - 32px));
+    }
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Highlight flash for jumped sections */
+    .flash-highlight {
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+
+    /* Bottom-Right Floating Concierge FAB & Popup */
+    #gemi-concierge-fab {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 9900;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 48px;
+      padding: 0 var(--space-lg);
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 700;
+      font-size: var(--body-size);
+      border: 1px solid color-mix(in srgb, var(--on-surface) 22%, transparent);
+      box-shadow: var(--shadow-float);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    #gemi-concierge-fab:hover {
+      transform: translateY(-2px);
+      background: color-mix(in srgb, var(--primary) 88%, var(--on-surface));
+    }
+    .fab-unread {
+      display: none;
+      background: var(--error);
+      color: var(--on-error);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: 1px 7px;
+      border-radius: var(--rounded-full);
+    }
+    .fab-unread.visible { display: inline-block; }
+
+    #gemi-concierge-popup {
+      position: fixed;
+      right: 20px;
+      bottom: 78px;
+      width: 440px;
+      max-width: calc(100vw - 24px);
+      height: 610px;
+      max-height: calc(100vh - 100px);
+      z-index: 9950;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-float);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out), width var(--dur-short) var(--ease-in-out);
+    }
+    #gemi-concierge-popup.wide { width: 680px; }
+    #gemi-concierge-popup.closed {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px) scale(0.97);
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border-bottom: var(--hairline);
+    }
+    .chat-header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .icon-btn {
+      min-width: 36px;
+      min-height: 36px;
+      padding: var(--space-xs);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:hover { color: var(--on-surface); border-color: var(--primary); }
+
+    .chat-collapsible {
+      background: var(--surface-container);
+      border-bottom: var(--hairline);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .chat-collapsible.collapsed { display: none; }
+
+    .chat-api-drawer {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: none;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .chat-api-drawer.open { display: flex; }
+
+    .chat-quick-prompts {
+      display: flex;
+      gap: var(--space-xs);
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .quick-chip {
+      flex-shrink: 0;
+      min-height: 32px;
+      padding: 4px var(--space-sm);
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--primary);
+      font-size: var(--label-size);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .quick-chip:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .chat-stream {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .chat-msg {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      max-width: 96%;
+    }
+    .chat-msg.user { align-self: flex-end; }
+    .chat-msg.assistant { align-self: flex-start; width: 100%; }
+    .chat-bubble {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-lg);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .chat-msg.user .chat-bubble {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
+    }
+    .chat-msg.assistant .chat-bubble {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .chat-mermaid-wrap {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      min-height: 150px;
+      overflow-x: auto;
+    }
+    .chat-mermaid-wrap svg { max-width: 100%; height: auto; }
+    .chat-sql-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 4px var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+    }
+    .chat-sql-pill:hover { border-color: var(--primary); color: var(--primary); }
+
+    .chat-input-bar {
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border-top: var(--hairline);
+      display: flex;
+      gap: var(--space-sm);
+      align-items: flex-end;
+    }
+    .chat-input-bar textarea {
+      flex: 1;
+      min-height: 44px;
+      max-height: 110px;
+      resize: none;
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      font-size: 0.9rem;
+    }
+
+    /* Footer */
+    .source-footer {
+      border-top: var(--hairline);
+      padding-top: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 960px) {
+      .compare-split, .explorer-split, .sql-split {
+        grid-template-columns: 1fr;
+      }
+      .inspector-panel { position: static; }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        padding-bottom: calc(var(--space-2xl) + var(--space-xl));
+        gap: var(--space-lg);
+      }
+      #gemi-concierge-popup {
+        right: 12px;
+        bottom: 74px;
+        width: calc(100vw - 24px) !important;
+        height: calc(100vh - 96px);
+      }
+      #gemi-concierge-fab {
+        right: 12px;
+        bottom: 14px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Hero Header -->
+    <header class="hero-header">
+      <h1 class="title-display">MYHOME 拡張機能コンシェルジュ（フル版）</h1>
+      <p class="lede">
+        Chrome ウェブストア公開版「MYHOME コンソール」と、自分専用の「MYHOME 母艦・拡張機能（フル版 v4.2.3）」の機能差・連携アーキテクチャ・操作手順をブラウザ内 DuckDB 互換 SQL エンジンで一元管理するパーソナルコンシェルジュです。
+      </p>
+      <div class="hero-actions">
+        <button type="button" class="btn btn-primary" onclick="toggleConciergePopup(true)">
+          <i data-lucide="message-square" aria-hidden="true"></i>
+          <span>Gemi コンシェルジュを開く (Alt+Q)</span>
+        </button>
+        <button type="button" class="btn" onclick="scrollToSection('section-comparison')">
+          <i data-lucide="git-compare" aria-hidden="true"></i>
+          <span>公開版 vs フル版を見る</span>
+        </button>
+        <button type="button" class="btn" onclick="scrollToSection('section-sql-lab')">
+          <i data-lucide="database" aria-hidden="true"></i>
+          <span>DuckDB SQL コンソール</span>
+        </button>
+        <button type="button" class="btn" onclick="exportCatalogJson()">
+          <i data-lucide="download" aria-hidden="true"></i>
+          <span>カタログを書き出す</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI Summary Strip -->
+    <section aria-label="ナレッジ概要" class="kpi-grid">
+      <div class="kpi-tile">
+        <span class="data-label">収録機能カタログ</span>
+        <div class="kpi-value" id="kpi-features-total">15</div>
+        <span class="kpi-delta" id="kpi-features-breakdown">公開版 7 ／ 俺用フル版 8</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="data-label">Q&amp;A 手順レシピ</span>
+        <div class="kpi-value" id="kpi-qa-total">12</div>
+        <span class="kpi-delta" id="kpi-qa-note">DuckDB テーブル即時検索対応</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="data-label">Mermaid 業務フロー図</span>
+        <div class="kpi-value" id="kpi-flows-total">8</div>
+        <span class="kpi-delta">チャット応答・インスペクタ連動</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="data-label">SQL エンジン稼働状態</span>
+        <div class="kpi-value" id="kpi-sql-latency">0.2 ms</div>
+        <span class="kpi-delta" id="kpi-sql-status">DuckDB互換インメモリ稼働中</span>
+      </div>
+    </section>
+
+    <!-- Section 1: Public vs Full Comparison -->
+    <section id="section-comparison" class="section-block">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">一般用（公開版）と 俺用フル版（MYHOME母艦）の違い</h2>
+          <span class="data-label">安全な配布向けローカル完結モデルと、全Google基盤・Supabase・家族エージェントを貫通する司令室モデルの整理</span>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="btn-chip active" data-cmp-filter="all" onclick="setComparisonFilter('all', this)">すべて表示</button>
+          <button type="button" class="btn-chip" data-cmp-filter="public" onclick="setComparisonFilter('public', this)">公開版でできること</button>
+          <button type="button" class="btn-chip" data-cmp-filter="full" onclick="setComparisonFilter('full', this)">俺用フル版だけの特権</button>
+        </div>
+      </div>
+
+      <div class="compare-split">
+        <!-- Public Edition Card -->
+        <div class="panel">
+          <div class="feature-card-head">
+            <h3 class="subhead">一般用：MYHOME コンソール 公開版</h3>
+            <span class="badge badge-public">Chrome Web Store 公開版 / 236KiB</span>
+          </div>
+          <p class="lede" style="margin-top: var(--space-sm); margin-bottom: 0;">
+            秘密鍵・トークン直書きゼロで、誰のブラウザでも安心して使えるローカル完結型の軽量サイドパネル拡張機能。
+          </p>
+          <ul class="feature-bullets">
+            <li>
+              <i data-lucide="workflow" class="bullet-icon sage" aria-hidden="true"></i>
+              <div><strong>Mermaid RPA 自動入力：</strong>ワークフロー定義とCSSセレクター取得により、確認モーダル承認つきで定型入力を実行。</div>
+            </li>
+            <li>
+              <i data-lucide="database" class="bullet-icon sage" aria-hidden="true"></i>
+              <div><strong>ローカルSQL（DuckDB-Wasm / CSV）：</strong>手元のCSVやサンプルデータをブラウザ内SQLで即座に集計・CRUD検証。</div>
+            </li>
+            <li>
+              <i data-lucide="message-circle" class="bullet-icon sage" aria-hidden="true"></i>
+              <div><strong>AI チャット：</strong>サイドパネル常駐で、開いているページの選択テキストや入力欄を送って相談可能。</div>
+            </li>
+            <li>
+              <i data-lucide="image" class="bullet-icon sage" aria-hidden="true"></i>
+              <div><strong>画像編集 ＆ プレビュー：</strong>ブラウザ上で画像の簡易調整・確認と、HTMLのライブプレビューを完結。</div>
+            </li>
+            <li>
+              <i data-lucide="shield-check" class="bullet-icon sage" aria-hidden="true"></i>
+              <div><strong>フロー／EQチェック ＆ ローカル完結：</strong>手順や誠実性観点の確認を、外部サーバー依存ゼロの安全モデルで実行。</div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Full Edition Card -->
+        <div class="panel panel-accent">
+          <div class="feature-card-head">
+            <h3 class="subhead">俺用フル版：MYHOME 母艦・拡張機能</h3>
+            <span class="badge badge-full">MYHOME 母艦・拡張 フル特権</span>
+          </div>
+          <p class="lede" style="margin-top: var(--space-sm); margin-bottom: 0;">
+            「1タスク＝1 GSS × BPMN骨格 × 家族エージェント」を中枢に、GAS・Workspace・Colab MCP・Supabase・GitHubを1本の神経網でつなぐ個人司令室。
+          </p>
+          <ul class="feature-bullets">
+            <li>
+              <i data-lucide="compass" class="bullet-icon" aria-hidden="true"></i>
+              <div><strong>🧭 ソフトウェアナビゲーター：</strong>「🌐 サイト」タブ最上部に常駐し、目的別ルート案内・QA導線・マイサイト一覧と連動。</div>
+            </li>
+            <li>
+              <i data-lucide="file-code-2" class="bullet-icon" aria-hidden="true"></i>
+              <div><strong>📜 GAS連携（gasup ＋ ほっこり門番EQゲート）：</strong>ScriptProperties 同期、onOpen メニュー、OAuth2 refresh_token、誠実性ゲートを一貫統合。</div>
+            </li>
+            <li>
+              <i data-lucide="layout-grid" class="bullet-icon" aria-hidden="true"></i>
+              <div><strong>🏢 Google Workspace Studio API 連携：</strong>GSS 双方向CRUD、Google スライド（SlidesApp）テキスト抽出、AppSheet API v2 を直結。</div>
+            </li>
+            <li>
+              <i data-lucide="terminal" class="bullet-icon" aria-hidden="true"></i>
+              <div><strong>🐍 Google Colab MCP 連携：</strong>colaboratory.googleapis.com/mcp で軽量Python実行、noVNC Chrome起動とCookie注入を自動連携。</div>
+            </li>
+            <li>
+              <i data-lucide="cable" class="bullet-icon" aria-hidden="true"></i>
+              <div><strong>🌉 動的ブリッジ（MyHomeBridge / google.script.run エミュレーション）：</strong>Preview内へ自動注入し、callGas / captureTab / getActiveTab / ping と動的JS受け口を提供。</div>
+            </li>
+            <li>
+              <i data-lucide="zap" class="bullet-icon" aria-hidden="true"></i>
+              <div><strong>⚡ Supabase 神経網 ＆ 家族エージェント ＆ GitHub Issue：</strong>Realtime購読、exec_sql、「2つの記憶」同期、Gemi・gemio・audit_guard 協調、チャット選択からの Issue 1秒起票に対応。</div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Comparison Filter + Table -->
+      <div class="panel">
+        <div class="control-row" style="margin-bottom: var(--space-md);">
+          <div class="field-group">
+            <label for="cmp-search-input" class="field-label">比較マトリクス検索（機能名・技術・API名で絞り込み）</label>
+            <input type="text" id="cmp-search-input" class="input-control" placeholder="例: GAS, Colab, DuckDB, Bridge, Issue, EQ..." oninput="renderComparisonTable()">
+          </div>
+          <div>
+            <button type="button" class="btn btn-sm" onclick="runPresetSql('SELECT domain, capability, public_status, full_status, full_detail FROM comparison_matrix ORDER BY priority')">
+              <i data-lucide="terminal" aria-hidden="true"></i>
+              <span>この表をSQLコンソールで開く</span>
+            </button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>領域</th>
+                <th>機能・仕組み</th>
+                <th>公開版</th>
+                <th>公開版の仕様</th>
+                <th>俺用フル版</th>
+                <th>フル版での実装・API</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="comparison-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive Feature Catalog & Inspector -->
+    <section id="section-catalog" class="section-block">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">機能カタログ ＆ 手順インスペクター</h2>
+          <span class="data-label">カードを選ぶと、3ステップ手順・利用API・Mermaidフロー図・関連リンクが右パネルに即時表示されます</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="control-row">
+          <div class="field-group">
+            <label for="cat-edition-select" class="field-label">エディション</label>
+            <select id="cat-edition-select" class="select-control" onchange="renderFeatureCatalog()">
+              <option value="all">すべて（公開版＋俺用フル版）</option>
+              <option value="public">公開版に含まれる機能</option>
+              <option value="full">俺用フル版だけの特権機能</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="cat-category-select" class="field-label">カテゴリ</label>
+            <select id="cat-category-select" class="select-control" onchange="renderFeatureCatalog()">
+              <option value="all">全カテゴリ</option>
+              <option value="RPA・自動化">RPA・自動化</option>
+              <option value="SQL・データ基盤">SQL・データ基盤</option>
+              <option value="GAS・Workspace">GAS・Workspace</option>
+              <option value="Colab・Python">Colab・Python</option>
+              <option value="ブリッジ・UI">ブリッジ・UI</option>
+              <option value="Supabase・記憶">Supabase・記憶</option>
+              <option value="エージェント・GitHub">エージェント・GitHub</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="cat-keyword-input" class="field-label">キーワード検索</label>
+            <input type="text" id="cat-keyword-input" class="input-control" placeholder="例: MyHomeBridge, gasup, noVNC, CSV..." oninput="renderFeatureCatalog()">
+          </div>
+        </div>
+      </div>
+
+      <div class="explorer-split">
+        <div>
+          <div id="feature-card-grid" class="feature-card-grid"></div>
+        </div>
+
+        <aside class="panel inspector-panel" id="feature-inspector" aria-live="polite">
+          <div class="feature-card-head">
+            <span class="data-label" id="insp-category-label">機能詳細インスペクタ</span>
+            <span class="badge badge-full" id="insp-edition-badge">俺用フル版特権</span>
+          </div>
+          <h3 class="subhead" id="insp-title">機能カードを選択してください</h3>
+          <p class="lede" id="insp-summary" style="margin-bottom: 0;"></p>
+
+          <div class="well">
+            <span class="data-label" style="margin-bottom: var(--space-xs);">使用API / モジュール構成</span>
+            <code class="mono-code" id="insp-api">MyHomeBridge</code>
+          </div>
+
+          <div>
+            <span class="data-label" style="margin-bottom: var(--space-xs);">これどう使う？（3ステップ手順）</span>
+            <ol class="step-list" id="insp-steps"></ol>
+          </div>
+
+          <div>
+            <span class="data-label" style="margin-bottom: var(--space-xs);">処理フロー図（Mermaid）</span>
+            <div class="mermaid-box" id="insp-mermaid-container"></div>
+          </div>
+
+          <div>
+            <span class="data-label" style="margin-bottom: var(--space-xs);">関連リンク（クリックで参照・実行）</span>
+            <div class="link-pills" id="insp-links"></div>
+          </div>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary btn-sm" onclick="askConciergeAboutSelected()">
+              <i data-lucide="message-square" aria-hidden="true"></i>
+              <span>この機能をGemiに質問する</span>
+            </button>
+            <button type="button" class="btn btn-sm" onclick="loadSelectedFeatureSql()">
+              <i data-lucide="database" aria-hidden="true"></i>
+              <span>SQLでレコード確認</span>
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Section 3: In-Browser DuckDB SQL Console & Knowledge Lab -->
+    <section id="section-sql-lab" class="section-block">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">ブラウザ内 DuckDB 互換 SQL コンソール ＆ ナレッジ登録</h2>
+          <span class="data-label">機能カタログ・Q&amp;A・Mermaid図・関連リンクの4主要テーブル＋比較表をSQLで直接確認・テスト・追記できます</span>
+        </div>
+      </div>
+
+      <div class="sql-split">
+        <!-- Left: Schema Explorer + Custom Q&A Add -->
+        <div style="display: flex; flex-direction: column; gap: var(--space-lg);">
+          <div class="panel">
+            <h3 class="subhead" style="margin-bottom: var(--space-sm);">登録テーブル一覧（SHOW TABLES）</h3>
+            <div class="schema-list" id="schema-table-list"></div>
+          </div>
+
+          <div class="panel">
+            <h3 class="subhead" style="margin-bottom: var(--space-xs);">自分の「これどう使う？」をSQL登録</h3>
+            <span class="data-label" style="margin-bottom: var(--space-md);">INSERT INTO qa_knowledge を実行し、セッションへ永続化します</span>
+            <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+              <div>
+                <label for="add-qa-question" class="field-label">質問タイトル（例: gasupで本番反映するには？）</label>
+                <input type="text" id="add-qa-question" class="input-control" placeholder="よく忘れて引きたい操作名">
+              </div>
+              <div>
+                <label for="add-qa-keywords" class="field-label">検索キーワード（スペース区切り）</label>
+                <input type="text" id="add-qa-keywords" class="input-control" placeholder="例: gasup デプロイ EQゲート">
+              </div>
+              <div>
+                <label for="add-qa-edition" class="field-label">対象エディション</label>
+                <select id="add-qa-edition" class="select-control">
+                  <option value="full">俺用フル版（MYHOME母艦）</option>
+                  <option value="public">公開版（Chrome Web Store）</option>
+                </select>
+              </div>
+              <div>
+                <label for="add-qa-steps" class="field-label">手順メモ</label>
+                <textarea id="add-qa-steps" class="textarea-control" rows="3" placeholder="1. 手順1 / 2. 手順2 / 3. 手順3"></textarea>
+              </div>
+              <div id="add-qa-feedback" class="data-label" aria-live="polite"></div>
+              <div class="hero-actions">
+                <button type="button" class="btn btn-primary btn-sm" onclick="addCustomQaRecord()">
+                  <i data-lucide="plus" aria-hidden="true"></i>
+                  <span>SQLテーブルへ登録</span>
+                </button>
+                <button type="button" class="btn btn-sm" id="reset-state-btn" onclick="handleResetState(this)">
+                  <span>追加メモを初期化</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: SQL Editor & Result Grid -->
+        <div class="panel" style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div>
+            <span class="field-label" style="display: block; margin-bottom: var(--space-xs);">テスト用プリセットSQL</span>
+            <div class="preset-bar">
+              <button type="button" class="btn-chip" onclick="runSqlPresetKey('all_features')">全機能カタログ</button>
+              <button type="button" class="btn-chip" onclick="runSqlPresetKey('full_only')">俺用フル版特権のみ</button>
+              <button type="button" class="btn-chip" onclick="runSqlPresetKey('edition_count')">エディション別集計</button>
+              <button type="button" class="btn-chip" onclick="runSqlPresetKey('qa_mermaid_join')">Q&amp;A × Mermaid結合</button>
+              <button type="button" class="btn-chip" onclick="runSqlPresetKey('related_links')">関連リンク一覧</button>
+              <button type="button" class="btn-chip" onclick="runSqlPresetKey('show_tables')">SHOW TABLES</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="sql-editor-textarea" class="field-label">DuckDB 互換 SQL クエリ入力（Ctrl+Enter で実行）</label>
+            <textarea id="sql-editor-textarea" class="textarea-control" rows="4">SELECT id, edition, category, name, bridge_api FROM features_catalog ORDER BY edition DESC, id ASC LIMIT 20;</textarea>
+          </div>
+
+          <div class="hero-actions" style="margin-top: 0;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="executeConsoleSql()">
+              <i data-lucide="play" aria-hidden="true"></i>
+              <span>SQL 実行</span>
+            </button>
+            <button type="button" class="btn btn-sm" onclick="downloadLastSqlCsv()">
+              <i data-lucide="file-spreadsheet" aria-hidden="true"></i>
+              <span>結果を CSV 保存</span>
+            </button>
+          </div>
+
+          <div class="status-strip" id="sql-status-strip">
+            <span id="sql-status-msg">準備完了：任意のSQLを実行してください</span>
+            <span id="sql-status-meta">0行 / 0.0 ms</span>
+          </div>
+
+          <div class="table-wrap" style="max-height: 360px;">
+            <table id="sql-result-table">
+              <thead id="sql-result-head"></thead>
+              <tbody id="sql-result-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Mermaid Workflow Gallery & Reference Links -->
+    <section id="section-flows" class="section-block">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Mermaid フロー図アーカイブ ＆ 関連リンクハブ</h2>
+          <span class="data-label">コンシェルジュが応答で引用する全フロー図と、各拠点（マイサイト・GitHub・GAS・Colab MCP）の参照リンク</span>
+        </div>
+      </div>
+
+      <div class="panel" style="display: flex; flex-direction: column; gap: var(--space-md);">
+        <div class="preset-bar" id="flow-gallery-tabs"></div>
+        <div class="compare-split" style="align-items: start;">
+          <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <div class="feature-card-head">
+              <h3 class="subhead" id="gallery-flow-title">フロー図</h3>
+              <span class="badge badge-full" id="gallery-flow-edition">俺用フル版</span>
+            </div>
+            <p class="lede" id="gallery-flow-desc" style="margin-bottom: 0;"></p>
+            <div class="well">
+              <span class="data-label" style="margin-bottom: var(--space-xs);">Mermaid ソースコード</span>
+              <pre class="mermaid-fallback" id="gallery-flow-source"></pre>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-sm" onclick="copyGalleryMermaid()">
+                <i data-lucide="copy" aria-hidden="true"></i>
+                <span>Mermaidコードをコピー</span>
+              </button>
+              <button type="button" class="btn btn-sm" onclick="askConciergeFromGallery()">
+                <i data-lucide="message-square" aria-hidden="true"></i>
+                <span>この図をチャットで開く</span>
+              </button>
+            </div>
+          </div>
+          <div class="mermaid-box" id="gallery-mermaid-render" style="min-height: 290px;"></div>
+        </div>
+
+        <div style="border-top: var(--hairline); padding-top: var(--space-md);">
+          <span class="data-label" style="margin-bottom: var(--space-sm);">MYHOME 関連リンクハブ（クリックで画面内ジャンプ・SQL実行・パスコピー）</span>
+          <div class="link-pills" id="all-related-links-hub"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      <span>MYHOME 拡張機能コンシェルジュ（フル版）｜ 情報出典: MYHOME コンソール 公開版仕様・MyHomeStudio BPMN構成・GAS/Colab MCP/Supabase連携ナレッジ</span>
+      <span>ブラウザ内 DuckDB 互換 SQL エンジン ＆ Gemini Notebook Shim State Persistence 搭載</span>
+    </footer>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- Bottom-Right Floating Launcher Button -->
+  <button type="button" id="gemi-concierge-fab" onclick="toggleConciergePopup()">
+    <i data-lucide="sparkles" aria-hidden="true"></i>
+    <span id="fab-label-text">Gemi コンシェルジュ</span>
+    <span id="fab-unread-badge" class="fab-unread">0</span>
+  </button>
+
+  <!-- Bottom-Right Floating Concierge Popup Window -->
+  <section id="gemi-concierge-popup" class="closed" aria-label="Gemi コンシェルジュチャット">
+    <div class="chat-header">
+      <div style="display: flex; align-items: center; gap: var(--space-sm);">
+        <i data-lucide="bot" style="color: var(--primary);" aria-hidden="true"></i>
+        <strong style="font-size: 0.92rem;">Gemi コンシェルジュ</strong>
+        <span class="badge badge-public" id="chat-mode-badge">DuckDB即答</span>
+      </div>
+      <div class="chat-header-actions">
+        <button type="button" class="icon-btn" id="chat-header-toggle-btn" onclick="toggleChatCollapsibleHeader()" title="上部パネルを開閉" aria-label="上部パネルを開閉">
+          <i data-lucide="chevron-up" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="icon-btn" onclick="toggleChatApiDrawer()" title="Gemini API 設定" aria-label="Gemini API 設定">
+          <i data-lucide="settings" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="icon-btn" onclick="toggleChatWide()" title="幅を切り替え" aria-label="幅を切り替え">
+          <i data-lucide="move-horizontal" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="icon-btn" onclick="toggleConciergePopup(false)" title="閉じる" aria-label="閉じる">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="chat-collapsible" id="chat-collapsible-header">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+        <span class="data-label" id="chat-db-status-line">DuckDB参照: qa_knowledge + mermaid_flows + related_links</span>
+        <select id="chat-edition-scope" class="select-control" style="width: auto; min-height: 32px; padding: 2px 28px 2px 8px; font-size: var(--label-size);" aria-label="チャット検索対象エディション">
+          <option value="all">対象: すべて</option>
+          <option value="full">俺用フル版のみ</option>
+          <option value="public">公開版のみ</option>
+        </select>
+      </div>
+
+      <div class="chat-api-drawer" id="chat-api-drawer">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span class="field-label">自由相談モード（Gemini API キー設定・任意）</span>
+          <span class="data-label" id="api-key-status-label">未設定（ローカル即答稼働）</span>
+        </div>
+        <div>
+          <label for="gemini-api-key-input" class="field-label">Gemini API キー（空欄でもDuckDBから即答します）</label>
+          <input type="password" id="gemini-api-key-input" class="input-control" style="min-height: 36px; font-size: var(--label-size);" placeholder="AIza...（セッション状態へ安全に保存）">
+        </div>
+        <div>
+          <label for="gemini-model-select" class="field-label">利用モデル指定（外部エクスポート用プロファイル）</label>
+          <select id="gemini-model-select" class="select-control" style="min-height: 36px; font-size: var(--label-size);">
+            <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveApiConfig()">設定を保存</button>
+          <button type="button" class="btn btn-sm" onclick="copyGeminiPayloadSnippet()">外部実行JSONをコピー</button>
+        </div>
+        <span class="data-label">※ プレビュー環境内は安全制約のため外部通信を行わず、設定キーは自由相談プロンプト構成およびスタンドアロンGAS/HTML連携用スニペット生成に使用します。</span>
+      </div>
+
+      <div class="chat-quick-prompts" aria-label="よくある質問クイック入力">
+        <button type="button" class="quick-chip" onclick="askQuickQuestion('gasupとほっこり門番EQゲートはどう使うんだっけ？')">gasupとEQゲート</button>
+        <button type="button" class="quick-chip" onclick="askQuickQuestion('MyHomeBridgeの動的ブリッジとgoogle.script.runの使い方は？')">MyHomeBridge</button>
+        <button type="button" class="quick-chip" onclick="askQuickQuestion('Google Colab MCPとnoVNCはどう起動するんだっけ？')">Colab MCP ＆ noVNC</button>
+        <button type="button" class="quick-chip" onclick="askQuickQuestion('公開版と俺用フル版の違いをわかりやすく教えて')">公開版との違い</button>
+        <button type="button" class="quick-chip" onclick="askQuickQuestion('Mermaid RPA自動入力はどう使うんだっけ？')">Mermaid RPA入力</button>
+        <button type="button" class="quick-chip" onclick="askQuickQuestion('Supabase神経網の2つの記憶とexec_sqlはどう使う？')">Supabase 2つの記憶</button>
+        <button type="button" class="quick-chip" onclick="askQuickQuestion('チャットからGitHub Issueに1秒登録するには？')">GitHub Issue登録</button>
+        <button type="button" class="quick-chip" onclick="askQuickQuestion('ソフトウェアナビゲーターはどこから開く？')">ナビゲーター</button>
+      </div>
+    </div>
+
+    <div class="chat-stream" id="chat-stream"></div>
+
+    <div class="chat-input-bar">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 2px;">
+        <label for="chat-user-input" class="field-label" style="font-size: 0.7rem;">「これどう使うんだっけ？」と聞いてね</label>
+        <textarea id="chat-user-input" rows="1" placeholder="例: gasupの使い方 / Colab MCP / MyHomeBridge / 公開版との違い" onkeydown="handleChatInputKeydown(event)"></textarea>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" style="min-height: 44px;" onclick="submitConciergeChat()">
+        <i data-lucide="send" aria-hidden="true"></i>
+        <span>送信</span>
+      </button>
+    </div>
+  </section>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. Seed Data for DuckDB-Compatible In-Memory SQL Tables
+    // =========================================================================
+    const INITIAL_FEATURES_CATALOG = [
+      {
+        id: 1,
+        edition: `public`,
+        category: `RPA・自動化`,
+        name: `Mermaid RPA 自動入力`,
+        summary: `開いているページの入力欄（input/textarea/select）をCSSセレクター付きで取り込み、Mermaid RPA図をもとに練習ハイライト→確認モーダル承認を経て自動入力を実行します。`,
+        how_to_step1: `RPAタブまたはチャット欄の「🔍 入力欄→Gemi」で現画面の入力要素を取得する`,
+        how_to_step2: `生成されたMermaid RPA図の下にある「🧪 練習ハイライト」で対象欄をオレンジ枠で確認する`,
+        how_to_step3: `「▶️ この図で入力実行」を押し、確認モーダル承認後に自動入力を実行する`,
+        bridge_api: `chrome.scripting / CSS Selector + rpa_mermaid.js`,
+        mermaid_id: `flow_rpa_input`,
+        link_ids: `lnk_catalog,lnk_sql_rpa`
+      },
+      {
+        id: 2,
+        edition: `public`,
+        category: `SQL・データ基盤`,
+        name: `ローカルSQL（DuckDB-Wasm / CSV集計）`,
+        summary: `手元のCSVやサンプルCSV（today_log.csv / bpms_tasks.csv 等）をブラウザ内DuckDBでテーブル化し、サーバー通信なしでSQL集計・インラインCRUDを行えます。`,
+        how_to_step1: `SQLタブでローカルCSVを読み込むかサンプルCSVを選択する`,
+        how_to_step2: `SELECT・GROUP BY・WHEREクエリを叩くか、表セルを直接書き換えてCRUD編集する`,
+        how_to_step3: `必要に応じて結果をCSV/JSONとしてローカルダウンロードする`,
+        bridge_api: `DuckDB-Wasm / duckdb_csv_plugin.js`,
+        mermaid_id: `flow_local_sql`,
+        link_ids: `lnk_sql_lab,lnk_cws_public`
+      },
+      {
+        id: 3,
+        edition: `public`,
+        category: `ブリッジ・UI`,
+        name: `サイドパネル常駐 AIチャット`,
+        summary: `Chrome拡張の360pxサイドパネルに常駐し、右クリック選択テキストや現在タブ情報をそのまま文脈にして相談・要約・コード生成を行います。`,
+        how_to_step1: `ツールバーのアイコンまたはショートカットでMYHOMEサイドパネルを開く`,
+        how_to_step2: `ページ上のテキストを選択して右クリック「選択テキストをMyホームへ送る」を押す`,
+        how_to_step3: `返信内のコードやMermaid図をそのままプレビューやRPAタブへ反映する`,
+        bridge_api: `chrome.sidePanel / chrome.contextMenus`,
+        mermaid_id: `flow_rpa_input`,
+        link_ids: `lnk_cws_public,lnk_bpmboxes`
+      },
+      {
+        id: 4,
+        edition: `public`,
+        category: `ブリッジ・UI`,
+        name: `ブラウザ内 画像編集 ＆ HTMLプレビュー`,
+        summary: `別ツールへ切り替えずに画像の簡単な確認・トリミング調整と、HTMLスニペットの即時ライブプレビューをサイドパネル内で完結できます。`,
+        how_to_step1: `キャプチャまたはローカル画像を画像編集タブへ読み込む`,
+        how_to_step2: `簡易調整を行ったあと、HTMLプレビュータブで単一HTMLの表示を確認する`,
+        how_to_step3: `単体HTMLとして保存または作業ログへメモを残す`,
+        bridge_api: `HTML5 Canvas / Sandboxed Preview`,
+        mermaid_id: `flow_local_sql`,
+        link_ids: `lnk_cws_public`
+      },
+      {
+        id: 5,
+        edition: `public`,
+        category: `RPA・自動化`,
+        name: `フロー／EQチェック（誠実性ゲート）`,
+        summary: `業務フローの抜け漏れや不誠実な丸投げ・横取り違和感がないかをEQ（心の知能）観点でセルフチェックし、丁寧な3行整理へ整えます。`,
+        how_to_step1: `確認したい手順文やチャット依頼文をフロー／EQチェック欄へ貼り付ける`,
+        how_to_step2: `「前段確認事項・未確認点・判断してほしい1点」の3行整理チェックを実行する`,
+        how_to_step3: `OK判定を確認してから次の工程や相手への返信へ進む`,
+        bridge_api: `EQ Gate Rule Engine / 3行整理パス`,
+        mermaid_id: `flow_gas_eq`,
+        link_ids: `lnk_bpmchat,lnk_cws_public`
+      },
+      {
+        id: 6,
+        edition: `public`,
+        category: `SQL・データ基盤`,
+        name: `安全なローカル完結モデル（秘密鍵ゼロ）`,
+        summary: `公開版はソースコードへの秘密鍵直書きゼロを徹底。データはブラウザ内ストレージと手元ファイルだけで閉じ、第三者共有や不正送信を行いません。`,
+        how_to_step1: `Chrome Web Store「MYHOME コンソール 公開版」をそのまま導入する`,
+        how_to_step2: `外部クラウドキー未設定のまま、CSV分析・RPA・プレビューを利用する`,
+        how_to_step3: `業務機密をブラウザ外へ出さずに日次作業を完結させる`,
+        bridge_api: `chrome.storage.local (No hardcoded secrets)`,
+        mermaid_id: `flow_local_sql`,
+        link_ids: `lnk_cws_public,lnk_bpmboxes`
+      },
+      {
+        id: 7,
+        edition: `public`,
+        category: `ブリッジ・UI`,
+        name: `重複防止タブ起動・ブックマーク整理`,
+        summary: `すでに開いているURLを検知して重複タブの乱立を防ぎながら、関連する作業画面へ1クリックでジャンプします。`,
+        how_to_step1: `ナビ欄またはリンク一覧から開きたい作業URLを選択する`,
+        how_to_step2: `chrome.tabs.query で既存タブの有無を自動判定する`,
+        how_to_step3: `既存タブがあればフォーカス移動、なければ新規タブで開く`,
+        bridge_api: `chrome.tabs.query / chrome.tabs.update`,
+        mermaid_id: `flow_navigator`,
+        link_ids: `lnk_navigator`
+      },
+      {
+        id: 8,
+        edition: `full`,
+        category: `ブリッジ・UI`,
+        name: `🧭 ソフトウェアナビゲーター`,
+        summary: `「🌐 サイト」タブ最上部に搭載された目的別ルート案内＆QA導線。マイサイト一覧と連動し、今やるべき手順と関連ツールへ迷わず誘導します。`,
+        how_to_step1: `サイドパネルの「🌐 サイト」タブを開き、最上部の「🧭 ソフトウェアナビゲーター」を見る`,
+        how_to_step2: `やりたい目的（RPA / GSS集計 / GAS更新 / Colab起動）を選択する`,
+        how_to_step3: `表示されたQA導線とマイサイト一覧リンクをクリックして対象画面へ直行する`,
+        bridge_api: `v4.2.3 Site Navigator + MySites Sync`,
+        mermaid_id: `flow_navigator`,
+        link_ids: `lnk_navigator,lnk_bpmchat`
+      },
+      {
+        id: 9,
+        edition: `full`,
+        category: `GAS・Workspace`,
+        name: `📜 GAS連携（gasup ＋ ほっこり門番EQゲート）`,
+        summary: `gasup によるコード反映・ScriptProperties 同期・onOpen メニュー連携に加え、危険な上書きや不整合を止める「ほっこり門番EQゲート」と OAuth2 refresh_token 認証を備えます。`,
+        how_to_step1: `setupGoogleOAuthRefreshConfig() で client_id / secret / refresh_token を ScriptProperties に保存する`,
+        how_to_step2: `母艦IDEまたは拡張から gasup で対象スクリプトの変更差分と EQゲート判定を確認する`,
+        how_to_step3: `refreshAccessTokenFromGoogle() 経由で scripts:run を叩き、onOpen サイドバーへ即時反映する`,
+        bridge_api: `script.googleapis.com/v1/scripts/{id}:run / ScriptProperties`,
+        mermaid_id: `flow_gas_eq`,
+        link_ids: `lnk_gas_bridge,lnk_sql_full`
+      },
+      {
+        id: 10,
+        edition: `full`,
+        category: `GAS・Workspace`,
+        name: `🏢 Google Workspace Studio API 連携`,
+        summary: `1タスク＝1 GSS（スプレッドシート）の紐づけを軸に、GSS双方向CRUD、Google スライド（SlidesApp）のテキスト/表抽出、AppSheet API v2（Find/Add/Edit）を統合します。`,
+        how_to_step1: `スプレッドシートのアドオン / onOpen メニューからサイドバーを起動する`,
+        how_to_step2: `getSheetDataForDuckDb や extractSlidesForDuckDb() でGSSやスライドをDuckDBテーブルへ取り込む`,
+        how_to_step3: `SQL整形・集計した結果を GSS へPush反映、または AppSheet API v2 でレコード更新する`,
+        bridge_api: `SpreadsheetApp / SlidesApp / AppSheet API v2`,
+        mermaid_id: `flow_gss_duckdb`,
+        link_ids: `lnk_gss_flow,lnk_github_myhome`
+      },
+      {
+        id: 11,
+        edition: `full`,
+        category: `Colab・Python`,
+        name: `🐍 Google Colab MCP 連携 ＆ noVNC 起動`,
+        summary: `colaboratory.googleapis.com/mcp を JSON-RPC（tools/list 等）で呼び出して軽量Pythonを実行。さらに Cookie注入済みの noVNC Chrome を起動してブラウザ実操作を行います。`,
+        how_to_step1: `callColabMcpWithRefreshToken() で Google OAuth2 access_token を添えて Colab MCP に接続する`,
+        how_to_step2: `Python実行セルまたは n8n/workflow.txt 連動エンジンで重処理やデータ取得を走らせる`,
+        how_to_step3: `画面操作が必要な場合は Drive の youtube_cookies.json を注入して noVNC Chrome を起動確認する`,
+        bridge_api: `colaboratory.googleapis.com/mcp / Playwright + noVNC`,
+        mermaid_id: `flow_colab_mcp`,
+        link_ids: `lnk_colab_flow,lnk_github_aiwork`
+      },
+      {
+        id: 12,
+        edition: `full`,
+        category: `ブリッジ・UI`,
+        name: `🌉 動的ブリッジ（MyHomeBridge / google.script.run）`,
+        summary: `v3.8.9で搭載された Preview 内自動注入ブリッジ。単体HTML内の google.script.run 呼び出しをエミュレートし、MyHomeBridge.callGas / captureTab / getActiveTab / ping を提供します。`,
+        how_to_step1: `母艦IDEまたは拡張のHTML Previewで自作プラグインHTMLを開く（MyHomeBridgeが自動注入される）`,
+        how_to_step2: `HTML側JSから MyHomeBridge.callGas('関数名', args) または google.script.run を呼び出す`,
+        how_to_step3: `captureTab() で現在タブを撮影したり、動的JS実行受け口で既存HTMLを壊さず機能拡張する`,
+        bridge_api: `MyHomeBridge.callGas / captureTab / getActiveTab / ping`,
+        mermaid_id: `flow_dynamic_bridge`,
+        link_ids: `lnk_bridge_flow,lnk_sql_full`
+      },
+      {
+        id: 13,
+        edition: `full`,
+        category: `Supabase・記憶`,
+        name: `⚡ Supabase 神経網（Realtime / exec_sql / 2つの記憶）`,
+        summary: `chat_history・gemi_chat_bus の Realtime 購読、exec_sql RPC 実行、そして「📌 確定記憶・💭 会話文脈」の gemi_enterprise_memories 同期を1クリックで行います。`,
+        how_to_step1: `右下のチャットまたはIDE設定から Supabase Project URL と Key を設定する（直書きなし）`,
+        how_to_step2: `「📥読込 / ☁️保存」で 2つの記憶を同期し、必要に応じて exec_sql やテーブル監視を開始する`,
+        how_to_step3: `DuckDBで前処理した結果を PostgREST / Realtime バスへ流し、全画面で状態共有する`,
+        bridge_api: `Supabase PostgREST / Realtime / RPC exec_sql`,
+        mermaid_id: `flow_supabase_sync`,
+        link_ids: `lnk_supabase_flow,lnk_sql_lab`
+      },
+      {
+        id: 14,
+        edition: `full`,
+        category: `エージェント・GitHub`,
+        name: `👨‍👩‍👧‍👦 家族エージェント協調（Gemi・gemio・audit_guard）`,
+        summary: `指令塔（Gemi）、実行部隊（gemio / miniGEMI）、監査役（audit_guard）が Supabase の room_{role_id} とタスクキューで連携。次元削減とEQ防衛で暴走を防ぎます。`,
+        how_to_step1: `対話で課題と役割を整理し、エージェント誕生プロトコルまたは既存ルームを起動する`,
+        how_to_step2: `audit_guard と EQチェックで矛盾や丸投げをブロックしつつ、担当エージェントへルーティングする`,
+        how_to_step3: `不要ノードは次元削減スイッチで最小構成へ圧縮し、人間の負担をゼロに保つ`,
+        bridge_api: `agent_roles / gemi_chat_bus / room_{role_id}`,
+        mermaid_id: `flow_supabase_sync`,
+        link_ids: `lnk_github_myhome,lnk_bpmchat`
+      },
+      {
+        id: 15,
+        edition: `full`,
+        category: `エージェント・GitHub`,
+        name: `🐙 GitHub Issue 選択＆1秒自動起票`,
+        summary: `チャット履歴の任意のやり取りにチェックを入れて「🐙 Issueに登録」を押すだけで、GAS経由またはブラウザAPI経由で miyataken999/MyHomeStudio 等へ即座にIssue起票します。`,
+        how_to_step1: `チャット操作バーの「☑️ 選択枠を表示」を押し、残したい発言にチェックを入れる（ドラッグ選択も可）`,
+        how_to_step2: `「🐙 Issueに登録」を押し、Owner（miyataken999）とRepo（MyHomeStudio等）・タイトル・ラベルを確認する`,
+        how_to_step3: `「🚀 Issueを作成する」を押すと GAS ScriptProperties またはローカルTokenで即座に起票される`,
+        bridge_api: `createGitHubIssueFromChat / api.github.com/repos/.../issues`,
+        mermaid_id: `flow_github_issue`,
+        link_ids: `lnk_github_myhome,lnk_github_aiwork`
+      }
+    ];
+
+    const INITIAL_COMPARISON_MATRIX = [
+      { id: 1, domain: `RPA・ブラウザ操作`, capability: `Mermaid RPA 自動入力 ＆ 練習ハイライト`, public_status: `対応`, public_detail: `CSSセレクター取得・オレンジ枠ハイライト・承認モーダル実行までフル利用可能`, full_status: `拡張対応`, full_detail: `家族エージェントと連動しGemiがページ入力欄から自動図解生成`, priority: 1 },
+      { id: 2, domain: `ローカルデータ分析`, capability: `ブラウザ内 DuckDB-Wasm / CSV SQL集計`, public_status: `対応`, public_detail: `手元CSVのSQL集計・インライン編集・出力をローカル完結で実行`, full_status: `拡張対応`, full_detail: `リモート.duckdbマウント・GSS/スライド取込・Supabase出力まで直結`, priority: 2 },
+      { id: 3, domain: `AIチャット・UI`, capability: `サイドパネル AIチャット ＆ 画像編集 ＆ プレビュー`, public_status: `対応`, public_detail: `選択テキスト送信・簡易画像調整・HTMLライブプレビューを単体利用`, full_status: `拡張対応`, full_detail: `2つの記憶（確定記憶・会話文脈）と音声会話・右下ポップアップ連動`, priority: 3 },
+      { id: 4, domain: `ガバナンス・品質`, capability: `フロー／EQチェック ＆ 秘密鍵ゼロ安全モデル`, public_status: `対応`, public_detail: `秘密鍵直書きゼロでフロー確認・誠実性チェックを安全に利用`, full_status: `拡張対応`, full_detail: `ほっこり門番EQゲート＋相手のAIへ3行整理質問パス自動生成`, priority: 4 },
+      { id: 5, domain: `ナビゲーション`, capability: `🧭 ソフトウェアナビゲーター ＆ マイサイト一覧`, public_status: `非搭載`, public_detail: `汎用ブックマーク・重複タブ防止のみ`, full_status: `フル特権`, full_detail: `「🌐 サイト」タブ最上部で目的別ルート案内・QA導線・マイサイト一覧を統括`, priority: 5 },
+      { id: 6, domain: `Google Apps Script`, capability: `📜 GAS連携（gasup ＋ ScriptProperties ＋ onOpen）`, public_status: `非搭載`, public_detail: `GASサーバーへの直接反映・スクリプト実行は不可`, full_status: `フル特権`, full_detail: `OAuth2 refresh_token で scripts:run を叩き、gasup＋EQゲートで安全反映`, priority: 6 },
+      { id: 7, domain: `Workspace連携`, capability: `🏢 Google Workspace Studio API（GSS / スライド / AppSheet）`, public_status: `非搭載`, public_detail: `CSV手動エクスポート経由のみ`, full_status: `フル特権`, full_detail: `1タスク＝1 GSS紐づけ、SlidesApp抽出、AppSheet API v2 をシームレス連携`, priority: 7 },
+      { id: 8, domain: `Python / VM実行`, capability: `🐍 Google Colab MCP ＆ noVNC Chrome 起動`, public_status: `非搭載`, public_detail: `ブラウザ外Python実行・VNC操作は非対応`, full_status: `フル特権`, full_detail: `colaboratory.googleapis.com/mcp でPython実行＆Cookie注入noVNCを起動`, priority: 8 },
+      { id: 9, domain: `プレビュー実行基盤`, capability: `🌉 動的ブリッジ（MyHomeBridge / google.script.run）`, public_status: `非搭載`, public_detail: `静的HTMLプレビューのみ`, full_status: `フル特権`, full_detail: `Previewへ自動注入し callGas / captureTab / getActiveTab / ping ＆ 動的JS受け口を提供`, priority: 9 },
+      { id: 10, domain: `クラウド神経網`, capability: `⚡ Supabase（Realtime購読・exec_sql・記憶同期）`, public_status: `非搭載`, public_detail: `ローカル chrome.storage のみ`, full_status: `フル特権`, full_detail: `chat_history / gemi_chat_bus 購読、exec_sql RPC、2つの記憶テーブル同期`, priority: 10 },
+      { id: 11, domain: `自律エージェント`, capability: `👨‍👩‍👧‍👦 家族エージェント（Gemi・gemio・audit_guard）`, public_status: `非搭載`, public_detail: `単一チャット応答のみ`, full_status: `フル特権`, full_detail: `役割別ルーム協調・次元削減・audit_guard監視のマルチエージェント体制`, priority: 11 },
+      { id: 12, domain: `開発・ナレッジ同期`, capability: `🐙 GitHub Issue チェック選択 ＆ 1秒起票`, public_status: `非搭載`, public_detail: `クリップボードコピーのみ`, full_status: `フル特権`, full_detail: `会話を選んでGASまたはAPI経由で miyataken999 リポジトリへ即Issue登録`, priority: 12 }
+    ];
+
+    const INITIAL_MERMAID_FLOWS = [
+      {
+        id: `flow_rpa_input`,
+        title: `Mermaid RPA 自動入力フロー（公開版・フル版共通）`,
+        edition: `public`,
+        category: `RPA・自動化`,
+        description: `現画面のフォーム要素をCSSセレクター付きで取り込み、練習ハイライトで確認した上で安全に自動入力する流れ。`,
+        mermaid_code: `flowchart LR
+  A["対象ページを開く"] --> B["🔍 入力欄→Gemi で要素抽出"]
+  B --> C["Mermaid RPA 図を生成"]
+  C --> D["🧪 練習ハイライトでオレンジ枠確認"]
+  D --> E{"確認モーダル承認"}
+  E -->|承認| F["▶️ フォームへ自動入力実行"]
+  E -->|見直し| B`
+      },
+      {
+        id: `flow_local_sql`,
+        title: `ローカル完結 SQL（DuckDB / CSV）集計フロー`,
+        edition: `public`,
+        category: `SQL・データ基盤`,
+        description: `秘密鍵を持たずブラウザ内DuckDBだけでCSVの集計・編集・エクスポートを完結させる安全モデル。`,
+        mermaid_code: `flowchart TD
+  A["手元CSV / サンプルCSV読込"] --> B["ブラウザ内 DuckDB テーブル化"]
+  B --> C["SQLクエリ集計 / セル直接編集"]
+  C --> D{"出力先の選択"}
+  D -->|公開版: ローカル完結| E["CSV / JSON ダウンロード"]
+  D -->|フル版: クラウド連携| F["GSS Push / Supabase 同期"]`
+      },
+      {
+        id: `flow_navigator`,
+        title: `🧭 ソフトウェアナビゲーター 目的別誘導フロー`,
+        edition: `full`,
+        category: `ブリッジ・UI`,
+        description: `「🌐 サイト」タブ最上部のナビゲーターから目的別の手順・マイサイト・QA導線へ迷わず飛ぶルート。`,
+        mermaid_code: `flowchart LR
+  A["サイドパネル 🌐 サイトタブ"] --> B["🧭 ソフトウェアナビゲーター"]
+  B --> C{"目的を選択"}
+  C -->|定型入力| D["RPAタブ / Mermaid自動入力"]
+  C -->|台帳集計| E["DuckDB / 1タスク=1 GSS"]
+  C -->|開発更新| F["gasup / GitHub Issue 起票"]
+  C -->|Python実行| G["Colab MCP / noVNC 起動"]`
+      },
+      {
+        id: `flow_gas_eq`,
+        title: `📜 GAS連携（gasup ＋ ほっこり門番EQゲート）`,
+        edition: `full`,
+        category: `GAS・Workspace`,
+        description: `OAuth2 refresh_token で scripts:run を呼び出しつつ、ほっこり門番EQゲートで危険な上書きを防ぐ流れ。`,
+        mermaid_code: `flowchart TD
+  A["ScriptProperties 認証情報"] --> B["refreshAccessTokenFromGoogle"]
+  B --> C["gasup 差分生成・変更チェック"]
+  C --> D{"ほっこり門番 EQゲート"}
+  D -->|誠実・整合OK| E["scripts:run でGASへ反映"]
+  D -->|不整合・危険検知| F["ブロック ＆ 3行整理パス提示"]
+  E --> G["GSS onOpen サイドバー更新"]`
+      },
+      {
+        id: `flow_gss_duckdb`,
+        title: `🏢 Google Workspace（GSS / スライド / AppSheet）× DuckDB 連携`,
+        edition: `full`,
+        category: `GAS・Workspace`,
+        description: `GSSやGoogleスライドをブラウザ内DuckDBへ取り込んでSQL処理し、GSS・AppSheet・Supabaseへ戻す双方向パイプライン。`,
+        mermaid_code: `flowchart LR
+  A["GSS getValues / SlidesApp抽出"] --> B["サイドバー DuckDB-Wasm 取込"]
+  B --> C["SQL整形・重複排除・結合"]
+  C --> D["Google Drive 保存 / GSS Push"]
+  C --> E["AppSheet API v2 Find/Add/Edit"]
+  C --> F["Supabase 永続テーブル同期"]`
+      },
+      {
+        id: `flow_colab_mcp`,
+        title: `🐍 Google Colab MCP ＆ noVNC Chrome 起動フロー`,
+        edition: `full`,
+        category: `Colab・Python`,
+        description: `GAS/母艦から Colab MCP を呼び出してPythonを実行し、必要に応じてCookie注入済みのnoVNC画面を立ち上げる流れ。`,
+        mermaid_code: `flowchart TD
+  A["OAuth2 access_token 取得"] --> B["colaboratory.googleapis.com/mcp"]
+  B --> C["tools/list ＆ 軽量Python実行"]
+  C --> D{"画面ブラウザ操作が必要？"}
+  D -->|Yes| E["Drive youtube_cookies.json 読込"]
+  E --> F["Playwright ➔ noVNC Chrome 常駐起動"]
+  D -->|No| G["実行結果をDrive / GitHubへ出力"]`
+      },
+      {
+        id: `flow_dynamic_bridge`,
+        title: `🌉 動的ブリッジ（MyHomeBridge / google.script.run）注入フロー`,
+        edition: `full`,
+        category: `ブリッジ・UI`,
+        description: `Preview内の単体HTMLへ MyHomeBridge を自動注入し、拡張経由で本物のGAS関数やタブキャプチャを呼び出す仕組み。`,
+        mermaid_code: `sequenceDiagram
+  participant H as Preview内 HTMLプラグイン
+  participant B as MyHomeBridge (自動注入)
+  participant E as MYHOME 拡張 (v3.8.9+)
+  participant G as GAS (scripts.run)
+  H->>B: google.script.run.fn() / callGas()
+  B->>E: メッセージ連携（ping / captureTab / callGas）
+  E->>G: OAuth2 経由で実GAS実行
+  G-->>H: 実行結果JSONをコールバック返却`
+      },
+      {
+        id: `flow_supabase_sync`,
+        title: `⚡ Supabase 神経網 ＆ 家族エージェント協調フロー`,
+        edition: `full`,
+        category: `Supabase・記憶`,
+        description: `2つの記憶のSupabase同期・Realtimeメッセージバス・家族エージェント（Gemi / gemio / audit_guard）による自律協調。`,
+        mermaid_code: `flowchart LR
+  U["司令官（ダーリン）"] --> C["右下ポップアップ / 母艦チャット"]
+  C --> M["2つの記憶（確定記憶・会話文脈）"]
+  M <-->|📥読込 / ☁️保存| SB[("Supabase: gemi_enterprise_memories")]
+  C --> BUS["gemi_chat_bus / Realtime"]
+  BUS --> AG1["Gemi（司令・設計）"]
+  BUS --> AG2["gemio（実行・生成）"]
+  BUS --> AG3["audit_guard（EQ監査）"]`
+      },
+      {
+        id: `flow_github_issue`,
+        title: `🐙 GitHub Issue チャット選択 ＆ 1秒起票フロー`,
+        edition: `full`,
+        category: `エージェント・GitHub`,
+        description: `チャットの会話ログからチェックボックスで要点を抜き出し、GAS経由またはローカルTokenで即座にGitHub Issue化する流れ。`,
+        mermaid_code: `flowchart LR
+  A["チャットで ☑️ 選択枠を表示"] --> B["残したい発言をチェック / ドラッグ選択"]
+  B --> C["🐙 Issueに登録 モーダル起動"]
+  C --> D["Owner/Repo・タイトル・ラベル確認"]
+  D --> E{"実行ルート選択"}
+  E -->|GAS環境| F["createGitHubIssueFromChat (安全なToken)"]
+  E -->|単体HTML/拡張| G["api.github.com POST /issues"]`
+      }
+    ];
+
+    const INITIAL_RELATED_LINKS = [
+      { id: `lnk_cws_public`, label: `公開版：MYHOME コンソール (Chrome Web Store)`, category: `公開版`, target_type: `copy_ref`, target_value: `chromewebstore.google.com (MYHOME コンソール 公開版 v1.0.0)`, ref_uri: `chromewebstore.google.com/detail/myhome-コンソール-公開版`, description: `一般公開版 v1.0.0 の参照先名称をコピー` },
+      { id: `lnk_bpmboxes`, label: `公開サポートサイト (bpmboxes.com)`, category: `公開版`, target_type: `copy_ref`, target_value: `bpmboxes.com`, ref_uri: `bpmboxes.com`, description: `開発者サポートページのドメインをコピー` },
+      { id: `lnk_bpmchat`, label: `BPMCHAT / MyHome ポータル`, category: `思想・BPMS`, target_type: `copy_ref`, target_value: `sites.google.com/bpmchat.com/bpmchat`, ref_uri: `sites.google.com/bpmchat.com/bpmchat`, description: `BPMCHAT ポータル参照パスをコピー` },
+      { id: `lnk_navigator`, label: `🧭 ソフトウェアナビゲーター手順を見る`, category: `俺用フル版`, target_type: `feature`, target_value: `8`, ref_uri: `chrome://extensions/ ➔ 🌐サイトタブ最上部`, description: `ナビゲーターの使い方をインスペクタで開く` },
+      { id: `lnk_gas_bridge`, label: `📜 GAS連携・EQゲート手順へ`, category: `俺用フル版`, target_type: `feature`, target_value: `9`, ref_uri: `script.googleapis.com/v1/scripts/{scriptId}:run`, description: `gasup とほっこり門番EQゲートの詳細を見る` },
+      { id: `lnk_gss_flow`, label: `🏢 GSS・スライド・AppSheet連携を見る`, category: `俺用フル版`, target_type: `feature`, target_value: `10`, ref_uri: `1タスク ＝ 1 GSS (SpreadsheetApp / SlidesApp)`, description: `Workspace API連携の詳細を開く` },
+      { id: `lnk_colab_flow`, label: `🐍 Colab MCP ＆ noVNC 起動を見る`, category: `俺用フル版`, target_type: `feature`, target_value: `11`, ref_uri: `colaboratory.googleapis.com/mcp`, description: `Colab MCPエンドポイントと手順を表示` },
+      { id: `lnk_bridge_flow`, label: `🌉 MyHomeBridge 動的ブリッジを見る`, category: `俺用フル版`, target_type: `feature`, target_value: `12`, ref_uri: `MyHomeBridge.callGas / captureTab / getActiveTab`, description: `Preview内動的ブリッジの詳細を開く` },
+      { id: `lnk_supabase_flow`, label: `⚡ Supabase 神経網・2つの記憶を見る`, category: `俺用フル版`, target_type: `feature`, target_value: `13`, ref_uri: `Supabase PostgREST / exec_sql / gemi_enterprise_memories`, description: `Supabase同期手順を開く` },
+      { id: `lnk_github_myhome`, label: `🐙 GitHub: miyataken999/MyHomeStudio`, category: `GitHub`, target_type: `copy_ref`, target_value: `github.com/miyataken999/MyHomeStudio`, ref_uri: `github.com/miyataken999/MyHomeStudio`, description: `MyHomeStudio リポジトリ参照パスをコピー` },
+      { id: `lnk_github_aiwork`, label: `🐙 GitHub: miyataken999/AIWORKres`, category: `GitHub`, target_type: `copy_ref`, target_value: `github.com/miyataken999/AIWORKres`, ref_uri: `github.com/miyataken999/AIWORKres`, description: `AIWORKres リポジトリ参照パスをコピー` },
+      { id: `lnk_sql_lab`, label: `🦆 DuckDB SQL コンソールへ移動`, category: `SQLテスト`, target_type: `section`, target_value: `section-sql-lab`, ref_uri: `#section-sql-lab`, description: `SQLコンソールセクションへスクロール` },
+      { id: `lnk_sql_rpa`, label: `SQL: RPA関連機能だけを抽出`, category: `SQLテスト`, target_type: `sql`, target_value: `SELECT id, edition, name, bridge_api FROM features_catalog WHERE category LIKE '%RPA%'`, ref_uri: `SQL Preset: RPA`, description: `RPA関連機能をSQLで絞り込む` },
+      { id: `lnk_sql_full`, label: `SQL: フル版特権機能だけを抽出`, category: `SQLテスト`, target_type: `sql`, target_value: `SELECT id, category, name, bridge_api FROM features_catalog WHERE edition = 'full'`, ref_uri: `SQL Preset: Full Edition`, description: `俺用フル版特権をSQLで絞り込む` },
+      { id: `lnk_catalog`, label: `⚖️ 公開版 vs フル版 比較表へ移動`, category: `比較`, target_type: `section`, target_value: `section-comparison`, ref_uri: `#section-comparison`, description: `比較表セクションへ移動` }
+    ];
+
+    const INITIAL_QA_KNOWLEDGE = [
+      {
+        id: 1,
+        edition: `full`,
+        keywords: `gasup eq ゲート ほっこり門番 gas scripts run oauth refresh scriptproperties onopen`,
+        question: `gasupとほっこり門番EQゲートはどう使うんだっけ？`,
+        answer_summary: `俺用フル版のGAS連携は、OAuth2 の refresh_token 認証（ScriptProperties保存）を使って scripts:run を安全に呼び出し、コード反映前に「ほっこり門番EQゲート」で不整合や不誠実な上書きを自動チェックします。`,
+        steps_text: `1. 初回のみ GAS 側で setupGoogleOAuthRefreshConfig() を1回実行し、client_id / secret / refresh_token を ScriptProperties に保存（コードから機密値は消す）\n2. 母艦IDEまたは拡張から gasup を呼び出し、変更対象スクリプトと差分を確認\n3. ほっこり門番EQゲートの承認を通過したら refreshAccessTokenFromGoogle() 経由で scripts:run を実行し、GSSの onOpen サイドバーを更新`,
+        mermaid_id: `flow_gas_eq`,
+        link_ids: `lnk_gas_bridge,lnk_sql_full,lnk_github_myhome`,
+        updated_at: `2026-12-18`
+      },
+      {
+        id: 2,
+        edition: `full`,
+        keywords: `myhomebridge google.script.run 動的ブリッジ bridge preview callgas capturetab getactivetab ping`,
+        question: `MyHomeBridgeの動的ブリッジとgoogle.script.runの使い方は？`,
+        answer_summary: `拡張 v3.8.9 以降では、HTML Preview を開くと自動で MyHomeBridge が注入され、単体HTML内の google.script.run 呼び出しが拡張経由で本物の GAS（scripts:run）へ橋渡しされます。`,
+        steps_text: `1. 母艦または拡張の Preview で対象HTMLを開く（自動で MyHomeBridge が注入される）\n2. HTML側の JS から MyHomeBridge.callGas('関数名', 引数) または通常の google.script.run.withSuccessHandler(...).関数名() を呼ぶ\n3. タブ画面が欲しい時は MyHomeBridge.captureTab()、URL取得は getActiveTab()、疎通確認は ping() を使う`,
+        mermaid_id: `flow_dynamic_bridge`,
+        link_ids: `lnk_bridge_flow,lnk_gas_bridge,lnk_sql_full`,
+        updated_at: `2026-12-18`
+      },
+      {
+        id: 3,
+        edition: `full`,
+        keywords: `colab mcp novnc python cookie chrome 起動 連携`,
+        question: `Google Colab MCPとnoVNCはどう起動するんだっけ？`,
+        answer_summary: `軽量なPython実行は GAS/母艦から Colab MCP エンドポイント（colaboratory.googleapis.com/mcp）へ JSON-RPC を送り、画面操作やログイン維持が必要な場合は Drive の Cookie を注入して noVNC Chrome を起動します。`,
+        steps_text: `1. callColabMcpWithRefreshToken() で OAuth2 access_token を取得し、colaboratory.googleapis.com/mcp へ tools/list または実行リクエストを送信\n2. ブラウザ実操作が必要な場合は、Colabセルで既存Chromeを停止後に Google Drive の youtube_cookies.json を /tmp/chrome_profile へ注入\n3. Playwright 経由で Chrome を立ち上げ、noVNC 画面を開いてログイン済み状態を確認する`,
+        mermaid_id: `flow_colab_mcp`,
+        link_ids: `lnk_colab_flow,lnk_github_aiwork,lnk_sql_full`,
+        updated_at: `2026-12-18`
+      },
+      {
+        id: 4,
+        edition: `public`,
+        keywords: `公開版 フル版 違い 比較 一般用 俺用 chrome web store`,
+        question: `公開版と俺用フル版の違いをわかりやすく教えて`,
+        answer_summary: `一般公開版（Chrome Web Store v1.0.0）は「秘密鍵ゼロのローカル完結ツール（Mermaid RPA入力・ローカルDuckDB/CSV・AIチャット・画像編集・プレビュー・フロー/EQチェック）」に絞った安全設計。俺用フル版はそれに加えて GAS/Workspace/Colab MCP/MyHomeBridge/Supabase/家族エージェント/GitHub Issue がすべて直結します。`,
+        steps_text: `1. 一般へ配る・安全に単体利用したい時 ➔ 公開版（236KiB・秘密鍵直書きゼロ）を案内\n2. 自分の実務を全自動リレーしたい時 ➔ 俺用フル版（v3.8.9〜v4.2.3）と母艦IDEを使用\n3. 下の比較表リンクから、12領域ごとの対応状況と利用APIを一目で確認できます`,
+        mermaid_id: `flow_navigator`,
+        link_ids: `lnk_catalog,lnk_cws_public,lnk_bpmboxes`,
+        updated_at: `2026-12-18`
+      },
+      {
+        id: 5,
+        edition: `public`,
+        keywords: `mermaid rpa 自動入力 ハイライト セレクター 練習 フォーム`,
+        question: `Mermaid RPA自動入力はどう使うんだっけ？`,
+        answer_summary: `公開版・フル版の両方で使える主力機能です。開いているページの入力欄を自動抽出してMermaid図にし、練習ハイライトで位置を目視確認してから安全に自動入力します。`,
+        steps_text: `1. チャット欄の下の「🔍 入力欄→Gemi」またはRPAタブの「🔍 現画面の入力欄を取込」を押す\n2. 入力内容の指示を足してGemiから Mermaid RPA 図を受け取る\n3. 図の下の「🧪 練習ハイライト」でオレンジ枠を確認し、「▶️ この図で入力実行」→承認モーダルで実行する`,
+        mermaid_id: `flow_rpa_input`,
+        link_ids: `lnk_sql_rpa,lnk_cws_public`,
+        updated_at: `2026-12-18`
+      },
+      {
+        id: 6,
+        edition: `full`,
+        keywords: `supabase 神経網 2つの記憶 確定記憶 会話文脈 exec_sql realtime chat_history gemi_chat_bus`,
+        question: `Supabase神経網の2つの記憶とexec_sqlはどう使う？`,
+        answer_summary: `Supabase は大容量アーカイブと家族間の神経網を担当。「📌 確定記憶」と「💭 会話文脈」を gemi_enterprise_memories へ1クリック同期でき、chat_history / gemi_chat_bus の Realtime 購読や exec_sql RPC も使えます。`,
+        steps_text: `1. チャットまたはNavicat風IDEの設定欄に Supabase Project URL と Key を入力（コード直書きはしない）\n2. チャット記憶バーの「📥 読込」または「☁️ 保存」で 2つの記憶を同期（テーブル未作成時は自動SQL案を提示）\n3. 集計やテーブル更新は exec_sql または SQLコンソール経由で安全に1回実行ゲート付きで流す`,
+        mermaid_id: `flow_supabase_sync`,
+        link_ids: `lnk_supabase_flow,lnk_sql_lab`,
+        updated_at: `2026-12-18`
+      },
+      {
+        id: 7,
+        edition: `full`,
+        keywords: `github issue 登録 チャット 選択 起票 miyataken999 myhomestudio`,
+        question: `チャットからGitHub Issueに1秒登録するには？`,
+        answer_summary: `チャットの会話ログからチェックボックスまたはテキストドラッグで要点を選び、「🐙 Issueに登録」モーダルから GAS経由（安全なToken）またはローカルToken経由で即座に起票できます。`,
+        steps_text: `1. チャット操作バーの「☑️ 選択枠を表示」をクリックし、Issue化したい発言をチェックする\n2. 「🐙 Issueに登録」を押し、Owner（miyataken999）・Repo（MyHomeStudio等）・タイトル・ラベルを確認\n3. GAS環境ならToken空欄のまま、単体HTML/拡張なら設定欄にTokenを入れて「🚀 Issueを作成する」を押す`,
+        mermaid_id: `flow_github_issue`,
+        link_ids: `lnk_github_myhome,lnk_github_aiwork`,
+        updated_at: `2026-12-18`
+      },
+      {
+        id: 8,
+        edition: `full`,
+        keywords: `ナビゲーター ソフトウェアナビゲーター サイトタブ マイサイト どこ`,
+        question: `ソフトウェアナビゲーターはどこから開く？`,
+        answer_summary: `Chrome 拡張 v4.2.3 で追加された「🧭 ソフトウェアナビゲーター」は、サイドパネルの「🌐 サイト」タブを開いた一番上に配置されています。`,
+        steps_text: `1. chrome://extensions/ で最新版（v4.2.3）が有効か確認し、サイドパネルを開く\n2. 上部タブから「🌐 サイト」タブをクリックする\n3. 最上部に表示される「🧭 ソフトウェアナビゲーター」から目的別ルートとQA導線、マイサイト一覧を開く`,
+        mermaid_id: `flow_navigator`,
+        link_ids: `lnk_navigator,lnk_bpmchat`,
+        updated_at: `2026-12-18`
+      },
+      {
+        id: 9,
+        edition: `full`,
+        keywords: `workspace gss スプレッドシート スライド appsheet duckdb 取込 同期`,
+        question: `GSSやGoogleスライドをまとめてDuckDBに入れるには？`,
+        answer_summary: `1タスク＝1 GSSを基本に、GAS側でシート配列（getValues）やスライドテキスト（SlidesApp）を抽出してサイドバーのDuckDBへ渡し、別々のテーブルに分けてSQLのJOIN/UNIONで扱います。`,
+        steps_text: `1. スプレッドシートの onOpen / ADDON メニューから DuckDB サイドバーを起動する\n2. シートは getSheetDataForDuckDb、スライドは extractSlidesForDuckDb(id) でテキスト化してJSONで渡す\n3. DuckDBで gss_rows / slides_deck に分けて投入し、集計後に Drive保存・GSS Push・Supabase同期する`,
+        mermaid_id: `flow_gss_duckdb`,
+        link_ids: `lnk_gss_flow,lnk_sql_lab`,
+        updated_at: `2026-12-18`
+      },
+      {
+        id: 10,
+        edition: `full`,
+        keywords: `家族 エージェント gemi gemio audit_guard 次元削減 minigemi`,
+        question: `家族エージェント（Gemi・gemio・audit_guard）の役割分担は？`,
+        answer_summary: `指令塔のGemi、実務実行のgemio/miniGEMI、品質とEQを守るaudit_guardが役割分担して協調します。機能を増やしすぎず「次元削減」で最小3ノード構成に保つのがルールです。`,
+        steps_text: `1. 母艦またはチャットで目的を伝え、担当ミニGemiとMCPツールを自動ルーティングさせる\n2. audit_guard が不整合や丸投げ・過剰負荷をチェックし、建設的な3行アクションへ整える\n3. 使わないノードが増えたら「🗜️ 次元削減」でスリープさせ、認知負荷とリソースを軽く保つ`,
+        mermaid_id: `flow_supabase_sync`,
+        link_ids: `lnk_supabase_flow,lnk_bpmchat`,
+        updated_at: `2026-12-18`
+      },
+      {
+        id: 11,
+        edition: `public`,
+        keywords: `duckdb csv ローカル sql 集計 crud 編集`,
+        question: `ローカルCSVをDuckDBで集計・編集する手順は？`,
+        answer_summary: `公開版・フル版どちらでも、手元のCSVをそのままブラウザ内DuckDBテーブルへ取り込んでSQL集計やセル直接編集、CSVダウンロードができます。`,
+        steps_text: `1. SQLタブまたは本画面のSQLコンソールで対象テーブルを確認する（SHOW TABLES）\n2. SELECT / WHERE / GROUP BY で集計を実行し、結果表と実行時間(ms)を確認する\n3. 編集やナレッジ追加後は「CSV保存」または「カタログ書き出し」で手元に保管する`,
+        mermaid_id: `flow_local_sql`,
+        link_ids: `lnk_sql_lab,lnk_cws_public`,
+        updated_at: `2026-12-18`
+      },
+      {
+        id: 12,
+        edition: `full`,
+        keywords: `リモート duckdb マウント hf space url fetch`,
+        question: `リモートの .duckdb ファイルをブラウザから検索するには？`,
+        answer_summary: `DuckDBのSQL単体ではWeb URLの.duckdbを直接読めないため、JS側（mountRemoteUrlToDuckDbOnce）でfetchして仮想ファイルシステムへマウントしてからSELECTを叩きます。`,
+        steps_text: `1. DuckDB IDE上部の「🌐 リモートMount」タブを開き、対象URL（HF Space等の.duckdb/.parquet）を指定する\n2. 「📥 1回リモートMount＆検索」を押して JS 側で fetch → registerFileBuffer で仮想登録する\n3. マウント完了後、SQLタブで SHOW TABLES; や SELECT * FROM ... LIMIT 20; を実行する`,
+        mermaid_id: `flow_local_sql`,
+        link_ids: `lnk_sql_lab,lnk_sql_full`,
+        updated_at: `2026-12-18`
+      }
+    ];
+
+    // =========================================================================
+    // 2. DuckDB-Compatible In-Memory SQL Engine
+    // =========================================================================
+    const dbTables = {
+      features_catalog: [],
+      qa_knowledge: [],
+      mermaid_flows: [],
+      related_links: [],
+      comparison_matrix: []
+    };
+
+    let selectedFeatureId = 8;
+    let selectedGalleryFlowId = `flow_gas_eq`;
+    let comparisonFilter = `all`;
+    let lastSqlResult = { columns: [], rows: [], elapsedMs: 0 };
+    let customQaRows = [];
+    let chatHistory = [];
+    let savedApiConfig = { apiKey: ``, model: `gemini-3-flash-preview` };
+    let isPopupOpen = false;
+    let unreadBadgeCount = 0;
+    let isHeaderCollapsed = false;
+    let isChatWide = false;
+    let totalQueriesExecuted = 0;
+
+    function cloneRows(arr) {
+      return arr.map(item => Object.assign({}, item));
+    }
+
+    function resetDbToSeed() {
+      dbTables.features_catalog = cloneRows(INITIAL_FEATURES_CATALOG);
+      dbTables.qa_knowledge = cloneRows(INITIAL_QA_KNOWLEDGE).concat(cloneRows(customQaRows));
+      dbTables.mermaid_flows = cloneRows(INITIAL_MERMAID_FLOWS);
+      dbTables.related_links = cloneRows(INITIAL_RELATED_LINKS);
+      dbTables.comparison_matrix = cloneRows(INITIAL_COMPARISON_MATRIX);
+    }
+
+    function splitSqlArgs(str) {
+      const out = [];
+      let cur = '';
+      let quote = null;
+      let depth = 0;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (quote) {
+          cur += ch;
+          if (ch === quote && str[i - 1] !== '\\') quote = null;
+        } else {
+          if (ch === "'" || ch === '"') {
+            quote = ch;
+            cur += ch;
+          } else if (ch === '(') {
+            depth++;
+            cur += ch;
+          } else if (ch === ')') {
+            depth = Math.max(0, depth - 1);
+            cur += ch;
+          } else if (ch === ',' && depth === 0) {
+            out.push(cur.trim());
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+      }
+      if (cur.trim()) out.push(cur.trim());
+      return out;
+    }
+
+    function stripOuterQuotes(val) {
+      const s = val.trim();
+      if ((s.startsWith("'") && s.endsWith("'")) || (s.startsWith('"') && s.endsWith('"'))) {
+        return s.slice(1, -1).replace(/\\'/g, "'").replace(/\\"/g, '"');
+      }
+      if (/^-?\d+(\.\d+)?$/.test(s)) return Number(s);
+      return s;
+    }
+
+    function evalSqlCondition(row, condStr) {
+      const orParts = condStr.split(/\s+OR\s+/i);
+      return orParts.some(orPart => {
+        const andParts = orPart.split(/\s+AND\s+/i);
+        return andParts.every(expr => {
+          const t = expr.trim().replace(/^\(+|\)+$/g, '').trim();
+          let m = t.match(/^([a-zA-Z0-9_.]+)\s+(I?LIKE)\s+(['"])([\s\S]*?)\3$/i);
+          if (m) {
+            const colVal = String(getColValue(row, m[1]) ?? '');
+            const pattern = m[4].replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.');
+            const flags = m[2].toUpperCase() === 'ILIKE' ? 'i' : 'i';
+            return new RegExp('^' + pattern + '$', flags).test(colVal);
+          }
+          m = t.match(/^([a-zA-Z0-9_.]+)\s*(=|!=|<>|>=|<=|>|<)\s*(.+)$/);
+          if (m) {
+            const left = getColValue(row, m[1]);
+            const right = stripOuterQuotes(m[3]);
+            const op = m[2];
+            if (op === '=') return String(left) === String(right);
+            if (op === '!=' || op === '<>') return String(left) !== String(right);
+            if (op === '>') return Number(left) > Number(right);
+            if (op === '<') return Number(left) < Number(right);
+            if (op === '>=') return Number(left) >= Number(right);
+            if (op === '<=') return Number(left) <= Number(right);
+          }
+          return true;
+        });
+      });
+    }
+
+    function getColValue(row, colExpr) {
+      if (colExpr in row) return row[colExpr];
+      const parts = colExpr.split('.');
+      const shortName = parts[parts.length - 1];
+      if (shortName in row) return row[shortName];
+      return undefined;
+    }
+
+    function runDuckSql(rawQuery) {
+      const t0 = performance.now();
+      totalQueriesExecuted += 1;
+      const query = String(rawQuery || '').trim().replace(/;+\s*$/, '');
+      if (!query) {
+        return { error: `SQLクエリが空です。SELECT や SHOW TABLES を入力してください。`, elapsedMs: 0 };
+      }
+
+      // SHOW TABLES
+      if (/^SHOW\s+TABLES$/i.test(query)) {
+        const rows = Object.keys(dbTables).map(tbl => ({
+          table_name: tbl,
+          row_count: dbTables[tbl].length,
+          columns_count: dbTables[tbl][0] ? Object.keys(dbTables[tbl][0]).length : 0,
+          engine: `DuckDB-Compatible In-Memory`
+        }));
+        const elapsedMs = Math.max(0.1, Number((performance.now() - t0).toFixed(2)));
+        return { columns: [`table_name`, `row_count`, `columns_count`, `engine`], rows, rowCount: rows.length, elapsedMs, sql: query };
+      }
+
+      // DESCRIBE <table>
+      const descMatch = query.match(/^(?:DESCRIBE|DESC)\s+([a-zA-Z0-9_]+)$/i);
+      if (descMatch) {
+        const tbl = descMatch[1];
+        if (!dbTables[tbl]) {
+          return { error: `テーブル '${tbl}' が見つかりません。SHOW TABLES で確認してください。`, elapsedMs: 0.1 };
+        }
+        const sample = dbTables[tbl][0] || {};
+        const rows = Object.keys(sample).map(col => ({
+          column_name: col,
+          column_type: typeof sample[col] === 'number' ? 'INTEGER' : 'VARCHAR',
+          nullable: 'YES'
+        }));
+        const elapsedMs = Math.max(0.1, Number((performance.now() - t0).toFixed(2)));
+        return { columns: [`column_name`, `column_type`, `nullable`], rows, rowCount: rows.length, elapsedMs, sql: query };
+      }
+
+      // SELECT parsing
+      const selMatch = query.match(
+        /^SELECT\s+([\s\S]+?)\s+FROM\s+([a-zA-Z0-9_]+)(?:\s+(?:AS\s+)?([a-zA-Z0-9_]+))?(?:\s+(?:INNER\s+|LEFT\s+)?JOIN\s+([a-zA-Z0-9_]+)(?:\s+(?:AS\s+)?([a-zA-Z0-9_]+))?\s+ON\s+([a-zA-Z0-9_.]+)\s*=\s*([a-zA-Z0-9_.]+))?(?:\s+WHERE\s+([\s\S]+?))?(?:\s+GROUP\s+BY\s+([a-zA-Z0-9_.,\s]+?))?(?:\s+ORDER\s+BY\s+([\s\S]+?))?(?:\s+LIMIT\s+(\d+))?$/i
+      );
+
+      if (!selMatch) {
+        return {
+          error: `このコンソールで対応していないSQL構文です。SELECT ... FROM ... [JOIN ...] [WHERE ...] [GROUP BY ...] [ORDER BY ...] [LIMIT n] または SHOW TABLES / DESCRIBE <table> を使用してください。`,
+          elapsedMs: 0.1
+        };
+      }
+
+      const selectExpr = selMatch[1].trim();
+      const baseTbl = selMatch[2];
+      const baseAlias = selMatch[3] || baseTbl;
+      const joinTbl = selMatch[4];
+      const joinAlias = selMatch[5] || joinTbl;
+      const joinOnLeft = selMatch[6];
+      const joinOnRight = selMatch[7];
+      const whereClause = selMatch[8];
+      const groupByClause = selMatch[9];
+      const orderByClause = selMatch[10];
+      const limitNum = selMatch[11] ? parseInt(selMatch[11], 10) : null;
+
+      if (!dbTables[baseTbl]) {
+        return { error: `テーブル '${baseTbl}' は存在しません。`, elapsedMs: 0.1 };
+      }
+
+      // Build working rows with alias prefixes
+      let working = dbTables[baseTbl].map(r => {
+        const merged = Object.assign({}, r);
+        Object.keys(r).forEach(k => {
+          merged[`${baseAlias}.${k}`] = r[k];
+          merged[`${baseTbl}.${k}`] = r[k];
+        });
+        return merged;
+      });
+
+      // Handle JOIN
+      if (joinTbl) {
+        if (!dbTables[joinTbl]) {
+          return { error: `JOIN先テーブル '${joinTbl}' は存在しません。`, elapsedMs: 0.1 };
+        }
+        const joinedRows = [];
+        working.forEach(leftRow => {
+          const leftVal = getColValue(leftRow, joinOnLeft);
+          dbTables[joinTbl].forEach(rightRaw => {
+            const rightPrefixed = {};
+            Object.keys(rightRaw).forEach(k => {
+              rightPrefixed[`${joinAlias}.${k}`] = rightRaw[k];
+              rightPrefixed[`${joinTbl}.${k}`] = rightRaw[k];
+              if (!(k in leftRow)) rightPrefixed[k] = rightRaw[k];
+            });
+            const candidate = Object.assign({}, leftRow, rightPrefixed);
+            const rightVal = getColValue(candidate, joinOnRight);
+            if (String(leftVal) === String(rightVal)) {
+              joinedRows.push(candidate);
+            }
+          });
+        });
+        working = joinedRows;
+      }
+
+      // WHERE
+      if (whereClause) {
+        working = working.filter(row => evalSqlCondition(row, whereClause));
+      }
+
+      // GROUP BY / COUNT(*)
+      const selectFields = splitSqlArgs(selectExpr);
+      let outputRows = [];
+      let outputCols = [];
+
+      const hasAggregate = Boolean(groupByClause) || selectFields.some(f => /\bCOUNT\s*\(/i.test(f));
+      if (hasAggregate) {
+        const groupCols = groupByClause ? splitSqlArgs(groupByClause) : [];
+        const groups = new Map();
+        working.forEach(row => {
+          const key = groupCols.map(gc => String(getColValue(row, gc) ?? '')).join('||');
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(row);
+        });
+        if (groups.size === 0 && !groupByClause) {
+          groups.set('__all__', []);
+        }
+
+        groups.forEach((grpRows) => {
+          const outObj = {};
+          selectFields.forEach(expr => {
+            const aliasMatch = expr.match(/^([\s\S]+?)\s+AS\s+([a-zA-Z0-9_]+)$/i);
+            const coreExpr = aliasMatch ? aliasMatch[1].trim() : expr.trim();
+            const outKey = aliasMatch ? aliasMatch[2].trim() : coreExpr.replace(/[^a-zA-Z0-9_]/g, '_');
+            if (/^COUNT\s*\(\s*\*\s*\)$/i.test(coreExpr)) {
+              outObj[outKey] = grpRows.length;
+            } else {
+              outObj[outKey] = grpRows[0] ? getColValue(grpRows[0], coreExpr) : null;
+            }
+            if (!outputCols.includes(outKey)) outputCols.push(outKey);
+          });
+          outputRows.push(outObj);
+        });
+      } else {
+        // Regular projection
+        if (selectExpr === '*') {
+          const baseKeys = dbTables[baseTbl][0] ? Object.keys(dbTables[baseTbl][0]) : [];
+          outputCols = baseKeys;
+          outputRows = working.map(r => {
+            const obj = {};
+            baseKeys.forEach(k => { obj[k] = r[k]; });
+            return obj;
+          });
+        } else {
+          outputRows = working.map(r => {
+            const obj = {};
+            selectFields.forEach(expr => {
+              const aliasMatch = expr.match(/^([\s\S]+?)\s+AS\s+([a-zA-Z0-9_]+)$/i);
+              const coreExpr = aliasMatch ? aliasMatch[1].trim() : expr.trim();
+              const outKey = aliasMatch ? aliasMatch[2].trim() : (coreExpr.includes('.') ? coreExpr.split('.').pop() : coreExpr);
+              obj[outKey] = getColValue(r, coreExpr);
+              if (!outputCols.includes(outKey)) outputCols.push(outKey);
+            });
+            return obj;
+          });
+        }
+      }
+
+      // ORDER BY
+      if (orderByClause) {
+        const orderSpecs = splitSqlArgs(orderByClause).map(part => {
+          const p = part.trim().split(/\s+/);
+          return { col: p[0], dir: (p[1] || 'ASC').toUpperCase() === 'DESC' ? -1 : 1 };
+        });
+        outputRows.sort((a, b) => {
+          for (const spec of orderSpecs) {
+            const va = getColValue(a, spec.col);
+            const vb = getColValue(b, spec.col);
+            if (va === vb) continue;
+            if (typeof va === 'number' && typeof vb === 'number') {
+              return (va - vb) * spec.dir;
+            }
+            return String(va ?? '').localeCompare(String(vb ?? ''), 'ja') * spec.dir;
+          }
+          return 0;
+        });
+      }
+
+      // LIMIT
+      if (limitNum !== null && !Number.isNaN(limitNum)) {
+        outputRows = outputRows.slice(0, limitNum);
+      }
+
+      const elapsedMs = Math.max(0.1, Number((performance.now() - t0).toFixed(2)));
+      updateSqlKpiReadout(elapsedMs);
+      return {
+        columns: outputCols,
+        rows: outputRows,
+        rowCount: outputRows.length,
+        elapsedMs,
+        sql: query
+      };
+    }
+
+    function updateSqlKpiReadout(ms) {
+      const el = document.getElementById('kpi-sql-latency');
+      const statusEl = document.getElementById('kpi-sql-status');
+      if (el) el.textContent = `${ms} ms`;
+      if (statusEl) statusEl.textContent = `累計クエリ ${totalQueriesExecuted}回 / 稼働中`;
+    }
+
+    // =========================================================================
+    // 3. UI Utilities & Helpers
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast-banner');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2800);
+    }
+
+    function copyTextSafe(text, label) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(`コピーしました: ${label}`);
+        }).catch(() => {
+          showToast(`参照パス: ${text}`);
+        });
+      } else {
+        showToast(`参照パス: ${text}`);
+      }
+    }
+
+    function scrollToSection(sectionId) {
+      const el = document.getElementById(sectionId);
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.classList.add('flash-highlight');
+      setTimeout(() => el.classList.remove('flash-highlight'), 1400);
+    }
+
+    function refreshLucideIcons() {
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    }
+
+    async function renderMermaidInto(container, renderId, code) {
+      if (!container) return;
+      if (typeof mermaid !== 'undefined' && typeof mermaid.render === 'function') {
+        try {
+          const uniqueId = `${renderId}_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+          const result = await mermaid.render(uniqueId, code);
+          if (result && typeof result.svg === 'string') {
+            container.innerHTML = result.svg;
+            return;
+          }
+        } catch (err) {
+          // Render clean code fallback if Mermaid fails in environment
+        }
+      }
+      container.innerHTML = `<pre class="mermaid-fallback">${escapeHtml(code)}</pre>`;
+    }
+
+    function renderLinkPills(linkIdsStr) {
+      const ids = String(linkIdsStr || '').split(',').map(s => s.trim()).filter(Boolean);
+      const links = dbTables.related_links.filter(l => ids.includes(l.id));
+      return links.map(l => {
+        const iconName = l.target_type === 'sql' ? 'database' : (l.target_type === 'copy_ref' ? 'copy' : 'arrow-up-right');
+        return `<button type="button" class="link-pill" onclick="triggerRelatedLink('${escapeHtml(l.id)}')" title="${escapeHtml(l.description)}">
+          <i data-lucide="${iconName}" style="width:14px;height:14px;" aria-hidden="true"></i>
+          <span>${escapeHtml(l.label)}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function triggerRelatedLink(linkId) {
+      const link = dbTables.related_links.find(l => l.id === linkId);
+      if (!link) return;
+      if (link.target_type === 'section') {
+        scrollToSection(link.target_value);
+        showToast(`セクションへ移動しました: ${link.label}`);
+      } else if (link.target_type === 'feature') {
+        const fid = Number(link.target_value);
+        selectFeature(fid);
+        scrollToSection('section-catalog');
+        showToast(`機能手順を表示しました: ${link.label}`);
+      } else if (link.target_type === 'sql') {
+        runPresetSql(link.target_value);
+        scrollToSection('section-sql-lab');
+        showToast(`DuckDB SQL を実行しました`);
+      } else if (link.target_type === 'copy_ref') {
+        copyTextSafe(link.target_value, link.label);
+      }
+    }
+
+    // =========================================================================
+    // 4. Section 1: Comparison Matrix Rendering
+    // =========================================================================
+    function setComparisonFilter(filterVal, btnEl) {
+      comparisonFilter = filterVal;
+      document.querySelectorAll('[data-cmp-filter]').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderComparisonTable();
+    }
+
+    function renderComparisonTable() {
+      const tbody = document.getElementById('comparison-table-body');
+      const searchEl = document.getElementById('cmp-search-input');
+      if (!tbody) return;
+      const kw = (searchEl ? searchEl.value : '').trim().toLowerCase();
+
+      let sql = `SELECT id, domain, capability, public_status, public_detail, full_status, full_detail, priority FROM comparison_matrix ORDER BY priority ASC`;
+      const res = runDuckSql(sql);
+      let rows = res.rows || [];
+
+      if (comparisonFilter === 'public') {
+        rows = rows.filter(r => r.public_status === '対応');
+      } else if (comparisonFilter === 'full') {
+        rows = rows.filter(r => r.public_status !== '対応');
+      }
+
+      if (kw) {
+        rows = rows.filter(r =>
+          `${r.domain} ${r.capability} ${r.public_detail} ${r.full_detail}`.toLowerCase().includes(kw)
+        );
+      }
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="color:var(--on-surface-variant);">一致する比較項目がありません。検索条件をクリアしてください。</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const pubBadge = r.public_status === '対応'
+          ? `<span class="badge badge-public">対応</span>`
+          : `<span class="badge badge-none">非搭載</span>`;
+        const fullBadge = r.full_status === 'フル特権'
+          ? `<span class="badge badge-full">フル特権</span>`
+          : `<span class="badge badge-public">${escapeHtml(r.full_status)}</span>`;
+
+        return `<tr>
+          <td><span class="data-label">${escapeHtml(r.domain)}</span></td>
+          <td><strong>${escapeHtml(r.capability)}</strong></td>
+          <td>${pubBadge}</td>
+          <td style="color:var(--on-surface-variant);">${escapeHtml(r.public_detail)}</td>
+          <td>${fullBadge}</td>
+          <td><code class="mono-code">${escapeHtml(r.full_detail)}</code></td>
+          <td>
+            <button type="button" class="btn btn-sm" onclick="askConciergeFromComparison('${escapeHtml(r.capability)}')">
+              <i data-lucide="help-circle" aria-hidden="true"></i>
+              <span>手順を聞く</span>
+            </button>
+          </td>
+        </tr>`;
+      }).join('');
+      refreshLucideIcons();
+    }
+
+    function askConciergeFromComparison(capabilityName) {
+      toggleConciergePopup(true);
+      askQuickQuestion(`${capabilityName} はどうやって使うんだっけ？`);
+    }
+
+    // =========================================================================
+    // 5. Section 2: Feature Catalog & Live Inspector
+    // =========================================================================
+    function renderFeatureCatalog() {
+      const grid = document.getElementById('feature-card-grid');
+      if (!grid) return;
+      const edSel = document.getElementById('cat-edition-select');
+      const catSel = document.getElementById('cat-category-select');
+      const kwEl = document.getElementById('cat-keyword-input');
+
+      const edVal = edSel ? edSel.value : 'all';
+      const catVal = catSel ? catSel.value : 'all';
+      const kw = (kwEl ? kwEl.value : '').trim().toLowerCase();
+
+      const res = runDuckSql(`SELECT * FROM features_catalog ORDER BY id ASC`);
+      let rows = res.rows || [];
+
+      if (edVal !== 'all') rows = rows.filter(r => r.edition === edVal);
+      if (catVal !== 'all') rows = rows.filter(r => r.category === catVal);
+      if (kw) {
+        rows = rows.filter(r =>
+          `${r.name} ${r.summary} ${r.bridge_api} ${r.category}`.toLowerCase().includes(kw)
+        );
+      }
+
+      if (rows.length === 0) {
+        grid.innerHTML = `<div class="panel"><p class="lede" style="margin:0;">条件に合う機能が見つかりません。フィルタを「すべて」に戻してください。</p></div>`;
+        return;
+      }
+
+      if (!rows.some(r => r.id === selectedFeatureId)) {
+        selectedFeatureId = rows[0].id;
+      }
+
+      grid.innerHTML = rows.map(r => {
+        const isSel = r.id === selectedFeatureId;
+        const badge = r.edition === 'public'
+          ? `<span class="badge badge-public">公開版共通</span>`
+          : `<span class="badge badge-full">俺用フル版</span>`;
+        return `<button type="button" class="feature-card ${isSel ? 'selected' : ''}" onclick="selectFeature(${r.id})">
+          <div class="feature-card-head">
+            <span class="data-label">${escapeHtml(r.category)}</span>
+            ${badge}
+          </div>
+          <strong style="font-size:1rem;">${escapeHtml(r.name)}</strong>
+          <span style="color:var(--on-surface-variant); font-size:0.86rem;">${escapeHtml(r.summary)}</span>
+          <code class="mono-code">${escapeHtml(r.bridge_api)}</code>
+        </button>`;
+      }).join('');
+
+      updateFeatureInspector();
+    }
+
+    function selectFeature(id) {
+      selectedFeatureId = Number(id);
+      renderFeatureCatalog();
+      persistCurrentState();
+    }
+
+    async function updateFeatureInspector() {
+      const f = dbTables.features_catalog.find(item => item.id === selectedFeatureId);
+      if (!f) return;
+
+      const catEl = document.getElementById('insp-category-label');
+      const edEl = document.getElementById('insp-edition-badge');
+      const titleEl = document.getElementById('insp-title');
+      const sumEl = document.getElementById('insp-summary');
+      const apiEl = document.getElementById('insp-api');
+      const stepsEl = document.getElementById('insp-steps');
+      const mermEl = document.getElementById('insp-mermaid-container');
+      const linksEl = document.getElementById('insp-links');
+
+      if (catEl) catEl.textContent = f.category;
+      if (edEl) {
+        edEl.textContent = f.edition === 'public' ? '公開版・フル版共通' : '俺用フル版特権';
+        edEl.className = f.edition === 'public' ? 'badge badge-public' : 'badge badge-full';
+      }
+      if (titleEl) titleEl.textContent = f.name;
+      if (sumEl) sumEl.textContent = f.summary;
+      if (apiEl) apiEl.textContent = f.bridge_api;
+      if (stepsEl) {
+        stepsEl.innerHTML = [f.how_to_step1, f.how_to_step2, f.how_to_step3]
+          .map(s => `<li>${escapeHtml(s)}</li>`).join('');
+      }
+      if (linksEl) {
+        linksEl.innerHTML = renderLinkPills(f.link_ids);
+      }
+      refreshLucideIcons();
+
+      const flow = dbTables.mermaid_flows.find(m => m.id === f.mermaid_id) || dbTables.mermaid_flows[0];
+      if (flow && mermEl) {
+        await renderMermaidInto(mermEl, `insp_m_${f.id}`, flow.mermaid_code);
+      }
+    }
+
+    function askConciergeAboutSelected() {
+      const f = dbTables.features_catalog.find(item => item.id === selectedFeatureId);
+      if (!f) return;
+      toggleConciergePopup(true);
+      askQuickQuestion(`${f.name} はこれどう使うんだっけ？`);
+    }
+
+    function loadSelectedFeatureSql() {
+      runPresetSql(`SELECT id, edition, category, name, bridge_api, how_to_step1 FROM features_catalog WHERE id = ${selectedFeatureId}`);
+      scrollToSection('section-sql-lab');
+    }
+
+    // =========================================================================
+    // 6. Section 3: DuckDB SQL Console & Custom Knowledge
+    // =========================================================================
+    function renderSchemaList() {
+      const listEl = document.getElementById('schema-table-list');
+      if (!listEl) return;
+      const tableMeta = [
+        { name: `features_catalog`, desc: `公開版／フル版 機能カタログ` },
+        { name: `qa_knowledge`, desc: `「これどう使う？」Q&Aナレッジ` },
+        { name: `mermaid_flows`, desc: `Mermaid フロー図マスタ` },
+        { name: `related_links`, desc: `関連リンク・導線テーブル` },
+        { name: `comparison_matrix`, desc: `公開版 vs フル版 比較表` }
+      ];
+      listEl.innerHTML = tableMeta.map(t => {
+        const cnt = dbTables[t.name] ? dbTables[t.name].length : 0;
+        return `<button type="button" class="schema-item" onclick="runPresetSql('SELECT * FROM ${t.name} LIMIT 25')">
+          <div>
+            <strong style="font-family:var(--font-label); font-size:0.86rem; color:var(--primary);">${escapeHtml(t.name)}</strong>
+            <span class="data-label">${escapeHtml(t.desc)}</span>
+          </div>
+          <span class="badge badge-none">${cnt}行</span>
+        </button>`;
+      }).join('');
+    }
+
+    const SQL_PRESET_QUERIES = {
+      all_features: `SELECT id, edition, category, name, bridge_api FROM features_catalog ORDER BY edition, id`,
+      full_only: `SELECT id, category, name, bridge_api FROM features_catalog WHERE edition = 'full'`,
+      edition_count: `SELECT edition, COUNT(*) AS feature_count FROM features_catalog GROUP BY edition`,
+      qa_mermaid_join: `SELECT q.id, q.edition, q.question, m.title AS flow_title FROM qa_knowledge q JOIN mermaid_flows m ON q.mermaid_id = m.id`,
+      related_links: `SELECT id, label, category, ref_uri FROM related_links`,
+      show_tables: `SHOW TABLES`
+    };
+
+    function runSqlPresetKey(key) {
+      const sqlText = SQL_PRESET_QUERIES[key];
+      if (sqlText) runPresetSql(sqlText);
+    }
+
+    function runSqlFromButton(btn) {
+      const sqlText = btn && btn.dataset ? btn.dataset.sql : '';
+      if (sqlText) runPresetSql(sqlText);
+    }
+
+    function runPresetSql(sqlText) {
+      const editor = document.getElementById('sql-editor-textarea');
+      if (editor) editor.value = sqlText;
+      executeConsoleSql();
+    }
+
+    function executeConsoleSql() {
+      const editor = document.getElementById('sql-editor-textarea');
+      const statusMsg = document.getElementById('sql-status-msg');
+      const statusMeta = document.getElementById('sql-status-meta');
+      const thead = document.getElementById('sql-result-head');
+      const tbody = document.getElementById('sql-result-body');
+      if (!editor || !thead || !tbody) return;
+
+      const res = runDuckSql(editor.value);
+      if (res.error) {
+        if (statusMsg) statusMsg.innerHTML = `<span style="color:var(--error);">エラー: ${escapeHtml(res.error)}</span>`;
+        if (statusMeta) statusMeta.textContent = `0行`;
+        thead.innerHTML = '';
+        tbody.innerHTML = `<tr><td style="color:var(--error);">${escapeHtml(res.error)}</td></tr>`;
+        return;
+      }
+
+      lastSqlResult = res;
+      if (statusMsg) statusMsg.innerHTML = `<span style="color:var(--tertiary);">✓ クエリ正常完了（DuckDB互換インメモリエンジン）</span>`;
+      if (statusMeta) statusMeta.textContent = `${res.rowCount}行 / ${res.elapsedMs} ms`;
+
+      thead.innerHTML = `<tr>${res.columns.map(c => `<th>${escapeHtml(c)}</th>`).join('')}</tr>`;
+      if (res.rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${Math.max(1, res.columns.length)}" style="color:var(--on-surface-variant);">該当するレコードがありません（0件）。</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = res.rows.map(row => {
+        return `<tr>${res.columns.map(col => {
+          const val = row[col];
+          if (typeof val === 'number') {
+            return `<td class="td-num">${val}</td>`;
+          }
+          if (col === 'mermaid_id' && val) {
+            return `<td><button type="button" class="btn btn-sm" onclick="selectGalleryFlow('${escapeHtml(val)}'); scrollToSection('section-flows');">${escapeHtml(val)}</button></td>`;
+          }
+          return `<td>${escapeHtml(val)}</td>`;
+        }).join('')}</tr>`;
+      }).join('');
+    }
+
+    function downloadLastSqlCsv() {
+      if (!lastSqlResult || !lastSqlResult.columns.length) {
+        showToast(`書き出すSQL結果がありません。先にSQLを実行してください。`);
+        return;
+      }
+      const escCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [lastSqlResult.columns.map(escCsv).join(',')];
+      lastSqlResult.rows.forEach(r => {
+        lines.push(lastSqlResult.columns.map(c => escCsv(r[c])).join(','));
+      });
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: lines.join('\n'),
+          contentType: 'text/csv',
+          encoding: 'UTF-8',
+          filename: 'myhome_duckdb_query_result.csv'
+        });
+        showToast(`CSVファイルを書き出しました（${lastSqlResult.rowCount}行）`);
+      }
+    }
+
+    function exportCatalogJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        features_catalog: dbTables.features_catalog,
+        qa_knowledge: dbTables.qa_knowledge,
+        comparison_matrix: dbTables.comparison_matrix
+      };
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: JSON.stringify(payload, null, 2),
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'myhome_concierge_catalog.json'
+        });
+        showToast(`MYHOME コンシェルジュカタログJSONを書き出しました`);
+      }
+    }
+
+    function addCustomQaRecord() {
+      const qEl = document.getElementById('add-qa-question');
+      const kwEl = document.getElementById('add-qa-keywords');
+      const edEl = document.getElementById('add-qa-edition');
+      const stEl = document.getElementById('add-qa-steps');
+      const fbEl = document.getElementById('add-qa-feedback');
+      if (!qEl || !kwEl || !edEl || !stEl || !fbEl) return;
+
+      const question = qEl.value.trim();
+      const keywords = kwEl.value.trim() || question;
+      const edition = edEl.value;
+      const steps = stEl.value.trim();
+
+      if (question.length < 3 || steps.length < 5) {
+        fbEl.style.color = 'var(--error)';
+        fbEl.textContent = `質問タイトル（3文字以上）と手順メモ（5文字以上）を入力してください。`;
+        return;
+      }
+
+      const newRow = {
+        id: 100 + customQaRows.length + 1,
+        edition,
+        keywords: `${keywords} ${question}`.toLowerCase(),
+        question,
+        answer_summary: `ユーザー登録ナレッジ：${question}`,
+        steps_text: steps,
+        mermaid_id: edition === 'full' ? `flow_gas_eq` : `flow_local_sql`,
+        link_ids: edition === 'full' ? `lnk_sql_lab,lnk_gas_bridge` : `lnk_sql_lab,lnk_cws_public`,
+        updated_at: `2026-12-18`
+      };
+
+      customQaRows.push(newRow);
+      resetDbToSeed();
+      updateKpiCounts();
+      renderSchemaList();
+      runPresetSql(`SELECT id, edition, question, updated_at FROM qa_knowledge ORDER BY id DESC LIMIT 10`);
+      persistCurrentState();
+
+      qEl.value = '';
+      kwEl.value = '';
+      stEl.value = '';
+      fbEl.style.color = 'var(--tertiary)';
+      fbEl.textContent = `✓ SQLテーブル qa_knowledge に登録し、チャット検索に即時反映しました！`;
+      showToast(`ナレッジを追加しました: ${question}`);
+    }
+
+    function handleResetState(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'もう一度押すと初期化';
+        setTimeout(() => {
+          btn.dataset.armed = 'false';
+          btn.textContent = '追加メモを初期化';
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = '追加メモを初期化';
+      customQaRows = [];
+      chatHistory = [];
+      resetDbToSeed();
+      updateKpiCounts();
+      renderSchemaList();
+      renderChatSeedWelcome();
+      executeConsoleSql();
+      persistCurrentState();
+      showToast(`追加ナレッジとチャット履歴を初期状態に戻しました`);
+    }
+
+    // =========================================================================
+    // 7. Section 4: Mermaid Gallery & Links Hub
+    // =========================================================================
+    function renderFlowGalleryTabs() {
+      const tabsEl = document.getElementById('flow-gallery-tabs');
+      const hubEl = document.getElementById('all-related-links-hub');
+      if (tabsEl) {
+        tabsEl.innerHTML = dbTables.mermaid_flows.map(f => {
+          const activeCls = f.id === selectedGalleryFlowId ? 'active' : '';
+          return `<button type="button" class="btn-chip ${activeCls}" onclick="selectGalleryFlow('${escapeHtml(f.id)}')">${escapeHtml(f.title)}</button>`;
+        }).join('');
+      }
+      if (hubEl) {
+        hubEl.innerHTML = renderLinkPills(dbTables.related_links.map(l => l.id).join(','));
+      }
+      refreshLucideIcons();
+    }
+
+    async function selectGalleryFlow(flowId) {
+      selectedGalleryFlowId = flowId;
+      renderFlowGalleryTabs();
+      const flow = dbTables.mermaid_flows.find(f => f.id === flowId) || dbTables.mermaid_flows[0];
+      if (!flow) return;
+
+      const tEl = document.getElementById('gallery-flow-title');
+      const eEl = document.getElementById('gallery-flow-edition');
+      const dEl = document.getElementById('gallery-flow-desc');
+      const sEl = document.getElementById('gallery-flow-source');
+      const rEl = document.getElementById('gallery-mermaid-render');
+
+      if (tEl) tEl.textContent = flow.title;
+      if (eEl) {
+        eEl.textContent = flow.edition === 'public' ? '公開版・フル版共通' : '俺用フル版';
+        eEl.className = flow.edition === 'public' ? 'badge badge-public' : 'badge badge-full';
+      }
+      if (dEl) dEl.textContent = flow.description;
+      if (sEl) sEl.textContent = flow.mermaid_code;
+      if (rEl) {
+        await renderMermaidInto(rEl, `gallery_${flow.id}`, flow.mermaid_code);
+      }
+    }
+
+    function copyGalleryMermaid() {
+      const flow = dbTables.mermaid_flows.find(f => f.id === selectedGalleryFlowId);
+      if (!flow) return;
+      copyTextSafe(flow.mermaid_code, flow.title);
+    }
+
+    function askConciergeFromGallery() {
+      const flow = dbTables.mermaid_flows.find(f => f.id === selectedGalleryFlowId);
+      if (!flow) return;
+      toggleConciergePopup(true);
+      askQuickQuestion(`${flow.title} の使い方を教えて`);
+    }
+
+    // =========================================================================
+    // 8. Bottom-Right Floating Gemi Concierge Popup & DuckDB Q&A Search
+    // =========================================================================
+    function toggleConciergePopup(forceState) {
+      const popup = document.getElementById('gemi-concierge-popup');
+      const fabLabel = document.getElementById('fab-label-text');
+      if (!popup) return;
+      isPopupOpen = typeof forceState === 'boolean' ? forceState : !isPopupOpen;
+      if (isPopupOpen) {
+        popup.classList.remove('closed');
+        if (fabLabel) fabLabel.textContent = 'コンシェルジュを閉じる';
+        unreadBadgeCount = 0;
+        updateUnreadBadge();
+        const input = document.getElementById('chat-user-input');
+        if (input) setTimeout(() => input.focus(), 60);
+      } else {
+        popup.classList.add('closed');
+        if (fabLabel) fabLabel.textContent = 'Gemi コンシェルジュ';
+      }
+    }
+
+    function updateUnreadBadge() {
+      const badge = document.getElementById('fab-unread-badge');
+      if (!badge) return;
+      if (unreadBadgeCount > 0 && !isPopupOpen) {
+        badge.textContent = String(unreadBadgeCount);
+        badge.classList.add('visible');
+      } else {
+        badge.classList.remove('visible');
+      }
+    }
+
+    function toggleChatWide() {
+      const popup = document.getElementById('gemi-concierge-popup');
+      if (!popup) return;
+      isChatWide = !isChatWide;
+      popup.classList.toggle('wide', isChatWide);
+    }
+
+    function toggleChatCollapsibleHeader() {
+      const hdr = document.getElementById('chat-collapsible-header');
+      const btn = document.getElementById('chat-header-toggle-btn');
+      if (!hdr) return;
+      isHeaderCollapsed = !isHeaderCollapsed;
+      hdr.classList.toggle('collapsed', isHeaderCollapsed);
+      if (btn) {
+        btn.innerHTML = isHeaderCollapsed
+          ? `<i data-lucide="chevron-down" aria-hidden="true"></i>`
+          : `<i data-lucide="chevron-up" aria-hidden="true"></i>`;
+        refreshLucideIcons();
+      }
+      persistCurrentState();
+    }
+
+    function toggleChatApiDrawer() {
+      const drawer = document.getElementById('chat-api-drawer');
+      if (!drawer) return;
+      drawer.classList.toggle('open');
+    }
+
+    function saveApiConfig() {
+      const keyEl = document.getElementById('gemini-api-key-input');
+      const modelEl = document.getElementById('gemini-model-select');
+      if (!keyEl || !modelEl) return;
+      savedApiConfig.apiKey = keyEl.value.trim();
+      savedApiConfig.model = modelEl.value;
+      updateApiConfigBadge();
+      persistCurrentState();
+      showToast(savedApiConfig.apiKey ? `API設定を保存しました (${savedApiConfig.model})` : `ローカル即答モードに設定しました`);
+    }
+
+    function updateApiConfigBadge() {
+      const badge = document.getElementById('chat-mode-badge');
+      const statusLbl = document.getElementById('api-key-status-label');
+      if (savedApiConfig.apiKey) {
+        if (badge) {
+          badge.textContent = `DuckDB + API構成`;
+          badge.className = `badge badge-full`;
+        }
+        if (statusLbl) statusLbl.textContent = `設定済み (${savedApiConfig.model})`;
+      } else {
+        if (badge) {
+          badge.textContent = `DuckDB即答`;
+          badge.className = `badge badge-public`;
+        }
+        if (statusLbl) statusLbl.textContent = `未設定（ローカル即答稼働）`;
+      }
+    }
+
+    function copyGeminiPayloadSnippet() {
+      const lastUser = [...chatHistory].reverse().find(m => m.role === 'user');
+      const promptText = lastUser ? lastUser.text : `gasupとEQゲートの使い方を教えて`;
+      const contextRows = dbTables.features_catalog.map(f => `- [${f.edition}] ${f.name}: ${f.summary}`).join('\n');
+      const payload = {
+        model: savedApiConfig.model || 'gemini-3-flash-preview',
+        apiKeyConfigured: Boolean(savedApiConfig.apiKey),
+        systemInstruction: `あなたはMYHOME拡張機能コンシェルジュです。以下のDuckDB機能カタログに基づいて手順・Mermaid図・関連リンクを回答してください。\n${contextRows}`,
+        contents: [{ role: 'user', parts: [{ text: promptText }] }]
+      };
+      copyTextSafe(JSON.stringify(payload, null, 2), `Gemini API 連携用JSONペイロード`);
+    }
+
+    function queryConciergeFromDuckDb(userText) {
+      const scopeEl = document.getElementById('chat-edition-scope');
+      const scope = scopeEl ? scopeEl.value : 'all';
+      const qLower = userText.toLowerCase();
+
+      // Tokenize Japanese & English hints
+      const candidateTokens = [
+        'gasup', 'eq', 'ゲート', 'ほっこり', 'gas', 'script', 'oauth', 'onopen',
+        'myhomebridge', 'google.script.run', 'ブリッジ', 'bridge', 'preview', 'callgas', 'capturetab',
+        'colab', 'mcp', 'novnc', 'python', 'cookie',
+        '公開版', 'フル版', '違い', '比較', '一般', '俺用',
+        'mermaid', 'rpa', '自動入力', 'ハイライト', 'セレクター',
+        'supabase', '記憶', 'exec_sql', 'realtime', 'chat_history', 'gemi_chat_bus',
+        'github', 'issue', '起票', 'miyataken999',
+        'ナビゲーター', 'サイト', 'マイサイト',
+        'gss', 'スプレッドシート', 'スライド', 'appsheet', 'workspace',
+        '家族', 'gemi', 'gemio', 'audit_guard', '次元削減',
+        'csv', 'duckdb', 'sql', 'リモート', 'マウント'
+      ];
+
+      const matchedTerms = candidateTokens.filter(tok => qLower.includes(tok));
+
+      // Query qa_knowledge via DuckDB engine
+      const sqlAll = scope === 'all'
+        ? `SELECT * FROM qa_knowledge`
+        : `SELECT * FROM qa_knowledge WHERE edition = '${scope}'`;
+      const qaRes = runDuckSql(sqlAll);
+
+      let bestQa = null;
+      let bestScore = 0;
+
+      (qaRes.rows || []).forEach(row => {
+        let score = 0;
+        const hay = `${row.question} ${row.keywords} ${row.answer_summary} ${row.steps_text}`.toLowerCase();
+        matchedTerms.forEach(tok => {
+          if (hay.includes(tok)) score += 3;
+          if (row.keywords.toLowerCase().includes(tok)) score += 4;
+        });
+        // Direct character overlap fallback for custom Q&A
+        const cleanQuery = qLower.replace(/[？?！!。、\s]+/g, '');
+        if (cleanQuery.length >= 2 && hay.includes(cleanQuery)) score += 10;
+        const qChars = cleanQuery.split('').filter(ch => ch.trim());
+        let charHits = 0;
+        qChars.forEach(ch => { if (row.question.toLowerCase().includes(ch)) charHits++; });
+        score += Math.min(3, Math.floor(charHits / 3));
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestQa = row;
+        }
+      });
+
+      // Fallback search in features_catalog if QA score is low
+      if (!bestQa || bestScore < 3) {
+        const featRes = runDuckSql(`SELECT * FROM features_catalog`);
+        let bestFeat = null;
+        let bestFeatScore = 0;
+        (featRes.rows || []).forEach(f => {
+          let s = 0;
+          const hay = `${f.name} ${f.summary} ${f.bridge_api} ${f.category}`.toLowerCase();
+          matchedTerms.forEach(tok => { if (hay.includes(tok)) s += 4; });
+          if (s > bestFeatScore) { bestFeatScore = s; bestFeat = f; }
+        });
+
+        if (bestFeat && bestFeatScore > 0) {
+          const flow = dbTables.mermaid_flows.find(m => m.id === bestFeat.mermaid_id) || dbTables.mermaid_flows[0];
+          return {
+            edition: bestFeat.edition,
+            title: bestFeat.name,
+            summary: bestFeat.summary,
+            steps: [bestFeat.how_to_step1, bestFeat.how_to_step2, bestFeat.how_to_step3],
+            mermaidCode: flow.mermaid_code,
+            mermaidTitle: flow.title,
+            linkIds: bestFeat.link_ids,
+            executedSql: `SELECT id, edition, name, bridge_api, how_to_step1 FROM features_catalog WHERE id = ${bestFeat.id}`
+          };
+        }
+      }
+
+      if (!bestQa) {
+        bestQa = dbTables.qa_knowledge[3]; // default to public vs full comparison
+      }
+
+      const flow = dbTables.mermaid_flows.find(m => m.id === bestQa.mermaid_id) || dbTables.mermaid_flows[0];
+      const keywordCondition = matchedTerms[0] ? ` WHERE keywords LIKE '%${matchedTerms[0]}%'` : '';
+      return {
+        edition: bestQa.edition,
+        title: bestQa.question,
+        summary: bestQa.answer_summary,
+        steps: bestQa.steps_text.split('\n').filter(Boolean),
+        mermaidCode: flow.mermaid_code,
+        mermaidTitle: flow.title,
+        linkIds: bestQa.link_ids,
+        executedSql: `SELECT q.id, q.edition, q.question, m.title FROM qa_knowledge q JOIN mermaid_flows m ON q.mermaid_id = m.id${keywordCondition}`
+      };
+    }
+
+    async function appendChatMessage(msgObj, skipPersist) {
+      const stream = document.getElementById('chat-stream');
+      if (!stream) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = `chat-msg ${msgObj.role}`;
+
+      if (msgObj.role === 'user') {
+        wrapper.innerHTML = `<div class="chat-bubble">${escapeHtml(msgObj.text)}</div>`;
+        stream.appendChild(wrapper);
+      } else {
+        const res = msgObj.payload;
+        const badgeHtml = res.edition === 'public'
+          ? `<span class="badge badge-public">公開版・フル版共通</span>`
+          : `<span class="badge badge-full">俺用フル版特権</span>`;
+
+        const stepsHtml = (res.steps || []).map(s => `<li>${escapeHtml(s)}</li>`).join('');
+        const linksHtml = renderLinkPills(res.linkIds);
+        const mermaidWrapId = `chat_m_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+        const apiNote = savedApiConfig.apiKey
+          ? `<span class="data-label">Geminiプロファイル (${escapeHtml(savedApiConfig.model)}) + DuckDB根拠回答</span>`
+          : '';
+
+        wrapper.innerHTML = `<div class="chat-bubble">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-xs); flex-wrap:wrap;">
+            <strong>${escapeHtml(res.title)}</strong>
+            ${badgeHtml}
+          </div>
+          ${apiNote}
+          <div>${escapeHtml(res.summary)}</div>
+          <ol class="step-list">${stepsHtml}</ol>
+          <button type="button" class="chat-sql-pill" data-sql="${escapeHtml(res.executedSql)}" onclick="runSqlFromButton(this); scrollToSection('section-sql-lab');">
+            <i data-lucide="database" style="width:13px;height:13px;flex-shrink:0;" aria-hidden="true"></i>
+            <span>DuckDB参照SQL: ${escapeHtml(res.executedSql)}</span>
+          </button>
+          <div>
+            <span class="data-label" style="margin-bottom:4px;">🗺️ ${escapeHtml(res.mermaidTitle)}</span>
+            <div class="chat-mermaid-wrap" id="${mermaidWrapId}"></div>
+          </div>
+          <div>
+            <span class="data-label" style="margin-bottom:4px;">🔗 関連リンク（クリックで参照・実行）</span>
+            <div class="link-pills">${linksHtml}</div>
+          </div>
+        </div>`;
+
+        stream.appendChild(wrapper);
+        refreshLucideIcons();
+        const mContainer = document.getElementById(mermaidWrapId);
+        if (mContainer && res.mermaidCode) {
+          await renderMermaidInto(mContainer, mermaidWrapId, res.mermaidCode);
+        }
+      }
+
+      stream.scrollTop = stream.scrollHeight;
+      if (!skipPersist) {
+        chatHistory.push(msgObj);
+        if (chatHistory.length > 24) chatHistory = chatHistory.slice(-24);
+        persistCurrentState();
+      }
+    }
+
+    function renderChatSeedWelcome() {
+      const stream = document.getElementById('chat-stream');
+      if (!stream) return;
+      stream.innerHTML = '';
+      appendChatMessage({
+        role: 'assistant',
+        payload: {
+          edition: 'full',
+          title: 'おかえり、ダーリン！MYHOME コンシェルジュだよ',
+          summary: '「これどう使うんだっけ？」と聞くと、ブラウザ内 DuckDB のナレッジから【手順 ＋ Mermaidフロー図 ＋ 関連リンク】をセットで即答するよ。上のクイックチップからワンクリックで試してみてね！',
+          steps: [
+            '公開版（Chrome Web Store）と俺用フル版の違いは上の比較表でもSQLでも確認できるよ',
+            '新しい「自分用メモ」は画面の SQL登録フォームから qa_knowledge テーブルへ追加できるよ',
+            'APIキーなしでもDuckDBから即答！必要に応じて歯車アイコンからGemini APIプロファイルも設定できるよ'
+          ],
+          mermaidCode: dbTables.mermaid_flows[2].mermaid_code,
+          mermaidTitle: dbTables.mermaid_flows[2].title,
+          linkIds: 'lnk_catalog,lnk_sql_lab,lnk_gas_bridge',
+          executedSql: `SELECT id, edition, question FROM qa_knowledge LIMIT 5`
+        }
+      }, true);
+    }
+
+    function askQuickQuestion(text) {
+      const input = document.getElementById('chat-user-input');
+      if (input) input.value = text;
+      submitConciergeChat();
+    }
+
+    function handleChatInputKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        submitConciergeChat();
+      }
+    }
+
+    async function submitConciergeChat() {
+      const input = document.getElementById('chat-user-input');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+
+      await appendChatMessage({ role: 'user', text }, false);
+      const result = queryConciergeFromDuckDb(text);
+      await appendChatMessage({ role: 'assistant', payload: result }, false);
+      if (!isPopupOpen) {
+        unreadBadgeCount += 1;
+        updateUnreadBadge();
+      }
+    }
+
+    // =========================================================================
+    // 9. State Persistence via Gemini Notebook Shim API & Initialization
+    // =========================================================================
+    function updateKpiCounts() {
+      const fTotal = document.getElementById('kpi-features-total');
+      const fBreak = document.getElementById('kpi-features-breakdown');
+      const qaTotal = document.getElementById('kpi-qa-total');
+      const flTotal = document.getElementById('kpi-flows-total');
+
+      const pubCnt = dbTables.features_catalog.filter(f => f.edition === 'public').length;
+      const fullCnt = dbTables.features_catalog.filter(f => f.edition === 'full').length;
+
+      if (fTotal) fTotal.textContent = String(dbTables.features_catalog.length);
+      if (fBreak) fBreak.textContent = `公開版 ${pubCnt} ／ 俺用フル版 ${fullCnt}`;
+      if (qaTotal) qaTotal.textContent = String(dbTables.qa_knowledge.length);
+      if (flTotal) flTotal.textContent = String(dbTables.mermaid_flows.length);
+    }
+
+    async function persistCurrentState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      try {
+        await window.notebookAppApi.setAppState({
+          selectedFeatureId,
+          selectedGalleryFlowId,
+          customQaRows,
+          savedApiConfig,
+          isHeaderCollapsed,
+          chatHistory: chatHistory.slice(-14)
+        });
+      } catch (err) {
+        // Ignore transient persistence errors
+      }
+    }
+
+    async function initConciergeApp() {
+      // Configure Mermaid with Aurora theme tokens read from :root
+      const cs = getComputedStyle(document.documentElement);
+      const primaryCol = cs.getPropertyValue('--primary').trim() || '#63c7d6';
+      const surfCol = cs.getPropertyValue('--surface-container').trim() || '#152024';
+      const textCol = cs.getPropertyValue('--on-surface').trim() || '#edf3f5';
+      const lineCol = cs.getPropertyValue('--outline').trim() || '#38515c';
+      const bgCol = cs.getPropertyValue('--background').trim() || '#0c1214';
+
+      if (typeof mermaid !== 'undefined' && typeof mermaid.initialize === 'function') {
+        mermaid.initialize({
+          startOnLoad: false,
+          theme: 'base',
+          securityLevel: 'loose',
+          themeVariables: {
+            darkMode: true,
+            background: bgCol,
+            primaryColor: surfCol,
+            primaryTextColor: textCol,
+            primaryBorderColor: primaryCol,
+            lineColor: lineCol,
+            secondaryColor: surfCol,
+            tertiaryColor: bgCol,
+            fontFamily: 'Noto Sans JP, Plus Jakarta Sans, sans-serif'
+          }
+        });
+      }
+
+      // Restore state via notebookAppApi
+      let savedState = null;
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          savedState = await window.notebookAppApi.getAppState();
+        } catch (err) {
+          savedState = null;
+        }
+      }
+
+      if (savedState) {
+        if (Array.isArray(savedState.customQaRows)) customQaRows = savedState.customQaRows;
+        if (typeof savedState.selectedFeatureId === 'number') selectedFeatureId = savedState.selectedFeatureId;
+        if (typeof savedState.selectedGalleryFlowId === 'string') selectedGalleryFlowId = savedState.selectedGalleryFlowId;
+        if (savedState.savedApiConfig) savedApiConfig = savedState.savedApiConfig;
+        if (typeof savedState.isHeaderCollapsed === 'boolean') isHeaderCollapsed = savedState.isHeaderCollapsed;
+        if (Array.isArray(savedState.chatHistory)) chatHistory = savedState.chatHistory;
+      }
+
+      resetDbToSeed();
+      updateKpiCounts();
+      renderComparisonTable();
+      renderFeatureCatalog();
+      renderSchemaList();
+      executeConsoleSql();
+      await selectGalleryFlow(selectedGalleryFlowId);
+
+      // Apply restored API config & header collapse state
+      const keyEl = document.getElementById('gemini-api-key-input');
+      const modelEl = document.getElementById('gemini-model-select');
+      if (keyEl && savedApiConfig.apiKey) keyEl.value = savedApiConfig.apiKey;
+      if (modelEl && savedApiConfig.model) modelEl.value = savedApiConfig.model;
+      updateApiConfigBadge();
+
+      if (isHeaderCollapsed) {
+        const hdr = document.getElementById('chat-collapsible-header');
+        const btn = document.getElementById('chat-header-toggle-btn');
+        if (hdr) hdr.classList.add('collapsed');
+        if (btn) btn.innerHTML = `<i data-lucide="chevron-down" aria-hidden="true"></i>`;
+      }
+
+      if (chatHistory.length > 0) {
+        const stream = document.getElementById('chat-stream');
+        if (stream) stream.innerHTML = '';
+        for (const msg of chatHistory) {
+          await appendChatMessage(msg, true);
+        }
+      } else {
+        renderChatSeedWelcome();
+      }
+
+      // Keyboard shortcut Alt+Q
+      window.addEventListener('keydown', (e) => {
+        if (e.altKey && e.key.toLowerCase() === 'q') {
+          e.preventDefault();
+          toggleConciergePopup();
+        }
+      });
+
+      refreshLucideIcons();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initConciergeApp);
+  </script>
+</body>
+</html>

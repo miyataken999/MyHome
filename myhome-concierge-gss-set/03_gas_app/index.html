@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MYHOME 拡張機能コンシェルジュ (GAS × AppSheet × DuckDB)</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0c1214;
+      --surface: #152024;
+      --surface-hi: #1c2a30;
+      --text: #edf3f5;
+      --muted: #94a8b0;
+      --primary: #63c7d6;
+      --accent: #87d69b;
+      --warn: #e8b954;
+      --border: #263840;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: 'Noto Sans JP', sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.55; padding-bottom: 90px;
+    }
+    header {
+      padding: 18px 20px; background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    }
+    .brand { font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .badge {
+      font-size: 0.72rem; padding: 3px 10px; border-radius: 999px;
+      background: #163840; color: var(--primary); border: 1px solid #2b5a66;
+    }
+    .badge.ok { background: #163826; color: var(--accent); border-color: #2f6b47; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 18px; }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
+      background: var(--surface); padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    select, input[type="text"], button {
+      background: var(--surface-hi); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.9rem;
+    }
+    button { cursor: pointer; font-weight: 600; transition: 0.15s; }
+    button.primary { background: var(--primary); color: #081214; border-color: var(--primary); }
+    button:hover { opacity: 0.9; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .cat { font-size: 0.75rem; color: var(--primary); font-weight: 600; }
+    .ed-pub { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: #163826; color: var(--accent); }
+    .ed-full { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: #382c16; color: var(--warn); }
+    .card h3 { margin: 0; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+    .meta { font-size: 0.78rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; }
+    .card-actions { margin-top: auto; padding-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .card-actions a, .card-actions button {
+      font-size: 0.78rem; padding: 5px 10px; border-radius: 6px; text-decoration: none;
+      background: var(--surface-hi); color: var(--primary); border: 1px solid var(--border);
+    }
+    /* 右下ポップアップチャット */
+    #chat-fab {
+      position: fixed; right: 20px; bottom: 20px; z-index: 900;
+      width: 58px; height: 58px; border-radius: 50%;
+      background: var(--primary); color: #081214; font-size: 1.5rem;
+      border: none; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    #chat-popup {
+      position: fixed; right: 20px; bottom: 90px; z-index: 901;
+      width: min(420px, calc(100vw - 32px)); height: min(560px, calc(100vh - 120px));
+      background: var(--surface); border: 1px solid var(--primary); border-radius: 14px;
+      display: none; flex-direction: column; overflow: hidden;
+      box-shadow: 0 18px 48px rgba(0,0,0,0.75);
+    }
+    #chat-popup.open { display: flex; }
+    .chat-head {
+      padding: 12px 14px; background: var(--surface-hi); border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; font-weight: 700;
+    }
+    .chat-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; max-width: 92%; }
+    .msg.user { align-self: flex-end; background: #163840; color: var(--text); }
+    .msg.bot { align-self: flex-start; background: var(--surface-hi); border: 1px solid var(--border); width: 100%; }
+    .mermaid-box { background: #0c1214; padding: 8px; border-radius: 8px; margin-top: 8px; overflow-x: auto; }
+    .chat-foot { padding: 10px; border-top: 1px solid var(--border); display: flex; gap: 6px; }
+    .chat-foot input { flex: 1; }
+    .sql-bar {
+      margin-top: 16px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; font-size: 0.82rem; color: var(--muted);
+    }
+    code { font-family: monospace; color: var(--primary); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">🏠 MYHOME 拡張機能コンシェルジュ <span id="source-badge" class="badge">読込中...</span></div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button onclick="reloadMaster()">🔄 GSS/AppSheet再読込</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="toolbar">
+      <select id="filter-edition" onchange="renderCards()">
+        <option value="ALL">区分: すべて（公開版＋フル版）</option>
+        <option value="公開版">公開版のみ（一般公開OK）</option>
+        <option value="フル版">フル版のみ（オーナー専用）</option>
+      </select>
+      <select id="filter-major" onchange="renderCards()">
+        <option value="ALL">大項目: すべて</option>
+      </select>
+      <input type="text" id="filter-text" placeholder="キーワード検索（例: RPA, DuckDB, GAS）" oninput="renderCards()" style="flex:1; min-width:200px;" />
+      <button class="primary" onclick="toggleChat(true)">💬 コンシェルジュに聞く</button>
+    </div>
+
+    <div id="feature-grid" class="grid"></div>
+
+    <div class="sql-bar">
+      🦆 <strong>DuckDB-Wasm / SQL検索イメージ:</strong>
+      <code id="last-sql">SELECT feature_id, major_category, feature_name, edition FROM extension_features WHERE is_active = TRUE;</code>
+    </div>
+  </div>
+
+  <button id="chat-fab" onclick="toggleChat()" title="コンシェルジュを開く">💬</button>
+
+  <div id="chat-popup">
+    <div class="chat-head">
+      <span>🌸 Gemi コンシェルジュ</span>
+      <button onclick="toggleChat(false)" style="padding:2px 8px;">✕</button>
+    </div>
+    <div class="chat-body" id="chat-body">
+      <div class="msg bot">
+        「これどう使うんだっけ？」「CSVを集計したい」「公開版でできることは？」みたいに気軽に聞いてね！<br/>
+        機能一覧マスタを検索して、<b>手順のMermaid図</b>と<b>関連リンク</b>をセットで案内するよ✨
+      </div>
+    </div>
+    <div class="chat-foot">
+      <input type="text" id="chat-input" placeholder="質問を入力..." onkeydown="if(event.key==='Enter') sendChat()" />
+      <button class="primary" onclick="sendChat()">送信</button>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: false, theme: 'dark' });
+
+    const FALLBACK_FEATURES = [
+      { feature_id: 'FEAT-001', major_category: 'AI・対話支援', minor_category: 'AIチャット', feature_name: 'サイドパネルAIチャット', edition: '公開版', description: 'ブラウザのサイドパネルから離れずに調査・相談・ページ読込を行う', ui_entry: '💬 チャット', tech_stack: 'Chrome Side Panel / Gemini API', doc_url: 'https://sites.google.com/bpmchat.com/bpmchat/myhome', mermaid_sample: 'flowchart LR\n  A[ページを開く] --> B[サイドパネルで質問]\n  B --> C[AIが回答・提案]', is_active: true },
+      { feature_id: 'FEAT-004', major_category: 'RPA・画面操作', minor_category: '自動入力', feature_name: 'Mermaid RPA自動入力', edition: '公開版', description: 'Mermaid定義をもとにブラウザ上の入力欄をスキャンし、練習ハイライト後に安全に自動入力する', ui_entry: '🎬 RPA', tech_stack: 'Mermaid / DOM Selector', doc_url: 'https://sites.google.com/bpmchat.com/bpmchat/myhome', mermaid_sample: 'flowchart LR\n  A[🔍 入力欄→Gemi] --> B[🧪 練習ハイライト]\n  B --> C[▶️ 入力実行]', is_active: true },
+      { feature_id: 'FEAT-006', major_category: 'データ分析・SQL', minor_category: 'ローカルDB', feature_name: 'ローカルSQL（DuckDB / CSV）', edition: '公開版', description: 'CSVやJSONデータをサーバー不要でブラウザ内のDuckDB-Wasmへ読み込み、SQLで高速集計する', ui_entry: '⚡ SQL（DuckDB）', tech_stack: 'DuckDB-Wasm / CSV', doc_url: 'https://sites.google.com/bpmchat.com/bpmchat/myhome', mermaid_sample: 'flowchart LR\n  A[CSV/JSON読込] --> B[DuckDB-Wasm]\n  B --> C[SQL集計・クレンジング]', is_active: true }
+    ];
+
+    let features = [];
+
+    function reloadMaster() {
+      const badge = document.getElementById('source-badge');
+      badge.textContent = '読込中...';
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            features = (res && res.rows && res.rows.length) ? res.rows : FALLBACK_FEATURES;
+            badge.textContent = (res.source === 'appsheet_api' ? 'AppSheet経由 (' : 'GSS直接 (') + features.length + '件)';
+            badge.className = 'badge ok';
+            populateMajors();
+            renderCards();
+          })
+          .withFailureHandler(function() {
+            features = FALLBACK_FEATURES;
+            badge.textContent = 'ローカル予備 (' + features.length + '件)';
+            populateMajors();
+            renderCards();
+          })
+          .loadExtensionFeatures();
+      } else {
+        features = FALLBACK_FEATURES;
+        badge.textContent = 'スタンドアロンデモ (' + features.length + '件)';
+        populateMajors();
+        renderCards();
+      }
+    }
+
+    function populateMajors() {
+      const sel = document.getElementById('filter-major');
+      const majors = [...new Set(features.map(f => f.major_category).filter(Boolean))];
+      sel.innerHTML = '<option value="ALL">大項目: すべて</option>' +
+        majors.map(m => `<option value="${m}">${m}</option>`).join('');
+    }
+
+    function renderCards() {
+      const ed = document.getElementById('filter-edition').value;
+      const mj = document.getElementById('filter-major').value;
+      const q = document.getElementById('filter-text').value.trim().toLowerCase();
+
+      const filtered = features.filter(f => {
+        if (String(f.is_active).toLowerCase() === 'false') return false;
+        if (ed !== 'ALL' && f.edition !== ed) return false;
+        if (mj !== 'ALL' && f.major_category !== mj) return false;
+        if (q) {
+          const hay = [f.feature_id, f.major_category, f.minor_category, f.feature_name, f.description, f.tech_stack].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('last-sql').textContent =
+        `SELECT * FROM extension_features WHERE is_active = TRUE` +
+        (ed !== 'ALL' ? ` AND edition = '${ed}'` : '') +
+        (mj !== 'ALL' ? ` AND major_category = '${mj}'` : '') +
+        (q ? ` AND description ILIKE '%${q}%'` : '') + `; -- ${filtered.length}件`;
+
+      const grid = document.getElementById('feature-grid');
+      grid.innerHTML = filtered.map(f => `
+        <div class="card">
+          <div class="card-top">
+            <span class="cat">${f.major_category} › ${f.minor_category}</span>
+            <span class="${f.edition === '公開版' ? 'ed-pub' : 'ed-full'}">${f.edition}</span>
+          </div>
+          <h3>${f.feature_name}</h3>
+          <p>${f.description}</p>
+          <div class="meta">
+            <span>入口: <b>${f.ui_entry || '-'}</b></span>
+            <span>技術: ${f.tech_stack || '-'}</span>
+          </div>
+          <div class="card-actions">
+            <button onclick="askFeature('${f.feature_id}')">🧭 手順図を見る</button>
+            ${f.doc_url ? `<a href="${f.doc_url}" target="_blank" rel="noopener">🔗 ガイド/リンク</a>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleChat(forceOpen) {
+      const el = document.getElementById('chat-popup');
+      if (typeof forceOpen === 'boolean') el.classList.toggle('open', forceOpen);
+      else el.classList.toggle('open');
+    }
+
+    function askFeature(fid) {
+      const f = features.find(x => x.feature_id === fid);
+      if (!f) return;
+      toggleChat(true);
+      appendBotReply(f.feature_name + ' の使い方を教えて', [f]);
+    }
+
+    function sendChat() {
+      const input = document.getElementById('chat-input');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+
+      const ql = q.toLowerCase();
+      const hits = features.filter(f => {
+        const hay = [f.feature_name, f.major_category, f.minor_category, f.description, f.ui_entry, f.tech_stack, f.edition].join(' ').toLowerCase();
+        return ql.split(/[\s、。？?]+/).some(tok => tok && hay.includes(tok));
+      });
+      appendBotReply(q, hits.slice(0, 3));
+    }
+
+    async function appendBotReply(userText, hits) {
+      const body = document.getElementById('chat-body');
+      body.insertAdjacentHTML('beforeend', `<div class="msg user">${escapeHtml(userText)}</div>`);
+
+      if (!hits.length) {
+        body.insertAdjacentHTML('beforeend', `<div class="msg bot">該当する機能が見つからなかったよ。左のキーワード欄や「RPA」「DuckDB」「GAS」「公開版」などで聞いてみてね！</div>`);
+        body.scrollTop = body.scrollHeight;
+        return;
+      }
+
+      for (let i = 0; i < hits.length; i++) {
+        const f = hits[i];
+        const mId = 'm_' + Date.now() + '_' + i;
+        const html = `
+          <div class="msg bot">
+            <div><b>${escapeHtml(f.feature_name)}</b> <span class="${f.edition === '公開版' ? 'ed-pub' : 'ed-full'}">${escapeHtml(f.edition)}</span></div>
+            <div style="margin-top:4px; color:var(--muted);">${escapeHtml(f.description)}</div>
+            <div style="margin-top:4px; font-size:0.78rem;">入口: <b>${escapeHtml(f.ui_entry)}</b></div>
+            ${f.mermaid_sample ? `<div class="mermaid-box"><div class="mermaid" id="${mId}">${escapeHtml(f.mermaid_sample)}</div></div>` : ''}
+            ${f.doc_url ? `<div style="margin-top:6px;"><a href="${escapeHtml(f.doc_url)}" target="_blank" style="color:var(--primary);">🔗 関連リンクを開く</a></div>` : ''}
+          </div>
+        `;
+        body.insertAdjacentHTML('beforeend', html);
+      }
+
+      try {
+        await mermaid.run({ querySelector: '#chat-body .mermaid' });
+      } catch (e) {}
+      body.scrollTop = body.scrollHeight;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    window.addEventListener('DOMContentLoaded', reloadMaster);
+  </script>
+</body>
+</html>

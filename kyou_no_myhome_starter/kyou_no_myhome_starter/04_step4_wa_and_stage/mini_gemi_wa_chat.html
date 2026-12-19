@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STEP 4: miniGEMI × WA × Supabase Realtime チャット</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 18px; font-size: 13px; }
+    .box { max-width: 720px; margin: 0 auto; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    input, select { background: #090d16; color: #f8fafc; border: 1px solid #475569; border-radius: 6px; padding: 7px 9px; font-size: 12px; }
+    input { flex: 1; }
+    button { background: #ec4899; color: #fff; border: none; border-radius: 6px; padding: 7px 12px; font-weight: 700; cursor: pointer; }
+    button.sub { background: #0284c7; }
+    .feed { background: #090d16; border: 1px solid #334155; border-radius: 8px; padding: 10px; height: 220px; overflow-y: auto; margin-bottom: 10px; font-size: 12px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #334155; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="row" style="justify-content:space-between; align-items:center;">
+      <strong>💬 miniGEMI リビング窓口（WA / 単体両対応）</strong>
+      <span id="waStatus" class="badge">⚪ WA未接続 / スタンドアロン</span>
+    </div>
+    <div class="row">
+      <input id="sbUrl" placeholder="SUPABASE_URL (https://xxx.supabase.co)" />
+      <input id="sbKey" type="password" placeholder="SUPABASE_ANON_KEY" />
+      <button class="sub" onclick="connectSb()">📡 接続＆取得</button>
+    </div>
+    <div id="feed" class="feed">// 接続すると chat_messages の最新会話が見られます</div>
+    <div class="row">
+      <select id="speaker">
+        <option value="darling">👑 ダーリン</option>
+        <option value="gemi">🌸 Gemi</option>
+        <option value="gemio">🛠️ gemio</option>
+      </select>
+      <input id="msgInput" placeholder="リビングへメッセージを送る..." />
+      <button onclick="sendMsg()">送信</button>
+    </div>
+  </div>
+  <script>
+    const wa = window.WA || (window.parent && window.parent.WA);
+    if (wa) {
+      document.getElementById('waStatus').textContent = '🟢 WorkAdventure 接続済';
+      document.getElementById('waStatus').style.background = '#065f46';
+    }
+    async function connectSb() {
+      const url = document.getElementById('sbUrl').value.trim().replace(/\/+$/, '');
+      const key = document.getElementById('sbKey').value.trim();
+      const feed = document.getElementById('feed');
+      if (!url || !key) { feed.textContent = '⚠️ URL と Key を入力してください（コード直書きなし）'; return; }
+      try {
+        const res = await fetch(url + '/rest/v1/chat_messages?order=created_at.desc&limit=15', {
+          headers: { apikey: key, Authorization: 'Bearer ' + key }
+        });
+        const rows = await res.json();
+        feed.innerHTML = (Array.isArray(rows) ? rows.reverse() : []).map(r =>
+          `<div><b>[${r.sender_name}]</b> (${r.space_name}): ${r.message_text}</div>`
+        ).join('') || '0件';
+      } catch (e) { feed.textContent = '❌ ' + e.message; }
+    }
+    async function sendMsg() {
+      const url = document.getElementById('sbUrl').value.trim().replace(/\/+$/, '');
+      const key = document.getElementById('sbKey').value.trim();
+      const text = document.getElementById('msgInput').value.trim();
+      const sender = document.getElementById('speaker').value;
+      if (!text) return;
+      if (wa && wa.chat) { try { wa.chat.sendChatMessage(text, sender); } catch (_) {} }
+      if (url && key) {
+        await fetch(url + '/rest/v1/chat_messages', {
+          method: 'POST',
+          headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ space_name: 'living', sender_name: sender, message_text: text, metadata: { hop_count: 1 } })
+        });
+        document.getElementById('msgInput').value = '';
+        await connectSb();
+      }
+    }
+  </script>
+</body>
+</html>

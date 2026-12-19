@@ -1,0 +1,68 @@
+{
+  "name": "[PLUGIN] 00_サブワークフロー雛形",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "sub-base-0001",
+      "name": "1. 入口 (Sub-workflow Trigger)",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json || {};\nconst hopCount = Number(input.hop_count || 0);\nif (hopCount >= 4) {\n  return [{ json: { ok: false, escalate: true, reason: 'hop_count >= 4', hop_count: hopCount } }];\n}\nreturn [{ json: { ok: true, agent: input.agent || 'gemiB', hop_count: hopCount + 1, result: input } }];"
+      },
+      "id": "sub-base-0002",
+      "name": "2. メイン処理 (hop_count<=4 ガード付き)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const res = $input.first().json || {};\nreturn [{ json: { ok: res.ok ?? true, plugin: $workflow.name, agent: res.agent || 'gemiB', hop_count: res.hop_count || 1, result: res.result ?? res, timestamp: new Date().toISOString() } }];"
+      },
+      "id": "sub-base-0003",
+      "name": "3. 統一出口 (親へ返却)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "1. 入口 (Sub-workflow Trigger)": {
+      "main": [
+        [
+          {
+            "node": "2. メイン処理 (hop_count<=4 ガード付き)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. メイン処理 (hop_count<=4 ガード付き)": {
+      "main": [
+        [
+          {
+            "node": "3. 統一出口 (親へ返却)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

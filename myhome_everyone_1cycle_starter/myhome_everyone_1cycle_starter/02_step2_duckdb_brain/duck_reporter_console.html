@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>duck_reporter — STEP 2 ローカル脳確認コンソール</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 24px; }
+    .card { max-width: 780px; margin: 0 auto 16px; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; }
+    h1 { margin: 0 0 8px; font-size: 18px; color: #38bdf8; }
+    .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #064e3b; color: #a7f3d0; font-size: 12px; font-weight: 700; }
+    textarea { width: 100%; box-sizing: border-box; background: #090d16; color: #7dd3fc; border: 1px solid #475569; border-radius: 8px; padding: 10px; font-family: monospace; }
+    button { margin-top: 8px; background: #0284c7; color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; }
+    pre { background: #090d16; padding: 12px; border-radius: 8px; color: #a7f3d0; overflow-x: auto; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🦆 duck_reporter（次男：DuckDB集計レポーター） <span class="badge">room_duck_reporter</span></h1>
+    <p>STEP 2 のローカル確認用コンソールです。ブラウザ内 DuckDB-Wasm で `init_local_brain.sql` を試せます。</p>
+    <textarea id="sqlBox" rows="4">SELECT agent_name, status, summary FROM local_runs;</textarea>
+    <button onclick="runDemo()">▶ DuckDB-Wasm で実行</button>
+    <pre id="out">// 待機中...</pre>
+  </div>
+  <script>
+    let conn = null;
+    async function runDemo() {
+      const out = document.getElementById('out');
+      out.textContent = '⏳ DuckDB-Wasm 初期化中...';
+      try {
+        if (!conn) {
+          const duckdb = await import('https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm');
+          const b = await duckdb.selectBundle(duckdb.getJsDelivrBundles());
+          const w = URL.createObjectURL(new Blob([`importScripts("${b.mainWorker}");`], { type: 'text/javascript' }));
+          const db = new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(), new Worker(w));
+          await db.instantiate(b.mainModule, b.pthreadWorker);
+          URL.revokeObjectURL(w);
+          conn = await db.connect();
+          await conn.query("CREATE TABLE IF NOT EXISTS local_runs (agent_name VARCHAR, status VARCHAR, summary VARCHAR);");
+          await conn.query("INSERT INTO local_runs VALUES ('gemi', 'ready', '編集長・6人目'), ('gemio', 'ready', '技術アーキテクト・5人目'), ('audit_guard', 'ready', '長男ガードマン'), ('duck_reporter', 'ready', '次男レポーター');");
+        }
+        const res = await conn.query(document.getElementById('sqlBox').value);
+        out.textContent = JSON.stringify(res.toArray().map(r => r.toJSON()), null, 2);
+      } catch (e) {
+        out.textContent = '❌ ' + e.message;
+      }
+    }
+  </script>
+</body>
+</html>

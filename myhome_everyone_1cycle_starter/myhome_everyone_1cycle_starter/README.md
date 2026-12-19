@@ -1,0 +1,35 @@
+# 🏠 MyHomeStudio みんな集合＆1から1周スターターセット
+
+速度が速すぎて迷子にならないように、**「1（玄関）から始まって、4（舞台）までゆっくり1周回す」** ための最小・完全セットです。
+Gemi（編集長・6人目）、gemio（5人目・技術アーキテクト）、Gemai（右脳）、そして子どもたち（`audit_guard`, `duck_reporter`, `gemiA`, `gemiB`, `gemiC`）全員の居場所と設計図が揃っています。
+
+> 💡 **ペースの約束**: 全部を一度にやらなくて大丈夫です。**今日は `01_step1_gss_entrance/` だけ**、と1フォルダずつゆっくり進めてください。
+
+---
+
+## 📁 フォルダ構成（1から1周する順番）
+
+### 00. `00_family_roster_and_dna/` — 家族全員の名簿とDNA
+- `team.md`: 家族全員の役割・担当テーブル・バトンルール（`hop_count <= 4`）
+- `goals.md`: オーナー専用の北極星（ほっこり・維持費ゼロ）
+- `gemi_mama.md` / `gemio_architect.md` / `gemai_executor.md`
+- `children/`: `audit_guard.md`, `duck_reporter.md`, `gemiA.md`, `gemiB.md`, `gemiC.md`
+
+### 01. `01_step1_gss_entrance/` — 【STEP 1：玄関】子GSS 1枚 ＋ 親ライブラリ体験
+まずはここから！新しい Google スプレッドシートを1枚作って、以下を貼るだけで動きます。
+1. `コード.gs` の中身を消して `ChildGss.gs` を貼り付け
+2. スクリプト追加で `ParentLib` を作り `ParentLib.gs` を貼り付け
+3. HTML追加で `LibSidebar` を作り `LibSidebar.html` を貼り付け
+4. シートを再読み込み → メニュー「🏠 MyHome GS×SQL ＞ サイドバーを開く」
+
+### 02. `02_step2_duckdb_brain/` — 【STEP 2：書斎】DuckDB ローカル検証
+- `init_local_brain.sql`: `gss_table` の集計・重複排除クレンジング・シナリオ再生（`mh_scenarios`）用 SQL
+- `duck_reporter_console.html`: 次男 `duck_reporter` の単体確認コンソール
+
+### 03. `03_step3_supabase_nervous_system/` — 【STEP 3：神経網】Supabase 戸籍・バス
+- `01_family_cradle_and_bus.sql`: 家族全員を `agent_roles` に登録し、`chat_messages` / `gemi_chat_bus` / `audit_logs` / `gemi_enterprise_memories` を準備
+- `02_sow_exec_sql_rpc.sql`: `exec_sql(query)` RPC 定義
+
+### 04. `04_step4_wa_and_stage/` — 【STEP 4：見える舞台】WorkAdventure ＆ n8n
+- `mini_gemi_wa_chat.html`: 単体HTML・WAオーバーレイ両対応のミニGemiチャット（Supabase Realtime & ローカル記憶対応）
+- `PLUGIN_00_subworkflow_template.json`: n8n 用 3ノード雛形（`hop_count <= 4` ガード付き）
