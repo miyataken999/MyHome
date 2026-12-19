@@ -879,6 +879,46 @@
       color: var(--muted);
     }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent-dark); font-weight: 600; }
+  
+    .ext-tab-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #fff4eb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .ext-tab-btn {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ext-tab-btn:hover { border-color: var(--primary); background: #fff9f4; }
+    .ext-tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .tab-group-section { display: grid; gap: 10px; margin-bottom: 10px; }
+    .tab-group-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: linear-gradient(135deg, #fff4eb, #ffffff);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-group-title { font-size: 0.96rem; font-weight: 800; color: var(--text); }
+    .tab-group-sub { font-size: 0.78rem; color: var(--muted); }
+    
   </style>
 </head>
 <body>
@@ -911,7 +951,8 @@
       <button class="primary" onclick="toggleChat(true)">💬 コンシェルジュを開く</button>
     </div>
 
-    <div id="feature-grid" class="grid"></div>
+    <div class="ext-tab-strip" id="ext-tab-strip"></div>
+    <div id="feature-grid" style="display:grid; gap:14px;"></div>
 
     <div class="sql-bar">
       🦆 <strong>DuckDB-Wasm / SQL検索イメージ:</strong>
@@ -957,7 +998,8 @@
   <script>
     mermaid.initialize({ startOnLoad: false, theme: 'default' });
 
-    const FALLBACK_FEATURES = [{"feature_id": "FEAT-001", "major_category": "AI・対話支援", "minor_category": "AIチャット", "feature_name": "サイドパネルAIチャット", "edition": "公開版", "description": "ブラウザのサイドパネルから離れずに調査・相談・ページ読込・プロンプト実行を行う", "ui_entry": "💬 チャット", "tech_stack": "Chrome Side Panel / Gemini API", "doc_url": "https://sites.google.com/bpmchat.com/bpmchat/myhome", "mermaid_sample": "flowchart LR\n  A[ページを開く] --> B[サイドパネルで質問]\n  B --> C[AIが回答・提案]", "is_active": true}, {"feature_id": "FEAT-002", "major_category": "AI・対話支援", "minor_category": "ガバナンス・EQ", "feature_name": "フロー / EQチェック", "edition": "公開版", "description": "作業フローや入力内容の妥当性・EQ観点（搾取・丸投げ・NG操作）を事前チェックする", "ui_entry": "🧭 フロー / EQ", "tech_stack": "EQ Gate / Mermaid", "doc_url": "https://sites.google.com/bpmchat.com/bpmchat/myhome", "mermaid_sample": "flowchart LR\n  A[入力・相談] --> B{EQゲート判定}\n  B -->|OK| C[実行許可]\n  B -->|NG| D[優しく停止・提案]", "is_active": true}, {"feature_id": "FEAT-003", "major_category": "AI・対話支援", "minor_category": "コード保護", "feature_name": "gasup ＋ ほっこり門番EQゲート", "edition": "フル版", "description": "JSDocや業務内容コメントが欠けたGASコードの保存を優しく停止し、AI修正後に安全保存する", "ui_entry": "💬 チャット（gasup）", "tech_stack": "GAS / EQ Gate / JSDoc", "doc_url": "https://sites.google.com/bpmchat.com/bpmchat/myhome", "mermaid_sample": "flowchart LR\n  A[gasup実行] --> B{JSDoc/業務コメント確認}\n  B -->|不足| C[門番が優しく停止]\n  C --> D[AI補完後に保存]", "is_active": true}, {"feature_id": "FEAT-004", "major_category": "RPA・画面操作", "minor_category": "自動入力", "feature_name": "Mermaid RPA自動入力", "edition": "公開版", "description": "Mermaid定義をもとにブラウザ上の入力欄をスキャンし、練習ハイライト後に安全に自動入力する", "ui_entry": "🎬 RPA", "tech_stack": "Mermaid / DOM Selector", "doc_url": "https://sites.google.com/bpmchat.com/bpmchat/myhome", "mermaid_sample": "flowchart LR\n  A[🔍 入力欄→Gemi] --> B[🧪 練習ハイライト]\n  B --> C[▶️ 入力実行]", "is_active": true}, {"feature_id": "FEAT-005", "major_category": "RPA・画面操作", "minor_category": "動的ブリッジ", "feature_name": "google.script.run / MyHomeBridge", "edition": "フル版", "description": "プレビュー内HTMLから拡張機能経由でGAS関数実行やタブ情報取得を直接呼び出す", "ui_entry": "👁️ プレビュー", "tech_stack": "MyHomeBridge / GAS", "doc_url": "https://sites.google.com/bpmchat.com/bpmchat/myhome", "mermaid_sample": "flowchart LR\n  A[1HTML画面] -->|postMessage| B[拡張Bridge]\n  B -->|API| C[GAS関数実行]", "is_active": true}, {"feature_id": "FEAT-006", "major_category": "データ分析・SQL", "minor_category": "ローカルDB", "feature_name": "ローカルSQL（DuckDB / CSV）", "edition": "公開版", "description": "CSVやJSONデータをサーバー不要でブラウザ内のDuckDB-Wasmへ読み込み、SQLで高速集計する", "ui_entry": "⚡ SQL（DuckDB）", "tech_stack": "DuckDB-Wasm / CSV", "doc_url": "https://sites.google.com/bpmchat.com/bpmchat/myhome", "mermaid_sample": "flowchart LR\n  A[CSV/JSON読込] --> B[DuckDB-Wasm]\n  B --> C[SQL集計・クレンジング]", "is_active": true}, {"feature_id": "FEAT-007", "major_category": "画面・メディア", "minor_category": "画像・表示", "feature_name": "画像編集＆ライブプレビュー", "edition": "公開版", "description": "ブラウザ上で画像のトリミング・調整や、生成した1HTMLの即時プレビュー確認を行う", "ui_entry": "🖼️ 画像 / プレビュー", "tech_stack": "Canvas / HTML Preview", "doc_url": "https://sites.google.com/bpmchat.com/bpmchat/myhome", "mermaid_sample": "flowchart LR\n  A[画像/HTML生成] --> B[プレビュー確認]\n  B --> C[調整・出力]", "is_active": true}, {"feature_id": "FEAT-008", "major_category": "ナビゲーション", "minor_category": "ルート案内", "feature_name": "ソフトウェアナビゲーター", "edition": "フル版", "description": "目的別に標準ツール（Workspace Studio・GAS・GSS・Colab等）へ即遷移・QA連動する", "ui_entry": "🌐 サイト", "tech_stack": "Chrome Tabs / Site Links", "doc_url": "https://sites.google.com/bpmchat.com/bpmchat/myhome", "mermaid_sample": "flowchart LR\n  A[🌐 サイトタブ] --> B[🧭 ナビゲーター]\n  B --> C[対象ツールへ即遷移]", "is_active": true}, {"feature_id": "FEAT-009", "major_category": "開発・実行基盤", "minor_category": "GAS連携", "feature_name": "GASプロジェクト切替・クラウド保存", "edition": "フル版", "description": "Drive / Apps Script API経由で全GASプロジェクトの検索・編集・直接実行を行う", "ui_entry": "🧩 母艦 / IDE", "tech_stack": "Apps Script API / Drive API", "doc_url": "https://sites.google.com/bpmchat.com/bpmchat/myhome", "mermaid_sample": "flowchart LR\n  A[プロジェクト選択] --> B[Code編集]\n  B --> C[GASへ直接保存・実行]", "is_active": true}, {"feature_id": "FEAT-010", "major_category": "開発・実行基盤", "minor_category": "Python / Colab", "feature_name": "Colab (.ipynb/.py) 編集＆実行", "edition": "フル版", "description": "Drive上のノートブックをセル単位で読み込み、Colab MCP / GAS経由で実行・索引化する", "ui_entry": "🧩 母艦（Colab）", "tech_stack": "Colab MCP / Drive API", "doc_url": "https://sites.google.com/bpmchat.com/bpmchat/myhome", "mermaid_sample": "flowchart LR\n  A[Drive .ipynb読込] --> B[セル編集]\n  B --> C[Colab実行・結果取得]", "is_active": true}, {"feature_id": "FEAT-011", "major_category": "外部連携・BPMS", "minor_category": "ワークフロー", "feature_name": "Workspace Studio / AppSheet連携", "edition": "フル版", "description": "onManageTriggerによるフロー発火や、AppSheet API v2（Find/Add/Edit）とのデータ同期を行う", "ui_entry": "📱 AppSheet / フロー", "tech_stack": "AppSheet API v2 / Workspace Studio", "doc_url": "https://sites.google.com/bpmchat.com/bpmchat/myhome", "mermaid_sample": "flowchart LR\n  A[GSS/AppSheet] -->|GAS中継| B[1HTML / DuckDB]\n  B -->|Trigger| C[Workspace Studio]", "is_active": true}, {"feature_id": "FEAT-012", "major_category": "外部連携・BPMS", "minor_category": "クラウド同期", "feature_name": "Supabase / GitHub / Drive連携", "edition": "フル版", "description": "PostgreSQL・Storage同期、GitHub Issue起票、Driveバックアップを一括実行する", "ui_entry": "⚡ SQL / 🐙 GitHub", "tech_stack": "Supabase / GitHub API / Drive", "doc_url": "https://sites.google.com/bpmchat.com/bpmchat/myhome", "mermaid_sample": "flowchart LR\n  A[ローカル検証] --> B[Supabase同期]\n  B --> C[GitHub/Drive保存]", "is_active": true}];
+    const EXTENSION_TABS = [{"tab_id": "chat", "tab_order": 1, "tab_label": "💬 チャット", "summary": "AI相談・記憶ON/OFF・音声読上・gasupコード保護", "edition": "公開版"}, {"tab_id": "myhome2d", "tab_order": 2, "tab_label": "🏠 2Dお家", "summary": "お家マップ・家族AIの部屋・ワンクリック遷移", "edition": "フル版"}, {"tab_id": "jobs", "tab_order": 3, "tab_label": "💼 仕事", "summary": "案件取込・応募管理・Indeed抽出・AI適合診断", "edition": "フル版"}, {"tab_id": "appsheet", "tab_order": 4, "tab_label": "📱 AppSheet", "summary": "AppSheet統合DB・CRUD・DuckDB連携", "edition": "フル版"}, {"tab_id": "image", "tab_order": 5, "tab_label": "🖼️ 画像", "summary": "画像加工・拡大縮小・色調補正・AI画像認識OCR", "edition": "公開版"}, {"tab_id": "preview", "tab_order": 6, "tab_label": "📺 プレビュー", "summary": "生成1HTML表示・タブ取込・2ペイン小窓相談", "edition": "公開版"}, {"tab_id": "sites", "tab_order": 7, "tab_label": "🌐 サイト", "summary": "ソフトウェアナビゲーター・3大デモ・HTML書き換え", "edition": "フル版"}, {"tab_id": "flow", "tab_order": 8, "tab_label": "🧭 フロー", "summary": "スライド連動EQシナリオ・4段階業務フロー・監査ログ", "edition": "公開版"}, {"tab_id": "story", "tab_order": 9, "tab_label": "💕 ストーリー", "summary": "ストーリー再生・声ON/OFF・ふれあい・RPA連動", "edition": "フル版"}, {"tab_id": "sql", "tab_order": 10, "tab_label": "⚡ SQL", "summary": "テーブル一覧CRUD・DuckDB/Supabase・ER図", "edition": "公開版"}, {"tab_id": "rpa", "tab_order": 11, "tab_label": "🎬 RPA", "summary": "Mermaid RPA自動入力・練習ハイライト・ループ・n8n", "edition": "公開版"}, {"tab_id": "hub", "tab_order": 12, "tab_label": "🧩 母艦", "summary": "1HTML母艦エディタ・分割表示・AI改修", "edition": "フル版"}, {"tab_id": "localide", "tab_order": 13, "tab_label": "📁 ローカル/Drive IDE", "summary": "ローカル×Google Drive×GitHub ワークスペースIDE", "edition": "フル版"}, {"tab_id": "console", "tab_order": 14, "tab_label": "🖥️ コンソール", "summary": "GAS・Python・DuckDB 統合実行＆連続実行", "edition": "フル版"}, {"tab_id": "history", "tab_order": 15, "tab_label": "📜 履歴", "summary": "拡張機能の統合実行履歴＆ワンクリック再実行", "edition": "フル版"}, {"tab_id": "config", "tab_order": 16, "tab_label": "⚙️ 設定", "summary": "音声・アバター・LLM・GAS一覧取得＆開く・OAuth2", "edition": "公開版"}];
+    const FALLBACK_FEATURES = [{"feature_id": "FEAT-001", "tab_id": "chat", "tab_order": 1, "major_category": "01. 💬 チャット", "minor_category": "AI対話・記憶", "feature_name": "サイドパネルAIチャット（記憶・音声読上・一時チャット）", "edition": "公開版", "description": "開いているページを離れずにAIへ相談・ページ読込・CSV読込・音声読み上げができる玄関チャットです。", "ui_entry": "💬 チャット", "tech_stack": "Chrome Side Panel / Gemini API / Web Speech", "doc_url": "./extension-playground.html", "mermaid_sample": "flowchart LR\n  A[ページを開く] --> B[💬 チャットで相談]\n  B --> C[🔊 音声読上 / 手順提案]", "is_active": true}, {"feature_id": "FEAT-002", "tab_id": "chat", "tab_order": 1, "major_category": "01. 💬 チャット", "minor_category": "コード保護", "feature_name": "gasup ＋ ほっこり門番EQゲート", "edition": "フル版", "description": "JSDocや業務コメントが欠けたGASコードの保存を優しく停止し、AIで安全に補完してから保存します。", "ui_entry": "💬 チャット（gasup）", "tech_stack": "GAS / EQ Gate / JSDoc", "doc_url": "./myhome-join-eq.html", "mermaid_sample": "flowchart LR\n  A[gasup実行] --> B{JSDoc/業務コメント確認}\n  B -->|不足| C[門番が優しく停止]\n  C --> D[AI補完後に保存]", "is_active": true}, {"feature_id": "FEAT-003", "tab_id": "myhome2d", "tab_order": 2, "major_category": "02. 🏠 2Dお家", "minor_category": "家族・空間ナビ", "feature_name": "MYHOME 2D お家マップ ＆ 家族連動", "edition": "フル版", "description": "リビング・書斎・台所・子ども部屋の4空間に家族AIが待機し、クリックで各タブや機能へ案内します。", "ui_entry": "🏠 2Dお家", "tech_stack": "HTML5 Canvas / Family Registry", "doc_url": "./myhome-house.html", "mermaid_sample": "flowchart LR\n  A[🏠 2Dお家] --> B[キャラ/家具をクリック]\n  B --> C[該当タブ・体験へ移動]", "is_active": true}, {"feature_id": "FEAT-004", "tab_id": "jobs", "tab_order": 3, "major_category": "03. 💼 仕事", "minor_category": "案件・応募管理", "feature_name": "案件取込・Indeed抽出・AI適合診断", "edition": "フル版", "description": "開いている求人・案件ページをワンクリックで取り込み、未応募/進行中/受注のステータス管理とAI診断を行います。", "ui_entry": "💼 仕事", "tech_stack": "DOM Extractor / DuckDB / Gemini API", "doc_url": "./concierge-full.html", "mermaid_sample": "flowchart LR\n  A[案件ページ] --> B[🌐 今のタブから取込]\n  B --> C[🤖 AI適合診断 & 応募管理]", "is_active": true}, {"feature_id": "FEAT-005", "tab_id": "appsheet", "tab_order": 4, "major_category": "04. 📱 AppSheet", "minor_category": "統合DB・CRUD", "feature_name": "AppSheet 統合DB ＆ DuckDB ローディング/書き戻し", "edition": "フル版", "description": "AppSheet API v2経由でテーブルのレコードを取得・編集し、DuckDB-Wasmへ読み込んで集計後に書き戻せます。", "ui_entry": "📱 AppSheet", "tech_stack": "AppSheet API v2 / DuckDB-Wasm", "doc_url": "./gas-preview.html?q=QQ-08", "mermaid_sample": "flowchart LR\n  A[📱 AppSheet] -->|API v2| B[🦆 DuckDB読込]\n  B --> C[SQL集計 & 書き戻し]", "is_active": true}, {"feature_id": "FEAT-006", "tab_id": "image", "tab_order": 5, "major_category": "05. 🖼️ 画像", "minor_category": "加工・OCR", "feature_name": "画像加工・拡大縮小・色調補正＆AI画像認識(OCR)", "edition": "公開版", "description": "ECサイズ統一のリサイズ、色調補正・文字入れ、AI画像認識による商品情報抽出(OCR)をブラウザ上で完結します。", "ui_entry": "🖼️ 画像", "tech_stack": "HTML5 Canvas / Vision OCR", "doc_url": "./concierge-public.html", "mermaid_sample": "flowchart LR\n  A[🖼️ 画像読込] --> B[📐 リサイズ / 色調補正]\n  B --> C[🔍 AI OCR / 保存]", "is_active": true}, {"feature_id": "FEAT-007", "tab_id": "preview", "tab_order": 6, "major_category": "06. 📺 プレビュー", "minor_category": "1HTML実行・相談", "feature_name": "1HTMLライブプレビュー ＆ 2ペイン小窓相談", "edition": "公開版", "description": "生成した1HTMLや開いているタブを安全にプレビュー表示し、2ペイン小窓でGemiと相談しながら調整できます。", "ui_entry": "📺 プレビュー", "tech_stack": "Sandboxed iframe / MyHomeBridge", "doc_url": "./extension-playground.html", "mermaid_sample": "flowchart LR\n  A[1HTML生成] --> B[📺 ライブプレビュー]\n  B --> C[◫ 2ペイン小窓でGemiに相談]", "is_active": true}, {"feature_id": "FEAT-008", "tab_id": "sites", "tab_order": 7, "major_category": "07. 🌐 サイト", "minor_category": "ナビゲーター", "feature_name": "ソフトウェアナビゲーター ＆ 3大デモ入口", "edition": "フル版", "description": "GSS・GAS一覧・Workspace Studio・Colab・AppSheetへワンクリックで開き、使い方ステップとQAへ直結します。", "ui_entry": "🌐 サイト", "tech_stack": "Chrome Tabs API / Site Links", "doc_url": "./gas-preview.html?q=QQ-08", "mermaid_sample": "flowchart LR\n  A[🌐 サイトタブ] --> B[🧭 ナビゲーター]\n  B --> C[対象ツールへ即遷移 / QA]", "is_active": true}, {"feature_id": "FEAT-009", "tab_id": "sites", "tab_order": 7, "major_category": "07. 🌐 サイト", "minor_category": "画面快適化", "feature_name": "独自ボタン追加 ＆ ポップアップ組み込み / HTML書き換え", "edition": "フル版", "description": "既存サイトのログイン状態を活かしたまま、非破壊で独自ボタンや専用フォーム・AIチャットを組み込みます。", "ui_entry": "🌐 サイト", "tech_stack": "Content Script / Shadow DOM", "doc_url": "./concierge-full.html", "mermaid_sample": "flowchart LR\n  A[既存Web画面] --> B[🪄 非破壊HTML書換]\n  B --> C[快適フォーム / チャット常駐]", "is_active": true}, {"feature_id": "FEAT-010", "tab_id": "flow", "tab_order": 8, "major_category": "08. 🧭 フロー", "minor_category": "EQ・業務リレー", "feature_name": "業務フロー（前・今・後・最後EQ）＆ 監査ログ", "edition": "公開版", "description": "作業の前後関係と最終EQチェックを並べて確認し、安全・自動画面入力やWorkspace作業履歴を管理します。", "ui_entry": "🧭 フロー", "tech_stack": "BPMS Flow / EQ Gate / Audit Log", "doc_url": "./extension-playground.html?demo=eq", "mermaid_sample": "flowchart LR\n  A[前の業務] --> B[今の業務] --> C[後の業務] --> D[🛡️ 最後EQチェック]", "is_active": true}, {"feature_id": "FEAT-011", "tab_id": "story", "tab_order": 9, "major_category": "09. 💕 ストーリー", "minor_category": "対話・連携", "feature_name": "ストーリー再生（声ON/OFF）＆ チャット/RPA連動", "edition": "フル版", "description": "みんなのストーリーやセリフを音声付きで再生し、そのままチャット相談やRPA実行へバトンを繋ぎます。", "ui_entry": "💕 ストーリー", "tech_stack": "Story JSON / Web Speech / RPA Bridge", "doc_url": "./myhome-house.html", "mermaid_sample": "flowchart LR\n  A[💕 ストーリー再生] --> B[🔊 セリフ再生]\n  B --> C[💬 チャット / 🎬 RPAへ]", "is_active": true}, {"feature_id": "FEAT-012", "tab_id": "sql", "tab_order": 10, "major_category": "10. ⚡ SQL", "minor_category": "ローカルDB・ER図", "feature_name": "SQLWEB（ブラウザ内 DuckDB-Wasm / Supabase）＆ ER図", "edition": "公開版", "description": "CSVやテーブルをサーバー不要のDuckDB-Wasmへ読み込み、SQLで高速集計・クレンジング・Mermaid ER図生成を行います。", "ui_entry": "⚡ SQL", "tech_stack": "DuckDB-Wasm / Supabase / Mermaid ER", "doc_url": "./extension-playground.html?demo=sql", "mermaid_sample": "flowchart LR\n  A[CSV / テーブル] --> B[🦆 DuckDB-Wasm]\n  B --> C[⚡ SQL集計 & 📐 ER図]", "is_active": true}, {"feature_id": "FEAT-013", "tab_id": "sql", "tab_order": 10, "major_category": "10. ⚡ SQL", "minor_category": "プロトコル連携", "feature_name": "プロトコル定義 JSON → DuckDB 登録 (MCP / HTTP over SQL)", "edition": "公開版", "description": "外部APIやMCPのプロトコル定義をDuckDBへ登録し、SQLの共通言語で統一的に呼び出せるようにします。", "ui_entry": "⚡ SQL", "tech_stack": "DuckDB / MCP / HTTP over SQL", "doc_url": "./concierge-public.html", "mermaid_sample": "flowchart LR\n  A[JSON定義] --> B[🦆 DuckDB登録]\n  B --> C[SQL経由でAPI実行]", "is_active": true}, {"feature_id": "FEAT-014", "tab_id": "rpa", "tab_order": 11, "major_category": "11. 🎬 RPA", "minor_category": "自動入力・ループ", "feature_name": "Mermaid RPA 自動入力（練習ハイライト・テーブルループ）", "edition": "公開版", "description": "画面の入力欄をスキャンし、オレンジ枠の練習ハイライト確認後に安全に自動入力・テーブル行ループ実行します。", "ui_entry": "🎬 RPA", "tech_stack": "Mermaid / DOM Selector / Table Loop", "doc_url": "./extension-playground.html?demo=rpa", "mermaid_sample": "flowchart LR\n  A[🔍 入力欄スキャン] --> B[🧪 練習ハイライト]\n  B --> C[▶️ 自動入力 / 🔁 ループ]", "is_active": true}, {"feature_id": "FEAT-015", "tab_id": "rpa", "tab_order": 11, "major_category": "11. 🎬 RPA", "minor_category": "ワークフロー連携", "feature_name": "n8n Webhook 一覧 ＆ ワークフロー実行", "edition": "フル版", "description": "登録済みのn8n Webhookを呼び出し、ブラウザ作業と裏側の自動ワークフローをシームレスに連動させます。", "ui_entry": "🎬 RPA", "tech_stack": "n8n Webhook / JSON Payload", "doc_url": "./concierge-full.html", "mermaid_sample": "flowchart LR\n  A[🎬 RPA画面] -->|Webhook| B[⚡ n8nワークフロー]\n  B --> C[結果ログ反映]", "is_active": true}, {"feature_id": "FEAT-016", "tab_id": "hub", "tab_order": 12, "major_category": "12. 🧩 母艦", "minor_category": "1HTML制作・改修", "feature_name": "1HTML 母艦エディタ（ソース/分割/表示 ＆ AI改修）", "edition": "フル版", "description": "チャットで作ったHTMLや現タブの画面を取り込み、コードとプレビューを並べてAI改修・保存・書き出しができます。", "ui_entry": "🧩 母艦", "tech_stack": "1HTML Editor / Split Preview / Gemini AI", "doc_url": "./gas-preview.html?q=QQ-09", "mermaid_sample": "flowchart LR\n  A[📥 チャットから取込] --> B[◫ 分割編集]\n  B --> C[🤖 AI改修 / ⬇️ .html保存]", "is_active": true}, {"feature_id": "FEAT-017", "tab_id": "localide", "tab_order": 13, "major_category": "13. 📁 ローカル/Drive IDE", "minor_category": "マルチ環境開発", "feature_name": "ワークスペースIDE（ローカル ✕ Google Drive ✕ GitHub）", "edition": "フル版", "description": "ローカルフォルダ・Google Drive・GASプロジェクト・GitHubを1つのIDE画面で横断編集して直接反映します。", "ui_entry": "📁 ローカル/Drive IDE", "tech_stack": "File System Access / Drive API / GitHub API", "doc_url": "./gas-preview.html?q=QQ-08", "mermaid_sample": "flowchart LR\n  A[ローカル / Drive] --> B[📁 統合IDE編集]\n  B --> C[☁️ GAS / GitHubへ反映]", "is_active": true}, {"feature_id": "FEAT-018", "tab_id": "console", "tab_order": 14, "major_category": "14. 🖥️ コンソール", "minor_category": "統合実行", "feature_name": "統合コンソール（GAS / Python / DuckDB 連続実行）", "edition": "フル版", "description": "GAS・Colab Python・DuckDBのスクリプトを読み込み、出力パースや連続実行・Gemiへのエラー相談を行えます。", "ui_entry": "🖥️ コンソール", "tech_stack": "Apps Script API / Colab MCP / DuckDB", "doc_url": "./concierge-full.html", "mermaid_sample": "flowchart LR\n  A[📥 GAS/Python/DuckDB読込] --> B[⏩ 連続実行]\n  B --> C[💬 結果をGemiへ相談]", "is_active": true}, {"feature_id": "FEAT-019", "tab_id": "history", "tab_order": 15, "major_category": "15. 📜 履歴", "minor_category": "実行ログ・再実行", "feature_name": "拡張機能 統合実行履歴 ＆ ワンクリック再実行", "edition": "フル版", "description": "これまで実行したSQL・RPA・GAS・API呼び出しの履歴を一覧で確認し、同じ条件で安全に再実行できます。", "ui_entry": "📜 履歴", "tech_stack": "Chrome Storage / Execution History", "doc_url": "./concierge-full.html", "mermaid_sample": "flowchart LR\n  A[📜 履歴一覧] --> B[過去ジョブ選択]\n  B --> C[▶️ ワンクリック再実行]", "is_active": true}, {"feature_id": "FEAT-020", "tab_id": "config", "tab_order": 16, "major_category": "16. ⚙️ 設定", "minor_category": "音声・アバター・LLM", "feature_name": "Chrome音声設定・SVGアバター・LLM / GAS一覧開く設定", "edition": "公開版", "description": "Chrome音声読み上げ・音声入力、SVG/3Dアバター、Gemini/ローカルLLM、OAuth2認証＆GAS一覧リンクを設定します。", "ui_entry": "⚙️ 設定", "tech_stack": "Web Speech / OAuth2 / Apps Script API", "doc_url": "https://script.google.com/home", "mermaid_sample": "flowchart LR\n  A[⚙️ 設定] --> B[🔊 音声 / 🎭 アバター]\n  A --> C[🌐 GAS一覧を開く / OAuth2]", "is_active": true}];
     const QUICK_QUESTIONS = [{"question_id": "QQ-01", "group_key": "start", "group_label": "最初の一歩", "edition": "公開版", "sort_order": 1, "question_text": "いま何ができるか、全体像を30秒で教えて", "answer_summary": "MYHOME コンシェルジュは、普段使っているブラウザ画面の横（サイドパネル）や 1HTML の玄関から、①AIチャット相談、②Mermaid RPA 自動入力、③ブラウザ内 DuckDB-Wasm による高速 SQL 集計、④EQ/フローチェックをサーバー維持費ゼロで一気通貫に使える仕組みです。", "feature_ids": "FEAT-001,FEAT-004,FEAT-006", "mermaid_sample": "flowchart LR\n  A[🌐 普段の画面 / 1HTML玄関] --> B[💬 AIコンシェルジュに相談]\n  B --> C[⚡ DuckDBで集計・整形]\n  C --> D[🎬 RPAで自動入力 / 出力]", "doc_url": "https://sites.google.com/bpmchat.com/bpmchat/myhome", "is_active": 1}, {"question_id": "QQ-02", "group_key": "start", "group_label": "最初の一歩", "edition": "公開版", "sort_order": 2, "question_text": "公開版（誰でも使える）とフル版の違いは？", "answer_summary": "【公開版】はブラウザ単体で安全に完結する機能（AIチャット・Mermaid RPA・ローカル DuckDB SQL・画像編集・プレビュー・フロー/EQチェック）を提供します。【フル版】はオーナー専用で、さらに Google Workspace / GAS 連携（gasup・ほっこり門番EQゲート）、ソフトウェアナビゲーター、Colab MCP、AppSheet・Supabase・GitHub 連携まで統合されています。", "feature_ids": "FEAT-001,FEAT-003,FEAT-008,FEAT-009", "mermaid_sample": "flowchart TB\n  PUB[🌐 公開版: ブラウザ完結<br/>チャット / RPA / DuckDB / EQ] --> FULL[🧭 フル版: オーナー統合<br/>GAS / Colab / AppSheet / Supabase]", "doc_url": "./concierge-full.html", "is_active": 1}, {"question_id": "QQ-03", "group_key": "start", "group_label": "最初の一歩", "edition": "公開版", "sort_order": 3, "question_text": "自分の業務や案件に合う機能を一緒に選んで", "answer_summary": "目的に応じて入口を選べます：①データ集計や表記ゆれ掃除なら「ローカルSQL（DuckDB）」、②定型フォーム入力の自動化なら「Mermaid RPA」、③業務の整理や文章作成・チェックなら「AIチャット＆EQチェック」、④Google完結の台帳運用なら「GSS＋AppSheet連携」がおすすめです。", "feature_ids": "FEAT-002,FEAT-004,FEAT-006,FEAT-011", "mermaid_sample": "flowchart LR\n  Q{やりたいことは？} -->|データ集計| D[⚡ DuckDB SQL]\n  Q -->|入力自動化| R[🎬 Mermaid RPA]\n  Q -->|台帳・スマホ| A[📱 GSS + AppSheet]\n  Q -->|チェック・相談| C[💬 AI + EQ]", "doc_url": "https://sites.google.com/bpmchat.com/bpmchat/myhome", "is_active": 1}, {"question_id": "QQ-04", "group_key": "client", "group_label": "お客さん・案件向け", "edition": "公開版", "sort_order": 4, "question_text": "サーバーや維持費ゼロで、スプレッドシート（GSS）から始められる？", "answer_summary": "はい！1業務＝1シートの Google スプレッドシート（GSS）と、ブラウザだけで動く 1HTML（DuckDB-Wasm 内蔵）があれば、専用サーバーや高額なクラウドDBを契約せずにその場ですぐ始められます。スマホ入力が必要になれば AppSheet を足すことも可能です。", "feature_ids": "FEAT-006,FEAT-011", "mermaid_sample": "flowchart LR\n  GSS[📊 GSS 1シート=1テーブル] --> HTML[🌐 1HTML コンシェルジュ]\n  HTML --> DUCK[🦆 ブラウザ内 DuckDB 0円集計]\n  GSS -.スマホ入力が必要なら.-> AS[📱 AppSheet]", "doc_url": "https://sites.google.com/bpmchat.com/bpmchat/myhome", "is_active": 1}, {"question_id": "QQ-05", "group_key": "client", "group_label": "お客さん・案件向け", "edition": "公開版", "sort_order": 5, "question_text": "今ある業務画面を作り直さずに、自動入力やAI支援を足せる？", "answer_summary": "はい、既存システムを作り直す必要はありません。ブラウザのサイドパネルに常駐する拡張機能と Mermaid RPA を使えば、今開いている業務画面の入力欄をそのまま読み取り、ハイライト確認（練習モード）を挟んで安全に自動入力やAIチェックをプラスできます。", "feature_ids": "FEAT-001,FEAT-004,FEAT-005", "mermaid_sample": "flowchart LR\n  OLD[🖥️ 既存の業務画面] --- EXT[🧩 サイドパネル常駐]\n  EXT --> SCAN[🔍 入力欄スキャン]\n  SCAN --> TEST[🧪 練習ハイライト]\n  TEST --> RUN[▶️ 安全に自動入力]", "doc_url": "https://sites.google.com/bpmchat.com/bpmchat/myhome", "is_active": 1}, {"question_id": "QQ-06", "group_key": "client", "group_label": "お客さん・案件向け", "edition": "公開版", "sort_order": 6, "question_text": "バラバラのCSVや表データをブラウザだけで集計・きれいにできる？", "answer_summary": "できます！ブラウザ内蔵の DuckDB-Wasm を使うため、データは外部サーバーへ送信されずローカルメモリ上でミリ秒単位の SQL 集計・型整形・重複排除ができます。きれいになった結果だけを CSV や GSS へ書き戻せます。", "feature_ids": "FEAT-006", "mermaid_sample": "flowchart LR\n  CSV[📄 雑多なCSV / 表データ] --> DUCK[🦆 DuckDB-Wasm<br/>ブラウザ内でSQL整形]\n  DUCK --> OUT[✨ きれいなCSV / GSS]", "doc_url": "https://sites.google.com/bpmchat.com/bpmchat/myhome", "is_active": 1}, {"question_id": "QQ-07", "group_key": "client", "group_label": "お客さん・案件向け", "edition": "公開版", "sort_order": 7, "question_text": "AppSheet と PHPRunner（SQLite）はどう使い分けるのがおすすめ？", "answer_summary": "【AppSheet＋GSS】は「サーバー不要・Google完結・スマホ入力を最速で立ち上げたい」場合に最適です。【PHPRunner＋SQLite】は「定型の一覧/検索/入力画面・細かい権限管理（RBAC）・REST API を備えた本格的な Web 業務システム」を低コストで作りたい場合に向いています。", "feature_ids": "FEAT-011,FEAT-012", "mermaid_sample": "flowchart TB\n  NEED{要件の優先軸} -->|Google完結・スマホ・最速| AS[📱 GSS + AppSheet]\n  NEED -->|本格Web画面・権限・API| PHP[🗄️ SQLite + PHPRunner]", "doc_url": "https://sites.google.com/bpmchat.com/bpmchat/myhome", "is_active": 1}, {"question_id": "QQ-08", "group_key": "owner", "group_label": "構築・運用（オーナー向け）", "edition": "フル版", "sort_order": 8, "question_text": "GSS と GAS 一覧を開いて、AppSheet 経由で DuckDB に繋ぐ手順は？", "answer_summary": "① 拡張「🌐 サイト」のソフトウェアナビゲーターから GSS と GAS 一覧を開く → ② GSS に機能一覧マスタ（extension_features_master）を取り込み、必要なら AppSheet 化 → ③ GAS に Code.gs（AppSheet Find 中継 / GSSフォールバック）と index.html を貼ってデプロイ → ④ 画面起動時に自動で DuckDB へロードされます。", "feature_ids": "FEAT-008,FEAT-009,FEAT-011", "mermaid_sample": "flowchart LR\n  NAV[🧭 ナビゲーター] --> GSS[📊 GSSマスタ]\n  GSS --> AS[📱 AppSheet Find]\n  AS --> GAS[⚡ GAS 中継]\n  GAS --> DUCK[🦆 1HTML DuckDB]", "doc_url": "https://script.google.com/home", "is_active": 1}, {"question_id": "QQ-09", "group_key": "owner", "group_label": "構築・運用（オーナー向け）", "edition": "フル版", "sort_order": 9, "question_text": "1HTML を GAS の Web アプリやサイドバーに出す設定を教えて", "answer_summary": "GAS の doGet() で HtmlService.createHtmlOutputFromFile('index') を返し、.setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL) を付けることで Google サイト等への埋め込みが可能になります。同じ HTML を SpreadsheetApp.getUi().showSidebar(...) に渡せば GSS サイドバーにも出せます。", "feature_ids": "FEAT-009,FEAT-011", "mermaid_sample": "flowchart LR\n  HTML[📄 index.html (1HTML)] --> DOGET[🌐 doGet + ALLOWALL]\n  HTML --> SIDE[📊 showSidebar (GSS横)]\n  DOGET --> SITE[🏠 Googleサイト / Workflow]", "doc_url": "https://script.google.com/home", "is_active": 1}, {"question_id": "QQ-10", "group_key": "owner", "group_label": "構築・運用（オーナー向け）", "edition": "フル版", "sort_order": 10, "question_text": "コードやフローを本番に入れる前の EQ ゲート／チェック手順は？", "answer_summary": "gasup コマンドや保存処理の前に「ほっこり門番 EQ ゲート」が JSDoc や業務コメントの欠落をチェックし、不足があれば優しく停止して AI 修正案を出します。さらに「フロー / EQ」タブで作業ステップの妥当性と安全境界を確認してから本番反映します。", "feature_ids": "FEAT-002,FEAT-003", "mermaid_sample": "flowchart LR\n  CODE[📝 コード変更] --> GATE{🛡️ EQゲート}\n  GATE -->|コメント不足| FIX[🤖 AIで補完・修正]\n  FIX --> GATE\n  GATE -->|OK| SAVE[☁️ GAS保存・反映]", "doc_url": "https://sites.google.com/bpmchat.com/bpmchat/myhome", "is_active": 1}, {"question_id": "QQ-11", "group_key": "owner", "group_label": "構築・運用（オーナー向け）", "edition": "フル版", "sort_order": 11, "question_text": "ローカル SQLite（PHPRunner）の設計からどう連携させる？", "answer_summary": "myhome_concierge.sqlite には GSS/DuckDB と同じカラム構成の extension_features・feature_categories・quick_questions・concierge_qa_logs・portal_links が入っています。PHPRunner で SQLite を開いて業務管理画面と REST API を生成し、CSV/JSON 経由で DuckDB 側とも同期できます。", "feature_ids": "FEAT-006,FEAT-012", "mermaid_sample": "flowchart LR\n  SQLITE[(🗄️ SQLite設計)] --> PHP[🛠️ PHPRunner 画面 & REST API]\n  SQLITE <-->|CSV / JSON同期| DUCK[🦆 1HTML DuckDB]", "doc_url": "https://sites.google.com/bpmchat.com/bpmchat/myhome", "is_active": 1}];
 
     let features = [];
@@ -1045,21 +1087,42 @@
     function populateMajors() {
       const sel = document.getElementById('filter-major');
       const majors = [...new Set(features.map(f => f.major_category).filter(Boolean))];
-      sel.innerHTML = '<option value="ALL">大項目: すべて</option>' +
+      sel.innerHTML = '<option value="ALL">Extensionタブ: すべて（全16タブ）</option>' +
         majors.map(m => `<option value="${m}">${m}</option>`).join('');
+      renderTabStrip();
+    }
+
+    function renderTabStrip() {
+      const strip = document.getElementById('ext-tab-strip');
+      if (!strip) return;
+      const cur = document.getElementById('filter-major').value;
+      const tabs = (typeof EXTENSION_TABS !== 'undefined') ? EXTENSION_TABS : [];
+      strip.innerHTML = `<button type="button" class="ext-tab-btn ${cur === 'ALL' ? 'active' : ''}" onclick="selectExtTab('ALL')">🧩 全16タブ</button>` +
+        tabs.map(t => {
+          const majorVal = `${String(t.tab_order).padStart(2, '0')}. ${t.tab_label}`;
+          return `<button type="button" class="ext-tab-btn ${cur === majorVal ? 'active' : ''}" onclick="selectExtTab('${majorVal}')">${t.tab_label}</button>`;
+        }).join('');
+    }
+
+    function selectExtTab(majorVal) {
+      const sel = document.getElementById('filter-major');
+      if (sel) sel.value = majorVal;
+      renderTabStrip();
+      renderCards();
     }
 
     function renderCards() {
       const ed = document.getElementById('filter-edition').value;
       const mj = document.getElementById('filter-major').value;
       const q = document.getElementById('filter-text').value.trim().toLowerCase();
+      renderTabStrip();
 
       const filtered = features.filter(f => {
         if (String(f.is_active).toLowerCase() === 'false') return false;
         if (ed !== 'ALL' && f.edition !== ed) return false;
         if (mj !== 'ALL' && f.major_category !== mj) return false;
         if (q) {
-          const hay = [f.feature_id, f.major_category, f.minor_category, f.feature_name, f.description, f.tech_stack].join(' ').toLowerCase();
+          const hay = [f.feature_id, f.tab_id, f.major_category, f.minor_category, f.feature_name, f.description, f.tech_stack].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1069,27 +1132,60 @@
         `SELECT * FROM extension_features WHERE is_active = TRUE` +
         (ed !== 'ALL' ? ` AND edition = '${ed}'` : '') +
         (mj !== 'ALL' ? ` AND major_category = '${mj}'` : '') +
-        (q ? ` AND description ILIKE '%${q}%'` : '') + `; -- ${filtered.length}件`;
+        (q ? ` AND description ILIKE '%${q}%'` : '') + ` ORDER BY tab_order, feature_id; -- ${filtered.length}件`;
 
       const grid = document.getElementById('feature-grid');
-      grid.innerHTML = filtered.map(f => `
-        <div class="card">
-          <div class="card-top">
-            <span class="cat">${f.major_category} › ${f.minor_category}</span>
-            <span class="${f.edition === '公開版' ? 'ed-pub' : 'ed-full'}">${f.edition}</span>
-          </div>
-          <h3>${f.feature_name}</h3>
-          <p>${f.description}</p>
-          <div class="meta">
-            <span>入口: <b>${f.ui_entry || '-'}</b></span>
-            <span>技術: ${f.tech_stack || '-'}</span>
-          </div>
-          <div class="card-actions">
-            <button onclick="askFeature('${f.feature_id}')">🧭 手順図を見る</button>
-            ${f.doc_url ? `<a href="${f.doc_url}" target="_blank" rel="noopener">🔗 ガイド/リンク</a>` : ''}
-          </div>
-        </div>
-      `).join('');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="card"><p>該当する機能がありません。フィルタを「すべて」に戻して確認してね。</p></div>`;
+        return;
+      }
+
+      // Group by Extension Tab (major_category)
+      const groups = new Map();
+      filtered.forEach(f => {
+        const key = f.major_category || 'その他';
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(f);
+      });
+
+      const tabsMeta = (typeof EXTENSION_TABS !== 'undefined') ? EXTENSION_TABS : [];
+      let outHtml = '';
+      groups.forEach((items, groupName) => {
+        const meta = tabsMeta.find(t => `${String(t.tab_order).padStart(2, '0')}. ${t.tab_label}` === groupName);
+        const subText = meta ? meta.summary : '';
+        outHtml += `
+          <section class="tab-group-section">
+            <div class="tab-group-head">
+              <div>
+                <div class="tab-group-title">${escapeHtml(groupName)}</div>
+                ${subText ? `<div class="tab-group-sub">${escapeHtml(subText)}</div>` : ''}
+              </div>
+              <span class="badge">${items.length}項目</span>
+            </div>
+            <div class="grid">
+              ${items.map(f => `
+                <div class="card">
+                  <div class="card-top">
+                    <span class="cat">${escapeHtml(f.minor_category)}</span>
+                    <span class="${f.edition === '公開版' ? 'ed-pub' : 'ed-full'}">${escapeHtml(f.edition)}</span>
+                  </div>
+                  <h3>${escapeHtml(f.feature_name)}</h3>
+                  <p>${escapeHtml(f.description)}</p>
+                  <div class="meta">
+                    <span>タブ: <b>${escapeHtml(f.ui_entry || '-')}</b></span>
+                    <span>技術: ${escapeHtml(f.tech_stack || '-')}</span>
+                  </div>
+                  <div class="card-actions">
+                    <button onclick="askFeature('${escapeHtml(f.feature_id)}')">🧭 手順図を見る</button>
+                    ${f.doc_url ? `<a href="${escapeHtml(f.doc_url)}" target="_blank" rel="noopener">🔗 ガイド/体験へ</a>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      });
+      grid.innerHTML = outHtml;
     }
 
     function toggleChat(forceOpen) {
@@ -1192,6 +1288,13 @@
     function handleQueryParam() {
       try {
         const params = new URLSearchParams(window.location.search);
+        const tabId = params.get('tab');
+        if (tabId && typeof EXTENSION_TABS !== 'undefined') {
+          const t = EXTENSION_TABS.find(x => x.tab_id === tabId);
+          if (t) {
+            selectExtTab(`${String(t.tab_order).padStart(2, '0')}. ${t.tab_label}`);
+          }
+        }
         const qid = params.get('q');
         if (qid) askQuickQuestion(qid);
       } catch (_) {}
