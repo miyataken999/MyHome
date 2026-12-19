@@ -1,0 +1,549 @@
+<!doctype html>
+<html  {$html_attrs}>
+	<head>
+						<meta http-equiv="X-UA-Compatible" content="IE=Edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>{$pagetitle}</title>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<base href="{$projectPath}">
+		{BEGIN styleCSSFiles}
+<link REL="stylesheet" href="{$stylepath}" type="text/css">
+{END styleCSSFiles}
+			
+	</head>
+
+	<body class="{$stylename} function-add" >
+	{BEGIN body}
+		{$header}
+		<style>
+			{$containerCss}
+		</style>
+		{$locking}
+		<div class="r-small-page" 
+			data-body-align="center"
+			data-body-width="standard"
+		>
+							{BEGIN top_block}
+<div class="r-form" data-location="top" id="form_top_{$pageid}" data-makeup="small" {$form_top} data-pageid="{$pageid}"
+		data-v-width="4"
+	data-v-margin="1"
+	
+>		
+	 
+		<div class="row">
+			 
+				<div 
+	data-cellId="top_c1" data-pageid="{$pageid}"	{$cell_top_c1}
+	class=" r-ori-vert			col-md-12
+	">
+	 
+		<h2 data-itemtype="add_header" data-itemid="add_header" {$item_add_header} data-pageid="{$pageid}" >{$pagetitlelabel myhome_app_master add}</h2>
+	</div>					</div>
+	</div>		
+{END top_block}
+									{BEGIN above-grid_block}
+<div class="r-form" data-location="above-grid" id="form_above-grid_{$pageid}" data-makeup="small" {$form_above-grid} data-pageid="{$pageid}"
+		data-v-width="4"
+	data-v-margin="1"
+	
+>		
+	 
+		<div class="row">
+			 
+				<div 
+	data-cellId="above-grid_c1" data-pageid="{$pageid}"	{$cell_above-grid_c1}
+	class=" r-ori-vert			col-md-12
+	">
+	 
+		{BEGIN message_block}
+<div data-itemtype="add_message" data-itemid="add_message" {$item_add_message} data-pageid="{$pageid}" class="alert {$message_class}" role="alert">
+<h5>{$message}</h5>
+<div>
+{BEGIN message_back_button}
+		
+	<button class="btn btn-sm btn-default" {$backbutton_attrs}>{mlang_message BACK_TO_LIST}</button>
+	{END message_back_button}
+{BEGIN view_page_button}
+	<button class="btn btn-sm btn-default" {$view_page_button_attrs}>{mlang_message VIEW}</button>
+{END view_page_button}
+{BEGIN edit_page_button}
+	<button class="btn btn-sm btn-default" {$edit_page_button_attrs}>{mlang_message EDIT}</button>
+{END edit_page_button}
+</div>
+</div>
+{END message_block}	</div>					</div>
+	</div>		
+{END above-grid_block}
+									{BEGIN grid_block}
+
+
+
+
+ 
+	 
+												<table 
+	data-body-align="center"
+	data-location="grid" id="form_grid_{$pageid}" data-makeup="small" {$form_grid} data-pageid="{$pageid}" 
+	class="r-edit-form" cellpadding="0" cellspacing="0" 
+	{$grid_hiddenattr} 
+		data-form-width="1"
+		
+		data-v-width="4"
+	>
+	<tbody>
+										<tr {$row_grid_0} >
+										
+
+{BEGIN cellblock_grid_c3}
+<td
+	{$cell_grid_c3}
+	class=" r-ori-vert"
+	
+				data-fullwidth
+		
+			data-cellId="grid_c3" data-pageid="{$pageid}"
+		data-v-cell="4"
+		
+>
+	<div edit-form-cell class="clearfix">
+				
+{BEGIN app_id_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_app_id}  r-vertical-field" 
+	data-signal-error-for="app_id{$id}" {$required_attr_app_id}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field" {$item_integrated_edit_field} data-pageid="{$pageid}" data-field="app_id" data-fieldname="app_id" >
+
+	<label class="r-edit-label control-label {$app_id_label_class}" for="{$labelfor_app_id}">
+		{BEGIN app_id_label}
+			{$app_id_forward_control}
+			{$label myhome_app_master app_id }			{END app_id_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$app_id_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="app_id" {$tooltipAttr myhome_app_master app_id } >
+		<div class="text-muted" >
+		{$tooltip myhome_app_master app_id }		</div>
+	</div>
+	</div>
+
+
+{END app_id_fieldblock}
+											
+{BEGIN app_name_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_app_name}  r-vertical-field" 
+	data-signal-error-for="app_name{$id}" {$required_attr_app_name}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field1" {$item_integrated_edit_field1} data-pageid="{$pageid}" data-field="app_name" data-fieldname="app_name" >
+
+	<label class="r-edit-label control-label {$app_name_label_class}" for="{$labelfor_app_name}">
+		{BEGIN app_name_label}
+			{$app_name_forward_control}
+			{$label myhome_app_master app_name }			{END app_name_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$app_name_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="app_name" {$tooltipAttr myhome_app_master app_name } >
+		<div class="text-muted" >
+		{$tooltip myhome_app_master app_name }		</div>
+	</div>
+	</div>
+
+
+{END app_name_fieldblock}
+											
+{BEGIN tab_label_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_tab_label}  r-vertical-field" 
+	data-signal-error-for="tab_label{$id}" {$required_attr_tab_label}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field2" {$item_integrated_edit_field2} data-pageid="{$pageid}" data-field="tab_label" data-fieldname="tab_label" >
+
+	<label class="r-edit-label control-label {$tab_label_label_class}" for="{$labelfor_tab_label}">
+		{BEGIN tab_label_label}
+			{$tab_label_forward_control}
+			{$label myhome_app_master tab_label }			{END tab_label_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$tab_label_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="tab_label" {$tooltipAttr myhome_app_master tab_label } >
+		<div class="text-muted" >
+		{$tooltip myhome_app_master tab_label }		</div>
+	</div>
+	</div>
+
+
+{END tab_label_fieldblock}
+											
+{BEGIN owner_name_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_owner_name}  r-vertical-field" 
+	data-signal-error-for="owner_name{$id}" {$required_attr_owner_name}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field3" {$item_integrated_edit_field3} data-pageid="{$pageid}" data-field="owner_name" data-fieldname="owner_name" >
+
+	<label class="r-edit-label control-label {$owner_name_label_class}" for="{$labelfor_owner_name}">
+		{BEGIN owner_name_label}
+			{$owner_name_forward_control}
+			{$label myhome_app_master owner_name }			{END owner_name_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$owner_name_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="owner_name" {$tooltipAttr myhome_app_master owner_name } >
+		<div class="text-muted" >
+		{$tooltip myhome_app_master owner_name }		</div>
+	</div>
+	</div>
+
+
+{END owner_name_fieldblock}
+											
+{BEGIN gss_url_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_gss_url}  r-vertical-field" 
+	data-signal-error-for="gss_url{$id}" {$required_attr_gss_url}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field4" {$item_integrated_edit_field4} data-pageid="{$pageid}" data-field="gss_url" data-fieldname="gss_url" >
+
+	<label class="r-edit-label control-label {$gss_url_label_class}" for="{$labelfor_gss_url}">
+		{BEGIN gss_url_label}
+			{$gss_url_forward_control}
+			{$label myhome_app_master gss_url }			{END gss_url_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$gss_url_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="gss_url" {$tooltipAttr myhome_app_master gss_url } >
+		<div class="text-muted" >
+		{$tooltip myhome_app_master gss_url }		</div>
+	</div>
+	</div>
+
+
+{END gss_url_fieldblock}
+											
+{BEGIN gas_script_id_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_gas_script_id}  r-vertical-field" 
+	data-signal-error-for="gas_script_id{$id}" {$required_attr_gas_script_id}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field5" {$item_integrated_edit_field5} data-pageid="{$pageid}" data-field="gas_script_id" data-fieldname="gas_script_id" >
+
+	<label class="r-edit-label control-label {$gas_script_id_label_class}" for="{$labelfor_gas_script_id}">
+		{BEGIN gas_script_id_label}
+			{$gas_script_id_forward_control}
+			{$label myhome_app_master gas_script_id }			{END gas_script_id_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$gas_script_id_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="gas_script_id" {$tooltipAttr myhome_app_master gas_script_id } >
+		<div class="text-muted" >
+		{$tooltip myhome_app_master gas_script_id }		</div>
+	</div>
+	</div>
+
+
+{END gas_script_id_fieldblock}
+											
+{BEGIN site_url_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_site_url}  r-vertical-field" 
+	data-signal-error-for="site_url{$id}" {$required_attr_site_url}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field6" {$item_integrated_edit_field6} data-pageid="{$pageid}" data-field="site_url" data-fieldname="site_url" >
+
+	<label class="r-edit-label control-label {$site_url_label_class}" for="{$labelfor_site_url}">
+		{BEGIN site_url_label}
+			{$site_url_forward_control}
+			{$label myhome_app_master site_url }			{END site_url_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$site_url_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="site_url" {$tooltipAttr myhome_app_master site_url } >
+		<div class="text-muted" >
+		{$tooltip myhome_app_master site_url }		</div>
+	</div>
+	</div>
+
+
+{END site_url_fieldblock}
+											
+{BEGIN colab_notebook_url_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_colab_notebook_url}  r-vertical-field" 
+	data-signal-error-for="colab_notebook_url{$id}" {$required_attr_colab_notebook_url}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field7" {$item_integrated_edit_field7} data-pageid="{$pageid}" data-field="colab_notebook_url" data-fieldname="colab_notebook_url" >
+
+	<label class="r-edit-label control-label {$colab_notebook_url_label_class}" for="{$labelfor_colab_notebook_url}">
+		{BEGIN colab_notebook_url_label}
+			{$colab_notebook_url_forward_control}
+			{$label myhome_app_master colab_notebook_url }			{END colab_notebook_url_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$colab_notebook_url_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="colab_notebook_url" {$tooltipAttr myhome_app_master colab_notebook_url } >
+		<div class="text-muted" >
+		{$tooltip myhome_app_master colab_notebook_url }		</div>
+	</div>
+	</div>
+
+
+{END colab_notebook_url_fieldblock}
+											
+{BEGIN data_table_name_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_data_table_name}  r-vertical-field" 
+	data-signal-error-for="data_table_name{$id}" {$required_attr_data_table_name}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field8" {$item_integrated_edit_field8} data-pageid="{$pageid}" data-field="data_table_name" data-fieldname="data_table_name" >
+
+	<label class="r-edit-label control-label {$data_table_name_label_class}" for="{$labelfor_data_table_name}">
+		{BEGIN data_table_name_label}
+			{$data_table_name_forward_control}
+			{$label myhome_app_master data_table_name }			{END data_table_name_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$data_table_name_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="data_table_name" {$tooltipAttr myhome_app_master data_table_name } >
+		<div class="text-muted" >
+		{$tooltip myhome_app_master data_table_name }		</div>
+	</div>
+	</div>
+
+
+{END data_table_name_fieldblock}
+											
+{BEGIN bpms_json_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_bpms_json}  r-vertical-field" 
+	data-signal-error-for="bpms_json{$id}" {$required_attr_bpms_json}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field9" {$item_integrated_edit_field9} data-pageid="{$pageid}" data-field="bpms_json" data-fieldname="bpms_json" >
+
+	<label class="r-edit-label control-label {$bpms_json_label_class}" for="{$labelfor_bpms_json}">
+		{BEGIN bpms_json_label}
+			{$bpms_json_forward_control}
+			{$label myhome_app_master bpms_json }			{END bpms_json_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$bpms_json_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="bpms_json" {$tooltipAttr myhome_app_master bpms_json } >
+		<div class="text-muted" >
+		{$tooltip myhome_app_master bpms_json }		</div>
+	</div>
+	</div>
+
+
+{END bpms_json_fieldblock}
+											
+{BEGIN ui_meta_json_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_ui_meta_json}  r-vertical-field" 
+	data-signal-error-for="ui_meta_json{$id}" {$required_attr_ui_meta_json}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field10" {$item_integrated_edit_field10} data-pageid="{$pageid}" data-field="ui_meta_json" data-fieldname="ui_meta_json" >
+
+	<label class="r-edit-label control-label {$ui_meta_json_label_class}" for="{$labelfor_ui_meta_json}">
+		{BEGIN ui_meta_json_label}
+			{$ui_meta_json_forward_control}
+			{$label myhome_app_master ui_meta_json }			{END ui_meta_json_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$ui_meta_json_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="ui_meta_json" {$tooltipAttr myhome_app_master ui_meta_json } >
+		<div class="text-muted" >
+		{$tooltip myhome_app_master ui_meta_json }		</div>
+	</div>
+	</div>
+
+
+{END ui_meta_json_fieldblock}
+											
+{BEGIN mermaid_flow_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_mermaid_flow}  r-vertical-field" 
+	data-signal-error-for="mermaid_flow{$id}" {$required_attr_mermaid_flow}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field11" {$item_integrated_edit_field11} data-pageid="{$pageid}" data-field="mermaid_flow" data-fieldname="mermaid_flow" >
+
+	<label class="r-edit-label control-label {$mermaid_flow_label_class}" for="{$labelfor_mermaid_flow}">
+		{BEGIN mermaid_flow_label}
+			{$mermaid_flow_forward_control}
+			{$label myhome_app_master mermaid_flow }			{END mermaid_flow_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$mermaid_flow_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="mermaid_flow" {$tooltipAttr myhome_app_master mermaid_flow } >
+		<div class="text-muted" >
+		{$tooltip myhome_app_master mermaid_flow }		</div>
+	</div>
+	</div>
+
+
+{END mermaid_flow_fieldblock}
+											
+{BEGIN default_sql_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_default_sql}  r-vertical-field" 
+	data-signal-error-for="default_sql{$id}" {$required_attr_default_sql}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field12" {$item_integrated_edit_field12} data-pageid="{$pageid}" data-field="default_sql" data-fieldname="default_sql" >
+
+	<label class="r-edit-label control-label {$default_sql_label_class}" for="{$labelfor_default_sql}">
+		{BEGIN default_sql_label}
+			{$default_sql_forward_control}
+			{$label myhome_app_master default_sql }			{END default_sql_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$default_sql_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="default_sql" {$tooltipAttr myhome_app_master default_sql } >
+		<div class="text-muted" >
+		{$tooltip myhome_app_master default_sql }		</div>
+	</div>
+	</div>
+
+
+{END default_sql_fieldblock}
+											
+{BEGIN plugin_html_name_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_plugin_html_name}  r-vertical-field" 
+	data-signal-error-for="plugin_html_name{$id}" {$required_attr_plugin_html_name}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field13" {$item_integrated_edit_field13} data-pageid="{$pageid}" data-field="plugin_html_name" data-fieldname="plugin_html_name" >
+
+	<label class="r-edit-label control-label {$plugin_html_name_label_class}" for="{$labelfor_plugin_html_name}">
+		{BEGIN plugin_html_name_label}
+			{$plugin_html_name_forward_control}
+			{$label myhome_app_master plugin_html_name }			{END plugin_html_name_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$plugin_html_name_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="plugin_html_name" {$tooltipAttr myhome_app_master plugin_html_name } >
+		<div class="text-muted" >
+		{$tooltip myhome_app_master plugin_html_name }		</div>
+	</div>
+	</div>
+
+
+{END plugin_html_name_fieldblock}
+											
+{BEGIN status_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_status}  r-vertical-field" 
+	data-signal-error-for="status{$id}" {$required_attr_status}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field14" {$item_integrated_edit_field14} data-pageid="{$pageid}" data-field="status" data-fieldname="status" >
+
+	<label class="r-edit-label control-label {$status_label_class}" for="{$labelfor_status}">
+		{BEGIN status_label}
+			{$status_forward_control}
+			{$label myhome_app_master status }			{END status_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$status_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="status" {$tooltipAttr myhome_app_master status } >
+		<div class="text-muted" >
+		{$tooltip myhome_app_master status }		</div>
+	</div>
+	</div>
+
+
+{END status_fieldblock}
+											
+{BEGIN updated_at_fieldblock}
+
+
+<div class="r-integrated-field form-group clearfix {$fielddispclass_updated_at}  r-vertical-field" 
+	data-signal-error-for="updated_at{$id}" {$required_attr_updated_at}
+	data-itemtype="integrated_edit_field" data-itemid="integrated_edit_field15" {$item_integrated_edit_field15} data-pageid="{$pageid}" data-field="updated_at" data-fieldname="updated_at" >
+
+	<label class="r-edit-label control-label {$updated_at_label_class}" for="{$labelfor_updated_at}">
+		{BEGIN updated_at_label}
+			{$updated_at_forward_control}
+			{$label myhome_app_master updated_at }			{END updated_at_label}
+		<span class="icon-required"></span>
+	</label>
+	<div class="r-edit-field">
+		{$updated_at_editcontrol}	</div>
+		<div class="r-edit-tooltip" data-helpfor="updated_at" {$tooltipAttr myhome_app_master updated_at } >
+		<div class="text-muted" >
+		{$tooltip myhome_app_master updated_at }		</div>
+	</div>
+	</div>
+
+
+{END updated_at_fieldblock}
+	
+								</td>
+			{END cellblock_grid_c3}
+								</tr>
+			</tbody></table>
+{END grid_block}
+									{BEGIN below-grid_block}
+<div class="r-form" data-location="below-grid" id="form_below-grid_{$pageid}" data-makeup="small" {$form_below-grid} data-pageid="{$pageid}"
+		data-v-width="4"
+	data-v-margin="1"
+	
+>		
+	 
+		<div class="row">
+			 
+				<div 
+	data-cellId="below-grid_c1" data-pageid="{$pageid}"	{$cell_below-grid_c1}
+	class="			col-md-12
+	">
+	 
+		<span data-itemtype="add_save" data-itemid="add_save" {$item_add_save} data-pageid="{$pageid}" data-small data-button-item>
+	<a type="button" title="" class="btn btn-primary   
+	" {$savebutton_attrs} >
+							{mlang_message SAVE}			</a>
+</span>
+	 
+		{BEGIN reset_button}
+<span data-itemtype="add_reset" data-itemid="add_reset" {$item_add_reset} data-pageid="{$pageid}" data-small data-button-item>
+	<a type="button" title="" class="btn btn-default   
+	" id="resetButton{$id}" >
+							{mlang_message RESET}			</a>
+</span>
+{END reset_button}
+	 
+		{BEGIN back_button}
+<span data-itemtype="add_back_list" data-itemid="add_back_list" {$item_add_back_list} data-pageid="{$pageid}" data-small data-button-item>
+	<a type="button" title="" class="btn btn-default   
+	" id="backButton{$id}" >
+							{mlang_message BACK_TO_LIST}			</a>
+</span>
+{END back_button}
+	 
+		{BEGIN cancel_button}
+<span data-itemtype="add_cancel" data-itemid="add_cancel" {$item_add_cancel} data-pageid="{$pageid}" data-small data-button-item>
+	<a type="button" title="" class="btn btn-default   
+	" id="cancelButton{$id}" >
+							{mlang_message CANCEL}			</a>
+</span>
+{END cancel_button}
+	</div>					</div>
+	</div>		
+{END below-grid_block}
+			</div>
+		{$footer}
+	{END body}
+	</body>
+</html>
