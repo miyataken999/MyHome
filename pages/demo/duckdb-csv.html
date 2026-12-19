@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>体験② ブラウザ内ローカルSQL（CSV集計・クレンジング）</title>
+  <title>体験② ブラウザ内ローカルSQL（CSV集計・クレンジング &amp; Mermaid ER図）</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <style>
     :root {
       --bg: #fffaf5;
@@ -12,6 +13,7 @@
       --muted: #7a6f68;
       --accent: #e76f51;
       --teal: #2a9d8f;
+      --teal-dark: #1f7a6f;
       --border: #eadfd5;
     }
     * { box-sizing: border-box; }
@@ -41,6 +43,14 @@
       display: grid;
       gap: 10px;
     }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .card-head h2 { margin: 0; font-size: 0.98rem; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     button, .file-btn {
       padding: 8px 12px;
@@ -52,8 +62,10 @@
       font-size: 0.82rem;
       cursor: pointer;
     }
+    button:hover { border-color: var(--teal); }
     button.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
     button.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.active { background: var(--teal-dark); border-color: var(--teal-dark); color: #fff; }
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; }
     th { background: #fdf3ea; font-weight: 700; }
@@ -82,12 +94,27 @@
     }
     .stat .k { font-size: 0.74rem; color: var(--muted); }
     .stat .v { font-size: 1.05rem; font-weight: 800; color: var(--teal); }
+    .er-wrap {
+      background: #fffaf5;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+    }
+    .er-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #f4fbfa;
+      border: 1px dashed var(--teal);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
   </style>
 </head>
 <body>
   <div class="banner">
-    <h1>⚡ ブラウザ内 ローカルSQL（DuckDB-Wasm 体験デモ）</h1>
-    <p>表記ゆれや全角数字が混ざった現場の CSV データを、外部サーバーに送らずブラウザ内だけで一瞬でクレンジング＆集計する体験ができます。</p>
+    <h1>⚡ ブラウザ内 ローカルSQL（DuckDB-Wasm 体験デモ ＆ Mermaid ER図）</h1>
+    <p>表記ゆれや全角数字が混ざった現場の CSV データをブラウザ内だけでクレンジング＆集計！MYHOME の基本である「SQL × ER図」もその場で確認できます。</p>
   </div>
 
   <div class="card">
@@ -96,6 +123,7 @@
       <button class="accent" onclick="runAggregate()">📊 2. 部署別・区分別で集計</button>
       <button onclick="downloadCsv()">💾 きれいなCSVを保存</button>
       <button onclick="resetData()">🔄 元の雑多データに戻す</button>
+      <button onclick="scrollToEr()">📐 ER図を見る ↓</button>
     </div>
 
     <div class="sql-box" id="sql-preview">SELECT * FROM raw_expenses; -- まずは元の表記ゆれデータ（6行）を表示中</div>
@@ -107,7 +135,116 @@
     </div>
   </div>
 
+  <div class="card" id="er-card">
+    <div class="card-head">
+      <h2>📐 Mermaid ER図（MYHOME は SQL × ソフトウェアリレーションが基本）</h2>
+      <div class="toolbar">
+        <button type="button" id="er-btn-demo" class="active" onclick="renderEr('demo')">🧾 体験データER図</button>
+        <button type="button" id="er-btn-myhome" onclick="renderEr('myhome')">🏗️ MYHOME標準DB全体</button>
+        <button type="button" onclick="copyErCode()">📋 ER図コードをコピー</button>
+      </div>
+    </div>
+    <div class="er-note" id="er-note">
+      物理外部キーでガチガチに縛らず、雑多なデータを受け入れてから DuckDB で整えて関連づける流れ（ソフトウェアリレーション）を ER 図で可視化しています。
+    </div>
+    <div class="er-wrap">
+      <div id="er-diagram"></div>
+    </div>
+  </div>
+
   <script>
+    mermaid.initialize({ startOnLoad: false, theme: 'default' });
+
+    const ER_MODELS = {
+      demo: {
+        note: '雑多な CSV（raw_expenses）をブラウザ内 DuckDB で正規化（cleaned_expenses）し、部署別集計（dept_summary）へ繋ぐ体験データの ER 図です。',
+        code: `erDiagram
+  RAW_EXPENSES ||--|| CLEANED_EXPENSES : "TRIM・全角変換・重複排除"
+  CLEANED_EXPENSES }o--|| DEPT_SUMMARY : "GROUP BY dept"
+  RAW_EXPENSES {
+    varchar id
+    varchar dept "空白・表記ゆれ"
+    varchar item
+    varchar amount "全角・カンマ混在"
+  }
+  CLEANED_EXPENSES {
+    varchar id PK
+    varchar dept "正規化済み"
+    varchar item
+    int amount "数値型へ統一"
+    varchar status
+  }
+  DEPT_SUMMARY {
+    varchar dept PK
+    int cnt "件数"
+    int total "合計金額"
+  }`
+      },
+      myhome: {
+        note: 'MYHOME 標準構成（DuckDB / SQLite / GSS 共通）の全体 ER 図です。1シート＝1テーブルの思想で、PHPRunner や DuckDB からそのまま扱えます。',
+        code: `erDiagram
+  EXTENSION_TABS ||--o{ EXTENSION_FEATURES : "16タブ分類"
+  EXTENSION_TABS ||--o{ BIZ_NEEDS_CATALOG : "お悩み紐付け"
+  EXTENSION_FEATURES ||--o{ CONCIERGE_QA_LOGS : "QA履歴"
+  QUICK_QUESTIONS }o--o{ EXTENSION_FEATURES : "案内参照"
+  SHARED_DATASETS ||--o{ ACTIVITY_LOGS : "共有利用ログ"
+  EXTENSION_TABS {
+    varchar tab_id PK
+    int tab_order
+    varchar tab_label
+  }
+  EXTENSION_FEATURES {
+    varchar feature_id PK
+    varchar tab_id FK
+    varchar feature_name
+    varchar edition
+  }
+  QUICK_QUESTIONS {
+    varchar question_id PK
+    varchar group_key
+    varchar feature_ids
+  }
+  BIZ_NEEDS_CATALOG {
+    varchar need_id PK
+    varchar issue_tab FK
+    varchar pain_text
+  }
+  SHARED_DATASETS {
+    varchar data_id PK
+    varchar category
+    text sql_or_prompt
+  }`
+      }
+    };
+
+    let currentErKey = 'demo';
+
+    async function renderEr(key) {
+      if (!ER_MODELS[key]) key = 'demo';
+      currentErKey = key;
+      document.getElementById('er-btn-demo').classList.toggle('active', key === 'demo');
+      document.getElementById('er-btn-myhome').classList.toggle('active', key === 'myhome');
+      document.getElementById('er-note').textContent = ER_MODELS[key].note;
+      const box = document.getElementById('er-diagram');
+      try {
+        const { svg } = await mermaid.render('er_svg_' + Date.now(), ER_MODELS[key].code);
+        box.innerHTML = svg;
+      } catch (e) {
+        box.innerHTML = '<pre>' + ER_MODELS[key].code + '</pre>';
+      }
+    }
+
+    function scrollToEr() {
+      document.getElementById('er-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function copyErCode() {
+      const code = ER_MODELS[currentErKey].code;
+      navigator.clipboard.writeText(code).then(() => {
+        alert('Mermaid ER図コードをコピーしたよ！');
+      }).catch(() => prompt('このER図コードをコピーしてね', code));
+    }
+
     const RAW_ROWS = [
       { id: '001', dept: '営業部 ', item: 'クラウド利用料', amount: '１２０００', status: '確定' },
       { id: '002', dept: '　開発部', item: 'APIテスト費', amount: '8,500', status: '確定' },
@@ -215,9 +352,14 @@
       if (d.action === 'cleanse') runCleanse();
       else if (d.action === 'aggregate') runAggregate();
       else if (d.action === 'reset') resetData();
+      else if (d.action === 'er') {
+        renderEr(d.erKey || 'myhome');
+        scrollToEr();
+      }
     });
 
     resetData();
+    renderEr('demo');
   </script>
 </body>
 </html>

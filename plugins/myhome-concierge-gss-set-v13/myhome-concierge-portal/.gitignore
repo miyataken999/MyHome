@@ -1,0 +1,34 @@
+# ==============================================================================
+# MYHOME 企業システム標準 .gitignore（公開・社内共有リポジトリ共通）
+# ※ 秘密鍵・トークン・本番環境固有の一時ファイルは絶対に Git へコミットしない
+# ==============================================================================
+
+# 1. 認証情報・シークレット（必須ブロック）
+.env
+.env.*
+*token*.json
+*secret*.json
+client_secret*.json
+service_account*.json
+*.pem
+*.key
+
+# 2. ローカル一時DB・キャッシュ（配布用サンプル data/myhome_concierge.sqlite は除く）
+*.duckdb
+*.duckdb.wal
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+tmp/
+output/
+
+# 3. ビルド・実行環境・OS固有ファイル
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

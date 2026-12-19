@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💡 業務のお悩み別 解決一覧 ＆ 🐙 GitHub Issue 機能要望 | MYHOME</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="./assets/gemi-voice.js"></script>
+  <style>
+    :root {
+      --bg: #fffaf5;
+      --card: #ffffff;
+      --soft: #fdf6ef;
+      --text: #2d2622;
+      --muted: #7a6f68;
+      --accent: #e76f51;
+      --accent-dark: #c8553d;
+      --teal: #2a9d8f;
+      --teal-dark: #1f7a6f;
+      --border: #eadfd5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 48px;
+    }
+    header {
+      background: linear-gradient(135deg, #fff4eb, #ffe8d6);
+      border-bottom: 1.5px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+    .pill {
+      font-size: 0.74rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #e1f4f1;
+      color: var(--teal-dark);
+      font-weight: 700;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); background: #fff4eb; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-teal { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .btn-teal:hover { background: var(--teal-dark); }
+
+    body.embed header .back-portal { display: none; }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      gap: 20px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #fffdf9 0%, #fff2e6 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 260px;
+    }
+    .hero h1 { margin: 0 0 4px; font-size: 1.15rem; }
+    .hero p { margin: 0; font-size: 0.86rem; color: var(--muted); }
+
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .chip {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .search-box {
+      flex: 1;
+      min-width: 210px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: 0 3px 10px rgba(45, 38, 34, 0.04);
+    }
+    .card:hover { border-color: var(--accent); }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .cat-tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--teal-dark);
+      background: #e1f4f1;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .tab-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      background: #fff0e6;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .pain-box {
+      background: #fff6f0;
+      border-left: 3px solid var(--accent);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+    }
+    .pain-box strong { color: var(--accent-dark); }
+    .solve-box {
+      background: #f2fbf9;
+      border-left: 3px solid var(--teal);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.83rem;
+    }
+    .solve-box strong { color: var(--teal-dark); }
+    .card-actions {
+      margin-top: auto;
+      padding-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .card-actions .btn { font-size: 0.76rem; padding: 5px 9px; }
+
+    /* GitHub Issue 要望セクション */
+    .issue-section {
+      background: var(--card);
+      border: 2px solid var(--teal);
+      border-radius: 16px;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      box-shadow: 0 6px 20px rgba(42, 157, 143, 0.08);
+    }
+    @media (max-width: 900px) {
+      .issue-section { grid-template-columns: 1fr; }
+    }
+    .issue-form { display: grid; gap: 11px; }
+    .issue-form h2 { margin: 0; font-size: 1.08rem; display: flex; align-items: center; gap: 8px; }
+    label {
+      display: grid;
+      gap: 4px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.88rem;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .preset-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .preset-chip:hover { border-color: var(--teal); background: #e1f4f1; }
+
+    .preview-pane {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+    .gemi-note {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 0.82rem;
+    }
+    pre {
+      margin: 0;
+      padding: 10px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .mermaid-wrap {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      overflow-x: auto;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--teal);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>💡 業務のお悩み別 解決一覧 ＆ 🐙 GitHub Issue 機能要望</span>
+      <span class="pill">ココナラ・案件相談・要望受付対応</span>
+    </div>
+    <div class="nav-links">
+      <span id="voice-ctrl"></span>
+      <a class="btn back-portal" href="../index.html">← ポータルTOPへ</a>
+      <a class="btn" href="./myhome-house.html">🏠 2Dお家</a>
+      <a class="btn" href="./extension-playground.html">🧩 Extension体験版</a>
+      <a class="btn" href="./myhome-join-eq.html">🚪 参加申込(EQ)</a>
+      <a class="btn btn-primary" href="./gas-preview.html">💬 コンシェルジュ</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-left">
+        <div id="hero-gemi-svg"></div>
+        <div>
+          <h1>「業務でこれが困ってる！」から探せて、足りなければそのまま GitHub Issue で要望できるよ🌸</h1>
+          <p>
+            まずは下の <strong>お悩み一覧</strong> から近い事例や体験デモをチェックしてみてね。
+            「こういう機能もつけてほしい！」と思ったら、下のフォームからワンクリックで <strong>GitHub Issue の投稿画面</strong> が開きます✨
+          </p>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn btn-teal" href="#issue-section">🐙 機能要望・Issueを書く ↓</a>
+        <button type="button" class="btn" onclick="copyCurrentUrl()">🔗 このページURLコピー</button>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <div id="cat-chips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      <input type="text" id="search-input" class="search-box" placeholder="お悩みやキーワードで絞り込み（例: CSV, 入力, スプレッドシート, 画像, 案件）" oninput="renderNeeds()" />
+    </section>
+
+    <section id="needs-grid" class="grid"></section>
+
+    <section id="issue-section" class="issue-section">
+      <div class="issue-form">
+        <h2>🐙 「こういう機能もつけて！」GitHub Issue 作成</h2>
+        <div style="font-size:0.82rem; color:var(--muted);">
+          入力した内容がそのままタイトル・Markdown本文にセットされた状態で GitHub の Issue 新規作成画面が開きます（音声入力もOK！）。
+        </div>
+
+        <div class="preset-row">
+          <span style="font-size:0.76rem; font-weight:700; color:var(--muted); align-self:center;">例文を入れる:</span>
+          <button type="button" class="preset-chip" onclick="applyIssuePreset('csv')">📄 CSV変換ルール追加</button>
+          <button type="button" class="preset-chip" onclick="applyIssuePreset('rpa')">🎬 既存画面の自動入力対応</button>
+          <button type="button" class="preset-chip" onclick="applyIssuePreset('gss')">📊 GSS連携テンプレート要望</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <label>
+            投稿先 GitHub リポジトリ
+            <select id="repo-select" onchange="updateIssuePreview()">
+              <option value="miyataken999/MyHome">miyataken999/MyHome（メインリポジトリ）</option>
+              <option value="miyataken999/MyHomeStudio">miyataken999/MyHomeStudio（スタジオ）</option>
+            </select>
+          </label>
+          <label>
+            関連する機能・タブ
+            <select id="issue-tab" onchange="updateIssuePreview()">
+              <option value="一般・全体要望">💡 全体・新しいアイデア</option>
+              <option value="10. ⚡ SQL (DuckDB)">⚡ SQL / CSV集計・クレンジング</option>
+              <option value="11. 🎬 RPA (自動入力)">🎬 RPA / 画面自動入力</option>
+              <option value="04. 📱 AppSheet / GSS">📊 GSS / AppSheet連携</option>
+              <option value="08. 🧭 フロー / EQゲート">🛡️ フロー / 門番EQゲート</option>
+              <option value="05. 🖼️ 画像加工 / OCR">🖼️ 画像加工・OCR</option>
+              <option value="03. 💼 仕事・案件支援">💼 ココナラ・案件支援</option>
+              <option value="12. 🧩 母艦 / 13. 📁 IDE">🧩 GAS / IDE / Colab連携</option>
+            </select>
+          </label>
+        </div>
+
+        <label>
+          要望タイトル（GitHub Issue の件名になります）
+          <input type="text" id="issue-title" placeholder="例：【機能要望】取引先ごとのCSV表記ゆれ辞書をワンクリック適用したい" oninput="updateIssuePreview()" />
+        </label>
+
+        <label>
+          <span>困っている業務・つけてほしい機能（🎤 声でも入力できるよ）</span>
+          <div style="display:flex; gap:6px; align-items:flex-start;">
+            <textarea id="issue-body" placeholder="・いま困っている作業：&#10;・こうなったら嬉しい（つけてほしい機能）：&#10;・使っている環境（GSS / ブラウザ / PHPRunner 等）：" oninput="updateIssuePreview()"></textarea>
+            <button type="button" id="issue-mic-btn" class="btn" style="padding:10px 12px; flex-shrink:0;" title="Chrome音声入力">🎤</button>
+          </div>
+        </label>
+
+        <label>
+          お名前 / ニックネーム（任意・連絡先やココナラ名など）
+          <input type="text" id="issue-author" placeholder="例：〇〇（ココナラ相談より）" oninput="updateIssuePreview()" />
+        </label>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;">
+          <button type="button" class="btn btn-primary" onclick="openGithubIssue()" style="font-size:0.9rem; padding:10px 16px;">
+            🐙 GitHub Issue 画面を開いて投稿する ↗
+          </button>
+          <button type="button" class="btn" onclick="copyIssueMarkdown()">📋 本文をコピー</button>
+          <button type="button" class="btn" onclick="speakIssueSummary()">🔊 Gemiに読んでもらう</button>
+        </div>
+      </div>
+
+      <div class="preview-pane">
+        <div class="gemi-note" id="gemi-issue-feedback">
+          <div id="issue-gemi-svg"></div>
+          <div>
+            <strong>🌸 Gemi のメモ</strong>
+            <div id="issue-eq-msg" style="margin-top:3px; color:var(--muted);">
+              お悩みや「こんな機能あったらいいな」を気軽に書いてみてね！書けたら「GitHub Issue 画面を開いて投稿する」を押すだけで、そのまま入力済みの投稿画面が開くよ✨
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:0.78rem; font-weight:700; color:var(--muted); margin-bottom:4px;">📄 GitHub Issue に自動入力される Markdown プレビュー</div>
+          <pre id="issue-md-preview"></pre>
+        </div>
+
+        <div>
+          <div style="font-size:0.78rem; font-weight:700; color:var(--muted); margin-bottom:4px;">🧭 要望が届く流れ（Mermaid）</div>
+          <div class="mermaid-wrap">
+            <div class="mermaid" id="issue-mermaid">flowchart LR
+  U[📝 お悩み・要望入力] --> EQ{🛡️ EQ確認}
+  EQ -->|OK| GH[🐙 GitHub Issue画面へ]
+  GH --> MY[🏠 MYHOMEで検証・機能追加]</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">コピーしました</div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: false, theme: 'default' });
+
+    const BIZ_NEEDS = [
+      {
+        id: 'NEED-01',
+        category: 'データ集計・CSV',
+        tabLabel: '10. ⚡ SQL',
+        pain: 'バラバラのCSVやExcelの表記ゆれ直し・集計に毎回何時間もかかる',
+        solve: 'ブラウザ内 DuckDB-Wasm でサーバー維持費0円のままミリ秒SQL集計＆自動クレンジング。外部へデータを送らず安全に整形できます。',
+        demoUrl: './extension-playground.html?demo=sql',
+        demoLabel: '⚡ DuckDB体験を試す',
+        qaUrl: './gas-preview.html?q=QQ-06',
+        issueTab: '10. ⚡ SQL (DuckDB)',
+        defaultTitle: '【機能要望】CSV表記ゆれクレンジングの保存ルールを追加したい'
+      },
+      {
+        id: 'NEED-02',
+        category: '入力自動化・RPA',
+        tabLabel: '11. 🎬 RPA',
+        pain: '既存の社内Web画面や業務システムへの手入力・コピペ作業が多すぎる（改修は無理）',
+        solve: 'システムを作り直さず、サイドパネルの Mermaid RPA で入力欄をスキャンし、「練習ハイライト」で確認してから安全に自動入力します。',
+        demoUrl: './extension-playground.html?demo=rpa',
+        demoLabel: '🎬 RPA体験を試す',
+        qaUrl: './gas-preview.html?q=QQ-05',
+        issueTab: '11. 🎬 RPA (自動入力)',
+        defaultTitle: '【機能要望】既存Webフォーム向けの連続自動入力パターンを追加したい'
+      },
+      {
+        id: 'NEED-03',
+        category: '台帳・0円構築',
+        tabLabel: '04. 📱 AppSheet / GSS',
+        pain: '高額なSaaSや専用サーバーは契約できないが、現場の台帳とスマホ入力を整えたい',
+        solve: '1業務＝1シートの Google スプレッドシート（GSS）＋ AppSheet見本 ＋ 1HTMLコンシェルジュで、維持費ゼロからすぐ始められます。',
+        demoUrl: './gas-preview.html?q=QQ-04',
+        demoLabel: '📊 0円構成を見る',
+        qaUrl: './gas-preview.html?tab=appsheet',
+        issueTab: '04. 📱 AppSheet / GSS',
+        defaultTitle: '【機能要望】業種別の1GSSテンプレート（雛形）を増やしてほしい'
+      },
+      {
+        id: 'NEED-04',
+        category: '安全・ガバナンス',
+        tabLabel: '08. 🧭 フロー / EQ',
+        pain: 'AIや自動化を入れたいが、丸投げ・本番破壊・情報漏洩や新人のミスが怖い',
+        solve: 'ほっこり門番 EQ ゲートが危険な操作や曖昧な丸投げを優しく停止し、検証環境テストとWorkspace認証で安全を守ります。',
+        demoUrl: './myhome-join-eq.html',
+        demoLabel: '🛡️ EQゲートを試す',
+        qaUrl: './extension-playground.html?demo=eq',
+        issueTab: '08. 🧭 フロー / EQゲート',
+        defaultTitle: '【機能要望】EQゲートに自社向けのチェックルールを追加したい'
+      },
+      {
+        id: 'NEED-05',
+        category: 'ナビ・迷子防止',
+        tabLabel: '07. 🌐 サイト / 02. 🏠 お家',
+        pain: 'スプレッドシートやGAS、業務URLが増えすぎて「どれをどう使うか」毎回迷う',
+        solve: '2Dお家マップとソフトウェアナビゲーター、質問ナビゲート付きコンシェルジュが「次の手順図と開くボタン」をすぐ案内します。',
+        demoUrl: './myhome-house.html',
+        demoLabel: '🏠 2Dお家から探す',
+        qaUrl: './gas-preview.html?tab=sites',
+        issueTab: '一般・全体要望',
+        defaultTitle: '【機能要望】ナビゲーターに新しい業務ツール連携リンクを足したい'
+      },
+      {
+        id: 'NEED-06',
+        category: '業務Web・DB設計',
+        tabLabel: '10. ⚡ SQL / PHPRunner',
+        pain: 'スプレッドシートだけでは限界があり、ちゃんとした一覧・検索・権限付きの業務Web画面が欲しい',
+        solve: '共通設計の SQLite（myhome_concierge.sqlite）を元に PHPRunner で定型業務画面と REST API を一気に構築し、DuckDB とも連携できます。',
+        demoUrl: './gas-preview.html?q=QQ-07',
+        demoLabel: '🗄️ 使い分けを見る',
+        qaUrl: './gas-preview.html?q=QQ-11',
+        issueTab: '10. ⚡ SQL (DuckDB)',
+        defaultTitle: '【機能要望】SQLite / PHPRunner 向けの業務テーブル雛形を追加したい'
+      },
+      {
+        id: 'NEED-07',
+        category: '画像・EC作業',
+        tabLabel: '05. 🖼️ 画像',
+        pain: 'EC商品画像のリサイズ、文字入れ、画像からのテキスト抽出（OCR）を都度ツールで行き来して面倒',
+        solve: 'サイドパネルの「🖼️ 画像」タブ内で拡大縮小・色調補正・AI画像認識OCRまで完結し、そのままデータ登録へ繋げられます。',
+        demoUrl: './gas-preview.html?tab=image',
+        demoLabel: '🖼️ 画像ガイドを見る',
+        qaUrl: './gas-preview.html?tab=image',
+        issueTab: '05. 🖼️ 画像加工 / OCR',
+        defaultTitle: '【機能要望】ECサイト別の画像サイズプリセットを追加してほしい'
+      },
+      {
+        id: 'NEED-08',
+        category: '案件・提案支援',
+        tabLabel: '03. 💼 仕事',
+        pain: 'ココナラや求人案件の情報整理と、相手に伝わるデモや提案づくりに時間がかかる',
+        solve: '「💼 仕事」タブで開いている案件ページを取り込み、AI適合診断・1HTML提案デモ・公開用コンシェルジュURLをセットで用意できます。',
+        demoUrl: './gas-preview.html?tab=jobs',
+        demoLabel: '💼 仕事タブを見る',
+        qaUrl: './concierge-public.html',
+        issueTab: '03. 💼 仕事・案件支援',
+        defaultTitle: '【機能要望】案件ページからの提案文＆デモ生成テンプレートを増やしたい'
+      },
+      {
+        id: 'NEED-09',
+        category: '重い処理・自動連携',
+        tabLabel: '12. 🧩 母艦 / 13. 📁 IDE',
+        pain: 'GAS単体だと時間制限や処理の重さに引っかかり、定期ワークフローやPython処理と繋ぎたい',
+        solve: 'GASを軽快な中継役にしつつ、重い集計やMLは Colab MCP、自動通知は Workspace Studio / n8n へ安全にバトンタッチします。',
+        demoUrl: './gas-preview.html?tab=hub',
+        demoLabel: '🧩 母艦・IDEを見る',
+        qaUrl: './gas-preview.html?q=QQ-08',
+        issueTab: '12. 🧩 母艦 / 13. 📁 IDE',
+        defaultTitle: '【機能要望】GAS × Colab / Workspace Studio の連携サンプルを増やしたい'
+      }
+    ];
+
+    let activeCat = 'すべて';
+
+    function renderChips() {
+      const cats = ['すべて', ...new Set(BIZ_NEEDS.map(n => n.category))];
+      document.getElementById('cat-chips').innerHTML = cats.map(c =>
+        `<button type="button" class="chip ${activeCat === c ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+      ).join('');
+    }
+
+    function setCat(c) {
+      activeCat = c;
+      renderChips();
+      renderNeeds();
+    }
+
+    function renderNeeds() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const filtered = BIZ_NEEDS.filter(n => {
+        if (activeCat !== 'すべて' && n.category !== activeCat) return false;
+        if (!q) return true;
+        return [n.category, n.tabLabel, n.pain, n.solve].join(' ').toLowerCase().includes(q);
+      });
+
+      const grid = document.getElementById('needs-grid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center;">
+          <b>該当するお悩みが見つかりませんでした。</b>
+          <div style="font-size:0.85rem; color:var(--muted);">そのまま下の「🐙 GitHub Issue 作成」から新しいお悩み・機能要望として送れるよ！</div>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(n => `
+        <article class="card">
+          <div class="card-top">
+            <span class="cat-tag">${escapeHtml(n.category)}</span>
+            <span class="tab-tag">${escapeHtml(n.tabLabel)}</span>
+          </div>
+          <div class="pain-box"><strong>😣 こんなお悩み：</strong><br/>${escapeHtml(n.pain)}</div>
+          <div class="solve-box"><strong>✨ MYHOMEの解決策：</strong><br/>${escapeHtml(n.solve)}</div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="${n.demoUrl}">${escapeHtml(n.demoLabel)}</a>
+            <button type="button" class="btn" onclick="speakNeed('${n.id}')">🔊 聞く</button>
+            <button type="button" class="btn btn-teal" onclick="prefillIssueFromNeed('${n.id}')">🐙 この要望をIssueにする</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function speakNeed(id) {
+      const n = BIZ_NEEDS.find(x => x.id === id);
+      if (!n) return;
+      GemiVoice.speak(`お悩み、${n.pain}。解決策は、${n.solve}`, { force: true });
+    }
+
+    function prefillIssueFromNeed(id) {
+      const n = BIZ_NEEDS.find(x => x.id === id);
+      if (!n) return;
+      document.getElementById('issue-tab').value = n.issueTab;
+      document.getElementById('issue-title').value = n.defaultTitle;
+      document.getElementById('issue-body').value =
+        `■ 業務で困っていること：\n${n.pain}\n\n■ つけてほしい機能・改善イメージ：\n（ここに具体的な希望や対象システムを書いてね）\n\n■ 参考にした解決策：\n${n.solve}（${n.tabLabel}）`;
+      updateIssuePreview();
+      document.getElementById('issue-section').scrollIntoView({ behavior: 'smooth' });
+      GemiVoice.speak('下の GitHub Issue フォームにセットしたよ！具体的な希望を書き足して投稿ボタンを押してね。');
+    }
+
+    function applyIssuePreset(kind) {
+      if (kind === 'csv') {
+        document.getElementById('issue-tab').value = '10. ⚡ SQL (DuckDB)';
+        document.getElementById('issue-title').value = '【機能要望】売上CSVの全角数字・日付ゆれを自動整形するプリセットを追加してほしい';
+        document.getElementById('issue-body').value =
+          '■ 業務で困っていること：\n毎月取引先から届くCSVの日付形式（YYYY/MM/DD と 令和表記）が混在していて手直しが大変です。\n\n■ つけてほしい機能：\nDuckDBタブに「和暦→西暦・全角→半角」を一発で直す整形ボタンを追加してほしいです。';
+      } else if (kind === 'rpa') {
+        document.getElementById('issue-tab').value = '11. 🎬 RPA (自動入力)';
+        document.getElementById('issue-title').value = '【機能要望】社内申請フォームへの一括転記前に確認プレビューを出したい';
+        document.getElementById('issue-body').value =
+          '■ 業務で困っていること：\nスプレッドシートの内容を社内Webフォームへ毎月30件ほど手入力しています。\n\n■ つけてほしい機能：\n練習ハイライト後に、1件ずつ確認しながら自動入力できるステップ実行があると安心です。';
+      } else if (kind === 'gss') {
+        document.getElementById('issue-tab').value = '04. 📱 AppSheet / GSS';
+        document.getElementById('issue-title').value = '【機能要望】問い合わせ受付用の 1GSS × AppSheet 雛形が欲しい';
+        document.getElementById('issue-body').value =
+          '■ 業務で困っていること：\nお客さんからの相談をメールとメモでバラバラに管理してしまっています。\n\n■ つけてほしい機能：\n1シート＝1テーブルの受付台帳テンプレートと、スマホから見られるAppSheet見本が欲しいです。';
+      }
+      updateIssuePreview();
+    }
+
+    function buildIssueMarkdown() {
+      const tab = document.getElementById('issue-tab').value;
+      const body = document.getElementById('issue-body').value.trim() || '（ここに困っている業務や、つけてほしい機能の内容が入ります）';
+      const author = document.getElementById('issue-author').value.trim();
+      return [
+        `## 💡 MYHOME 業務相談・機能要望`,
+        `- **関連カテゴリ / タブ:** ${tab}`,
+        author ? `- **投稿者 / 連絡元:** ${author}` : null,
+        `- **送信元ページ:** ポータル（業務お悩み一覧 ＆ 要望フォーム）`,
+        ``,
+        `### 📝 内容`,
+        body,
+        ``,
+        `---`,
+        `> 🛡️ MYHOME ほっこり門番チェック済み / 安全に検証環境から検討します`
+      ].filter(Boolean).join('\n');
+    }
+
+    function updateIssuePreview() {
+      const title = document.getElementById('issue-title').value.trim();
+      const body = document.getElementById('issue-body').value.trim();
+      const md = buildIssueMarkdown();
+      document.getElementById('issue-md-preview').textContent = md;
+
+      const eqMsg = document.getElementById('issue-eq-msg');
+      const svgBox = document.getElementById('issue-gemi-svg');
+      const text = `${title} ${body}`;
+      if (/(丸投げ|タダ|無料で作って|本番.*直接|パスワード|削除しろ)/.test(text)) {
+        svgBox.innerHTML = GemiVoice.getSvg('guard', 42);
+        eqMsg.innerHTML = '<strong style="color:#b91c1c;">🛡️ ほっこり門番より：</strong>ちょっと丸投げ・危険そうな表現が入っているかも？「どこまでを自分でやりたくて、どこを手伝ってほしいか」を書き足すと気持ちよく進みやすいよ🌸';
+      } else if (body.length > 0) {
+        svgBox.innerHTML = GemiVoice.getSvg('happy', 42);
+        eqMsg.innerHTML = '<strong style="color:var(--teal-dark);">✨ 準備OK！</strong>このまま下の「GitHub Issue 画面を開いて投稿する」ボタンを押すと、タイトルと本文が入った状態で GitHub が開くよ！';
+      } else {
+        svgBox.innerHTML = GemiVoice.getSvg('warm', 42);
+        eqMsg.textContent = 'お悩みや「こんな機能あったらいいな」を気軽に書いてみてね！書けたら下のボタンから GitHub Issue 画面が開くよ✨';
+      }
+    }
+
+    function openGithubIssue() {
+      const repo = document.getElementById('repo-select').value || 'miyataken999/MyHome';
+      const title = document.getElementById('issue-title').value.trim() || '【機能要望】MYHOME 業務改善・新機能のご相談';
+      const md = buildIssueMarkdown();
+      const url = `https://github.com/${repo}/issues/new?labels=enhancement&title=${encodeURIComponent(title)}&body=${encodeURIComponent(md)}`;
+      window.open(url, '_blank', 'noopener');
+      showToast('GitHub Issue の新規作成画面を開いたよ！');
+    }
+
+    function copyIssueMarkdown() {
+      const md = buildIssueMarkdown();
+      navigator.clipboard.writeText(md).then(() => showToast('Issue本文をコピーしました！'))
+        .catch(() => prompt('このMarkdownをコピーしてね', md));
+    }
+
+    function speakIssueSummary() {
+      const title = document.getElementById('issue-title').value.trim() || 'まだタイトルが未入力だよ';
+      const body = document.getElementById('issue-body').value.trim() || '要望内容を入力してね';
+      GemiVoice.speak(`GitHub Issue の確認だよ。タイトル、${title}。内容、${body}`, { force: true });
+    }
+
+    function copyCurrentUrl() {
+      const url = window.location.href;
+      navigator.clipboard.writeText(url).then(() => showToast('URLをコピーしました: ' + url))
+        .catch(() => prompt('このURLをコピーしてね', url));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('embed') === '1') document.body.classList.add('embed');
+
+      document.getElementById('voice-ctrl').innerHTML = GemiVoice.createHeaderControls();
+      document.getElementById('hero-gemi-svg').innerHTML = GemiVoice.getSvg('happy', 52);
+      document.getElementById('issue-gemi-svg').innerHTML = GemiVoice.getSvg('warm', 42);
+      GemiVoice.attachMic(document.getElementById('issue-mic-btn'), document.getElementById('issue-body'));
+
+      renderChips();
+      renderNeeds();
+      updateIssuePreview();
+      try { await mermaid.run({ querySelector: '#issue-mermaid' }); } catch (e) {}
+
+      if (params.get('issue') === '1') {
+        document.getElementById('issue-section').scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  </script>
+</body>
+</html>

@@ -407,6 +407,7 @@
         actions: [
           { label: '✨ 表記ゆれクレンジング', action: 'cleanse', cls: 'teal' },
           { label: '📊 部署別集計', action: 'aggregate', cls: 'accent' },
+          { label: '📐 ER図を表示', action: 'er', cls: 'teal' },
           { label: '🔄 元データに戻す', action: 'reset', cls: '' }
         ],
         questions: [
@@ -419,6 +420,11 @@
             q: 'きれいになったデータを GSS や AppSheet に戻せる？',
             a: 'はい！クレンジング後の結果を CSV 保存して GSS に貼ることも、フル版では GAS 経由でそのままスプレッドシートへ書き戻すこともできます。',
             mermaid: 'flowchart LR\n  DUCK[🦆 DuckDB整形] -->|CSV / GAS| GSS[📊 GSS 1シート=1テーブル]\n  GSS --> AS[📱 AppSheet]'
+          },
+          {
+            q: 'MYHOMEのER図（SQL設計）はどうなってる？',
+            a: 'MYHOMEはSQLとER図（ソフトウェアリレーション）が基本です！左画面の「📐 ER図を見る」から、体験データの正規化関係と MYHOME標準DB（16タブ・機能・質問・共有データ）の全体 ER図をそのまま確認できます。',
+            mermaid: 'erDiagram\n  EXTENSION_TABS ||--o{ EXTENSION_FEATURES : "16タブ分類"\n  EXTENSION_TABS ||--o{ BIZ_NEEDS_CATALOG : "お悩み紐付"\n  QUICK_QUESTIONS }o--o{ EXTENSION_FEATURES : "案内参照"\n  SHARED_DATASETS ||--o{ ACTIVITY_LOGS : "共有ログ"'
           }
         ]
       },

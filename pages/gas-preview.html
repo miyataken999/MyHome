@@ -372,8 +372,19 @@
     <div id="feature-grid" style="display:grid; gap:14px;"></div>
 
     <div class="sql-bar">
-      🦆 <strong>DuckDB-Wasm / SQL検索イメージ:</strong>
-      <code id="last-sql">SELECT feature_id, major_category, feature_name, edition FROM extension_features WHERE is_active = TRUE;</code>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          🦆 <strong>DuckDB-Wasm / SQL検索イメージ:</strong>
+          <code id="last-sql">SELECT feature_id, major_category, feature_name, edition FROM extension_features WHERE is_active = TRUE;</code>
+        </div>
+        <button type="button" onclick="toggleErPanel()" style="font-size:0.78rem; padding:5px 10px;">📐 Mermaid ER図を表示/閉じる</button>
+      </div>
+      <div id="er-panel" style="display:none; margin-top:12px; background:#fffaf5; border:1px solid var(--border); border-radius:10px; padding:12px; overflow-x:auto;">
+        <div style="font-size:0.8rem; font-weight:700; color:var(--accent-dark); margin-bottom:6px;">
+          📐 MYHOME 標準 SQLite / DuckDB ER図（1シート＝1テーブル・ソフトウェアリレーション）
+        </div>
+        <div id="er-panel-svg"></div>
+      </div>
     </div>
   </div>
 
@@ -715,6 +726,49 @@
         const qid = params.get('q');
         if (qid) askQuickQuestion(qid);
       } catch (_) {}
+    }
+
+        let erRendered = false;
+    async function toggleErPanel() {
+      const panel = document.getElementById('er-panel');
+      const show = panel.style.display === 'none';
+      panel.style.display = show ? 'block' : 'none';
+      if (show && !erRendered) {
+        const erCode = `erDiagram
+  EXTENSION_TABS ||--o{ EXTENSION_FEATURES : "16タブ分類"
+  EXTENSION_TABS ||--o{ BIZ_NEEDS_CATALOG : "お悩み紐付"
+  EXTENSION_FEATURES ||--o{ CONCIERGE_QA_LOGS : "QA履歴"
+  QUICK_QUESTIONS }o--o{ EXTENSION_FEATURES : "案内参照"
+  SHARED_DATASETS ||--o{ ACTIVITY_LOGS : "共有利用ログ"
+  EXTENSION_TABS {
+    varchar tab_id PK
+    int tab_order
+    varchar tab_label
+  }
+  EXTENSION_FEATURES {
+    varchar feature_id PK
+    varchar tab_id FK
+    varchar feature_name
+    varchar edition
+  }
+  QUICK_QUESTIONS {
+    varchar question_id PK
+    varchar group_key
+    varchar feature_ids
+  }
+  BIZ_NEEDS_CATALOG {
+    varchar need_id PK
+    varchar issue_tab FK
+    varchar pain_text
+  }`;
+        try {
+          const { svg } = await mermaid.render('er_main_' + Date.now(), erCode);
+          document.getElementById('er-panel-svg').innerHTML = svg;
+          erRendered = true;
+        } catch (e) {
+          document.getElementById('er-panel-svg').innerHTML = '<pre>' + escapeHtml(erCode) + '</pre>';
+        }
+      }
     }
 
     function escapeHtml(s) {

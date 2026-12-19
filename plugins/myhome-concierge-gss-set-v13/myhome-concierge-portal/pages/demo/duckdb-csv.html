@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>体験② ブラウザ内ローカルSQL（CSV集計・クレンジング）</title>
+  <style>
+    :root {
+      --bg: #fffaf5;
+      --card: #ffffff;
+      --text: #2d2622;
+      --muted: #7a6f68;
+      --accent: #e76f51;
+      --teal: #2a9d8f;
+      --border: #eadfd5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      display: grid;
+      gap: 14px;
+    }
+    .banner {
+      background: linear-gradient(135deg, #e7f6f4, #fff4eb);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .banner h1 { margin: 0 0 4px; font-size: 1.08rem; }
+    .banner p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, .file-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    button.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+    button.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; }
+    th { background: #fdf3ea; font-weight: 700; }
+    .dirty { background: #fff1ed; color: #b43c22; }
+    .clean { background: #eefaf7; color: #19685e; }
+    .sql-box {
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      background: #fdf6ef;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      color: #4a3d35;
+      overflow-x: auto;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .stat {
+      background: #fffaf5;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stat .k { font-size: 0.74rem; color: var(--muted); }
+    .stat .v { font-size: 1.05rem; font-weight: 800; color: var(--teal); }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <h1>⚡ ブラウザ内 ローカルSQL（DuckDB-Wasm 体験デモ）</h1>
+    <p>表記ゆれや全角数字が混ざった現場の CSV データを、外部サーバーに送らずブラウザ内だけで一瞬でクレンジング＆集計する体験ができます。</p>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <button class="primary" onclick="runCleanse()">✨ 1. 表記ゆれ・重複クレンジング</button>
+      <button class="accent" onclick="runAggregate()">📊 2. 部署別・区分別で集計</button>
+      <button onclick="downloadCsv()">💾 きれいなCSVを保存</button>
+      <button onclick="resetData()">🔄 元の雑多データに戻す</button>
+    </div>
+
+    <div class="sql-box" id="sql-preview">SELECT * FROM raw_expenses; -- まずは元の表記ゆれデータ（6行）を表示中</div>
+
+    <div class="summary-grid" id="summary-grid" style="display:none;"></div>
+
+    <div style="overflow-x:auto;">
+      <table id="data-table"></table>
+    </div>
+  </div>
+
+  <script>
+    const RAW_ROWS = [
+      { id: '001', dept: '営業部 ', item: 'クラウド利用料', amount: '１２０００', status: '確定' },
+      { id: '002', dept: '　開発部', item: 'APIテスト費', amount: '8,500', status: '確定' },
+      { id: '003', dept: '営業部', item: '交通費精算', amount: '4200', status: '確認中' },
+      { id: '003', dept: '営業部', item: '交通費精算', amount: '4200', status: '確認中' },
+      { id: '004', dept: '開発部 ', item: '検証端末レンタル', amount: '１５０００', status: '確定' },
+      { id: '005', dept: '総務部', item: '備品購入', amount: '3,200', status: '確定' }
+    ];
+
+    let currentRows = JSON.parse(JSON.stringify(RAW_ROWS));
+    let isCleaned = false;
+
+    function toHalfNum(s) {
+      return Number(String(s || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[^0-9.-]/g, '')) || 0;
+    }
+
+    function renderTable(rows, mode) {
+      const tbl = document.getElementById('data-table');
+      if (mode === 'agg') {
+        tbl.innerHTML = '<tr><th>部署</th><th>件数</th><th>合計金額</th></tr>' +
+          rows.map(r => `<tr><td><b>${r.dept}</b></td><td>${r.cnt}件</td><td class="clean">¥${r.total.toLocaleString()}</td></tr>`).join('');
+        return;
+      }
+      tbl.innerHTML = '<tr><th>ID</th><th>部署</th><th>項目</th><th>金額</th><th>状態</th></tr>' +
+        rows.map(r => `
+          <tr>
+            <td>${r.id}</td>
+            <td class="${isCleaned ? 'clean' : 'dirty'}">${r.dept}</td>
+            <td>${r.item}</td>
+            <td class="${isCleaned ? 'clean' : 'dirty'}">${typeof r.amount === 'number' ? '¥' + r.amount.toLocaleString() : r.amount}</td>
+            <td>${r.status}</td>
+          </tr>
+        `).join('');
+    }
+
+    function runCleanse() {
+      const seen = new Set();
+      const cleaned = [];
+      for (const r of RAW_ROWS) {
+        const key = `${r.id}|${r.item}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        cleaned.push({
+          id: r.id,
+          dept: r.dept.replace(/[\s　]+/g, ''),
+          item: r.item.trim(),
+          amount: toHalfNum(r.amount),
+          status: r.status
+        });
+      }
+      currentRows = cleaned;
+      isCleaned = true;
+      document.getElementById('summary-grid').style.display = 'none';
+      document.getElementById('sql-preview').textContent =
+        "SELECT DISTINCT id, TRIM(REPLACE(dept, '　', '')) AS dept, item, CAST(normalize_num(amount) AS INTEGER) AS amount FROM raw_expenses; -- 重複1件除去・全角数値変換完了 (5行)";
+      renderTable(currentRows, 'rows');
+    }
+
+    function runAggregate() {
+      if (!isCleaned) runCleanse();
+      const map = new Map();
+      let grand = 0;
+      for (const r of currentRows) {
+        const cur = map.get(r.dept) || { dept: r.dept, cnt: 0, total: 0 };
+        cur.cnt += 1;
+        cur.total += Number(r.amount);
+        grand += Number(r.amount);
+        map.set(r.dept, cur);
+      }
+      const agg = [...map.values()];
+      document.getElementById('sql-preview').textContent =
+        "SELECT dept, COUNT(*) AS cnt, SUM(amount) AS total FROM cleaned_expenses GROUP BY dept ORDER BY total DESC;";
+      const sg = document.getElementById('summary-grid');
+      sg.style.display = 'grid';
+      sg.innerHTML = `
+        <div class="stat"><div class="k">有効データ件数</div><div class="v">${currentRows.length} 件</div></div>
+        <div class="stat"><div class="k">部署数</div><div class="v">${agg.length} 部署</div></div>
+        <div class="stat"><div class="k">合計金額</div><div class="v">¥${grand.toLocaleString()}</div></div>
+      `;
+      renderTable(agg, 'agg');
+    }
+
+    function downloadCsv() {
+      if (!isCleaned) runCleanse();
+      const header = 'id,dept,item,amount,status\n';
+      const body = currentRows.map(r => `${r.id},${r.dept},${r.item},${r.amount},${r.status}`).join('\n');
+      const blob = new Blob(['\uFEFF' + header + body], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'cleaned_expenses.csv';
+      a.click();
+    }
+
+    function resetData() {
+      isCleaned = false;
+      currentRows = JSON.parse(JSON.stringify(RAW_ROWS));
+      document.getElementById('summary-grid').style.display = 'none';
+      document.getElementById('sql-preview').textContent = 'SELECT * FROM raw_expenses; -- まずは元の表記ゆれデータ（6行）を表示中';
+      renderTable(currentRows, 'rows');
+    }
+
+    window.addEventListener('message', (ev) => {
+      const d = ev.data || {};
+      if (d.type !== 'MYHOME_DEMO_SQL') return;
+      if (d.action === 'cleanse') runCleanse();
+      else if (d.action === 'aggregate') runAggregate();
+      else if (d.action === 'reset') resetData();
+    });
+
+    resetData();
+  </script>
+</body>
+</html>
