@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>体験③ 業務フロー＆ほっこり門番 EQ ゲート</title>
+  <style>
+    :root {
+      --bg: #fffaf5;
+      --card: #ffffff;
+      --text: #2d2622;
+      --muted: #7a6f68;
+      --accent: #e76f51;
+      --teal: #2a9d8f;
+      --border: #eadfd5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      display: grid;
+      gap: 14px;
+    }
+    .banner {
+      background: linear-gradient(135deg, #fff4eb, #ffe8d6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .banner h1 { margin: 0 0 4px; font-size: 1.08rem; }
+    .banner p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    textarea {
+      width: 100%;
+      min-height: 88px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    .result-box {
+      border-radius: 10px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      background: #fdf6ef;
+      display: grid;
+      gap: 6px;
+    }
+    .result-box.ok { background: #eefaf7; border-color: #a9ded6; }
+    .result-box.warn { background: #fff3eb; border-color: #f3bda8; }
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .tag.ok { background: #d1fae5; color: #065f46; }
+    .tag.warn { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <h1>🛡️ ほっこり門番 EQ ゲート＆事前チェック体験</h1>
+    <p>本番環境への危険な反映や、仕様・対価が曖昧な無償丸投げ依頼を「冷たいエラー」ではなく「優しいストップと代替案」で守る仕組みを試せます。</p>
+  </div>
+
+  <div class="card">
+    <div style="font-size:0.84rem; font-weight:700;">テストしたいケースを選んでみてね：</div>
+    <div class="presets">
+      <button onclick="setCase('safe')">✅ 通常の要件相談</button>
+      <button onclick="setCase('exploit')">⚠️ 曖昧な無料丸投げ風</button>
+      <button onclick="setCase('nocode')">🛑 コメント無しGAS本番保存</button>
+    </div>
+
+    <textarea id="eq-input" placeholder="相談文や作業内容を入力..."></textarea>
+    <div>
+      <button class="primary" onclick="runEqCheck()">🛡️ 門番EQチェックを実行</button>
+    </div>
+
+    <div id="eq-result" class="result-box">
+      <span class="tag ok">待機中</span>
+      <div>上のテストケースを選ぶか文面を入れて「門番EQチェックを実行」を押してね。</div>
+    </div>
+  </div>
+
+  <script>
+    const CASES = {
+      safe: '来月の請求集計を1GSSとDuckDBで効率化したいです。まずは現状のCSV項目整理とテスト環境での試作見積りをお願いできますか？',
+      exploit: '新規事業で一緒に夢を見ませんか？まずはアイデア出しとプロトタイプ作成のお知恵を無料でお借りしたく🥺 すぐ直してよ！',
+      nocode: 'gasup: function test(){ SpreadsheetApp.getActiveSheet().clear(); } // JSDoc・業務説明なし'
+    };
+
+    function setCase(k) {
+      document.getElementById('eq-input').value = CASES[k] || '';
+      runEqCheck();
+    }
+
+    function runEqCheck() {
+      const txt = (document.getElementById('eq-input').value || '').trim();
+      const box = document.getElementById('eq-result');
+      if (!txt) return;
+
+      if (txt.includes('お知恵') || txt.includes('無料') || txt.includes('夢') || txt.includes('すぐ直して')) {
+        box.className = 'result-box warn';
+        box.innerHTML = `
+          <span class="tag warn">⚠️ 優しく停止（契約・責任境界リスク検知）</span>
+          <div><b>Gemi 門番のチェック：</b>対価・責任範囲が曖昧なまま工数が膨らむパターンを検知しました。</div>
+          <div style="font-size:0.84rem; color:#5a4a42;">
+            <b>おすすめ切り返し：</b>「ありがとうございます！まずは現状の課題整理とミニ試作（小スコープ）のお見積りからご案内いたしますね。」
+          </div>
+        `;
+      } else if (txt.includes('gasup') || txt.includes('clear()') || txt.includes('説明なし')) {
+        box.className = 'result-box warn';
+        box.innerHTML = `
+          <span class="tag warn">🛑 ほっこり門番ストップ（本番安全ゲート）</span>
+          <div><b>Gemi 門番のチェック：</b>JSDoc・業務コメントが未記載、または破壊的メソッド（<code>clear()</code>）を含むため保存をいったん止めました。</div>
+          <div style="font-size:0.84rem; color:#5a4a42;">
+            <b>次のステップ：</b>「大丈夫、私が一緒にコメントを補完するよ！」AI補完後に検証用プロジェクトへ保存します。
+          </div>
+        `;
+      } else {
+        box.className = 'result-box ok';
+        box.innerHTML = `
+          <span class="tag ok">✅ 安全通過（EQチェック OK）</span>
+          <div><b>Gemi 門番のチェック：</b>スコープと目的が明確で、安全に進められる健全な相談内容です。</div>
+          <div style="font-size:0.84rem; color:#1f5e56;">
+            <b>次のステップ：</b>このまま 1GSS 雛形作成やブラウザ体験デモの案内へ進めます。
+          </div>
+        `;
+      }
+    }
+
+    window.addEventListener('message', (ev) => {
+      const d = ev.data || {};
+      if (d.type === 'MYHOME_DEMO_EQ' && d.preset) setCase(d.preset);
+    });
+
+    setCase('safe');
+  </script>
+</body>
+</html>

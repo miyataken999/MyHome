@@ -1,0 +1,61 @@
+﻿feature_id,tab_id,tab_order,major_category,minor_category,feature_name,edition,description,ui_entry,tech_stack,doc_url,mermaid_sample,is_active
+FEAT-001,chat,1,01. 💬 チャット,AI対話・記憶,サイドパネルAIチャット（記憶・音声読上・一時チャット）,公開版,開いているページを離れずにAIへ相談・ページ読込・CSV読込・音声読み上げができる玄関チャットです。,💬 チャット,Chrome Side Panel / Gemini API / Web Speech,./extension-playground.html,"flowchart LR
+  A[ページを開く] --> B[💬 チャットで相談]
+  B --> C[🔊 音声読上 / 手順提案]",True
+FEAT-002,chat,1,01. 💬 チャット,コード保護,gasup ＋ ほっこり門番EQゲート,フル版,JSDocや業務コメントが欠けたGASコードの保存を優しく停止し、AIで安全に補完してから保存します。,💬 チャット（gasup）,GAS / EQ Gate / JSDoc,./myhome-join-eq.html,"flowchart LR
+  A[gasup実行] --> B{JSDoc/業務コメント確認}
+  B -->|不足| C[門番が優しく停止]
+  C --> D[AI補完後に保存]",True
+FEAT-003,myhome2d,2,02. 🏠 2Dお家,家族・空間ナビ,MYHOME 2D お家マップ ＆ 家族連動,フル版,リビング・書斎・台所・子ども部屋の4空間に家族AIが待機し、クリックで各タブや機能へ案内します。,🏠 2Dお家,HTML5 Canvas / Family Registry,./myhome-house.html,"flowchart LR
+  A[🏠 2Dお家] --> B[キャラ/家具をクリック]
+  B --> C[該当タブ・体験へ移動]",True
+FEAT-004,jobs,3,03. 💼 仕事,案件・応募管理,案件取込・Indeed抽出・AI適合診断,フル版,開いている求人・案件ページをワンクリックで取り込み、未応募/進行中/受注のステータス管理とAI診断を行います。,💼 仕事,DOM Extractor / DuckDB / Gemini API,./concierge-full.html,"flowchart LR
+  A[案件ページ] --> B[🌐 今のタブから取込]
+  B --> C[🤖 AI適合診断 & 応募管理]",True
+FEAT-005,appsheet,4,04. 📱 AppSheet,統合DB・CRUD,AppSheet 統合DB ＆ DuckDB ローディング/書き戻し,フル版,AppSheet API v2経由でテーブルのレコードを取得・編集し、DuckDB-Wasmへ読み込んで集計後に書き戻せます。,📱 AppSheet,AppSheet API v2 / DuckDB-Wasm,./gas-preview.html?q=QQ-08,"flowchart LR
+  A[📱 AppSheet] -->|API v2| B[🦆 DuckDB読込]
+  B --> C[SQL集計 & 書き戻し]",True
+FEAT-006,image,5,05. 🖼️ 画像,加工・OCR,画像加工・拡大縮小・色調補正＆AI画像認識(OCR),公開版,ECサイズ統一のリサイズ、色調補正・文字入れ、AI画像認識による商品情報抽出(OCR)をブラウザ上で完結します。,🖼️ 画像,HTML5 Canvas / Vision OCR,./concierge-public.html,"flowchart LR
+  A[🖼️ 画像読込] --> B[📐 リサイズ / 色調補正]
+  B --> C[🔍 AI OCR / 保存]",True
+FEAT-007,preview,6,06. 📺 プレビュー,1HTML実行・相談,1HTMLライブプレビュー ＆ 2ペイン小窓相談,公開版,生成した1HTMLや開いているタブを安全にプレビュー表示し、2ペイン小窓でGemiと相談しながら調整できます。,📺 プレビュー,Sandboxed iframe / MyHomeBridge,./extension-playground.html,"flowchart LR
+  A[1HTML生成] --> B[📺 ライブプレビュー]
+  B --> C[◫ 2ペイン小窓でGemiに相談]",True
+FEAT-008,sites,7,07. 🌐 サイト,ナビゲーター,ソフトウェアナビゲーター ＆ 3大デモ入口,フル版,GSS・GAS一覧・Workspace Studio・Colab・AppSheetへワンクリックで開き、使い方ステップとQAへ直結します。,🌐 サイト,Chrome Tabs API / Site Links,./gas-preview.html?q=QQ-08,"flowchart LR
+  A[🌐 サイトタブ] --> B[🧭 ナビゲーター]
+  B --> C[対象ツールへ即遷移 / QA]",True
+FEAT-009,sites,7,07. 🌐 サイト,画面快適化,独自ボタン追加 ＆ ポップアップ組み込み / HTML書き換え,フル版,既存サイトのログイン状態を活かしたまま、非破壊で独自ボタンや専用フォーム・AIチャットを組み込みます。,🌐 サイト,Content Script / Shadow DOM,./concierge-full.html,"flowchart LR
+  A[既存Web画面] --> B[🪄 非破壊HTML書換]
+  B --> C[快適フォーム / チャット常駐]",True
+FEAT-010,flow,8,08. 🧭 フロー,EQ・業務リレー,業務フロー（前・今・後・最後EQ）＆ 監査ログ,公開版,作業の前後関係と最終EQチェックを並べて確認し、安全・自動画面入力やWorkspace作業履歴を管理します。,🧭 フロー,BPMS Flow / EQ Gate / Audit Log,./extension-playground.html?demo=eq,"flowchart LR
+  A[前の業務] --> B[今の業務] --> C[後の業務] --> D[🛡️ 最後EQチェック]",True
+FEAT-011,story,9,09. 💕 ストーリー,対話・連携,ストーリー再生（声ON/OFF）＆ チャット/RPA連動,フル版,みんなのストーリーやセリフを音声付きで再生し、そのままチャット相談やRPA実行へバトンを繋ぎます。,💕 ストーリー,Story JSON / Web Speech / RPA Bridge,./myhome-house.html,"flowchart LR
+  A[💕 ストーリー再生] --> B[🔊 セリフ再生]
+  B --> C[💬 チャット / 🎬 RPAへ]",True
+FEAT-012,sql,10,10. ⚡ SQL,ローカルDB・ER図,SQLWEB（ブラウザ内 DuckDB-Wasm / Supabase）＆ ER図,公開版,CSVやテーブルをサーバー不要のDuckDB-Wasmへ読み込み、SQLで高速集計・クレンジング・Mermaid ER図生成を行います。,⚡ SQL,DuckDB-Wasm / Supabase / Mermaid ER,./extension-playground.html?demo=sql,"flowchart LR
+  A[CSV / テーブル] --> B[🦆 DuckDB-Wasm]
+  B --> C[⚡ SQL集計 & 📐 ER図]",True
+FEAT-013,sql,10,10. ⚡ SQL,プロトコル連携,プロトコル定義 JSON → DuckDB 登録 (MCP / HTTP over SQL),公開版,外部APIやMCPのプロトコル定義をDuckDBへ登録し、SQLの共通言語で統一的に呼び出せるようにします。,⚡ SQL,DuckDB / MCP / HTTP over SQL,./concierge-public.html,"flowchart LR
+  A[JSON定義] --> B[🦆 DuckDB登録]
+  B --> C[SQL経由でAPI実行]",True
+FEAT-014,rpa,11,11. 🎬 RPA,自動入力・ループ,Mermaid RPA 自動入力（練習ハイライト・テーブルループ）,公開版,画面の入力欄をスキャンし、オレンジ枠の練習ハイライト確認後に安全に自動入力・テーブル行ループ実行します。,🎬 RPA,Mermaid / DOM Selector / Table Loop,./extension-playground.html?demo=rpa,"flowchart LR
+  A[🔍 入力欄スキャン] --> B[🧪 練習ハイライト]
+  B --> C[▶️ 自動入力 / 🔁 ループ]",True
+FEAT-015,rpa,11,11. 🎬 RPA,ワークフロー連携,n8n Webhook 一覧 ＆ ワークフロー実行,フル版,登録済みのn8n Webhookを呼び出し、ブラウザ作業と裏側の自動ワークフローをシームレスに連動させます。,🎬 RPA,n8n Webhook / JSON Payload,./concierge-full.html,"flowchart LR
+  A[🎬 RPA画面] -->|Webhook| B[⚡ n8nワークフロー]
+  B --> C[結果ログ反映]",True
+FEAT-016,hub,12,12. 🧩 母艦,1HTML制作・改修,1HTML 母艦エディタ（ソース/分割/表示 ＆ AI改修）,フル版,チャットで作ったHTMLや現タブの画面を取り込み、コードとプレビューを並べてAI改修・保存・書き出しができます。,🧩 母艦,1HTML Editor / Split Preview / Gemini AI,./gas-preview.html?q=QQ-09,"flowchart LR
+  A[📥 チャットから取込] --> B[◫ 分割編集]
+  B --> C[🤖 AI改修 / ⬇️ .html保存]",True
+FEAT-017,localide,13,13. 📁 ローカル/Drive IDE,マルチ環境開発,ワークスペースIDE（ローカル ✕ Google Drive ✕ GitHub）,フル版,ローカルフォルダ・Google Drive・GASプロジェクト・GitHubを1つのIDE画面で横断編集して直接反映します。,📁 ローカル/Drive IDE,File System Access / Drive API / GitHub API,./gas-preview.html?q=QQ-08,"flowchart LR
+  A[ローカル / Drive] --> B[📁 統合IDE編集]
+  B --> C[☁️ GAS / GitHubへ反映]",True
+FEAT-018,console,14,14. 🖥️ コンソール,統合実行,統合コンソール（GAS / Python / DuckDB 連続実行）,フル版,GAS・Colab Python・DuckDBのスクリプトを読み込み、出力パースや連続実行・Gemiへのエラー相談を行えます。,🖥️ コンソール,Apps Script API / Colab MCP / DuckDB,./concierge-full.html,"flowchart LR
+  A[📥 GAS/Python/DuckDB読込] --> B[⏩ 連続実行]
+  B --> C[💬 結果をGemiへ相談]",True
+FEAT-019,history,15,15. 📜 履歴,実行ログ・再実行,拡張機能 統合実行履歴 ＆ ワンクリック再実行,フル版,これまで実行したSQL・RPA・GAS・API呼び出しの履歴を一覧で確認し、同じ条件で安全に再実行できます。,📜 履歴,Chrome Storage / Execution History,./concierge-full.html,"flowchart LR
+  A[📜 履歴一覧] --> B[過去ジョブ選択]
+  B --> C[▶️ ワンクリック再実行]",True
+FEAT-020,config,16,16. ⚙️ 設定,音声・アバター・LLM,Chrome音声設定・SVGアバター・LLM / GAS一覧開く設定,公開版,Chrome音声読み上げ・音声入力、SVG/3Dアバター、Gemini/ローカルLLM、OAuth2認証＆GAS一覧リンクを設定します。,⚙️ 設定,Web Speech / OAuth2 / Apps Script API,https://script.google.com/home,"flowchart LR
+  A[⚙️ 設定] --> B[🔊 音声 / 🎭 アバター]
+  A --> C[🌐 GAS一覧を開く / OAuth2]",True

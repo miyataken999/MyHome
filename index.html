@@ -502,10 +502,35 @@
       </div>
     </section>
 
+    <section class="card" style="border-color: var(--teal); background: linear-gradient(180deg, #f4fbfa 0%, #ffffff 100%);">
+      <div class="card-head">
+        <h2 class="section-title" style="margin:0;">🗄️ 企業システム用 SQLite DB（そのままダウンロードして使えます）</h2>
+        <span class="badge green">PHPRunner / ローカルSQLite対応</span>
+      </div>
+      <p>
+        ポータルと同じ設計・初期データが入った SQLite データベース（<code>data/myhome_concierge.sqlite</code>）を同梱しています。
+        ダウンロードして <strong>PHPRunner</strong> や <strong>DB Browser for SQLite</strong> で開くだけで、そのまま業務画面・設計ナレッジ・REST API の母体として使えます。
+      </p>
+      <div class="path-chip">./data/myhome_concierge.sqlite（7テーブル＋3ビュー収録 / 全16タブ・20機能・11質問・9お悩み入）</div>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="./data/myhome_concierge.sqlite" download="myhome_concierge.sqlite">⬇️ SQLite DB をダウンロード (myhome_concierge.sqlite)</a>
+        <a class="btn" href="./phprunner/README_PHPRUNNER.md" target="_blank" rel="noopener">🛠️ PHPRunner 導入手順を見る</a>
+        <a class="btn" href="./docs/ENTERPRISE_STRUCTURE.md" target="_blank" rel="noopener">📐 企業システム構成ガイド</a>
+        <button class="btn" type="button" data-copy="./data/myhome_concierge.sqlite">DL URLコピー</button>
+      </div>
+    </section>
+
     <section class="grid-2">
       <div class="card">
         <h2 class="section-title">📊 マスタデータ・SQL定義（<code>./data/</code>）</h2>
         <ul class="file-list">
+          <li class="file-item" style="border-color: var(--teal); background: #f4fbfa;">
+            <div class="file-meta">
+              <span class="file-name">data/myhome_concierge.sqlite</span>
+              <span class="file-desc">そのままDLしてPHPRunnerやローカルで使える SQLite DB（7表＋3ビュー）</span>
+            </div>
+            <a class="btn btn-primary" href="./data/myhome_concierge.sqlite" download="myhome_concierge.sqlite">DL</a>
+          </li>
           <li class="file-item">
             <div class="file-meta">
               <span class="file-name">data/extension_features_master.csv</span>
@@ -573,31 +598,49 @@
     </section>
 
     <section class="card">
-      <h2 class="section-title">📁 GitHub 公開用フォルダ構成ルール</h2>
+      <h2 class="section-title">🏢 企業システム向け Git 公開フォルダ構成ルール</h2>
       <p>
-        新しいデモや提案用の 1HTML を増やすときは <code>pages/</code> フォルダへ追加し、この <code>index.html</code> にカードリンクを1つ足すだけでポータル全体が育っていきます。
+        既存の埋め込み URL（<code>./pages/...</code>）を維持したまま、企業システムとしてそのまま Git へアップできる標準構成です（秘密鍵・トークンは <code>.gitignore</code> で保護し、公開フロント・SQLite/GSSデータ・GAS・PHPRunner手順を分離しています）。
       </p>
+      <div class="btn-row" style="margin-bottom:8px;">
+        <a class="btn" href="./docs/ENTERPRISE_STRUCTURE.md" target="_blank" rel="noopener">📘 構成・セキュリティ設計書を開く</a>
+        <a class="btn" href="./phprunner/README_PHPRUNNER.md" target="_blank" rel="noopener">🛠️ PHPRunner × SQLite 手順</a>
+        <a class="btn" href="./.gitignore" target="_blank" rel="noopener">🛡️ .gitignore を見る</a>
+      </div>
       <pre>myhome-concierge-portal/
-├── index.html                  # ★ トップ玄関（このページ）
-├── README.md                   # GitHub リポジトリ説明書
-├── pages/                      # 🌐 公開1HTMLページ群（ここに追加していく）
-│   ├── myhome-join-eq.html       #  ★ 参加申し込み（ほっこり門番EQゲート付き）
-│   ├── extension-playground.html #  ★ Extension Web体験版（左:画面 / 右:サイドパネル）
-│   ├── demo/                   #    体験用複数HTML（GitHub Pages向け）
-│   │   ├── rpa-form.html       #      RPA自動入力デモ
-│   │   ├── duckdb-csv.html     #      DuckDBクレンジング・集計デモ
-│   │   └── eq-flow.html        #      ほっこり門番EQゲートデモ
-│   ├── concierge-public.html   #    公開・逆提案用コンシェルジュ
-│   ├── concierge-full.html     #    オーナー用フル版コンシェルジュ
-│   └── gas-preview.html        #    GAS版UI プレビュー
-├── data/                       # 📊 GSS / AppSheet / DuckDB 用マスタ
-│   ├── extension_features_master.csv
-│   ├── extension_features_master.xlsx
-│   └── schema_duckdb.sql
-└── gas/                        # ⚡ Google Apps Script 貼り付け用
-    ├── Code.gs
-    ├── index.html
-    └── appsscript.json</pre>
+├── index.html                          # ★ トップ玄関（GitHub Pages ルート / 本ページ）
+├── README.md                           # リポジトリ説明書・クイックスタート
+├── .gitignore                          # 秘密鍵(.env / token)・一時DB誤爆防止ルール
+│
+├── pages/                              # 🌐【フロント層】公開 1HTML 群（?embed=1 埋込対応）
+│   ├── myhome-house.html               #    🏠 2Dお家マップ（みんながいる玄関）
+│   ├── extension-playground.html       #    🧩 Extension Web体験版（触りながら音声相談）
+│   ├── biz-solutions.html              #    💡 業務お悩み別解決一覧 ＆ GitHub Issue要望
+│   ├── myhome-join-eq.html             #    🚪 参加申し込み（ほっこり門番EQゲート付き）
+│   ├── concierge-public.html           #    🌐 公開・逆提案用コンシェルジュ
+│   ├── concierge-full.html             #    🧭 オーナー用フル版コンシェルジュ
+│   ├── gas-preview.html                #    ⚡ GAS版UI プレビュー（16タブ＆質問ナビゲート）
+│   ├── assets/gemi-voice.js            #    🔊 ほっこりSVGお顔 ＆ Chrome音声入出力
+│   └── demo/                           #    🧪 体験デモ群（rpa-form / duckdb-csv / eq-flow）
+│
+├── data/                               # 🗄️【データ・DB層】SQLite / GSS / DuckDB マスタ
+│   ├── myhome_concierge.sqlite         #    ★ そのままDLして使える企業システム用 SQLite DB
+│   ├── extension_features_master.csv   #    機能一覧マスタ（16タブ対応）
+│   ├── extension_features_master.xlsx  #    GSS インポート用 Excel 雛形
+│   ├── quick_questions.csv / .xlsx     #    質問ナビゲートマスタ（11問）
+│   ├── biz_needs_issues.csv            #    業務お悩み別解決カタログ（9件）
+│   └── schema_duckdb.sql               #    DuckDB-Wasm 用テーブル定義
+│
+├── gas/                                # ⚡【サーバーレス連携層】Google Apps Script
+│   ├── Code.gs                         #    doGet Web公開・GSSサイドバー・AppSheet Find中継
+│   ├── index.html                      #    GAS Webアプリ / サイドバー用フロント HTML
+│   └── appsscript.json                 #    GAS マニフェスト
+│
+├── phprunner/                          # 🛠️【業務母体・設計層】PHPRunner × SQLite ガイド
+│   └── README_PHPRUNNER.md             #    SQLite からの画面生成・REST API 設定手順
+│
+└── docs/                               # 📐【設計・ガバナンス層】
+    └── ENTERPRISE_STRUCTURE.md         #    企業システム構成＆鍵ゼロセキュリティ指針</pre>
     </section>
   </div>
 
