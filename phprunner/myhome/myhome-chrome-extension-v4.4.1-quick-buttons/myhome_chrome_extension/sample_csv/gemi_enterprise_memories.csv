@@ -1,0 +1,2 @@
+﻿memory_key,category,title,content,source_sheet,role_id,project_id,updated_at
+TEST-SANDBOX-001,governance,テスト用DB運用ルール,このDBは検証・社内共有用のサンドボックスです。本丸のSupabaseには接続せず、壊れたらZIP内のDBファイルで即復元できます。,test_preset,gemi_mama,proj-myhome-hub,2026-12-08 09:55:01

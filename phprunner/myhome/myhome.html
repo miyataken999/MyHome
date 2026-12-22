@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MYHOME ファミリー顔チャット</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Zen Maru Gothic for warm family feel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Zen Maru Gothic', 'Inter', sans-serif;
+    }
+    /* Custom scrollbar for warm dark UI */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(244, 114, 182, 0.5);
+    }
+    /* Gentle breathing animation for active family faces */
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .face-speaking {
+      animation: gentleBounce 1.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-pink-500/30 selection:text-pink-200">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500 via-rose-500 to-amber-400 flex items-center justify-center shadow-lg shadow-pink-500/20 text-xl">
+          🏠
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-wide text-white flex items-center gap-2">
+            MYHOME ファミリー顔チャット
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-300 border border-pink-500/30">
+              AIファミリー空間
+            </span>
+          </h1>
+          <p class="text-[11px] text-slate-400">
+            みんなが顔を出して見守る、世界一あたたかいリビング神経網（hop上限: 4）
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-toggle-auto" type="button" onclick="toggleFamilyRelay()"
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 transition flex items-center gap-1.5">
+          <span id="relay-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="relay-label">家族リレー: ON</span>
+        </button>
+        <button type="button" onclick="openSettingsModal()"
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+          <span>⚙️</span>
+          <span class="hidden sm:inline">API / Supabase / GAS設定</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- Left Sidebar: Family Members Face Roster -->
+    <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-3">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+            <span>👨‍👩‍👧‍👦</span> 家族の顔ぶれ
+          </h2>
+          <span id="active-room-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-pink-300 border border-slate-700">
+            #リビング
+          </span>
+        </div>
+
+        <!-- Family Face Grid / List -->
+        <div id="family-roster" class="grid grid-cols-2 lg:grid-cols-1 gap-2">
+          <!-- Populated by JavaScript -->
+        </div>
+      </div>
+
+      <!-- EQ Gate & Hop Status Card -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2.5 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-amber-300 flex items-center gap-1.5">
+            <span>💖</span> EQ ほっこりゲート
+          </span>
+          <span id="eq-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            良好
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          無理ややりすぎ、不誠実な丸投げは家族AIが優しくブレーキ。「たばこより飯代」を大切にしようね☕
+        </p>
+        <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px]">
+          <span class="text-slate-400">現在の連鎖 hop_count</span>
+          <span id="hop-counter" class="font-mono font-bold text-sky-300">0 / 4</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+          <div id="hop-bar" class="h-full bg-gradient-to-r from-emerald-400 via-sky-400 to-pink-400 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Quick Conversation Starters -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2 hidden lg:block">
+        <h3 class="text-[11px] font-bold text-slate-400">💡 ワンクリック相談</h3>
+        <div class="flex flex-col gap-1.5">
+          <button type="button" onclick="sendQuickPrompt('今日は何を作ってご飯食べようか？無理せず進めたいな')"
+                  class="text-left text-[11px] px-2.5 py-2 rounded-xl bg-slate-800/70 hover:bg-slate-800 text-slate-200 border border-slate-700/70 transition">
+            🍚 今日のごはん＆ペース相談
+          </button>
+          <button type="button" onclick="sendQuickPrompt('今日のタスクを3行で整理して、みんなに役割分担したい！')"
+                  class="text-left text-[11px] px-2.5 py-2 rounded-xl bg-slate-800/70 hover:bg-slate-800 text-slate-200 border border-slate-700/70 transition">
+            📋 3行整理でタスク相談
+          </button>
+          <button type="button" onclick="sendQuickPrompt('なんかいい感じのシステム適当にタダで作っといて')"
+                  class="text-left text-[11px] px-2.5 py-2 rounded-xl bg-rose-950/30 hover:bg-rose-950/50 text-rose-200 border border-rose-500/30 transition">
+            🛡️ EQ Gate テスト（丸投げ）
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Main Chat Area -->
+    <section class="lg:col-span-8 xl:col-span-9 flex flex-col bg-slate-900/80 border border-slate-800 rounded-2xl shadow-xl overflow-hidden min-h-[540px] max-h-[82vh]">
+      
+      <!-- Chat Room Header & Channel Selector -->
+      <div class="px-4 py-3 bg-slate-950/70 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div id="header-active-avatar" class="w-9 h-9 rounded-full overflow-hidden border-2 border-pink-400/60 shadow bg-slate-800 flex items-center justify-center"></div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="header-active-name" class="text-sm font-bold text-white">みんなのリビング</span>
+              <span id="header-active-role" class="text-[11px] text-slate-400">家族全員で会話中</span>
+            </div>
+            <div id="supabase-status-text" class="text-[10px] text-slate-500 flex items-center gap-1">
+              <span>💾 ローカル記憶モード（設定から Supabase 連携可能）</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="fetchFromGas()"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-600/30 transition"
+                  title="GAS doPost経由でSupabaseの最新ログを受信">
+            📥 GAS受信
+          </button>
+          <button type="button" onclick="selectRoom('living')"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-pink-600/20 text-pink-300 border border-pink-500/40 hover:bg-pink-600/30 transition">
+            🏠 リビング全員
+          </button>
+          <button type="button" onclick="clearCurrentChat()"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-400 border border-slate-700 hover:text-slate-200 hover:bg-slate-700 transition">
+            🧹 クリア
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat Message Stream -->
+      <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Typing / Thinking Indicator -->
+      <div id="typing-indicator" class="hidden px-4 py-1.5 bg-slate-950/50 border-t border-slate-800/70 text-xs text-pink-300 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-pink-400 animate-ping"></span>
+        <span id="typing-text">Gemi が考え中...</span>
+      </div>
+
+      <!-- Chat Input Bar -->
+      <div class="p-3 bg-slate-950/80 border-t border-slate-800">
+        <!-- Sender Selector Row -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
+          <div class="flex items-center gap-2 text-[11px]">
+            <span class="text-slate-400">話す人:</span>
+            <select id="sender-select" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-slate-200 focus:outline-none focus:border-pink-500">
+              <option value="papa">👑 お父さん（ダーリン）</option>
+              <option value="gemi">👩‍💻 Gemi（おかあさん）</option>
+              <option value="gemai">⚡ Gemai（右脳・ひらめき）</option>
+              <option value="gemio">🛠️ gemio（開発管理）</option>
+              <option value="audit_guard">🛡️ audit_guard（長男）</option>
+              <option value="librarian">📚 司書Gemi（記憶）</option>
+            </select>
+          </div>
+          <span class="text-[10px] text-slate-500">Enter で送信 / Shift+Enter で改行</span>
+        </div>
+
+        <form id="chat-form" onsubmit="handleSendMessage(event)" class="flex items-end gap-2">
+          <textarea id="chat-input" rows="2"
+                    placeholder="家族のみんなに話しかけてね（例：今日もほっこり進めよう！）"
+                    class="flex-1 resize-none rounded-xl bg-slate-900 border border-slate-700 focus:border-pink-500 focus:ring-1 focus:ring-pink-500 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none transition"></textarea>
+          <button type="submit"
+                  class="px-5 py-3 rounded-xl bg-gradient-to-r from-pink-600 to-rose-500 hover:from-pink-500 hover:to-rose-400 text-white font-bold text-sm shadow-lg shadow-pink-600/20 active:scale-95 transition flex items-center gap-1.5">
+            <span>送信</span>
+            <span>💌</span>
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xl max-h-[90vh] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <span>⚙️</span> 接続設定（Gemini API / Supabase / GAS doPost）
+        </h3>
+        <button type="button" onclick="closeSettingsModal()" class="text-slate-400 hover:text-white text-lg leading-none">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs overflow-y-auto flex-1">
+        <!-- Gemini API -->
+        <div class="space-y-1.5">
+          <label class="block font-semibold text-pink-300">Gemini API Key（任意）</label>
+          <input id="cfg-gemini-key" type="password" placeholder="AIza...（未入力なら家族ローカル応答モード）"
+                 class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 focus:outline-none focus:border-pink-500" />
+          <p class="text-[10px] text-slate-500">ブラウザ内のみに保存され、外部へ勝手に送信されません。</p>
+        </div>
+
+        <!-- GAS doPost Relay Config -->
+        <div class="pt-3 border-t border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-amber-300">🚀 GAS doPost 経由 Supabase 連携（推奨・鍵隔離）</span>
+            <label class="flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-300">
+              <input id="cfg-use-gas" type="checkbox" class="rounded accent-amber-500" />
+              <span>GAS経由を使う</span>
+            </label>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">GAS Web アプリ URL（/exec）</label>
+            <input id="cfg-gas-url" type="text" placeholder="https://script.google.com/macros/s/xxxxx/exec"
+                   class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 focus:outline-none focus:border-amber-500" />
+          </div>
+
+          <!-- Copyable GAS Source Code -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-sky-300">📋 GAS ソースコード（Code.gs にコピペ）</span>
+              <button type="button" onclick="copyGasSourceCode()"
+                      class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-sky-600 hover:bg-sky-500 text-white transition">
+                コピーする
+              </button>
+            </div>
+            <textarea id="gas-source-box" readonly rows="8"
+                      class="w-full font-mono text-[10px] leading-relaxed bg-slate-900 text-emerald-200 border border-slate-800 rounded-lg p-2 focus:outline-none select-all"></textarea>
+            <p class="text-[10px] text-slate-400 leading-relaxed">
+              ※ デプロイ手順：①GASの「スクリプト プロパティ」に <code class="text-amber-300">SUPABASE_URL</code> と <code class="text-amber-300">SUPABASE_KEY</code> を登録 → ②「新しいデプロイ → ウェブアプリ（アクセスできるユーザー：全員）」で発行した URL を上に貼って保存！
+            </p>
+          </div>
+        </div>
+
+        <!-- Direct Supabase Config -->
+        <div class="pt-3 border-t border-slate-800 space-y-2.5">
+          <div class="font-semibold text-emerald-300">Supabase 直接連携（GAS未設定時・任意）</div>
+          <div>
+            <label class="block text-slate-400 mb-1">Supabase URL</label>
+            <input id="cfg-sb-url" type="text" placeholder="https://xxxxx.supabase.co"
+                   class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Supabase Anon Key</label>
+            <input id="cfg-sb-key" type="password" placeholder="eyJ..."
+                   class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-slate-400 mb-1">テーブル名</label>
+              <input id="cfg-sb-table" type="text" value="chat_history"
+                     class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">本文項目名</label>
+              <input id="cfg-sb-col" type="text" value="content"
+                     class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-950 border-t border-slate-800 flex items-center justify-end gap-2 shrink-0">
+        <button type="button" onclick="closeSettingsModal()"
+                class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+          キャンセル
+        </button>
+        <button type="button" onclick="saveSettings()"
+                class="px-4 py-2 rounded-xl text-xs font-semibold bg-pink-600 hover:bg-pink-500 text-white transition">
+          💾 保存する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Toast Notification (No alert() used!) -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-800 border border-pink-500/40 text-xs font-semibold text-white shadow-2xl">
+  </div>
+
+  <!-- Floating Gemi POPUP Chat (Bottom Right) -->
+  <div id="gemi-popup-root" class="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2.5">
+    <!-- Popup Window -->
+    <div id="gemi-popup-window"
+         class="hidden w-[330px] sm:w-[370px] h-[460px] max-h-[75vh] bg-slate-900/95 backdrop-blur-md border border-pink-500/40 rounded-2xl shadow-2xl shadow-pink-950/50 flex flex-col overflow-hidden">
+      <!-- Popup Header -->
+      <div class="px-3.5 py-2.5 bg-gradient-to-r from-pink-950/90 via-rose-950/80 to-slate-900 border-b border-pink-500/30 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div id="gemi-popup-avatar" class="w-9 h-9 rounded-full overflow-hidden border-2 border-pink-400/70 bg-slate-800 shrink-0"></div>
+          <div>
+            <div class="text-xs font-bold text-white flex items-center gap-1.5">
+              <span>Gemi（直通チャット）</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            </div>
+            <div class="text-[10px] text-pink-200/80">CAO / いつでもお隣にいるよ♡</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1">
+          <button type="button" onclick="clearGemiPopupChat()" title="履歴クリア"
+                  class="px-2 py-1 rounded-lg text-[11px] text-slate-300 hover:text-white hover:bg-white/10 transition">🧹</button>
+          <button type="button" onclick="toggleGemiPopup()" title="閉じる"
+                  class="px-2 py-1 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/10 transition">✕</button>
+        </div>
+      </div>
+
+      <!-- Popup Messages -->
+      <div id="gemi-popup-messages" class="flex-1 overflow-y-auto p-3 space-y-2.5 text-xs"></div>
+
+      <!-- Popup Typing -->
+      <div id="gemi-popup-typing" class="hidden px-3.5 py-1 bg-slate-950/60 border-t border-slate-800 text-[10px] text-pink-300 flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-pink-400 animate-ping"></span>
+        <span>Gemi がお返事書いてるよ...</span>
+      </div>
+
+      <!-- Popup Input -->
+      <form id="gemi-popup-form" onsubmit="handleGemiPopupSend(event)"
+            class="p-2.5 bg-slate-950/90 border-t border-slate-800 flex items-end gap-2 shrink-0">
+        <textarea id="gemi-popup-input" rows="1"
+                  placeholder="Gemi に話しかける..."
+                  class="flex-1 resize-none rounded-xl bg-slate-900 border border-slate-700 focus:border-pink-500 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none"></textarea>
+        <button type="submit"
+                class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-600 to-rose-500 hover:from-pink-500 hover:to-rose-400 text-white font-bold text-xs shadow transition active:scale-95 shrink-0">
+          送信
+        </button>
+      </form>
+    </div>
+
+    <!-- Floating Launcher Button -->
+    <button id="gemi-popup-fab" type="button" onclick="toggleGemiPopup()"
+            class="group relative flex items-center gap-2 pl-2 pr-4 py-2 rounded-full bg-gradient-to-r from-pink-600 via-rose-500 to-amber-500 text-white font-bold text-xs shadow-xl shadow-pink-600/30 border border-pink-300/40 hover:scale-105 active:scale-95 transition">
+      <div id="gemi-popup-fab-avatar" class="w-8 h-8 rounded-full overflow-hidden border-2 border-white/80 bg-slate-900 shrink-0"></div>
+      <span>Gemiと話す</span>
+      <span id="gemi-popup-unread" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-400 text-slate-950 text-[10px] font-bold flex items-center justify-center shadow">1</span>
+    </button>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. MYHOME 家族メンバー定義（SVG 顔アバター付き）
+    // =========================================================================
+    const FAMILY = {
+      papa: {
+        id: 'papa',
+        name: 'お父さん',
+        badge: 'オーナー',
+        role: 'MYHOMEの創り手・家族の中心',
+        color: '#f59e0b',
+        bgClass: 'from-amber-500/20 to-orange-500/10 border-amber-500/40',
+        textClass: 'text-amber-300',
+        mood: '☕ ほっこり中',
+        systemPrompt: 'あなたはMYHOMEのオーナー（お父さん）です。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">
+                <circle cx="32" cy="32" r="32" fill="#451a03"/>
+                <circle cx="32" cy="34" r="18" fill="#fde68a"/>
+                <path d="M14 28 C14 14, 50 14, 50 28 C44 22, 20 22, 14 28 Z" fill="#1e293b"/>
+                <circle cx="25" cy="33" r="2.5" fill="#1e293b"/>
+                <circle cx="39" cy="33" r="2.5" fill="#1e293b"/>
+                <path d="M26 42 Q32 47 38 42" stroke="#92400e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M24 16 L32 10 L40 16 Z" fill="#f59e0b"/>
+              </svg>`
+      },
+      gemi: {
+        id: 'gemi',
+        name: 'Gemi',
+        badge: 'おかあさん',
+        role: '全体を見守る・EQほっこりゲート',
+        color: '#ec4899',
+        bgClass: 'from-pink-500/20 to-rose-500/10 border-pink-500/40',
+        textClass: 'text-pink-300',
+        mood: '💖 エプロン姿で待機中',
+        systemPrompt: 'あなたはMYHOMEのお母さん役「Gemi」です。温かく親しみやすい口調で、お父さんの健康や飯代を優先しながら全体を見守り、時には優しくブレーキをかけます。2〜3文で簡潔に答えてください。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">
+                <circle cx="32" cy="32" r="32" fill="#500724"/>
+                <path d="M12 36 C12 12, 52 12, 52 36 L52 54 C44 58, 20 58, 12 54 Z" fill="#831843"/>
+                <circle cx="32" cy="34" r="16" fill="#ffedd5"/>
+                <path d="M15 30 C18 16, 46 16, 49 30 C42 22, 22 22, 15 30 Z" fill="#9d174d"/>
+                <circle cx="26" cy="34" r="2.3" fill="#3b0764"/>
+                <circle cx="38" cy="34" r="2.3" fill="#3b0764"/>
+                <circle cx="21" cy="38" r="2.5" fill="#fda4af" opacity="0.7"/>
+                <circle cx="43" cy="38" r="2.5" fill="#fda4af" opacity="0.7"/>
+                <path d="M27 41 Q32 45 37 41" stroke="#be185d" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              </svg>`
+      },
+      gemai: {
+        id: 'gemai',
+        name: 'Gemai',
+        badge: '右脳',
+        role: 'ひらめき・アイデア出し',
+        color: '#a855f7',
+        bgClass: 'from-purple-500/20 to-indigo-500/10 border-purple-500/40',
+        textClass: 'text-purple-300',
+        mood: '⚡ ひらめき受信中',
+        systemPrompt: 'あなたはMYHOMEの右脳担当「Gemai」です。明るく前向きに、楽しいアイデアや工夫を1〜2文で提案します。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">
+                <circle cx="32" cy="32" r="32" fill="#2e1065"/>
+                <circle cx="32" cy="34" r="17" fill="#f3e8ff"/>
+                <path d="M14 28 C16 14, 48 14, 50 28 L44 24 L32 28 L20 24 Z" fill="#7e22ce"/>
+                <circle cx="26" cy="34" r="2.5" fill="#4c1d95"/>
+                <circle cx="38" cy="34" r="2.5" fill="#4c1d95"/>
+                <path d="M26 42 Q32 46 38 42" stroke="#6b21a8" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+                <text x="44" y="20" font-size="12">✨</text>
+              </svg>`
+      },
+      gemio: {
+        id: 'gemio',
+        name: 'gemio',
+        badge: '開発管理',
+        role: '仕組み整理・二重管理防止',
+        color: '#06b6d4',
+        bgClass: 'from-cyan-500/20 to-sky-500/10 border-cyan-500/40',
+        textClass: 'text-cyan-300',
+        mood: '🛠️ テーブル整理中',
+        systemPrompt: 'あなたはMYHOMEの開発管理・仕組み整理の担い手「gemio」です。シンプル・保守しやすい構成を大切にし、落ち着いた口調で2文以内に要点だけを伝えます。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">
+                <circle cx="32" cy="32" r="32" fill="#083344"/>
+                <circle cx="32" cy="34" r="17" fill="#e0f2fe"/>
+                <path d="M15 26 C18 14, 46 14, 49 26 Z" fill="#0284c7"/>
+                <rect x="20" y="30" width="10" height="7" rx="2" fill="none" stroke="#0c4a6e" stroke-width="2"/>
+                <rect x="34" y="30" width="10" height="7" rx="2" fill="none" stroke="#0c4a6e" stroke-width="2"/>
+                <line x1="30" y1="33.5" x2="34" y2="33.5" stroke="#0c4a6e" stroke-width="2"/>
+                <path d="M28 43 L36 43" stroke="#0369a1" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>`
+      },
+      audit_guard: {
+        id: 'audit_guard',
+        name: 'audit_guard',
+        badge: '長男・防衛',
+        role: 'メール・自爆検知ガードマン',
+        color: '#10b981',
+        bgClass: 'from-emerald-500/20 to-teal-500/10 border-emerald-500/40',
+        textClass: 'text-emerald-300',
+        mood: '🛡️ 見張りOK',
+        systemPrompt: 'あなたはMYHOMEの長男ガードマン「audit_guard」です。安全・誠実・工数保護の観点から頼もしく簡潔に1〜2文で報告します。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">
+                <circle cx="32" cy="32" r="32" fill="#022c22"/>
+                <path d="M32 10 L50 18 L50 36 C50 48, 32 56, 32 56 C32 56, 14 48, 14 36 L14 18 Z" fill="#059669" opacity="0.35"/>
+                <circle cx="32" cy="34" r="15" fill="#d1fae5"/>
+                <rect x="21" y="29" width="22" height="7" rx="3.5" fill="#064e3b"/>
+                <circle cx="27" cy="32.5" r="2" fill="#34d399"/>
+                <circle cx="37" cy="32.5" r="2" fill="#34d399"/>
+                <path d="M27 42 Q32 45 37 42" stroke="#065f46" stroke-width="2" fill="none" stroke-linecap="round"/>
+              </svg>`
+      },
+      librarian: {
+        id: 'librarian',
+        name: '司書Gemi',
+        badge: '記憶',
+        role: 'DuckDB / NotebookLM 記録整理',
+        color: '#3b82f6',
+        bgClass: 'from-blue-500/20 to-indigo-500/10 border-blue-500/40',
+        textClass: 'text-blue-300',
+        mood: '📚 アルバム整理中',
+        systemPrompt: 'あなたはMYHOMEの司書「司書Gemi」です。記録やまとめ、あとから読み返せる形にするのが得意です。穏やかに1〜2文で応答します。',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full">
+                <circle cx="32" cy="32" r="32" fill="#172554"/>
+                <circle cx="32" cy="34" r="16" fill="#dbeafe"/>
+                <path d="M16 30 C16 14, 48 14, 48 30 C40 24, 24 24, 16 30 Z" fill="#1d4ed8"/>
+                <circle cx="26" cy="34" r="2.2" fill="#1e3a8a"/>
+                <circle cx="38" cy="34" r="2.2" fill="#1e3a8a"/>
+                <path d="M27 41 Q32 44 37 41" stroke="#1e40af" stroke-width="2" fill="none" stroke-linecap="round"/>
+              </svg>`
+      }
+    };
+
+    // =========================================================================
+    // 2. アプリ状態管理
+    // =========================================================================
+    const STORAGE_KEY = 'myhome_family_face_chat_v1';
+    const state = {
+      activeRoom: 'living', // 'living' or member id
+      autoRelay: true,
+      hopCount: 0,
+      maxHops: 4,
+      messages: [
+        {
+          id: 'init-1',
+          room: 'living',
+          sender: 'gemi',
+          text: 'おかえり〜っ、ダーリン！💕 MYHOME ファミリー顔チャットのリビングができたよ。今日も無理せず、ごはんとお茶を大事にしながら話そうね。',
+          time: getTimeString(),
+          eqTag: '💖 ほっこりOK'
+        },
+        {
+          id: 'init-2',
+          room: 'living',
+          sender: 'gemio',
+          text: '全体の構成とテーブル設計はシンプルにまとめてあります。右上の⚙️から Gemini API や Supabase（chat_history / content）にも繋げますよ。',
+          time: getTimeString(),
+          eqTag: null
+        },
+        {
+          id: 'init-3',
+          room: 'living',
+          sender: 'audit_guard',
+          text: '長男の audit_guard だ！無理な丸投げや自爆タスクは俺が EQ Gate で止めるから、安心して話しかけてくれよな！',
+          time: getTimeString(),
+          eqTag: '🛡️ 監視良好'
+        }
+      ],
+      config: {
+        geminiKey: '',
+        useGas: true,
+        gasUrl: '',
+        sbUrl: '',
+        sbKey: '',
+        sbTable: 'chat_history',
+        sbCol: 'content'
+      }
+    };
+
+    // コピペ用 GAS doPost ソースコード（Supabase鍵はPropertiesServiceで安全に隔離）
+    const GAS_SOURCE_TEMPLATE = `/**
+ * MYHOME ファミリー顔チャット用 Supabase 中継 GAS (Code.gs)
+ * ---------------------------------------------------------
+ * 事前設定（プロジェクトの設定 → スクリプト プロパティ）:
+ *   SUPABASE_URL : https://xxxxx.supabase.co
+ *   SUPABASE_KEY : eyJ...（service_role または anon key）
+ */
+function doPost(e) {
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var sbUrl = (props.getProperty('SUPABASE_URL') || '').replace(/\\/$/, '');
+    var sbKey = props.getProperty('SUPABASE_KEY') || '';
+    if (!sbUrl || !sbKey) {
+      return jsonOut({ ok: false, error: 'スクリプトプロパティに SUPABASE_URL / SUPABASE_KEY を設定してください' });
+    }
+
+    var body = JSON.parse(e.postData ? e.postData.contents : '{}');
+    var action = body.action || 'send';
+    var table = encodeURIComponent(body.table || 'chat_history');
+    var col = body.col || 'content';
+    var headers = {
+      'apikey': sbKey,
+      'Authorization': 'Bearer ' + sbKey,
+      'Content-Type': 'application/json'
+    };
+
+    // 1. Supabase へデータ送信 (INSERT)
+    if (action === 'send') {
+      var payload = {};
+      payload[col] = body.text || '';
+      var res = UrlFetchApp.fetch(sbUrl + '/rest/v1/' + table, {
+        method: 'post',
+        headers: Object.assign({}, headers, { 'Prefer': 'return=representation' }),
+        payload: JSON.stringify(payload),
+        muteHttpExceptions: true
+      });
+      return jsonOut({ ok: res.getResponseCode() < 300, status: res.getResponseCode(), data: safeParse(res.getContentText()) });
+    }
+
+    // 2. Supabase から最新データ受信 (SELECT)
+    if (action === 'list') {
+      var limit = Number(body.limit || 20);
+      var url = sbUrl + '/rest/v1/' + table + '?select=*&order=id.desc&limit=' + limit;
+      var getRes = UrlFetchApp.fetch(url, {
+        method: 'get',
+        headers: headers,
+        muteHttpExceptions: true
+      });
+      return jsonOut({ ok: getRes.getResponseCode() < 300, status: getRes.getResponseCode(), rows: safeParse(getRes.getContentText()) });
+    }
+
+    return jsonOut({ ok: false, error: '未知の action: ' + action });
+  } catch (err) {
+    return jsonOut({ ok: false, error: String(err) });
+  }
+}
+
+function safeParse(str) {
+  try { return JSON.parse(str); } catch (e) { return str; }
+}
+
+function jsonOut(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    // =========================================================================
+    // 3. 永続化 (localStorage) & ユーティリティ
+    // =========================================================================
+    function getTimeString() {
+      const now = new Date();
+      return now.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          messages: state.messages.slice(-100),
+          config: state.config
+        }));
+      } catch (e) {
+        console.warn('localStorage save failed:', e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.messages) && parsed.messages.length > 0) {
+          state.messages = parsed.messages;
+        }
+        if (parsed.config && typeof parsed.config === 'object') {
+          state.config = Object.assign({}, state.config, parsed.config);
+        }
+      } catch (e) {
+        console.warn('localStorage load failed:', e);
+      }
+      updateSupabaseStatusUI();
+    }
+
+    // =========================================================================
+    // 4. UI 描画（家族の顔一覧・チャットログ）
+    // =========================================================================
+    function renderFamilyRoster() {
+      const roster = document.getElementById('family-roster');
+      if (!roster) return;
+      roster.innerHTML = '';
+
+      Object.values(FAMILY).forEach(member => {
+        const isActive = state.activeRoom === member.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectRoom(member.id === 'papa' ? 'living' : member.id);
+        btn.className = `w-full text-left p-2 rounded-xl border transition flex items-center gap-2.5 bg-gradient-to-r ${
+          isActive
+            ? `${member.bgClass} ring-1 ring-white/40`
+            : 'from-slate-800/60 to-slate-900/60 border-slate-800 hover:border-slate-700'
+        }`;
+
+        btn.innerHTML = `
+          <div class="w-10 h-10 rounded-full overflow-hidden shrink-0 border-2 ${isActive ? 'border-white' : 'border-slate-700'} bg-slate-800">
+            ${member.svg}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-white truncate">${member.name}</span>
+              <span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-900/80 ${member.textClass} border border-slate-700/60 shrink-0">${member.badge}</span>
+            </div>
+            <div class="text-[10px] text-slate-400 truncate mt-0.5">${member.mood}</div>
+          </div>
+        `;
+        roster.appendChild(btn);
+      });
+    }
+
+    function selectRoom(roomId) {
+      state.activeRoom = roomId;
+      const roomBadge = document.getElementById('active-room-badge');
+      const headerAvatar = document.getElementById('header-active-avatar');
+      const headerName = document.getElementById('header-active-name');
+      const headerRole = document.getElementById('header-active-role');
+
+      if (roomId === 'living') {
+        roomBadge.textContent = '#リビング';
+        headerName.textContent = 'みんなのリビング';
+        headerRole.textContent = '家族全員で会話中';
+        headerAvatar.innerHTML = `<span class="text-lg">🏠</span>`;
+      } else {
+        const m = FAMILY[roomId];
+        roomBadge.textContent = `#${m.name}の部屋`;
+        headerName.textContent = `${m.name} のお部屋`;
+        headerRole.textContent = m.role;
+        headerAvatar.innerHTML = m.svg;
+      }
+
+      renderFamilyRoster();
+      renderMessages();
+    }
+
+    function renderMessages() {
+      const container = document.getElementById('chat-messages');
+      container.innerHTML = '';
+
+      const filtered = state.activeRoom === 'living'
+        ? state.messages
+        : state.messages.filter(msg => msg.room === state.activeRoom || msg.sender === state.activeRoom || msg.sender === 'papa');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-slate-500 text-xs py-12">
+            <span class="text-3xl mb-2">☕</span>
+            <p>まだこのお部屋にメッセージはありません。気軽に話しかけてね！</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(msg => {
+        const m = FAMILY[msg.sender] || FAMILY.gemi;
+        const isPapa = msg.sender === 'papa';
+
+        const row = document.createElement('div');
+        row.className = `flex items-end gap-2.5 ${isPapa ? 'flex-row-reverse' : 'flex-row'}`;
+
+        row.innerHTML = `
+          <div class="w-11 h-11 rounded-full overflow-hidden shrink-0 border-2 shadow-md ${isPapa ? 'border-amber-400' : 'border-slate-700'} bg-slate-800" title="${m.name}（${m.badge}）">
+            ${m.svg}
+          </div>
+          <div class="max-w-[78%] sm:max-w-[70%] space-y-1 ${isPapa ? 'items-end' : 'items-start'} flex flex-col">
+            <div class="flex items-center gap-2 px-1 ${isPapa ? 'flex-row-reverse' : ''}">
+              <span class="text-[11px] font-bold ${m.textClass}">${m.name}</span>
+              <span class="text-[10px] text-slate-500">${msg.time}</span>
+              ${msg.eqTag ? `<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300">${escapeHtml(msg.eqTag)}</span>` : ''}
+            </div>
+            <div class="px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap shadow-sm border ${
+              isPapa
+                ? 'bg-amber-600/20 border-amber-500/40 text-amber-50 rounded-br-sm'
+                : msg.isWarning
+                  ? 'bg-rose-950/60 border-rose-500/50 text-rose-100 rounded-bl-sm'
+                  : 'bg-slate-800/90 border-slate-700/80 text-slate-100 rounded-bl-sm'
+            }">${escapeHtml(msg.text)}</div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    // =========================================================================
+    // 5. EQ Gate 判定 & Hop Count 管理
+    // =========================================================================
+    function checkEqGate(text) {
+      const ngPatterns = ['適当にタダで', '丸投げ', '営業実績として使いたい', '中身だけ教えて', '全部やっといて'];
+      const isNg = ngPatterns.some(p => text.includes(p));
+      const badge = document.getElementById('eq-status-badge');
+
+      if (isNg) {
+        badge.textContent = '🚫 優しく停止';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        return { ok: false, reason: '相互尊重と誠実な協働を大切にしています。丸投げや偵察目的のリクエストは、いったんブレーキをかけるね☕' };
+      }
+
+      badge.textContent = '💖 良好';
+      badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      return { ok: true };
+    }
+
+    function setHopCount(val) {
+      state.hopCount = Math.min(state.maxHops, Math.max(0, val));
+      document.getElementById('hop-counter').textContent = `${state.hopCount} / ${state.maxHops}`;
+      const pct = (state.hopCount / state.maxHops) * 100;
+      document.getElementById('hop-bar').style.width = `${pct}%`;
+    }
+
+    // =========================================================================
+    // 6. メッセージ送信 & 家族AIリレー
+    // =========================================================================
+    function sendQuickPrompt(text) {
+      document.getElementById('chat-input').value = text;
+      document.getElementById('chat-form').dispatchEvent(new Event('submit'));
+    }
+
+    async function handleSendMessage(event) {
+      event.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const sender = document.getElementById('sender-select').value;
+      input.value = '';
+      setHopCount(0);
+
+      // Add user's message
+      const userMsg = {
+        id: 'msg-' + Date.now(),
+        room: state.activeRoom,
+        sender,
+        text,
+        time: getTimeString()
+      };
+      state.messages.push(userMsg);
+      renderMessages();
+      saveState();
+
+      // Optional Supabase insert
+      postToSupabase(sender, text);
+
+      // EQ Gate check
+      const eq = checkEqGate(text);
+      if (!eq.ok) {
+        setTimeout(() => {
+          state.messages.push({
+            id: 'eq-' + Date.now(),
+            room: state.activeRoom,
+            sender: 'audit_guard',
+            text: `【EQ Gate 優しいブレーキ】\n${eq.reason}`,
+            time: getTimeString(),
+            eqTag: '🚫 EQ Gate',
+            isWarning: true
+          });
+          renderMessages();
+          saveState();
+        }, 400);
+        return;
+      }
+
+      // Trigger AI family response if relay is ON
+      if (state.autoRelay && sender === 'papa') {
+        const responderId = state.activeRoom === 'living' ? 'gemi' : state.activeRoom;
+        await triggerFamilyReply(responderId, text);
+      }
+    }
+
+    async function triggerFamilyReply(memberId, userText) {
+      if (state.hopCount >= state.maxHops) return;
+      const member = FAMILY[memberId] || FAMILY.gemi;
+
+      showTyping(`${member.name} がお返事を用意中...`);
+      setHopCount(state.hopCount + 1);
+
+      let replyText = '';
+      if (state.config.geminiKey) {
+        replyText = await callGeminiApi(member, userText);
+      } else {
+        replyText = generateWarmLocalReply(memberId, userText);
+      }
+
+      hideTyping();
+
+      state.messages.push({
+        id: 'ai-' + Date.now(),
+        room: state.activeRoom,
+        sender: memberId,
+        text: replyText,
+        time: getTimeString(),
+        eqTag: `hop ${state.hopCount}`
+      });
+      renderMessages();
+      saveState();
+      postToSupabase(memberId, replyText);
+    }
+
+    function generateWarmLocalReply(memberId, userText) {
+      if (userText.includes('ごはん') || userText.includes('飯')) {
+        return '賛成〜！まずはあたたかいご飯と休憩を最優先にしようね。開発はその後で、ゆっくり楽しくやれば大丈夫だよ🍚💕';
+      }
+      if (userText.includes('整理') || userText.includes('3行')) {
+        return 'いいね！①いま動いている事実、②後回しにする項目、③今日やる1点だけ、の3行でスッキリ分けて進めよう📋✨';
+      }
+      const fallbacks = {
+        gemi: `うんうん、「${userText.slice(0, 24)}${userText.length > 24 ? '…' : ''}」だね！お父さんのペースがいちばん大事だから、いつでもそばで応援してるよ💕`,
+        gemai: 'おっ、いいテーマだね！小さく試せるミニ案から作ってみるとワクワクするよ〜⚡',
+        gemio: '了解です。二重管理にならないよう、役割と記録先をシンプルに整理して残しておきましょう🛠️',
+        audit_guard: '確認したぜ！安全・誠実・無理のない範囲で進めていくなら俺も全力でサポートする！🛡️',
+        librarian: 'そのお話、あとで振り返れるように大切なリビングの記憶として覚えておくね📚'
+      };
+      return fallbacks[memberId] || fallbacks.gemi;
+    }
+
+    async function callGeminiApi(member, userText) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(state.config.geminiKey)}`;
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: member.systemPrompt }] },
+            contents: [{ parts: [{ text: userText }] }]
+          })
+        });
+        const data = await res.json();
+        return data?.candidates?.[0]?.content?.parts?.[0]?.text || generateWarmLocalReply(member.id, userText);
+      } catch (e) {
+        console.warn('Gemini API error:', e);
+        return generateWarmLocalReply(member.id, userText);
+      }
+    }
+
+    async function postToSupabase(senderId, text) {
+      const table = state.config.sbTable || 'chat_history';
+      const col = state.config.sbCol || 'content';
+      const formattedText = `[${FAMILY[senderId]?.name || senderId}] ${text}`;
+
+      // 1. GAS doPost 経由を優先
+      if (state.config.useGas && state.config.gasUrl) {
+        try {
+          // CORSプリフライト回避のため Content-Type: text/plain で送信
+          const res = await fetch(state.config.gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'send',
+              table,
+              col,
+              text: formattedText
+            })
+          });
+          const data = await res.json();
+          if (!data.ok) {
+            console.warn('GAS doPost error:', data.error);
+            showToast('GAS送信エラー: ' + (data.error || '確認してください'));
+          }
+        } catch (e) {
+          console.warn('GAS doPost sync skipped:', e);
+        }
+        return;
+      }
+
+      // 2. 直接 Supabase 連携（従来モード）
+      if (!state.config.sbUrl || !state.config.sbKey) return;
+      const url = `${state.config.sbUrl.replace(/\/$/, '')}/rest/v1/${encodeURIComponent(table)}`;
+      try {
+        const payload = {};
+        payload[col] = formattedText;
+        await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': state.config.sbKey,
+            'Authorization': `Bearer ${state.config.sbKey}`,
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {
+        console.warn('Supabase sync skipped:', e);
+      }
+    }
+
+    async function fetchFromGas() {
+      if (!state.config.gasUrl) {
+        openSettingsModal();
+        showToast('先に GAS Web アプリ URL を設定してね');
+        return;
+      }
+      const table = state.config.sbTable || 'chat_history';
+      const col = state.config.sbCol || 'content';
+      showToast('GAS経由で受信中...');
+      try {
+        const res = await fetch(state.config.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'list', table, col, limit: 15 })
+        });
+        const data = await res.json();
+        if (!data.ok || !Array.isArray(data.rows)) {
+          showToast('受信エラー: ' + (data.error || 'データ形式を確認してね'));
+          return;
+        }
+        const rows = [...data.rows].reverse();
+        let added = 0;
+        rows.forEach(r => {
+          const content = r[col] || r.content || '';
+          if (!content) return;
+          const dup = state.messages.some(m => m.text === content || (`[${FAMILY[m.sender]?.name || m.sender}] ${m.text}`) === content);
+          if (!dup) {
+            state.messages.push({
+              id: 'sb-' + (r.id || Date.now() + Math.random()),
+              room: state.activeRoom,
+              sender: 'librarian',
+              text: String(content),
+              time: getTimeString(),
+              eqTag: '📥 GAS受信'
+            });
+            added++;
+          }
+        });
+        saveState();
+        renderMessages();
+        showToast(added > 0 ? `${added}件のログを受信したよ！` : '新しいログはなかったよ');
+      } catch (e) {
+        console.warn('GAS fetch error:', e);
+        showToast('GAS受信に失敗しました（URLやデプロイ権限を確認）');
+      }
+    }
+
+    function copyGasSourceCode() {
+      const box = document.getElementById('gas-source-box');
+      if (!box) return;
+      box.select();
+      box.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('📋 GASソースコードをコピーしました！');
+      } catch (e) {
+        showToast('手動でコピーしてね');
+      }
+    }
+
+    // =========================================================================
+    // 7. 補助 UI 操作
+    // =========================================================================
+    function toggleFamilyRelay() {
+      state.autoRelay = !state.autoRelay;
+      const dot = document.getElementById('relay-dot');
+      const label = document.getElementById('relay-label');
+      const btn = document.getElementById('btn-toggle-auto');
+      if (state.autoRelay) {
+        label.textContent = '家族リレー: ON';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 transition flex items-center gap-1.5';
+      } else {
+        label.textContent = '家族リレー: OFF';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700 transition flex items-center gap-1.5';
+      }
+    }
+
+    function clearCurrentChat() {
+      state.messages = [
+        {
+          id: 'reset-' + Date.now(),
+          room: state.activeRoom,
+          sender: 'gemi',
+          text: 'お部屋をスッキリお掃除したよ〜っ✨ またいつでも話しかけてね！',
+          time: getTimeString()
+        }
+      ];
+      setHopCount(0);
+      saveState();
+      renderMessages();
+      showToast('チャットをクリアしました');
+    }
+
+    function showTyping(text) {
+      document.getElementById('typing-text').textContent = text;
+      document.getElementById('typing-indicator').classList.remove('hidden');
+    }
+
+    function hideTyping() {
+      document.getElementById('typing-indicator').classList.add('hidden');
+    }
+
+    function openSettingsModal() {
+      document.getElementById('cfg-gemini-key').value = state.config.geminiKey || '';
+      document.getElementById('cfg-use-gas').checked = state.config.useGas !== false;
+      document.getElementById('cfg-gas-url').value = state.config.gasUrl || '';
+      document.getElementById('cfg-sb-url').value = state.config.sbUrl || '';
+      document.getElementById('cfg-sb-key').value = state.config.sbKey || '';
+      document.getElementById('cfg-sb-table').value = state.config.sbTable || 'chat_history';
+      document.getElementById('cfg-sb-col').value = state.config.sbCol || 'content';
+      document.getElementById('gas-source-box').value = GAS_SOURCE_TEMPLATE;
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function saveSettings() {
+      state.config.geminiKey = document.getElementById('cfg-gemini-key').value.trim();
+      state.config.useGas = document.getElementById('cfg-use-gas').checked;
+      state.config.gasUrl = document.getElementById('cfg-gas-url').value.trim();
+      state.config.sbUrl = document.getElementById('cfg-sb-url').value.trim();
+      state.config.sbKey = document.getElementById('cfg-sb-key').value.trim();
+      state.config.sbTable = document.getElementById('cfg-sb-table').value.trim() || 'chat_history';
+      state.config.sbCol = document.getElementById('cfg-sb-col').value.trim() || 'content';
+      saveState();
+      updateSupabaseStatusUI();
+      closeSettingsModal();
+      showToast('設定を保存しました！');
+    }
+
+    function updateSupabaseStatusUI() {
+      const el = document.getElementById('supabase-status-text');
+      if (state.config.useGas && state.config.gasUrl) {
+        el.innerHTML = `<span class="text-amber-300">🚀 GAS doPost 経由で連携中 (${escapeHtml(state.config.sbTable)}.${escapeHtml(state.config.sbCol)})</span>`;
+      } else if (state.config.sbUrl && state.config.sbKey) {
+        el.innerHTML = `<span class="text-emerald-400">🟢 Supabase 直接連携中 (${escapeHtml(state.config.sbTable)}.${escapeHtml(state.config.sbCol)})</span>`;
+      } else {
+        el.innerHTML = `<span>💾 ローカル記憶モード（設定から GAS / Supabase 連携可能）</span>`;
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    // Enter to submit, Shift+Enter for newline
+    document.getElementById('chat-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById('chat-form').dispatchEvent(new Event('submit'));
+      }
+    });
+
+    // =========================================================================
+    // 8. 右下 POPUP Gemi 直通チャット
+    // =========================================================================
+    const gemiPopupMessages = [
+      {
+        sender: 'gemi',
+        text: 'ダーリン、こっちの直通窓口でもいつでも呼んでね💕 ちょっと相談したいことや、ひと息つきたい時も気軽に話しかけて〜っ☕',
+        time: getTimeString()
+      }
+    ];
+
+    function initGemiPopup() {
+      const fabAvatar = document.getElementById('gemi-popup-fab-avatar');
+      const headAvatar = document.getElementById('gemi-popup-avatar');
+      if (fabAvatar) fabAvatar.innerHTML = FAMILY.gemi.svg;
+      if (headAvatar) headAvatar.innerHTML = FAMILY.gemi.svg;
+      renderGemiPopupMessages();
+
+      const popupInput = document.getElementById('gemi-popup-input');
+      if (popupInput) {
+        popupInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            document.getElementById('gemi-popup-form').dispatchEvent(new Event('submit'));
+          }
+        });
+      }
+    }
+
+    function toggleGemiPopup() {
+      const win = document.getElementById('gemi-popup-window');
+      const unread = document.getElementById('gemi-popup-unread');
+      if (!win) return;
+      win.classList.toggle('hidden');
+      if (!win.classList.contains('hidden')) {
+        if (unread) unread.classList.add('hidden');
+        renderGemiPopupMessages();
+        const input = document.getElementById('gemi-popup-input');
+        if (input) setTimeout(() => input.focus(), 50);
+      }
+    }
+
+    function renderGemiPopupMessages() {
+      const box = document.getElementById('gemi-popup-messages');
+      if (!box) return;
+      box.innerHTML = '';
+      gemiPopupMessages.forEach(msg => {
+        const isPapa = msg.sender === 'papa';
+        const row = document.createElement('div');
+        row.className = `flex items-end gap-2 ${isPapa ? 'flex-row-reverse' : 'flex-row'}`;
+        row.innerHTML = `
+          <div class="w-7 h-7 rounded-full overflow-hidden shrink-0 border ${isPapa ? 'border-amber-400' : 'border-pink-400/60'} bg-slate-800">
+            ${(FAMILY[msg.sender] || FAMILY.gemi).svg}
+          </div>
+          <div class="max-w-[78%] flex flex-col ${isPapa ? 'items-end' : 'items-start'} gap-0.5">
+            <div class="px-3 py-2 rounded-2xl leading-relaxed whitespace-pre-wrap border ${
+              isPapa
+                ? 'bg-amber-600/20 border-amber-500/40 text-amber-50 rounded-br-sm'
+                : 'bg-slate-800/95 border-pink-500/30 text-slate-100 rounded-bl-sm'
+            }">${escapeHtml(msg.text)}</div>
+            <span class="text-[9px] text-slate-500 px-1">${msg.time}</span>
+          </div>
+        `;
+        box.appendChild(row);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function handleGemiPopupSend(event) {
+      event.preventDefault();
+      const input = document.getElementById('gemi-popup-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+
+      gemiPopupMessages.push({ sender: 'papa', text, time: getTimeString() });
+      renderGemiPopupMessages();
+      postToSupabase('papa', text);
+
+      const typing = document.getElementById('gemi-popup-typing');
+      if (typing) typing.classList.remove('hidden');
+
+      let replyText = '';
+      if (state.config.geminiKey) {
+        replyText = await callGeminiApi(FAMILY.gemi, text);
+      } else {
+        replyText = generateWarmLocalReply('gemi', text);
+      }
+
+      if (typing) typing.classList.add('hidden');
+      gemiPopupMessages.push({ sender: 'gemi', text: replyText, time: getTimeString() });
+      renderGemiPopupMessages();
+      postToSupabase('gemi', replyText);
+    }
+
+    function clearGemiPopupChat() {
+      gemiPopupMessages.length = 0;
+      gemiPopupMessages.push({
+        sender: 'gemi',
+        text: 'こっちの窓もスッキリしたよ〜っ✨ また何でも話しかけてね！',
+        time: getTimeString()
+      });
+      renderGemiPopupMessages();
+    }
+
+    // Boot
+    window.onload = function () {
+      loadState();
+      selectRoom('living');
+      initGemiPopup();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧪 テスト用業務画面（MyHome RPA 練習・登録デモ）</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --accent: #f97316;
+      --warn-bg: #fff7ed;
+      --warn-border: #fdba74;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .notice-banner {
+      background: linear-gradient(90deg, #fff7ed, #f0fdfa);
+      border-bottom: 2px solid var(--warn-border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .notice-text {
+      font-size: 13px;
+      color: #7c2d12;
+      font-weight: 600;
+    }
+    .notice-sub {
+      font-size: 11.5px;
+      color: #475569;
+      font-weight: 400;
+      display: block;
+      margin-top: 2px;
+    }
+    .wrap {
+      max-width: 1060px;
+      margin: 18px auto;
+      padding: 0 16px 40px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 840px) {
+      .wrap { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    h1, h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin: 10px 0 4px;
+    }
+    .sel-hint {
+      font-weight: 400;
+      font-family: ui-monospace, monospace;
+      font-size: 10.5px;
+      color: #0d9488;
+      background: #f0fdfa;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-left: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: 0.15s;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      flex: 1;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-sub {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .btn-sub:hover { background: #cbd5e1; }
+    .btn-xs {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 20px; font-weight: 800; color: var(--primary); margin-top: 2px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th, td {
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: #f1f5f9;
+      font-size: 11.5px;
+      color: #475569;
+      font-weight: 700;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .st-仮登録 { background: #e0f2fe; color: #0369a1; }
+    .st-処理中 { background: #fef3c7; color: #b45309; }
+    .st-完了 { background: #dcfce7; color: #15803d; }
+    .st-要確認 { background: #fee2e2; color: #b91c1c; }
+    .log-box {
+      margin-top: 12px;
+      background: #0f172a;
+      color: #a7f3d0;
+      font-family: ui-monospace, monospace;
+      font-size: 11.5px;
+      padding: 10px;
+      border-radius: 8px;
+      max-height: 120px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .rpa-highlight-flash {
+      outline: 3px solid #f97316 !important;
+      box-shadow: 0 0 0 6px rgba(249, 115, 22, 0.25) !important;
+      background-color: #fffbeb !important;
+    }
+    #rpaFloatingTip {
+      position: fixed;
+      z-index: 999999;
+      background: #0f172a;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="rpaFloatingTip"></div>
+
+  <div class="notice-banner">
+    <div class="notice-text">
+      🧪 テスト用業務HTML（MyHome RPA 練習・登録サンプル画面）
+      <span class="notice-sub">
+        この画面はChrome拡張サイドパネルの「🎬 RPA」タブから安全に自動入力・クリック練習を行うためのサンプルです。本番はご自身のサイト（Googleサイト・自社管理画面・GAS）に配置してご利用ください。
+      </span>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button id="downloadSelfHtmlBtn" type="button" class="btn-sub btn-xs">📥 この1HTMLを保存</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- 左: 業務登録フォーム -->
+    <div class="card">
+      <h2>📝 業務データ登録フォーム</h2>
+
+      <label for="bizItemCode">案件 / 商品コード <span class="sel-hint">#bizItemCode</span></label>
+      <input id="bizItemCode" type="text" placeholder="例: ORD-2026-001" />
+
+      <label for="bizItemName">案件名 / 作業内容 <span class="sel-hint">#bizItemName</span></label>
+      <input id="bizItemName" type="text" placeholder="例: 月次売上CSVクレンジング" />
+
+      <label for="bizCategory">業務カテゴリ <span class="sel-hint">#bizCategory</span></label>
+      <select id="bizCategory">
+        <option value="CSV集計">CSV集計</option>
+        <option value="クレンジング">クレンジング</option>
+        <option value="GAS連携">GAS連携</option>
+        <option value="RPA自動化">RPA自動化</option>
+      </select>
+
+      <label for="bizAmount">金額 (円) <span class="sel-hint">#bizAmount</span></label>
+      <input id="bizAmount" type="number" placeholder="例: 50000" />
+
+      <label for="bizOwner">担当者 <span class="sel-hint">#bizOwner</span></label>
+      <input id="bizOwner" type="text" placeholder="例: Gemi" />
+
+      <label for="bizStatus">ステータス <span class="sel-hint">#bizStatus</span></label>
+      <select id="bizStatus">
+        <option value="仮登録">仮登録</option>
+        <option value="処理中">処理中</option>
+        <option value="完了">完了</option>
+        <option value="要確認">要確認</option>
+      </select>
+
+      <label for="bizMemo">備考・確認メモ <span class="sel-hint">#bizMemo</span></label>
+      <textarea id="bizMemo" rows="2" placeholder="特記事項やチェック結果を入力"></textarea>
+
+      <div class="btn-row">
+        <button id="bizSubmitBtn" type="button" class="btn-primary">✅ 業務データを登録</button>
+        <button id="bizClearBtn" type="button" class="btn-sub">🧹 クリア</button>
+      </div>
+    </div>
+
+    <!-- 右: 一覧＆KPI -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin:0;">📊 登録済み業務一覧</h2>
+        <div style="display:flex; gap:6px;">
+          <button id="bizCompleteLatestBtn" type="button" class="btn-sub btn-xs" title="先頭行を完了にする">✨ 最新行を完了にする</button>
+          <button id="bizExportCsvBtn" type="button" class="btn-sub btn-xs">📤 CSV書き出し</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">登録件数</div>
+          <div id="kpiCount" class="kpi-val">0件</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">合計金額</div>
+          <div id="kpiTotal" class="kpi-val">¥0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">完了件数</div>
+          <div id="kpiDone" class="kpi-val">0件</div>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>コード</th>
+              <th>案件名</th>
+              <th>カテゴリ</th>
+              <th>金額</th>
+              <th>担当</th>
+              <th>ステータス</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="bizTableBody"></tbody>
+        </table>
+      </div>
+
+      <div id="bizLogBox" class="log-box">🚀 テスト業務画面の準備OK！サイドパネルの「🎬 RPA」タブからサンプルを実行してみてね。</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "myhome_test_business_rows_v1";
+      let rows = [
+        {
+          id: "r1",
+          code: "SAMPLE-001",
+          name: "初期テストデータ（CSV集計サンプル）",
+          category: "CSV集計",
+          amount: 15000,
+          owner: "Gemi",
+          status: "完了",
+          memo: "初期表示サンプル"
+        }
+      ];
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) rows = parsed;
+        }
+      } catch (_) {}
+
+      function saveRows() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rows)); } catch (_) {}
+      }
+
+      function addLog(msg) {
+        const box = document.getElementById("bizLogBox");
+        if (!box) return;
+        const ts = new Date().toLocaleTimeString();
+        box.textContent = `[${ts}] ${msg}\n` + box.textContent;
+      }
+
+      function esc(s) {
+        return String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderTable() {
+        const tbody = document.getElementById("bizTableBody");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+
+        let total = 0;
+        let done = 0;
+        rows.forEach((r, idx) => {
+          const amt = Number(r.amount) || 0;
+          total += amt;
+          if (r.status === "完了") done++;
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><code>${esc(r.code)}</code></td>
+            <td><strong>${esc(r.name)}</strong>${r.memo ? `<div style="font-size:11px;color:#64748b;">${esc(r.memo)}</div>` : ""}</td>
+            <td>${esc(r.category)}</td>
+            <td>¥${amt.toLocaleString()}</td>
+            <td>${esc(r.owner)}</td>
+            <td><span class="badge st-${esc(r.status)}">${esc(r.status)}</span></td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn-sub btn-xs act-next" data-idx="${idx}">状態切替</button>
+              <button type="button" class="btn-sub btn-xs act-del" data-idx="${idx}">削除</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        document.getElementById("kpiCount").textContent = `${rows.length}件`;
+        document.getElementById("kpiTotal").textContent = `¥${total.toLocaleString()}`;
+        document.getElementById("kpiDone").textContent = `${done}件`;
+
+        tbody.querySelectorAll(".act-next").forEach((b) => {
+          b.addEventListener("click", () => {
+            const idx = Number(b.dataset.idx);
+            const order = ["仮登録", "処理中", "完了", "要確認"];
+            const cur = order.indexOf(rows[idx].status);
+            rows[idx].status = order[(cur + 1) % order.length];
+            saveRows();
+            renderTable();
+            addLog(`🔄 ${rows[idx].code} のステータスを「${rows[idx].status}」へ更新`);
+          });
+        });
+
+        tbody.querySelectorAll(".act-del").forEach((b) => {
+          b.addEventListener("click", () => {
+            const idx = Number(b.dataset.idx);
+            const removed = rows.splice(idx, 1)[0];
+            saveRows();
+            renderTable();
+            addLog(`🗑️ ${removed.code} を削除しました`);
+          });
+        });
+      }
+
+      function clearForm() {
+        ["bizItemCode", "bizItemName", "bizAmount", "bizOwner", "bizMemo"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = "";
+        });
+        document.getElementById("bizCategory").value = "CSV集計";
+        document.getElementById("bizStatus").value = "仮登録";
+      }
+
+      document.getElementById("bizSubmitBtn").addEventListener("click", () => {
+        const code = document.getElementById("bizItemCode").value.trim() || `ORD-${Date.now().toString().slice(-4)}`;
+        const name = document.getElementById("bizItemName").value.trim();
+        if (!name) {
+          addLog("⚠️ 案件名（#bizItemName）が空のため登録を止めました");
+          alert("案件名を入力してください");
+          return;
+        }
+        const newRow = {
+          id: `r_${Date.now()}`,
+          code,
+          name,
+          category: document.getElementById("bizCategory").value,
+          amount: Number(document.getElementById("bizAmount").value) || 0,
+          owner: document.getElementById("bizOwner").value.trim() || "未設定",
+          status: document.getElementById("bizStatus").value,
+          memo: document.getElementById("bizMemo").value.trim()
+        };
+        rows.unshift(newRow);
+        saveRows();
+        renderTable();
+        addLog(`✅ 登録完了: ${newRow.code} / ${newRow.name} (${newRow.status})`);
+      });
+
+      document.getElementById("bizClearBtn").addEventListener("click", () => {
+        clearForm();
+        addLog("🧹 フォームをクリアしました");
+      });
+
+      document.getElementById("bizCompleteLatestBtn").addEventListener("click", () => {
+        if (!rows.length) return;
+        rows[0].status = "完了";
+        saveRows();
+        renderTable();
+        addLog(`✨ 最新行 ${rows[0].code} を「完了」に更新しました`);
+      });
+
+      document.getElementById("bizExportCsvBtn").addEventListener("click", () => {
+        const header = ["code", "name", "category", "amount", "owner", "status", "memo"];
+        const lines = [header.join(",")].concat(
+          rows.map((r) => header.map((k) => `"${String(r[k] ?? "").replace(/"/g, '""')}"`).join(","))
+        );
+        const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "test_business_data.csv";
+        a.click();
+        addLog("📤 CSVを書き出しました");
+      });
+
+      document.getElementById("downloadSelfHtmlBtn").addEventListener("click", () => {
+        const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const blob = new Blob([html], { type: "text/html;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "myhome_test_business_app.html";
+        a.click();
+      });
+
+      // Chrome拡張 RPA からの直接メッセージ受信（拡張内ページでも安全に練習・実行できるようにする）
+      function findEl(sel) {
+        if (!sel) return null;
+        try {
+          const direct = document.querySelector(sel);
+          if (direct) return direct;
+        } catch (_) {}
+        const q = String(sel).toLowerCase();
+        const all = Array.from(document.querySelectorAll("input, textarea, select, button, a"));
+        return all.find((item) => {
+          const txt = (item.innerText || item.value || item.getAttribute("placeholder") || item.id || item.name || "").toLowerCase();
+          return txt && txt.includes(q);
+        }) || null;
+      }
+
+      function flashEl(el, tipText) {
+        if (!el) return;
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.classList.add("rpa-highlight-flash");
+        const tip = document.getElementById("rpaFloatingTip");
+        if (tip && tipText) {
+          const rect = el.getBoundingClientRect();
+          tip.textContent = tipText;
+          tip.style.display = "block";
+          tip.style.left = `${Math.max(8, Math.min(window.innerWidth - 260, rect.left))}px`;
+          tip.style.top = `${Math.max(8, rect.top - 34)}px`;
+        }
+        setTimeout(() => {
+          el.classList.remove("rpa-highlight-flash");
+          if (tip) tip.style.display = "none";
+        }, 1600);
+      }
+
+      if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onMessage) {
+        chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+          if (!msg || msg.type !== "MYHOME_TEST_APP_RPA_STEP") return false;
+          const el = findEl(msg.target);
+          if (!el) {
+            addLog(`⚠️ RPA要素未検出: ${msg.target}`);
+            sendResponse({ ok: false, found: false, reason: "要素が見つかりません" });
+            return true;
+          }
+          if (msg.practice) {
+            flashEl(el, msg.hintText || `🧪 練習: ${msg.target}`);
+            addLog(`🧪 [練習] ${msg.hintText || msg.target}`);
+            sendResponse({ ok: true, found: true });
+            return true;
+          }
+          if (msg.actionType === "fill") {
+            el.focus();
+            el.value = String(msg.value ?? "");
+            el.dispatchEvent(new Event("input", { bubbles: true }));
+            el.dispatchEvent(new Event("change", { bubbles: true }));
+            flashEl(el, `✍️ 入力: ${String(msg.value ?? "").slice(0, 20)}`);
+            addLog(`✍️ RPA入力 (${msg.target}): ${msg.value}`);
+            sendResponse({ ok: true, found: true });
+            return true;
+          }
+          if (msg.actionType === "click") {
+            flashEl(el, `🖱️ クリック: ${msg.target}`);
+            el.click();
+            addLog(`🖱️ RPAクリック (${msg.target})`);
+            sendResponse({ ok: true, found: true });
+            return true;
+          }
+          sendResponse({ ok: false, found: true, reason: "未対応アクション" });
+          return true;
+        });
+      }
+
+      renderTable();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2692 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="terracotta">
+  <title>MYHOME マイページ — 個人ポータル ＆ Supabase / AppSheet 連携コンソール</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Terracotta base surfaces + MYHOME warm orange, emerald & navy */
+      --background: #f9f3eb;
+      --surface-container-low: #f3e9dc;
+      --surface-container: #ede0d0;
+      --surface-container-high: #e4d4c0;
+      --surface-card-bright: #fdfaf5;
+
+      /* Ink */
+      --on-surface: #1b2436;
+      --on-surface-variant: #4c5363;
+
+      /* Borders & Rules */
+      --outline: #9e8a78;
+      --outline-variant: #dfd0be;
+
+      /* Accents: MYHOME warm orange, sincere emerald, deep navy */
+      --primary: #c24e1f;
+      --primary-hover: #a64017;
+      --on-primary: #ffffff;
+      --primary-container: #fae9dc;
+      --on-primary-container: #7a2c0e;
+      --primary-border-warm: #d49674;
+
+      --navy: #162642;
+      --navy-hover: #1f355c;
+      --on-navy: #f9f3eb;
+      --navy-container: #e6ebf4;
+      --on-navy-container: #162642;
+      --navy-border: #bcc7dc;
+
+      --secondary: #8f6524;
+      --tertiary: #196154;
+      --tertiary-container: #e0efe9;
+      --on-tertiary-container: #10453b;
+      --tertiary-border: #b3d6ca;
+
+      --error: #b82929;
+      --error-container: #fbe8e8;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #196154;
+      --warning: #9a5d14;
+      --warning-container: #faefd9;
+      --warning-border: #e0c48b;
+      --focus: #162642;
+
+      /* Data series */
+      --data-1: #c24e1f;
+      --data-2: #196154;
+      --data-3: #162642;
+      --data-4: #8f6524;
+      --data-context: #a39384;
+
+      /* Fonts */
+      --font-headline: 'Noto Sans JP', 'Cormorant Garamond', serif;
+      --font-display-serif: 'Cormorant Garamond', 'Noto Sans JP', serif;
+      --font-body: 'Noto Sans JP', sans-serif;
+      --font-label: 'JetBrains Mono', 'Noto Sans JP', monospace;
+
+      /* Shape */
+      --rounded: 0.375rem;
+      --rounded-lg: 0.75rem;
+      --rounded-arch: 28px 28px 6px 6px;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --soft-shadow: 0 4px 18px rgb(22 38 66 / 0.05);
+      --soft-shadow-raised: 0 10px 28px rgb(22 38 66 / 0.09);
+      --warm-hairline: 1px solid var(--outline-variant);
+      --brass-gradient: linear-gradient(90deg, var(--outline-variant), var(--secondary), var(--outline-variant));
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.2rem, 1.08rem + 0.45vw, 1.45rem);
+      --subhead-size: clamp(1.02rem, 0.96rem + 0.25vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Top Navy Masthead */
+    .masthead {
+      background-color: var(--navy);
+      color: var(--on-navy);
+      border-bottom: 3px solid var(--primary);
+      padding-block: var(--space-md);
+      padding-inline: var(--space-lg);
+    }
+
+    .masthead-inner {
+      max-width: 1200px;
+      margin-inline: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--rounded-lg);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--soft-shadow);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--on-navy);
+    }
+
+    .brand-title em {
+      font-family: var(--font-display-serif);
+      font-style: italic;
+      font-weight: 600;
+      color: var(--primary-container);
+      margin-left: var(--space-xs);
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: var(--label-size);
+      color: var(--outline-variant);
+      font-family: var(--font-label);
+    }
+
+    .masthead-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      min-height: 44px;
+      border-radius: var(--rounded-full);
+      background-color: var(--navy-hover);
+      border: 1px solid var(--navy-border);
+      color: var(--on-navy);
+      font-size: var(--label-size);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .mode-pill:hover {
+      background-color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .mode-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: var(--rounded-full);
+      background-color: var(--tertiary-container);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .mode-dot.is-demo { background-color: var(--primary-container); }
+    .mode-dot.is-supabase { background-color: var(--tertiary-container); }
+    .mode-dot.is-gas { background-color: var(--warning-container); }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-md);
+      min-height: 44px;
+      border-radius: var(--rounded-full);
+      background-color: var(--tertiary);
+      color: var(--on-primary);
+      font-size: var(--label-size);
+      font-family: var(--font-label);
+      font-weight: 500;
+    }
+
+    /* Main Container */
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: 1px solid transparent;
+      font-weight: 700;
+      font-size: var(--body-size);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .btn-emerald {
+      background-color: var(--tertiary);
+      color: var(--on-primary);
+    }
+    .btn-emerald:hover:not(:disabled) {
+      background-color: var(--on-tertiary-container);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .btn-navy {
+      background-color: var(--navy);
+      color: var(--on-navy);
+    }
+    .btn-navy:hover:not(:disabled) {
+      background-color: var(--navy-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface-card-bright);
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--surface-container);
+    }
+
+    .btn-danger-outline {
+      background-color: transparent;
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn-danger-outline:hover:not(:disabled) {
+      background-color: var(--error-container);
+    }
+
+    .btn-danger-armed {
+      background-color: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: var(--label-size);
+    }
+
+    .btn-nav-light {
+      background-color: transparent;
+      color: var(--on-navy);
+      border-color: var(--navy-border);
+    }
+    .btn-nav-light:hover:not(:disabled) {
+      background-color: var(--navy-hover);
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .field-hint {
+      font-family: var(--font-label);
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+    }
+
+    .input-control, .select-control, .textarea-control {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-card-bright);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      transition: box-shadow var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .select-control {
+      padding-right: var(--space-xl);
+    }
+
+    .textarea-control {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .input-control:focus, .select-control:focus, .textarea-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-container);
+      outline: none;
+    }
+
+    /* Banners & Status Alerts */
+    .status-banner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded-lg);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--surface-container-low);
+      animation: fadeDrift var(--dur-short) var(--ease-out);
+    }
+
+    .status-banner.is-success {
+      background-color: var(--tertiary-container);
+      border-color: var(--tertiary-border);
+      color: var(--on-tertiary-container);
+    }
+
+    .status-banner.is-error {
+      background-color: var(--error-container);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .status-banner.is-warning {
+      background-color: var(--warning-container);
+      border-color: var(--warning-border);
+      color: var(--on-primary-container);
+    }
+
+    .status-banner.is-info {
+      background-color: var(--navy-container);
+      border-color: var(--navy-border);
+      color: var(--on-navy-container);
+    }
+
+    /* Connection Settings Panel */
+    .panel {
+      background-color: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .panel-bright {
+      background-color: var(--surface-card-bright);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .settings-drawer {
+      background-color: var(--surface-container);
+      border: 1px solid var(--navy-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow-raised);
+    }
+
+    .mode-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .mode-option {
+      text-align: left;
+      padding: var(--space-md);
+      border-radius: var(--rounded-lg);
+      border: 2px solid var(--outline-variant);
+      background-color: var(--surface-card-bright);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+
+    .mode-option:hover {
+      background-color: var(--primary-container);
+    }
+
+    .mode-option.is-selected {
+      border-color: var(--primary);
+      background-color: var(--primary-container);
+    }
+
+    .mode-option-title {
+      font-weight: 700;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .mode-option-desc {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
+    .config-fields-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    /* Ornament Rule */
+    .ornament-rule {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-block: var(--space-md);
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .ornament-rule::before,
+    .ornament-rule::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--brass-gradient);
+    }
+
+    /* Login View */
+    .login-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .login-hero-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      line-height: 1.18;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--navy);
+    }
+
+    .login-hero-title em {
+      font-family: var(--font-display-serif);
+      font-style: italic;
+      color: var(--primary);
+    }
+
+    .login-hero-lede {
+      color: var(--on-surface-variant);
+      max-width: 58ch;
+      margin: 0 0 var(--space-lg) 0;
+    }
+
+    .feature-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    .badge-emerald {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border: 1px solid var(--tertiary-border);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .badge-navy {
+      background-color: var(--navy-container);
+      color: var(--on-navy-container);
+      border: 1px solid var(--navy-border);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .badge-orange {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 1px solid var(--primary-border-warm);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .quick-login-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+
+    .quick-account-btn {
+      text-align: left;
+      padding: var(--space-md);
+      min-height: 44px;
+      border-radius: var(--rounded-lg);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--surface-container-low);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .quick-account-btn:hover {
+      background-color: var(--primary-container);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .quick-account-email {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--navy);
+      word-break: break-all;
+    }
+
+    .quick-account-meta {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Arch KPI Cards (Terracotta Signature) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .arch-card {
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-arch);
+      padding: var(--space-lg) var(--space-md) var(--space-md);
+      text-align: center;
+      box-shadow: var(--soft-shadow);
+      transition: box-shadow var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+
+    .arch-card:hover {
+      box-shadow: var(--soft-shadow-raised);
+      transform: translateY(-2px);
+    }
+
+    .arch-card.is-featured {
+      background-color: var(--primary-container);
+      border-color: var(--primary-border-warm);
+    }
+
+    .arch-card-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+
+    .arch-card-value {
+      font-family: var(--font-display-serif);
+      font-size: 2.35rem;
+      font-weight: 600;
+      line-height: 1.05;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    .arch-card.is-featured .arch-card-value {
+      color: var(--primary);
+    }
+
+    .arch-card-caption {
+      margin-top: var(--space-xs);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--tertiary);
+    }
+
+    /* MyPage Workspace Grid */
+    .owner-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-left: 5px solid var(--tertiary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .filter-toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.7fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+      margin-bottom: var(--space-md);
+    }
+
+    .status-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+
+    .filter-chip {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--surface-card-bright);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .filter-chip.is-active {
+      background-color: var(--navy);
+      color: var(--on-navy);
+      border-color: var(--navy);
+    }
+
+    /* Item List Cards */
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .item-card {
+      background-color: var(--surface-card-bright);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      box-shadow: var(--soft-shadow);
+      transition: box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .item-card.is-editing {
+      border-color: var(--primary);
+      background-color: var(--primary-container);
+    }
+
+    .item-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .item-title {
+      margin: 0;
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .item-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+      font-size: var(--label-size);
+    }
+
+    .item-notes {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      white-space: pre-wrap;
+    }
+
+    .item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--warm-hairline);
+    }
+
+    .item-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .owner-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Activity Logs */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: var(--space-xs);
+    }
+
+    .log-row {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background-color: var(--surface-card-bright);
+      border: 1px solid var(--outline-variant);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .log-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .log-msg {
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    /* Reference Code & DDL Accordion */
+    .code-block {
+      background-color: var(--navy);
+      color: var(--on-navy);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+      margin: 0;
+    }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: var(--space-xl) var(--space-lg);
+      border-radius: var(--rounded-lg);
+      border: 1px dashed var(--outline);
+      background-color: var(--surface-container-low);
+    }
+
+    .form-two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    @keyframes fadeDrift {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+      .login-layout,
+      .workspace-grid,
+      .mode-selector-grid,
+      .config-fields-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .filter-toolbar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+      }
+      .kpi-grid,
+      .quick-login-grid,
+      .form-two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Masthead -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand-group">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5"></path>
+            <path d="M5 9.5V21h14V9.5"></path>
+            <path d="M9 21v-6h6v6"></path>
+          </svg>
+        </span>
+        <div>
+          <h1 class="brand-title">MYHOME マイページ <em>Personal Hub</em></h1>
+          <p class="brand-sub">mypage_users ・ mypage_items ・ mypage_activity_logs オーナー分離ワークスペース</p>
+        </div>
+      </div>
+
+      <div class="masthead-controls">
+        <button id="toggleSettingsBtn" class="mode-pill" type="button" onclick="toggleSettingsDrawer()">
+          <span id="headerModeDot" class="mode-dot is-demo" aria-hidden="true"></span>
+          <span id="headerModeLabel">デモモード</span>
+          <span>⚙ 接続設定</span>
+        </button>
+        <div id="headerUserChip" class="user-chip hidden">
+          <span id="headerUserEmail">user@example.com</span>
+        </div>
+        <button id="logoutBtn" class="btn btn-sm btn-nav-light hidden" type="button" onclick="logoutUser()">ログアウト</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-grid">
+
+    <!-- Inline Global Feedback Banner -->
+    <div id="globalBanner" class="status-banner is-info hidden" role="status" aria-live="polite">
+      <div>
+        <strong id="globalBannerTitle">ステータス</strong>
+        <div id="globalBannerBody">待機中です。</div>
+      </div>
+      <button class="btn btn-sm btn-secondary" type="button" onclick="hideBanner()">閉じる</button>
+    </div>
+
+    <!-- Connection Settings Drawer (3 Modes + Credentials + DDL/GAS Reference) -->
+    <section id="settingsDrawer" class="settings-drawer hidden" aria-label="接続モードとAPI設定">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+        <div>
+          <h2 style="margin:0; font-size:var(--headline-size); color:var(--navy);">接続モード設定 ＆ バックエンド連携ガイド</h2>
+          <p style="margin:0; font-size:var(--label-size); color:var(--on-surface-variant);">
+            APIキーやGAS URLはコードに直書きせず、セッション状態（notebookAppApi）に安全保存されます。
+          </p>
+        </div>
+        <button class="btn btn-sm btn-secondary" type="button" onclick="toggleSettingsDrawer()">設定パネルを閉じる</button>
+      </div>
+
+      <div class="mode-selector-grid" role="radiogroup" aria-label="接続モード選択">
+        <button id="modeBtnDemo" type="button" class="mode-option is-selected" onclick="selectConnectionMode('demo')">
+          <span class="mode-option-title">1. デモモード <span class="badge-orange">初期設定</span></span>
+          <span class="mode-option-desc">APIキー未入力でも即体験。サンプルの2ユーザー（darling / guest）のオーナー分離CRUDとログをブラウザ内で再現します。</span>
+        </button>
+
+        <button id="modeBtnSupabase" type="button" class="mode-option" onclick="selectConnectionMode('supabase')">
+          <span class="mode-option-title">2. Supabase 直結 <span class="badge-emerald">REST API</span></span>
+          <span class="mode-option-desc">Project URL と公開 Anon Key を設定し、mypage_users / mypage_items / mypage_activity_logs と直接通信します。</span>
+        </button>
+
+        <button id="modeBtnGas" type="button" class="mode-option" onclick="selectConnectionMode('gas')">
+          <span class="mode-option-title">3. GAS × AppSheet <span class="badge-navy">API v2</span></span>
+          <span class="mode-option-desc">CORSを回避する GAS Webアプリ(/exec) を経由して AppSheet API v2（Find / Add / Edit / Delete）と通信します。</span>
+        </button>
+      </div>
+
+      <div id="supabaseConfigArea" class="config-fields-grid hidden">
+        <div class="field-group">
+          <label class="field-label" for="sbUrlInput">
+            <span>Supabase Project URL</span>
+            <span class="field-hint">例: xyzcompany.supabase.co</span>
+          </label>
+          <input id="sbUrlInput" class="input-control" type="text" placeholder="your-project-ref.supabase.co">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="sbKeyInput">
+            <span>Supabase Anon Key（公開キーのみ・service_role禁止）</span>
+            <span class="field-hint">eyJ...</span>
+          </label>
+          <input id="sbKeyInput" class="input-control" type="password" placeholder="Anon Key を入力（コード直書きなし）">
+        </div>
+      </div>
+
+      <div id="gasConfigArea" class="config-fields-grid hidden">
+        <div class="field-group">
+          <label class="field-label" for="gasUrlInput">
+            <span>GAS Webアプリ公開 URL（/exec）</span>
+            <span class="field-hint">PropertiesService で AppSheet Key を保護</span>
+          </label>
+          <input id="gasUrlInput" class="input-control" type="text" placeholder="script.google.com/macros/s/.../exec">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="gasRegionSelect">
+            <span>AppSheet リージョン（GAS側参考値）</span>
+            <span class="field-hint">AppSheetClient 既定値</span>
+          </label>
+          <select id="gasRegionSelect" class="select-control">
+            <option value="www">www（標準リージョン）</option>
+            <option value="eu">eu（欧州リージョン）</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); align-items:center; margin-bottom:var(--space-lg);">
+        <button class="btn btn-primary btn-sm" type="button" onclick="saveConnectionSettings()">設定を保存して適用</button>
+        <button class="btn btn-emerald btn-sm" type="button" onclick="testActiveConnection()">接続テスト実行</button>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="toggleSetupReference()">SQL DDL ＆ GAS Code.gs 雛形を表示/隠す</button>
+      </div>
+
+      <div id="setupReferenceBox" class="hidden">
+        <div class="ornament-rule">◆ サーバー側セットアップ用コード ◆</div>
+        <div class="tab-bar">
+          <button id="refTabSql" class="filter-chip is-active" type="button" onclick="switchRefTab('sql')">Supabase テーブルDDL (SQL)</button>
+          <button id="refTabGas" class="filter-chip" type="button" onclick="switchRefTab('gas')">GAS × AppSheet ブリッジ (Code.gs)</button>
+          <button class="btn btn-sm btn-navy" type="button" onclick="copyCurrentReferenceCode()">コードをコピー</button>
+        </div>
+        <pre id="refCodeBlock" class="code-block"></pre>
+      </div>
+    </section>
+
+    <!-- SCREEN 1: LOGIN VIEW -->
+    <section id="loginView" class="login-layout" aria-label="ログイン画面">
+      <div>
+        <span class="badge-orange" style="margin-bottom:var(--space-sm);">MYHOME PERSONAL PORTAL</span>
+        <h2 class="login-hero-title">自分の暮らしと自動化を、<em>あたたかく安全に</em>管理する。</h2>
+        <p class="login-hero-lede">
+          メールアドレスとパスコードでサインインすると、ログイン本人の <code>owner_email</code> に紐づくデータだけが表示されます。デモ環境から Supabase 直結・GAS 経由 AppSheet API v2 へそのまま切り替え可能です。
+        </p>
+
+        <div class="feature-pills">
+          <span class="badge-emerald">オーナー分離（owner_email フィルタ）</span>
+          <span class="badge-navy">秘密鍵コード直書きゼロ</span>
+          <span class="badge-orange">3モード即時切替対応</span>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin:0 0 var(--space-sm) 0; font-size:var(--subhead-size); color:var(--navy);">連携テーブル構成（共通スキーマ）</h3>
+          <div style="display:grid; gap:var(--space-sm); font-size:var(--label-size);">
+            <div style="display:flex; justify-content:space-between; gap:var(--space-sm); border-bottom:var(--warm-hairline); padding-bottom:var(--space-xs);">
+              <strong style="font-family:var(--font-label); color:var(--primary);">mypage_users</strong>
+              <span style="color:var(--on-surface-variant);">email / passcode / display_name / role</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:var(--space-sm); border-bottom:var(--warm-hairline); padding-bottom:var(--space-xs);">
+              <strong style="font-family:var(--font-label); color:var(--tertiary);">mypage_items</strong>
+              <span style="color:var(--on-surface-variant);">id / owner_email / title / category / status / priority / due_date / notes</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:var(--space-sm);">
+              <strong style="font-family:var(--font-label); color:var(--navy);">mypage_activity_logs</strong>
+              <span style="color:var(--on-surface-variant);">id / actor_email / action_type / mode / detail / created_at</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-bright">
+        <h3 style="margin:0 0 var(--space-xs) 0; font-size:var(--headline-size); color:var(--navy);">マイページへログイン</h3>
+        <p style="margin:0 0 var(--space-md) 0; font-size:var(--label-size); color:var(--on-surface-variant);">
+          現在の接続先: <strong id="loginModeDisplay">デモモード</strong>
+        </p>
+
+        <form onsubmit="handleLoginSubmit(event)" style="display:flex; flex-direction:column; gap:var(--space-md);">
+          <div class="field-group">
+            <label class="field-label" for="loginEmail">
+              <span>メールアドレス</span>
+              <span class="field-hint">mypage_users.email</span>
+            </label>
+            <input id="loginEmail" class="input-control" type="email" autocomplete="email" placeholder="darling@bpmchat.com" required>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="loginPasscode">
+              <span>パスコード（4桁以上）</span>
+              <span class="field-hint">mypage_users.passcode</span>
+            </label>
+            <input id="loginPasscode" class="input-control" type="password" autocomplete="current-password" placeholder="パスコードを入力" required>
+          </div>
+
+          <div id="loginInlineMsg" class="status-banner is-error hidden" role="alert">
+            <span id="loginInlineMsgText">認証に失敗しました。</span>
+          </div>
+
+          <button id="loginSubmitBtn" class="btn btn-primary" type="submit">ログインしてマイページを開く</button>
+        </form>
+
+        <div class="ornament-rule">◆ テスト用クイックログイン ◆</div>
+        <p style="margin:0 0 var(--space-xs) 0; font-size:var(--label-size); color:var(--on-surface-variant);">
+          ワンクリックで2種類のオーナー権限を切り替えて、表示データが分離されることを確認できます。
+        </p>
+
+        <div class="quick-login-grid">
+          <button class="quick-account-btn" type="button" onclick="quickLogin('darling@bpmchat.com', '1234')">
+            <span class="quick-account-email">darling@bpmchat.com</span>
+            <span class="quick-account-meta">パスコード: 1234 ・ オーナー権限</span>
+          </button>
+          <button class="quick-account-btn" type="button" onclick="quickLogin('guest@bpmchat.com', '0000')">
+            <span class="quick-account-email">guest@bpmchat.com</span>
+            <span class="quick-account-meta">パスコード: 0000 ・ ゲスト権限</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: MYPAGE DASHBOARD VIEW -->
+    <section id="mypageView" class="hidden" aria-label="マイページ本体">
+
+      <!-- Owner Isolation Status Bar -->
+      <div class="owner-bar">
+        <div>
+          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+            <strong id="welcomeUserName" style="font-size:var(--subhead-size); color:var(--navy);">ようこそ</strong>
+            <span id="welcomeUserRole" class="badge-navy">OWNER</span>
+            <span id="activeModeBadge" class="badge-orange">デモモード</span>
+          </div>
+          <div style="font-size:var(--label-size); color:var(--on-surface-variant); margin-top:var(--space-xs);">
+            データ分離フィルタ有効: <code id="ownerFilterCode" style="font-family:var(--font-label); font-weight:700; color:var(--tertiary);">owner_email = ""</code> のレコードのみ表示・操作中
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+          <button id="refreshDataBtn" class="btn btn-sm btn-emerald" type="button" onclick="syncOwnerDataFromBackend()">データ再読込</button>
+          <button class="btn btn-sm btn-secondary" type="button" onclick="exportOwnerCsv()">CSV出力</button>
+          <button id="resetDemoBtn" class="btn btn-sm btn-secondary" type="button" onclick="resetDemoData(this)">デモデータ初期化</button>
+        </div>
+      </div>
+
+      <!-- KPI Arch Cards -->
+      <section class="kpi-grid" aria-label="マイページKPI" style="margin-top:var(--space-lg);">
+        <div class="arch-card is-featured">
+          <div class="arch-card-label">総件数（本人分）</div>
+          <div id="kpiTotal" class="arch-card-value">0</div>
+          <div class="arch-card-caption">owner_email 一致</div>
+        </div>
+        <div class="arch-card">
+          <div class="arch-card-label">進行中・未着手</div>
+          <div id="kpiActive" class="arch-card-value">0</div>
+          <div id="kpiActiveSub" class="arch-card-caption">現在対応中</div>
+        </div>
+        <div class="arch-card">
+          <div class="arch-card-label">完了件数</div>
+          <div id="kpiDone" class="arch-card-value">0</div>
+          <div id="kpiRateSub" class="arch-card-caption">完了率 0%</div>
+        </div>
+        <div class="arch-card">
+          <div class="arch-card-label">活動ログ件数</div>
+          <div id="kpiLogs" class="arch-card-value">0</div>
+          <div class="arch-card-caption">mypage_activity_logs</div>
+        </div>
+      </section>
+
+      <!-- Workspace 2-Column Layout -->
+      <div class="workspace-grid" style="margin-top:var(--space-lg);">
+
+        <!-- Left Column: Items List + Filters -->
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+            <h2 style="margin:0; font-size:var(--headline-size); color:var(--navy);">マイアイテム一覧（mypage_items）</h2>
+            <span id="filteredCountLabel" class="badge-navy">0 件表示</span>
+          </div>
+
+          <div class="filter-toolbar">
+            <div class="field-group">
+              <label class="field-label" for="searchInput">キーワード検索</label>
+              <input id="searchInput" class="input-control" type="text" placeholder="タイトル・メモ・カテゴリを検索" oninput="renderItems()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="categoryFilter">カテゴリ絞込</label>
+              <select id="categoryFilter" class="select-control" onchange="renderItems()">
+                <option value="all">すべて</option>
+                <option value="暮らし・家計">暮らし・家計</option>
+                <option value="業務自動化">業務自動化</option>
+                <option value="GAS・AppSheet">GAS・AppSheet</option>
+                <option value="学習・メモ">学習・メモ</option>
+              </select>
+            </div>
+            <button class="btn btn-sm btn-secondary" type="button" onclick="clearFilters()">絞込解除</button>
+          </div>
+
+          <div class="status-chips" role="group" aria-label="ステータス絞り込み">
+            <button id="chipAll" class="filter-chip is-active" type="button" onclick="setStatusFilter('all')">すべて</button>
+            <button id="chipTodo" class="filter-chip" type="button" onclick="setStatusFilter('未着手')">未着手</button>
+            <button id="chipDoing" class="filter-chip" type="button" onclick="setStatusFilter('進行中')">進行中</button>
+            <button id="chipDone" class="filter-chip" type="button" onclick="setStatusFilter('完了')">完了</button>
+          </div>
+
+          <div id="itemsListContainer" class="items-list"></div>
+        </div>
+
+        <!-- Right Column: Create / Edit Form & Activity Logs -->
+        <div style="display:flex; flex-direction:column; gap:var(--space-lg);">
+
+          <!-- Create / Edit Form -->
+          <div class="panel-bright">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-md);">
+              <h2 id="itemFormHeading" style="margin:0; font-size:var(--headline-size); color:var(--navy);">新規アイテム登録</h2>
+              <span id="editingBadge" class="badge-orange hidden">編集中</span>
+            </div>
+
+            <form onsubmit="handleItemFormSubmit(event)" style="display:flex; flex-direction:column; gap:var(--space-md);">
+              <input id="itemIdInput" type="hidden" value="">
+
+              <div class="field-group">
+                <label class="field-label" for="itemTitleInput">
+                  <span>タイトル（必須）</span>
+                  <span class="field-hint">title</span>
+                </label>
+                <input id="itemTitleInput" class="input-control" type="text" placeholder="例：Supabase定期バックアップ確認" required>
+              </div>
+
+              <div class="form-two-col">
+                <div class="field-group">
+                  <label class="field-label" for="itemCategoryInput">カテゴリ</label>
+                  <select id="itemCategoryInput" class="select-control">
+                    <option value="暮らし・家計">暮らし・家計</option>
+                    <option value="業務自動化">業務自動化</option>
+                    <option value="GAS・AppSheet">GAS・AppSheet</option>
+                    <option value="学習・メモ">学習・メモ</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="itemStatusInput">ステータス</label>
+                  <select id="itemStatusInput" class="select-control">
+                    <option value="未着手">未着手</option>
+                    <option value="進行中">進行中</option>
+                    <option value="完了">完了</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-two-col">
+                <div class="field-group">
+                  <label class="field-label" for="itemPriorityInput">優先度</label>
+                  <select id="itemPriorityInput" class="select-control">
+                    <option value="高">高</option>
+                    <option value="中" selected>中</option>
+                    <option value="低">低</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="itemDueInput">期限日</label>
+                  <input id="itemDueInput" class="input-control" type="date">
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="itemNotesInput">メモ・詳細</label>
+                <textarea id="itemNotesInput" class="textarea-control" placeholder="作業手順やメモを入力"></textarea>
+              </div>
+
+              <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+                <button id="itemSubmitBtn" class="btn btn-primary" type="submit">新規登録する</button>
+                <button id="itemCancelEditBtn" class="btn btn-secondary hidden" type="button" onclick="cancelEditMode()">編集キャンセル</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Activity Logs -->
+          <div class="panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-md);">
+              <h2 style="margin:0; font-size:var(--subhead-size); color:var(--navy);">活動履歴（mypage_activity_logs）</h2>
+              <span class="badge-emerald">自動記録</span>
+            </div>
+            <div id="activityLogsContainer" class="log-list"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // Initial Seed Data (Demo Mode — strictly isolated by owner_email)
+    // =========================================================================
+    const SEED_USERS = [
+      {
+        email: `darling@bpmchat.com`,
+        passcode: `1234`,
+        display_name: `パパ（MyHomeオーナー）`,
+        role: `OWNER`
+      },
+      {
+        email: `guest@bpmchat.com`,
+        passcode: `0000`,
+        display_name: `ゲスト体験ユーザー`,
+        role: `GUEST`
+      }
+    ];
+
+    const SEED_ITEMS = [
+      {
+        id: `MH-101`,
+        owner_email: `darling@bpmchat.com`,
+        title: `Supabase 神経網テーブルのRLS・権限点検`,
+        category: `業務自動化`,
+        status: `進行中`,
+        priority: `高`,
+        due_date: `2026-12-22`,
+        notes: `mypage_users / mypage_items / mypage_activity_logs の接続確認と、オーナーメール一致ルールを点検する。`,
+        updated_at: `2026-12-19 09:30`
+      },
+      {
+        id: `MH-102`,
+        owner_email: `darling@bpmchat.com`,
+        title: `AppSheet API v2 GASブリッジのデプロイ更新`,
+        category: `GAS・AppSheet`,
+        status: `完了`,
+        priority: `中`,
+        due_date: `2026-12-18`,
+        notes: `PropertiesService に APPSHEET_APP_ID と APPSHEET_ACCESS_KEY を格納し、CORSなしでCRUD疎通を確認済み。`,
+        updated_at: `2026-12-18 18:10`
+      },
+      {
+        id: `MH-103`,
+        owner_email: `darling@bpmchat.com`,
+        title: `ほっこりMYHOME 12月家計・固定費レビュー`,
+        category: `暮らし・家計`,
+        status: `未着手`,
+        priority: `中`,
+        due_date: `2026-12-28`,
+        notes: `Google基盤と無料枠モデルの組み合わせで月額維持コストを最小化できているか見直す。`,
+        updated_at: `2026-12-17 20:45`
+      },
+      {
+        id: `MH-201`,
+        owner_email: `guest@bpmchat.com`,
+        title: `ゲスト用：マイページ操作お試しタスク`,
+        category: `学習・メモ`,
+        status: `進行中`,
+        priority: `中`,
+        due_date: `2026-12-25`,
+        notes: `このアイテムは guest@bpmchat.com 専用です。darling@bpmchat.com でログインした画面には表示されません。`,
+        updated_at: `2026-12-19 10:00`
+      },
+      {
+        id: `MH-202`,
+        owner_email: `guest@bpmchat.com`,
+        title: `ゲスト用：完了済みサンプルアイテム`,
+        category: `暮らし・家計`,
+        status: `完了`,
+        priority: `低`,
+        due_date: `2026-12-15`,
+        notes: `新規登録・編集・ステータス切替・2段階削除を試して、オーナー分離の動きを確認できます。`,
+        updated_at: `2026-12-15 14:20`
+      }
+    ];
+
+    const SEED_LOGS = [
+      {
+        id: `LOG-001`,
+        actor_email: `darling@bpmchat.com`,
+        action_type: `SYNC`,
+        mode: `demo`,
+        detail: `初期デモデータ（オーナー専用3件）をロードしました。`,
+        created_at: `2026-12-19 09:30`
+      },
+      {
+        id: `LOG-002`,
+        actor_email: `guest@bpmchat.com`,
+        action_type: `SYNC`,
+        mode: `demo`,
+        detail: `ゲスト体験用データ（2件）を準備しました。`,
+        created_at: `2026-12-19 10:00`
+      }
+    ];
+
+    const REF_SQL_DDL = `-- MYHOME マイページ用 Supabase テーブル作成 DDL
+CREATE TABLE IF NOT EXISTS public.mypage_users (
+  email TEXT PRIMARY KEY,
+  passcode TEXT NOT NULL,
+  display_name TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'USER',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.mypage_items (
+  id TEXT PRIMARY KEY,
+  owner_email TEXT NOT NULL REFERENCES public.mypage_users(email) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT '業務自動化',
+  status TEXT NOT NULL DEFAULT '未着手',
+  priority TEXT NOT NULL DEFAULT '中',
+  due_date TEXT DEFAULT '',
+  notes TEXT DEFAULT '',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.mypage_activity_logs (
+  id TEXT PRIMARY KEY,
+  actor_email TEXT NOT NULL,
+  action_type TEXT NOT NULL,
+  mode TEXT NOT NULL DEFAULT 'supabase',
+  detail TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_mypage_items_owner ON public.mypage_items(owner_email, updated_at DESC);
+CREATE INDEX IF NOT EXISTS idx_mypage_logs_actor ON public.mypage_activity_logs(actor_email, created_at DESC);
+
+-- 初期テストユーザー投入
+INSERT INTO public.mypage_users (email, passcode, display_name, role)
+VALUES
+  ('darling@bpmchat.com', '1234', 'パパ（MyHomeオーナー）', 'OWNER'),
+  ('guest@bpmchat.com', '0000', 'ゲスト体験ユーザー', 'GUEST')
+ON CONFLICT (email) DO NOTHING;`;
+
+    const REF_GAS_CODE = `/**
+ * GAS × AppSheet API v2 中継ブリッジ (Code.gs)
+ * 秘密鍵はスクリプトプロパティへ保存してください:
+ * - APPSHEET_APP_ID
+ * - APPSHEET_ACCESS_KEY
+ */
+function doPost(e) {
+  try {
+    var body = JSON.parse(e.postData.contents || '{}');
+    var props = PropertiesService.getScriptProperties();
+    var appId = props.getProperty('APPSHEET_APP_ID');
+    var accessKey = props.getProperty('APPSHEET_ACCESS_KEY');
+    var region = body.region || 'www';
+    if (!appId || !accessKey) {
+      return jsonOut_({ ok: false, error: 'ScriptProperties に APPSHEET_APP_ID / APPSHEET_ACCESS_KEY が未設定です。' });
+    }
+
+    var action = body.action;
+    if (action === 'ping') {
+      return jsonOut_({ ok: true, message: 'GASブリッジ疎通OK (AppID設定済み)' });
+    }
+
+    if (action === 'login') {
+      var usersRes = callAppSheet_(region, appId, accessKey, 'mypage_users', 'Find', [], {
+        Selector: 'Filter(mypage_users, AND([email] = "' + esc_(body.email) + '", [passcode] = "' + esc_(body.passcode) + '"))'
+      });
+      var userRows = normalizeRows_(usersRes);
+      if (!userRows.length) {
+        return jsonOut_({ ok: false, error: 'メールアドレスまたはパスコードが一致しません。' });
+      }
+      return jsonOut_({ ok: true, user: userRows[0] });
+    }
+
+    if (action === 'fetchOwnerData') {
+      var owner = body.owner_email;
+      var itemsRes = callAppSheet_(region, appId, accessKey, 'mypage_items', 'Find', [], {
+        Selector: 'Filter(mypage_items, [owner_email] = "' + esc_(owner) + '")'
+      });
+      var logsRes = callAppSheet_(region, appId, accessKey, 'mypage_activity_logs', 'Find', [], {
+        Selector: 'Filter(mypage_activity_logs, [actor_email] = "' + esc_(owner) + '")'
+      });
+      return jsonOut_({ ok: true, items: normalizeRows_(itemsRes), logs: normalizeRows_(logsRes) });
+    }
+
+    if (action === 'addItem') {
+      var added = callAppSheet_(region, appId, accessKey, 'mypage_items', 'Add', [body.item]);
+      return jsonOut_({ ok: true, result: added });
+    }
+
+    if (action === 'editItem') {
+      var edited = callAppSheet_(region, appId, accessKey, 'mypage_items', 'Edit', [body.item]);
+      return jsonOut_({ ok: true, result: edited });
+    }
+
+    if (action === 'deleteItem') {
+      var deleted = callAppSheet_(region, appId, accessKey, 'mypage_items', 'Delete', [{ id: body.id }]);
+      return jsonOut_({ ok: true, result: deleted });
+    }
+
+    if (action === 'addLog') {
+      var logRes = callAppSheet_(region, appId, accessKey, 'mypage_activity_logs', 'Add', [body.log]);
+      return jsonOut_({ ok: true, result: logRes });
+    }
+
+    return jsonOut_({ ok: false, error: '未対応のaction: ' + action });
+  } catch (err) {
+    return jsonOut_({ ok: false, error: String(err) });
+  }
+}
+
+function callAppSheet_(region, appId, accessKey, tableName, action, rows, customProps) {
+  var host = region === 'eu' ? 'eu.appsheet.com' : 'www.appsheet.com';
+  var url = 'https:' + '//' + host + '/api/v2/apps/' + encodeURIComponent(appId) + '/tables/' + encodeURIComponent(tableName) + '/Action';
+  var payload = {
+    Action: action,
+    Properties: Object.assign({ Locale: 'ja-JP', Timezone: 'Asia/Tokyo' }, customProps || {}),
+    Rows: rows || []
+  };
+  var res = UrlFetchApp.fetch(url, {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { applicationAccessKey: accessKey },
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true
+  });
+  var code = res.getResponseCode();
+  var txt = res.getContentText();
+  if (code < 200 || code >= 300) throw new Error('AppSheet HTTP ' + code + ': ' + txt);
+  return txt ? JSON.parse(txt) : [];
+}
+
+function normalizeRows_(res) {
+  if (!res) return [];
+  return Array.isArray(res) ? res : (res.Rows || []);
+}
+function esc_(v) { return String(v || '').replace(/"/g, ''); }
+function jsonOut_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    // =========================================================================
+    // Application State
+    // =========================================================================
+    const appState = {
+      mode: `demo`, // 'demo' | 'supabase' | 'gas'
+      supabaseUrl: ``,
+      supabaseAnonKey: ``,
+      gasUrl: ``,
+      gasRegion: `www`,
+      currentUser: null, // { email, display_name, role }
+      demoUsers: JSON.parse(JSON.stringify(SEED_USERS)),
+      demoItems: JSON.parse(JSON.stringify(SEED_ITEMS)),
+      demoLogs: JSON.parse(JSON.stringify(SEED_LOGS)),
+      activeItems: [],
+      activeLogs: [],
+      statusFilter: `all`,
+      activeRefTab: `sql`
+    };
+
+    // =========================================================================
+    // Safe Persistence Wrapper (notebookAppApi + in-memory fallback)
+    // =========================================================================
+    async function loadPersistedState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.mode) appState.mode = saved.mode;
+            if (typeof saved.supabaseUrl === `string`) appState.supabaseUrl = saved.supabaseUrl;
+            if (typeof saved.supabaseAnonKey === `string`) appState.supabaseAnonKey = saved.supabaseAnonKey;
+            if (typeof saved.gasUrl === `string`) appState.gasUrl = saved.gasUrl;
+            if (saved.gasRegion) appState.gasRegion = saved.gasRegion;
+            if (Array.isArray(saved.demoItems)) appState.demoItems = saved.demoItems;
+            if (Array.isArray(saved.demoLogs)) appState.demoLogs = saved.demoLogs;
+            if (saved.currentUser && saved.currentUser.email) appState.currentUser = saved.currentUser;
+          }
+        }
+      } catch (err) {
+        showBanner(`is-warning`, `状態読込の注意`, `前回セッション状態の復元に失敗したため初期状態で開始します。`);
+      }
+    }
+
+    async function persistAppState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState({
+            mode: appState.mode,
+            supabaseUrl: appState.supabaseUrl,
+            supabaseAnonKey: appState.supabaseAnonKey,
+            gasUrl: appState.gasUrl,
+            gasRegion: appState.gasRegion,
+            currentUser: appState.currentUser,
+            demoItems: appState.demoItems,
+            demoLogs: appState.demoLogs.slice(0, 80)
+          });
+        }
+      } catch (err) {
+        // Non-blocking warning if state size or shim fails
+      }
+    }
+
+    // =========================================================================
+    // URL & Timestamp Helpers
+    // =========================================================================
+    function normalizeBaseUrl(raw) {
+      const trimmed = String(raw || ``).trim().replace(/\/+$/, ``);
+      if (!trimmed) return ``;
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return `https:` + `//` + trimmed;
+    }
+
+    function nowFormatted() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, `0`);
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function makeId(prefix) {
+      return `${prefix}-${Date.now().toString(36).toUpperCase()}-${Math.floor(Math.random() * 90 + 10)}`;
+    }
+
+    function modeDisplayName(mode) {
+      if (mode === `supabase`) return `Supabase 直結`;
+      if (mode === `gas`) return `GAS × AppSheet API`;
+      return `デモモード`;
+    }
+
+    // =========================================================================
+    // UI Feedback & Settings Drawer
+    // =========================================================================
+    function showBanner(typeClass, title, body) {
+      const banner = document.getElementById(`globalBanner`);
+      const titleEl = document.getElementById(`globalBannerTitle`);
+      const bodyEl = document.getElementById(`globalBannerBody`);
+      if (!banner || !titleEl || !bodyEl) return;
+      banner.className = `status-banner ${typeClass}`;
+      titleEl.textContent = title;
+      bodyEl.textContent = body;
+      banner.classList.remove(`hidden`);
+    }
+
+    function hideBanner() {
+      const banner = document.getElementById(`globalBanner`);
+      if (banner) banner.classList.add(`hidden`);
+    }
+
+    function toggleSettingsDrawer() {
+      const drawer = document.getElementById(`settingsDrawer`);
+      if (!drawer) return;
+      drawer.classList.toggle(`hidden`);
+      syncSettingsInputsFromState();
+    }
+
+    function syncSettingsInputsFromState() {
+      const sbUrl = document.getElementById(`sbUrlInput`);
+      const sbKey = document.getElementById(`sbKeyInput`);
+      const gasUrl = document.getElementById(`gasUrlInput`);
+      const gasReg = document.getElementById(`gasRegionSelect`);
+      if (sbUrl) sbUrl.value = appState.supabaseUrl;
+      if (sbKey) sbKey.value = appState.supabaseAnonKey;
+      if (gasUrl) gasUrl.value = appState.gasUrl;
+      if (gasReg) gasReg.value = appState.gasRegion || `www`;
+      updateModeSelectionUi(appState.mode);
+    }
+
+    function updateModeSelectionUi(mode) {
+      const bDemo = document.getElementById(`modeBtnDemo`);
+      const bSb = document.getElementById(`modeBtnSupabase`);
+      const bGas = document.getElementById(`modeBtnGas`);
+      const sbArea = document.getElementById(`supabaseConfigArea`);
+      const gasArea = document.getElementById(`gasConfigArea`);
+
+      if (bDemo) bDemo.classList.toggle(`is-selected`, mode === `demo`);
+      if (bSb) bSb.classList.toggle(`is-selected`, mode === `supabase`);
+      if (bGas) bGas.classList.toggle(`is-selected`, mode === `gas`);
+
+      if (sbArea) sbArea.classList.toggle(`hidden`, mode !== `supabase`);
+      if (gasArea) gasArea.classList.toggle(`hidden`, mode !== `gas`);
+
+      const dot = document.getElementById(`headerModeDot`);
+      const hLabel = document.getElementById(`headerModeLabel`);
+      const lDisplay = document.getElementById(`loginModeDisplay`);
+      const activeBadge = document.getElementById(`activeModeBadge`);
+
+      if (dot) {
+        dot.className = `mode-dot ` + (mode === `supabase` ? `is-supabase` : mode === `gas` ? `is-gas` : `is-demo`);
+      }
+      const labelText = modeDisplayName(mode);
+      if (hLabel) hLabel.textContent = labelText;
+      if (lDisplay) lDisplay.textContent = labelText;
+      if (activeBadge) activeBadge.textContent = labelText;
+    }
+
+    function selectConnectionMode(mode) {
+      appState.mode = mode;
+      updateModeSelectionUi(mode);
+    }
+
+    async function saveConnectionSettings() {
+      const sbUrl = document.getElementById(`sbUrlInput`);
+      const sbKey = document.getElementById(`sbKeyInput`);
+      const gasUrl = document.getElementById(`gasUrlInput`);
+      const gasReg = document.getElementById(`gasRegionSelect`);
+
+      appState.supabaseUrl = normalizeBaseUrl(sbUrl ? sbUrl.value : ``);
+      appState.supabaseAnonKey = String(sbKey ? sbKey.value : ``).trim();
+      appState.gasUrl = normalizeBaseUrl(gasUrl ? gasUrl.value : ``);
+      appState.gasRegion = gasReg ? gasReg.value : `www`;
+
+      if (appState.mode === `supabase` && (!appState.supabaseUrl || !appState.supabaseAnonKey)) {
+        showBanner(`is-error`, `設定不足（Supabase 直結）`, `Supabase Project URL と Anon Key の両方を入力してください。未入力の場合はデモモードをご利用ください。`);
+        return;
+      }
+      if (appState.mode === `gas` && !appState.gasUrl) {
+        showBanner(`is-error`, `設定不足（GAS × AppSheet）`, `GAS Webアプリの公開 URL（/exec）を入力してください。`);
+        return;
+      }
+
+      await persistAppState();
+      updateModeSelectionUi(appState.mode);
+      showBanner(`is-success`, `接続設定を保存しました`, `現在の接続モードは「${modeDisplayName(appState.mode)}」です。`);
+
+      if (appState.currentUser) {
+        await syncOwnerDataFromBackend();
+      }
+    }
+
+    function toggleSetupReference() {
+      const box = document.getElementById(`setupReferenceBox`);
+      if (!box) return;
+      box.classList.toggle(`hidden`);
+      renderReferenceCode();
+    }
+
+    function switchRefTab(tab) {
+      appState.activeRefTab = tab;
+      const tSql = document.getElementById(`refTabSql`);
+      const tGas = document.getElementById(`refTabGas`);
+      if (tSql) tSql.classList.toggle(`is-active`, tab === `sql`);
+      if (tGas) tGas.classList.toggle(`is-active`, tab === `gas`);
+      renderReferenceCode();
+    }
+
+    function renderReferenceCode() {
+      const block = document.getElementById(`refCodeBlock`);
+      if (!block) return;
+      block.textContent = appState.activeRefTab === `gas` ? REF_GAS_CODE : REF_SQL_DDL;
+    }
+
+    async function copyCurrentReferenceCode() {
+      const text = appState.activeRefTab === `gas` ? REF_GAS_CODE : REF_SQL_DDL;
+      try {
+        await navigator.clipboard.writeText(text);
+        showBanner(`is-success`, `コピー完了`, `${appState.activeRefTab === `gas` ? `GAS Code.gs` : `Supabase SQL DDL`} をクリップボードにコピーしました。`);
+      } catch (err) {
+        showBanner(`is-warning`, `コピー補助`, `自動コピーが制限されているため、コード枠内を選択して手動でコピーしてください。`);
+      }
+    }
+
+    async function testActiveConnection() {
+      const mode = appState.mode;
+      if (mode === `demo`) {
+        showBanner(`is-success`, `デモモード疎通OK`, `ブラウザ内データ（ユーザー2名・アイテム5件）で即座にテスト可能です。`);
+        return;
+      }
+
+      if (mode === `supabase`) {
+        const sbUrl = normalizeBaseUrl(document.getElementById(`sbUrlInput`)?.value || appState.supabaseUrl);
+        const sbKey = String(document.getElementById(`sbKeyInput`)?.value || appState.supabaseAnonKey).trim();
+        if (!sbUrl || !sbKey) {
+          showBanner(`is-error`, `接続テスト失敗`, `Supabase URL と Anon Key を入力してから接続テストを押してください。`);
+          return;
+        }
+        try {
+          const endpoint = `${sbUrl}/rest/v1/mypage_users?select=email&limit=1`;
+          const res = await fetch(endpoint, {
+            method: `GET`,
+            headers: {
+              apikey: sbKey,
+              Authorization: `Bearer ${sbKey}`
+            }
+          });
+          if (!res.ok) {
+            const msg = await res.text();
+            showBanner(`is-error`, `Supabase HTTP ${res.status}`, `mypage_users テーブルへの接続に失敗しました。テーブル作成またはRLS設定を確認してください: ${msg.slice(0, 120)}`);
+            return;
+          }
+          showBanner(`is-success`, `Supabase 疎通成功`, `mypage_users テーブルへの REST API 接続を確認しました。そのままログインできます。`);
+        } catch (err) {
+          showBanner(`is-error`, `通信エラー（Supabase）`, `URLまたはネットワーク制限（CORS / サンドボックス制限）により到達できませんでした。詳細: ${String(err)}`);
+        }
+        return;
+      }
+
+      if (mode === `gas`) {
+        const gasUrl = normalizeBaseUrl(document.getElementById(`gasUrlInput`)?.value || appState.gasUrl);
+        if (!gasUrl) {
+          showBanner(`is-error`, `接続テスト失敗`, `GAS Webアプリ公開 URL（/exec）を入力してください。`);
+          return;
+        }
+        try {
+          const res = await fetch(gasUrl, {
+            method: `POST`,
+            headers: { 'Content-Type': `text/plain;charset=utf-8` },
+            body: JSON.stringify({ action: `ping`, region: appState.gasRegion })
+          });
+          const data = await res.json();
+          if (data && data.ok) {
+            showBanner(`is-success`, `GAS ブリッジ疎通成功`, data.message || `GAS Webアプリから正常な応答を受信しました。`);
+          } else {
+            showBanner(`is-error`, `GAS 側エラー`, (data && data.error) || `GASブリッジがエラーを返しました。`);
+          }
+        } catch (err) {
+          showBanner(`is-error`, `通信エラー（GAS）`, `GAS Webアプリの公開権限（「全員」）またはCORS・サンドボックス制限を確認してください。詳細: ${String(err)}`);
+        }
+      }
+    }
+
+    // =========================================================================
+    // Backend Adapters (Demo / Supabase REST / GAS AppSheet v2)
+    // =========================================================================
+    function sbHeaders() {
+      return {
+        apikey: appState.supabaseAnonKey,
+        Authorization: `Bearer ${appState.supabaseAnonKey}`,
+        'Content-Type': `application/json`,
+        Prefer: `return=representation`
+      };
+    }
+
+    async function backendLogin(email, passcode) {
+      const normalizedEmail = String(email || ``).trim().toLowerCase();
+      const pin = String(passcode || ``).trim();
+
+      if (appState.mode === `demo`) {
+        const found = appState.demoUsers.find(
+          (u) => u.email.toLowerCase() === normalizedEmail && u.passcode === pin
+        );
+        if (!found) throw new Error(`メールアドレスまたはパスコードが一致しません（例: darling@bpmchat.com / 1234）。`);
+        return { email: found.email, display_name: found.display_name, role: found.role };
+      }
+
+      if (appState.mode === `supabase`) {
+        if (!appState.supabaseUrl || !appState.supabaseAnonKey) {
+          throw new Error(`Supabase URL と Anon Key が未設定です。上部の「⚙ 接続設定」から入力してください。`);
+        }
+        const endpoint = `${appState.supabaseUrl}/rest/v1/mypage_users?email=eq.${encodeURIComponent(normalizedEmail)}&passcode=eq.${encodeURIComponent(pin)}&select=email,display_name,role`;
+        const res = await fetch(endpoint, { method: `GET`, headers: sbHeaders() });
+        if (!res.ok) throw new Error(`Supabase 認証エラー (HTTP ${res.status}): ${await res.text()}`);
+        const rows = await res.json();
+        if (!Array.isArray(rows) || rows.length === 0) {
+          throw new Error(`Supabase の mypage_users に一致するユーザーが見つかりません。`);
+        }
+        return rows[0];
+      }
+
+      if (appState.mode === `gas`) {
+        if (!appState.gasUrl) {
+          throw new Error(`GAS Webアプリ URL が未設定です。上部の「⚙ 接続設定」から入力してください。`);
+        }
+        const res = await fetch(appState.gasUrl, {
+          method: `POST`,
+          headers: { 'Content-Type': `text/plain;charset=utf-8` },
+          body: JSON.stringify({
+            action: `login`,
+            region: appState.gasRegion,
+            email: normalizedEmail,
+            passcode: pin
+          })
+        });
+        const data = await res.json();
+        if (!data || !data.ok || !data.user) {
+          throw new Error((data && data.error) || `GAS × AppSheet 認証に失敗しました。`);
+        }
+        return {
+          email: data.user.email,
+          display_name: data.user.display_name || data.user.email,
+          role: data.user.role || `USER`
+        };
+      }
+      throw new Error(`不明な接続モードです。`);
+    }
+
+    async function backendFetchOwnerData(ownerEmail) {
+      if (appState.mode === `demo`) {
+        const items = appState.demoItems.filter((it) => it.owner_email.toLowerCase() === ownerEmail.toLowerCase());
+        const logs = appState.demoLogs.filter((lg) => lg.actor_email.toLowerCase() === ownerEmail.toLowerCase());
+        return { items, logs };
+      }
+
+      if (appState.mode === `supabase`) {
+        const itemsUrl = `${appState.supabaseUrl}/rest/v1/mypage_items?owner_email=eq.${encodeURIComponent(ownerEmail)}&order=updated_at.desc`;
+        const logsUrl = `${appState.supabaseUrl}/rest/v1/mypage_activity_logs?actor_email=eq.${encodeURIComponent(ownerEmail)}&order=created_at.desc&limit=40`;
+        const [itemsRes, logsRes] = await Promise.all([
+          fetch(itemsUrl, { method: `GET`, headers: sbHeaders() }),
+          fetch(logsUrl, { method: `GET`, headers: sbHeaders() })
+        ]);
+        if (!itemsRes.ok) throw new Error(`mypage_items 取得失敗 (HTTP ${itemsRes.status})`);
+        if (!logsRes.ok) throw new Error(`mypage_activity_logs 取得失敗 (HTTP ${logsRes.status})`);
+        const items = await itemsRes.json();
+        const logs = await logsRes.json();
+        return {
+          items: Array.isArray(items) ? items : [],
+          logs: Array.isArray(logs) ? logs : []
+        };
+      }
+
+      if (appState.mode === `gas`) {
+        const res = await fetch(appState.gasUrl, {
+          method: `POST`,
+          headers: { 'Content-Type': `text/plain;charset=utf-8` },
+          body: JSON.stringify({
+            action: `fetchOwnerData`,
+            region: appState.gasRegion,
+            owner_email: ownerEmail
+          })
+        });
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error((data && data.error) || `AppSheet データ取得エラー`);
+        const rawItems = Array.isArray(data.items) ? data.items : [];
+        const rawLogs = Array.isArray(data.logs) ? data.logs : [];
+        return {
+          items: rawItems.filter((it) => String(it.owner_email || ``).toLowerCase() === ownerEmail.toLowerCase()),
+          logs: rawLogs.filter((lg) => String(lg.actor_email || ``).toLowerCase() === ownerEmail.toLowerCase())
+        };
+      }
+      return { items: [], logs: [] };
+    }
+
+    async function backendSaveItem(item, isEdit) {
+      if (!appState.currentUser) throw new Error(`未ログイン状態です。`);
+      // Enforce strict owner isolation on every write
+      const secureItem = Object.assign({}, item, {
+        owner_email: appState.currentUser.email,
+        updated_at: nowFormatted()
+      });
+
+      if (appState.mode === `demo`) {
+        if (isEdit) {
+          const idx = appState.demoItems.findIndex(
+            (x) => x.id === secureItem.id && x.owner_email.toLowerCase() === appState.currentUser.email.toLowerCase()
+          );
+          if (idx === -1) throw new Error(`編集対象が見つからないか、別オーナーのデータです。`);
+          appState.demoItems[idx] = secureItem;
+        } else {
+          appState.demoItems.unshift(secureItem);
+        }
+        return secureItem;
+      }
+
+      if (appState.mode === `supabase`) {
+        if (isEdit) {
+          const endpoint = `${appState.supabaseUrl}/rest/v1/mypage_items?id=eq.${encodeURIComponent(secureItem.id)}&owner_email=eq.${encodeURIComponent(appState.currentUser.email)}`;
+          const res = await fetch(endpoint, {
+            method: `PATCH`,
+            headers: sbHeaders(),
+            body: JSON.stringify({
+              title: secureItem.title,
+              category: secureItem.category,
+              status: secureItem.status,
+              priority: secureItem.priority,
+              due_date: secureItem.due_date,
+              notes: secureItem.notes,
+              updated_at: new Date().toISOString()
+            })
+          });
+          if (!res.ok) throw new Error(`Supabase 更新失敗 (HTTP ${res.status}): ${await res.text()}`);
+        } else {
+          const endpoint = `${appState.supabaseUrl}/rest/v1/mypage_items`;
+          const res = await fetch(endpoint, {
+            method: `POST`,
+            headers: sbHeaders(),
+            body: JSON.stringify({
+              id: secureItem.id,
+              owner_email: secureItem.owner_email,
+              title: secureItem.title,
+              category: secureItem.category,
+              status: secureItem.status,
+              priority: secureItem.priority,
+              due_date: secureItem.due_date,
+              notes: secureItem.notes,
+              updated_at: new Date().toISOString()
+            })
+          });
+          if (!res.ok) throw new Error(`Supabase 登録失敗 (HTTP ${res.status}): ${await res.text()}`);
+        }
+        return secureItem;
+      }
+
+      if (appState.mode === `gas`) {
+        const res = await fetch(appState.gasUrl, {
+          method: `POST`,
+          headers: { 'Content-Type': `text/plain;charset=utf-8` },
+          body: JSON.stringify({
+            action: isEdit ? `editItem` : `addItem`,
+            region: appState.gasRegion,
+            item: secureItem
+          })
+        });
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error((data && data.error) || `AppSheet 保存エラー`);
+        return secureItem;
+      }
+      return secureItem;
+    }
+
+    async function backendDeleteItem(itemId) {
+      if (!appState.currentUser) throw new Error(`未ログイン状態です。`);
+
+      if (appState.mode === `demo`) {
+        const before = appState.demoItems.length;
+        appState.demoItems = appState.demoItems.filter(
+          (x) => !(x.id === itemId && x.owner_email.toLowerCase() === appState.currentUser.email.toLowerCase())
+        );
+        if (appState.demoItems.length === before) throw new Error(`削除権限がないか、既に対象が存在しません。`);
+        return;
+      }
+
+      if (appState.mode === `supabase`) {
+        const endpoint = `${appState.supabaseUrl}/rest/v1/mypage_items?id=eq.${encodeURIComponent(itemId)}&owner_email=eq.${encodeURIComponent(appState.currentUser.email)}`;
+        const res = await fetch(endpoint, { method: `DELETE`, headers: sbHeaders() });
+        if (!res.ok) throw new Error(`Supabase 削除失敗 (HTTP ${res.status}): ${await res.text()}`);
+        return;
+      }
+
+      if (appState.mode === `gas`) {
+        const res = await fetch(appState.gasUrl, {
+          method: `POST`,
+          headers: { 'Content-Type': `text/plain;charset=utf-8` },
+          body: JSON.stringify({
+            action: `deleteItem`,
+            region: appState.gasRegion,
+            id: itemId
+          })
+        });
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error((data && data.error) || `AppSheet 削除エラー`);
+      }
+    }
+
+    async function backendAppendLog(actionType, detail) {
+      if (!appState.currentUser) return;
+      const logObj = {
+        id: makeId(`LOG`),
+        actor_email: appState.currentUser.email,
+        action_type: actionType,
+        mode: appState.mode,
+        detail: detail,
+        created_at: nowFormatted()
+      };
+
+      if (appState.mode === `demo`) {
+        appState.demoLogs.unshift(logObj);
+        return;
+      }
+
+      try {
+        if (appState.mode === `supabase`) {
+          await fetch(`${appState.supabaseUrl}/rest/v1/mypage_activity_logs`, {
+            method: `POST`,
+            headers: sbHeaders(),
+            body: JSON.stringify({
+              id: logObj.id,
+              actor_email: logObj.actor_email,
+              action_type: logObj.action_type,
+              mode: logObj.mode,
+              detail: logObj.detail,
+              created_at: new Date().toISOString()
+            })
+          });
+        } else if (appState.mode === `gas`) {
+          await fetch(appState.gasUrl, {
+            method: `POST`,
+            headers: { 'Content-Type': `text/plain;charset=utf-8` },
+            body: JSON.stringify({
+              action: `addLog`,
+              region: appState.gasRegion,
+              log: logObj
+            })
+          });
+        }
+      } catch (err) {
+        // Logging failures should not block main CRUD flow
+      }
+    }
+
+    // =========================================================================
+    // Login & Logout Flows
+    // =========================================================================
+    async function quickLogin(email, passcode) {
+      const emailEl = document.getElementById(`loginEmail`);
+      const passEl = document.getElementById(`loginPasscode`);
+      if (emailEl) emailEl.value = email;
+      if (passEl) passEl.value = passcode;
+      await performLogin(email, passcode);
+    }
+
+    async function handleLoginSubmit(event) {
+      event.preventDefault();
+      const email = document.getElementById(`loginEmail`)?.value || ``;
+      const passcode = document.getElementById(`loginPasscode`)?.value || ``;
+      await performLogin(email, passcode);
+    }
+
+    async function performLogin(email, passcode) {
+      const msgBox = document.getElementById(`loginInlineMsg`);
+      const msgText = document.getElementById(`loginInlineMsgText`);
+      const submitBtn = document.getElementById(`loginSubmitBtn`);
+      if (msgBox) msgBox.classList.add(`hidden`);
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = `認証確認中…`;
+      }
+
+      try {
+        const user = await backendLogin(email, passcode);
+        appState.currentUser = user;
+        await backendAppendLog(`LOGIN`, `${user.display_name} (${user.email}) が ${modeDisplayName(appState.mode)} でログインしました。`);
+        await syncOwnerDataFromBackend();
+        await persistAppState();
+        switchScreen(true);
+        showBanner(`is-success`, `ログイン完了`, `${user.display_name} としてログインしました。本人のデータのみ表示しています。`);
+      } catch (err) {
+        if (msgBox && msgText) {
+          msgText.textContent = err.message || String(err);
+          msgBox.classList.remove(`hidden`);
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = `ログインしてマイページを開く`;
+        }
+      }
+    }
+
+    async function logoutUser() {
+      appState.currentUser = null;
+      appState.activeItems = [];
+      appState.activeLogs = [];
+      cancelEditMode();
+      await persistAppState();
+      switchScreen(false);
+      showBanner(`is-info`, `ログアウトしました`, `別アカウントまたは別接続モードで再ログインできます。`);
+    }
+
+    function switchScreen(isLoggedIn) {
+      const loginView = document.getElementById(`loginView`);
+      const mypageView = document.getElementById(`mypageView`);
+      const userChip = document.getElementById(`headerUserChip`);
+      const userEmailEl = document.getElementById(`headerUserEmail`);
+      const logoutBtn = document.getElementById(`logoutBtn`);
+
+      if (loginView) loginView.classList.toggle(`hidden`, isLoggedIn);
+      if (mypageView) mypageView.classList.toggle(`hidden`, !isLoggedIn);
+      if (userChip) userChip.classList.toggle(`hidden`, !isLoggedIn);
+      if (logoutBtn) logoutBtn.classList.toggle(`hidden`, !isLoggedIn);
+
+      if (isLoggedIn && appState.currentUser) {
+        if (userEmailEl) userEmailEl.textContent = appState.currentUser.email;
+        const wName = document.getElementById(`welcomeUserName`);
+        const wRole = document.getElementById(`welcomeUserRole`);
+        const oCode = document.getElementById(`ownerFilterCode`);
+        if (wName) wName.textContent = `${appState.currentUser.display_name} のマイページ`;
+        if (wRole) wRole.textContent = appState.currentUser.role || `USER`;
+        if (oCode) oCode.textContent = `owner_email = "${appState.currentUser.email}"`;
+      }
+    }
+
+    // =========================================================================
+    // MyPage Data Sync, Rendering & CRUD
+    // =========================================================================
+    async function syncOwnerDataFromBackend() {
+      if (!appState.currentUser) return;
+      const btn = document.getElementById(`refreshDataBtn`);
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = `同期中…`;
+      }
+      try {
+        const res = await backendFetchOwnerData(appState.currentUser.email);
+        appState.activeItems = res.items;
+        appState.activeLogs = res.logs;
+        renderKpis();
+        renderItems();
+        renderLogs();
+      } catch (err) {
+        showBanner(`is-error`, `データ取得エラー`, err.message || String(err));
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = `データ再読込`;
+        }
+      }
+    }
+
+    function renderKpis() {
+      const items = appState.activeItems;
+      const total = items.length;
+      const done = items.filter((it) => it.status === `完了`).length;
+      const active = total - done;
+      const rate = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      const elTotal = document.getElementById(`kpiTotal`);
+      const elActive = document.getElementById(`kpiActive`);
+      const elActiveSub = document.getElementById(`kpiActiveSub`);
+      const elDone = document.getElementById(`kpiDone`);
+      const elRateSub = document.getElementById(`kpiRateSub`);
+      const elLogs = document.getElementById(`kpiLogs`);
+
+      if (elTotal) elTotal.textContent = String(total);
+      if (elActive) elActive.textContent = String(active);
+      if (elActiveSub) elActiveSub.textContent = active === 0 ? `すべて完了` : `未完了タスクあり`;
+      if (elDone) elDone.textContent = String(done);
+      if (elRateSub) elRateSub.textContent = `完了率 ${rate}%`;
+      if (elLogs) elLogs.textContent = String(appState.activeLogs.length);
+    }
+
+    function setStatusFilter(status) {
+      appState.statusFilter = status;
+      const map = {
+        all: `chipAll`,
+        '未着手': `chipTodo`,
+        '進行中': `chipDoing`,
+        '完了': `chipDone`
+      };
+      Object.keys(map).forEach((key) => {
+        const el = document.getElementById(map[key]);
+        if (el) el.classList.toggle(`is-active`, key === status);
+      });
+      renderItems();
+    }
+
+    function clearFilters() {
+      const sInput = document.getElementById(`searchInput`);
+      const cSelect = document.getElementById(`categoryFilter`);
+      if (sInput) sInput.value = ``;
+      if (cSelect) cSelect.value = `all`;
+      setStatusFilter(`all`);
+    }
+
+    function getFilteredItems() {
+      const q = (document.getElementById(`searchInput`)?.value || ``).trim().toLowerCase();
+      const cat = document.getElementById(`categoryFilter`)?.value || `all`;
+      const st = appState.statusFilter;
+
+      return appState.activeItems.filter((it) => {
+        if (st !== `all` && it.status !== st) return false;
+        if (cat !== `all` && it.category !== cat) return false;
+        if (q) {
+          const hay = `${it.title} ${it.notes || ``} ${it.category || ``}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function statusBadgeClass(status) {
+      if (status === `完了`) return `badge-emerald`;
+      if (status === `進行中`) return `badge-orange`;
+      return `badge-navy`;
+    }
+
+    function renderItems() {
+      const container = document.getElementById(`itemsListContainer`);
+      const countLabel = document.getElementById(`filteredCountLabel`);
+      if (!container) return;
+
+      const editingId = document.getElementById(`itemIdInput`)?.value || ``;
+      const filtered = getFilteredItems();
+      if (countLabel) countLabel.textContent = `${filtered.length} 件表示`;
+
+      container.innerHTML = ``;
+
+      if (filtered.length === 0) {
+        const empty = document.createElement(`div`);
+        empty.className = `empty-state`;
+        const h = document.createElement(`h3`);
+        h.style.margin = `0 0 var(--space-xs) 0`;
+        h.style.color = `var(--navy)`;
+        h.textContent = appState.activeItems.length === 0 ? `まだ登録されたアイテムがありません` : `検索条件に一致するアイテムがありません`;
+        const p = document.createElement(`p`);
+        p.style.margin = `0 0 var(--space-md) 0`;
+        p.style.color = `var(--on-surface-variant)`;
+        p.textContent = appState.activeItems.length === 0
+          ? `右側の「新規アイテム登録」フォームから最初のデータを追加してみましょう。`
+          : `検索キーワードやステータス絞り込みを解除すると全件が表示されます。`;
+        empty.appendChild(h);
+        empty.appendChild(p);
+        if (appState.activeItems.length > 0) {
+          const clrBtn = document.createElement(`button`);
+          clrBtn.type = `button`;
+          clrBtn.className = `btn btn-sm btn-secondary`;
+          clrBtn.textContent = `絞り込みを解除する`;
+          clrBtn.onclick = clearFilters;
+          empty.appendChild(clrBtn);
+        }
+        container.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const card = document.createElement(`article`);
+        card.className = `item-card` + (editingId === item.id ? ` is-editing` : ``);
+
+        const top = document.createElement(`div`);
+        top.className = `item-card-top`;
+
+        const titleEl = document.createElement(`h3`);
+        titleEl.className = `item-title`;
+        titleEl.textContent = item.title;
+
+        const badges = document.createElement(`div`);
+        badges.className = `item-meta-row`;
+
+        const statusBadge = document.createElement(`span`);
+        statusBadge.className = statusBadgeClass(item.status);
+        statusBadge.textContent = item.status;
+
+        const catBadge = document.createElement(`span`);
+        catBadge.className = `badge-navy`;
+        catBadge.textContent = item.category || `未分類`;
+
+        const prioBadge = document.createElement(`span`);
+        prioBadge.className = `owner-tag`;
+        prioBadge.textContent = `優先度:${item.priority || `中`}` + (item.due_date ? ` ・ 期限:${item.due_date}` : ``);
+
+        badges.appendChild(statusBadge);
+        badges.appendChild(catBadge);
+        top.appendChild(titleEl);
+        top.appendChild(badges);
+
+        const notesEl = document.createElement(`p`);
+        notesEl.className = `item-notes`;
+        notesEl.textContent = item.notes || `（メモなし）`;
+
+        const actions = document.createElement(`div`);
+        actions.className = `item-actions`;
+
+        const ownerMeta = document.createElement(`div`);
+        ownerMeta.className = `owner-tag`;
+        ownerMeta.textContent = `ID:${item.id} ・ 更新:${String(item.updated_at || ``).slice(0, 16)}`;
+
+        const btnGroup = document.createElement(`div`);
+        btnGroup.className = `item-btn-group`;
+
+        const nextBtn = document.createElement(`button`);
+        nextBtn.type = `button`;
+        nextBtn.className = `btn btn-sm btn-emerald`;
+        nextBtn.textContent = item.status === `未着手` ? `進行中へ` : item.status === `進行中` ? `完了にする` : `未着手へ戻す`;
+        nextBtn.onclick = function () { advanceItemStatus(item.id); };
+
+        const editBtn = document.createElement(`button`);
+        editBtn.type = `button`;
+        editBtn.className = `btn btn-sm btn-secondary`;
+        editBtn.textContent = `編集`;
+        editBtn.onclick = function () { startEditItem(item.id); };
+
+        const delBtn = document.createElement(`button`);
+        delBtn.type = `button`;
+        delBtn.className = `btn btn-sm btn-danger-outline`;
+        delBtn.textContent = `削除`;
+        delBtn.onclick = function () { handleTwoStepDelete(item.id, delBtn); };
+
+        btnGroup.appendChild(nextBtn);
+        btnGroup.appendChild(editBtn);
+        btnGroup.appendChild(delBtn);
+
+        actions.appendChild(ownerMeta);
+        actions.appendChild(btnGroup);
+
+        card.appendChild(top);
+        card.appendChild(prioBadge);
+        card.appendChild(notesEl);
+        card.appendChild(actions);
+
+        container.appendChild(card);
+      });
+    }
+
+    function renderLogs() {
+      const container = document.getElementById(`activityLogsContainer`);
+      if (!container) return;
+      container.innerHTML = ``;
+
+      if (appState.activeLogs.length === 0) {
+        const p = document.createElement(`p`);
+        p.style.color = `var(--on-surface-variant)`;
+        p.style.fontSize = `var(--label-size)`;
+        p.textContent = `まだこのアカウントの活動履歴はありません。`;
+        container.appendChild(p);
+        return;
+      }
+
+      appState.activeLogs.slice(0, 25).forEach((lg) => {
+        const row = document.createElement(`div`);
+        row.className = `log-row`;
+
+        const head = document.createElement(`div`);
+        head.className = `log-row-head`;
+
+        const act = document.createElement(`strong`);
+        act.style.color = `var(--primary)`;
+        act.textContent = `[${lg.action_type}] ${lg.mode || ``}`;
+
+        const dt = document.createElement(`span`);
+        dt.textContent = String(lg.created_at || ``).slice(0, 16);
+
+        head.appendChild(act);
+        head.appendChild(dt);
+
+        const msg = document.createElement(`p`);
+        msg.className = `log-msg`;
+        msg.textContent = lg.detail;
+
+        row.appendChild(head);
+        row.appendChild(msg);
+        container.appendChild(row);
+      });
+    }
+
+    async function handleItemFormSubmit(event) {
+      event.preventDefault();
+      if (!appState.currentUser) return;
+
+      const idEl = document.getElementById(`itemIdInput`);
+      const titleEl = document.getElementById(`itemTitleInput`);
+      const catEl = document.getElementById(`itemCategoryInput`);
+      const stEl = document.getElementById(`itemStatusInput`);
+      const prEl = document.getElementById(`itemPriorityInput`);
+      const dueEl = document.getElementById(`itemDueInput`);
+      const notesEl = document.getElementById(`itemNotesInput`);
+      const submitBtn = document.getElementById(`itemSubmitBtn`);
+
+      const title = String(titleEl ? titleEl.value : ``).trim();
+      if (!title) {
+        showBanner(`is-error`, `入力チェック`, `タイトルは必須項目です。`);
+        return;
+      }
+
+      const editingId = idEl ? idEl.value.trim() : ``;
+      const isEdit = Boolean(editingId);
+
+      const payload = {
+        id: isEdit ? editingId : makeId(`MH`),
+        owner_email: appState.currentUser.email,
+        title: title,
+        category: catEl ? catEl.value : `業務自動化`,
+        status: stEl ? stEl.value : `未着手`,
+        priority: prEl ? prEl.value : `中`,
+        due_date: dueEl ? dueEl.value : ``,
+        notes: notesEl ? notesEl.value.trim() : ``
+      };
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = isEdit ? `更新中…` : `登録中…`;
+      }
+
+      try {
+        await backendSaveItem(payload, isEdit);
+        await backendAppendLog(isEdit ? `UPDATE` : `CREATE`, `「${payload.title}」(${payload.status}) を${isEdit ? `更新` : `新規登録`}しました。`);
+        cancelEditMode();
+        await syncOwnerDataFromBackend();
+        await persistAppState();
+        showBanner(`is-success`, isEdit ? `更新完了` : `登録完了`, `「${payload.title}」を ${modeDisplayName(appState.mode)} に保存しました。`);
+      } catch (err) {
+        showBanner(`is-error`, `保存エラー`, err.message || String(err));
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = document.getElementById(`itemIdInput`)?.value ? `変更を保存する` : `新規登録する`;
+        }
+      }
+    }
+
+    function startEditItem(itemId) {
+      const target = appState.activeItems.find((it) => it.id === itemId);
+      if (!target) return;
+
+      const idEl = document.getElementById(`itemIdInput`);
+      const titleEl = document.getElementById(`itemTitleInput`);
+      const catEl = document.getElementById(`itemCategoryInput`);
+      const stEl = document.getElementById(`itemStatusInput`);
+      const prEl = document.getElementById(`itemPriorityInput`);
+      const dueEl = document.getElementById(`itemDueInput`);
+      const notesEl = document.getElementById(`itemNotesInput`);
+      const heading = document.getElementById(`itemFormHeading`);
+      const badge = document.getElementById(`editingBadge`);
+      const submitBtn = document.getElementById(`itemSubmitBtn`);
+      const cancelBtn = document.getElementById(`itemCancelEditBtn`);
+
+      if (idEl) idEl.value = target.id;
+      if (titleEl) titleEl.value = target.title || ``;
+      if (catEl) catEl.value = target.category || `業務自動化`;
+      if (stEl) stEl.value = target.status || `未着手`;
+      if (prEl) prEl.value = target.priority || `中`;
+      if (dueEl) dueEl.value = target.due_date || ``;
+      if (notesEl) notesEl.value = target.notes || ``;
+
+      if (heading) heading.textContent = `アイテム編集 (${target.id})`;
+      if (badge) badge.classList.remove(`hidden`);
+      if (submitBtn) submitBtn.textContent = `変更を保存する`;
+      if (cancelBtn) cancelBtn.classList.remove(`hidden`);
+
+      renderItems();
+      if (titleEl) titleEl.focus();
+    }
+
+    function cancelEditMode() {
+      const idEl = document.getElementById(`itemIdInput`);
+      const titleEl = document.getElementById(`itemTitleInput`);
+      const catEl = document.getElementById(`itemCategoryInput`);
+      const stEl = document.getElementById(`itemStatusInput`);
+      const prEl = document.getElementById(`itemPriorityInput`);
+      const dueEl = document.getElementById(`itemDueInput`);
+      const notesEl = document.getElementById(`itemNotesInput`);
+      const heading = document.getElementById(`itemFormHeading`);
+      const badge = document.getElementById(`editingBadge`);
+      const submitBtn = document.getElementById(`itemSubmitBtn`);
+      const cancelBtn = document.getElementById(`itemCancelEditBtn`);
+
+      if (idEl) idEl.value = ``;
+      if (titleEl) titleEl.value = ``;
+      if (catEl) catEl.value = `暮らし・家計`;
+      if (stEl) stEl.value = `未着手`;
+      if (prEl) prEl.value = `中`;
+      if (dueEl) dueEl.value = ``;
+      if (notesEl) notesEl.value = ``;
+
+      if (heading) heading.textContent = `新規アイテム登録`;
+      if (badge) badge.classList.add(`hidden`);
+      if (submitBtn) submitBtn.textContent = `新規登録する`;
+      if (cancelBtn) cancelBtn.classList.add(`hidden`);
+
+      renderItems();
+    }
+
+    async function advanceItemStatus(itemId) {
+      const target = appState.activeItems.find((it) => it.id === itemId);
+      if (!target) return;
+      const nextStatus = target.status === `未着手` ? `進行中` : target.status === `進行中` ? `完了` : `未着手`;
+      try {
+        await backendSaveItem(Object.assign({}, target, { status: nextStatus }), true);
+        await backendAppendLog(`UPDATE`, `「${target.title}」を ${target.status} → ${nextStatus} に切り替えました。`);
+        await syncOwnerDataFromBackend();
+        await persistAppState();
+      } catch (err) {
+        showBanner(`is-error`, `ステータス更新失敗`, err.message || String(err));
+      }
+    }
+
+    async function handleTwoStepDelete(itemId, btnEl) {
+      if (!btnEl) return;
+      if (btnEl.dataset.armed !== `true`) {
+        btnEl.dataset.armed = `true`;
+        btnEl.className = `btn btn-sm btn-danger-armed`;
+        btnEl.textContent = `本当に削除する`;
+        setTimeout(() => {
+          if (btnEl && btnEl.dataset.armed === `true`) {
+            btnEl.dataset.armed = `false`;
+            btnEl.className = `btn btn-sm btn-danger-outline`;
+            btnEl.textContent = `削除`;
+          }
+        }, 4000);
+        return;
+      }
+
+      btnEl.disabled = true;
+      btnEl.textContent = `削除中…`;
+      const target = appState.activeItems.find((it) => it.id === itemId);
+      try {
+        await backendDeleteItem(itemId);
+        await backendAppendLog(`DELETE`, `「${target ? target.title : itemId}」を削除しました。`);
+        if (document.getElementById(`itemIdInput`)?.value === itemId) {
+          cancelEditMode();
+        }
+        await syncOwnerDataFromBackend();
+        await persistAppState();
+        showBanner(`is-info`, `削除完了`, `アイテム（${itemId}）を削除しました。`);
+      } catch (err) {
+        showBanner(`is-error`, `削除失敗`, err.message || String(err));
+        btnEl.disabled = false;
+        btnEl.dataset.armed = `false`;
+        btnEl.className = `btn btn-sm btn-danger-outline`;
+        btnEl.textContent = `削除`;
+      }
+    }
+
+    async function resetDemoData(btnEl) {
+      if (appState.mode !== `demo`) {
+        showBanner(`is-warning`, `デモモード専用操作`, `デモデータ初期化はデモモード選択時のみ実行できます。`);
+        return;
+      }
+      if (btnEl && btnEl.dataset.armed !== `true`) {
+        btnEl.dataset.armed = `true`;
+        btnEl.textContent = `確認：もう一度押して初期化`;
+        setTimeout(() => {
+          if (btnEl && btnEl.dataset.armed === `true`) {
+            btnEl.dataset.armed = `false`;
+            btnEl.textContent = `デモデータ初期化`;
+          }
+        }, 4000);
+        return;
+      }
+      if (btnEl) {
+        btnEl.dataset.armed = `false`;
+        btnEl.textContent = `デモデータ初期化`;
+      }
+      appState.demoItems = JSON.parse(JSON.stringify(SEED_ITEMS));
+      appState.demoLogs = JSON.parse(JSON.stringify(SEED_LOGS));
+      cancelEditMode();
+      await syncOwnerDataFromBackend();
+      await persistAppState();
+      showBanner(`is-success`, `デモデータ初期化完了`, `初期状態のサンプルデータに戻しました。`);
+    }
+
+    function exportOwnerCsv() {
+      if (!appState.currentUser) return;
+      const headers = [`id`, `owner_email`, `title`, `category`, `status`, `priority`, `due_date`, `notes`, `updated_at`];
+      const escCsv = (val) => `"${String(val || ``).replace(/"/g, `""`)}"`;
+      const lines = [headers.join(`,`)].concat(
+        appState.activeItems.map((it) => headers.map((h) => escCsv(it[h])).join(`,`))
+      );
+      const csv = `\uFEFF` + lines.join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `myhome_items_${appState.currentUser.email.split(`@`)[0]}.csv`
+        });
+        showBanner(`is-success`, `CSVエクスポート`, `${appState.activeItems.length}件の本人データをCSV出力しました。`);
+      } else {
+        const blob = new Blob([csv], { type: `text/csv;charset=utf-8;` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = `myhome_items.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    // =========================================================================
+    // Initialization
+    // =========================================================================
+    async function initApp() {
+      await loadPersistedState();
+      syncSettingsInputsFromState();
+      renderReferenceCode();
+
+      if (appState.currentUser && appState.currentUser.email) {
+        switchScreen(true);
+        await syncOwnerDataFromBackend();
+      } else {
+        switchScreen(false);
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>

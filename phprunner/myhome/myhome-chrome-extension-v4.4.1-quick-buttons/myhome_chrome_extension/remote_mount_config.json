@@ -1,0 +1,52 @@
+{
+  "version": "1.0.0",
+  "mode": "sandbox_test_only",
+  "governance": {
+    "direct_cloud_db_access": false,
+    "note": "本丸のクラウドDB接続情報は含めません。テスト・社内共有時はリモート配置したDuckDB/SQLiteのみを参照します。"
+  },
+  "presets": [
+    {
+      "id": "test_duckdb_local",
+      "label": "テスト用 DuckDB (ローカル / 同梱ファイル)",
+      "engine": "duckdb",
+      "path": "./db/wa_remote_test.duckdb",
+      "read_only": true
+    },
+    {
+      "id": "test_sqlite_phprunner",
+      "label": "テスト用 SQLite (PHPRunner 11 直結 / 壊してもOK)",
+      "engine": "sqlite",
+      "path": "./db/wa_remote_test.sqlite",
+      "read_only": false
+    },
+    {
+      "id": "test_duckdb_remote",
+      "label": "テスト用 DuckDB (リモートマウント例)",
+      "engine": "duckdb",
+      "url": "<HF_SPACE_BASE_URL>/resolve/main/wa_remote_test.duckdb",
+      "read_only": true
+    },
+    {
+      "id": "test_sqlite_remote",
+      "label": "テスト用 SQLite (リモートマウント例)",
+      "engine": "sqlite",
+      "url": "<HF_SPACE_BASE_URL>/resolve/main/wa_remote_test.sqlite",
+      "read_only": true
+    }
+  ],
+  "expected_tables": [
+    "agent_roles",
+    "wa_spaces",
+    "project",
+    "chat_messages",
+    "gemi_chat_bus",
+    "myhome_tasks",
+    "gemi_enterprise_memories"
+  ],
+  "expected_views": [
+    "v_myhome_agent_hub",
+    "v_myhome_task_list",
+    "v_myhome_chat_timeline"
+  ]
+}

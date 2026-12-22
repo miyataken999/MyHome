@@ -1,0 +1,2855 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="terracotta">
+  <title>ほっこりMYHOMEリビング — 3モード Gemi SQL推論チャット</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Terracotta style palette */
+      --background: #f9f3eb;
+      --surface-container-low: #f3e9dc;
+      --surface-container: #ede0d0;
+      --surface-container-high: #e4d4c0;
+      --surface-card-pure: #fcf8f3;
+
+      /* Ink */
+      --on-surface: #261b15;
+      --on-surface-variant: #57483f;
+
+      /* Rules & borders */
+      --outline: #9e8a78;
+      --outline-variant: #dfd0be;
+      --outline-featured: #c98a6b;
+      --outline-button-sec: #c4b29e;
+      --outline-emerald: #b5d6c9;
+
+      /* Accents */
+      --primary: #b84a24;
+      --primary-hover: #9d3c1b;
+      --on-primary: #ffffff;
+      --primary-container: #f7ebe0;
+      --on-primary-container: #7d2e12;
+      --secondary: #8f6524;
+      --tertiary: #1d6356;
+      --tertiary-container: #e1efe9;
+      --on-tertiary-container: #13473d;
+      --error: #b82929;
+      --error-container: #fbe8e8;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #1d6356;
+      --warning: #8f6524;
+      --focus: #b84a24;
+
+      /* Data series */
+      --data-1: #b84a24;
+      --data-2: #1d6356;
+      --data-3: #b5893e;
+      --data-4: #8c3838;
+      --data-context: #a39384;
+
+      /* Gemi illustration tokens */
+      --gemi-skin: #fde8d7;
+      --gemi-skin-shadow: #f3cfb6;
+      --gemi-hair: #4a2e22;
+      --gemi-hair-highlight: #754c39;
+      --gemi-blush: #e88a7d;
+      --gemi-apron: #fcf8f3;
+      --gemi-dress-work: #1d6356;
+      --gemi-dress-play: #b84a24;
+      --gemi-dress-night: #382c42;
+      --gemi-night-sky: #2c2436;
+      --gemi-lantern: #f0b95b;
+
+      /* Fonts */
+      --font-headline: 'Noto Sans JP', 'Cormorant Garamond', serif;
+      --font-display-latin: 'Cormorant Garamond', 'Noto Sans JP', serif;
+      --font-body: 'Noto Sans JP', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Noto Sans JP', 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Noto Sans JP', monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.65rem, 1.3rem + 1.3vw, 2.35rem);
+      --headline-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.45rem);
+      --subhead-size: clamp(1.0rem, 0.96rem + 0.25vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.375rem;
+      --rounded-lg: 0.75rem;
+      --rounded-arch: 28px 28px 6px 6px;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --soft-shadow: 0 4px 18px rgb(38 27 21 / 0.04);
+      --soft-shadow-raised: 0 8px 28px rgb(38 27 21 / 0.07);
+      --warm-hairline: 1px solid var(--outline-variant);
+      --brass-gradient: linear-gradient(90deg, #d8c3b0, #b5893e, #d8c3b0);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Page Grid */
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1260px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header & Ornament */
+    .hero-header {
+      padding-top: var(--space-sm);
+      padding-bottom: var(--space-sm);
+    }
+    .kicker-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+    .env-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+    .badge-emerald {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border: 1px solid var(--outline-emerald);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-brass {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 1px solid var(--outline-featured);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .hero-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .hero-title em {
+      font-family: var(--font-display-latin);
+      font-style: italic;
+      font-weight: 600;
+      color: var(--primary);
+      padding-inline: var(--space-xs);
+    }
+    .hero-subtitle {
+      margin: var(--space-sm) 0 0;
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      font-size: var(--body-size);
+    }
+    .ornament-rule {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-block: var(--space-md);
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .ornament-rule::before,
+    .ornament-rule::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--brass-gradient);
+    }
+
+    /* Summary Arch Metrics */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .arch-card {
+      background: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-arch);
+      padding: var(--space-md) var(--space-md) var(--space-sm);
+      text-align: center;
+      box-shadow: var(--soft-shadow);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .arch-card.is-featured {
+      background: var(--primary-container);
+      border-color: var(--outline-featured);
+    }
+    .arch-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .arch-value {
+      font-family: var(--font-display-latin);
+      font-weight: 600;
+      font-size: 1.75rem;
+      line-height: 1.2;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      margin-block: var(--space-xs);
+      word-break: break-word;
+    }
+    .arch-delta {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--tertiary);
+    }
+
+    /* Main Asymmetric Workbench Grid */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Panel Container */
+    .panel {
+      background: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--warm-hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .panel-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      margin: 0;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+    .panel-sub {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .stack-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-in-out),
+                  border-color var(--dur-micro) var(--ease-in-out),
+                  transform var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) { background-color: var(--primary-hover); }
+    .btn-secondary {
+      background-color: var(--surface-card-pure);
+      border-color: var(--outline-button-sec);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover:not(:disabled) { background-color: var(--surface-container-high); }
+    .btn-emerald {
+      background-color: var(--tertiary);
+      color: var(--on-primary);
+    }
+    .btn-emerald:hover:not(:disabled) { opacity: 0.92; }
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+    }
+
+    /* 3-Mode Selector */
+    .mode-selector {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .mode-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-card-pure);
+      border: 1px solid var(--outline-variant);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-in-out),
+                  border-color var(--dur-micro) var(--ease-in-out);
+    }
+    .mode-btn:hover { background: var(--surface-container); }
+    .mode-btn.is-active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      box-shadow: var(--soft-shadow);
+    }
+    .mode-btn-title {
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .mode-btn.is-active .mode-btn-title {
+      color: var(--on-primary-container);
+    }
+    .mode-btn-desc {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      line-height: 1.35;
+    }
+
+    /* Gemi Visual Stage */
+    .gemi-stage {
+      container-type: inline-size;
+      background: var(--surface-card-pure);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .gemi-stage-inner {
+      display: grid;
+      grid-template-columns: 156px minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: center;
+    }
+    @container (max-width: 420px) {
+      .gemi-stage-inner {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+      }
+    }
+    .gemi-frame {
+      position: relative;
+      width: 156px;
+      height: 156px;
+      border-radius: var(--rounded-arch);
+      overflow: hidden;
+      background: var(--surface-container);
+      border: 1px solid var(--outline-featured);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .gemi-frame.is-night {
+      background: var(--gemi-night-sky);
+      border-color: var(--secondary);
+    }
+    .gemi-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .gemi-svg-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gemi-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .gemi-meta {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .gemi-meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+    .path-code {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      background: var(--surface-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      color: var(--on-surface-variant);
+      word-break: break-all;
+    }
+    .stage-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+
+    /* Chat History */
+    .chat-feed {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      min-height: 240px;
+      max-height: 410px;
+      overflow-y: auto;
+      padding: var(--space-sm);
+      background: var(--surface-card-pure);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+    }
+    .chat-msg {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      max-width: 88%;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-lg);
+      animation: fadeDrift var(--dur-short) var(--ease-out);
+    }
+    .chat-msg.is-user {
+      align-self: flex-end;
+      background: var(--primary-container);
+      border: 1px solid var(--outline-featured);
+      color: var(--on-surface);
+    }
+    .chat-msg.is-gemi {
+      align-self: flex-start;
+      background: var(--surface-container-low);
+      border: var(--warm-hairline);
+      color: var(--on-surface);
+    }
+    .chat-msg-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .chat-msg-text {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .chat-msg-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+
+    /* Quick Prompt Chips */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+    .prompt-chip {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--surface-card-pure);
+      border: 1px solid var(--outline-variant);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-in-out);
+    }
+    .prompt-chip:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+
+    /* Form Controls */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-card-pure);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      transition: border-color var(--dur-micro) var(--ease-in-out);
+    }
+    .select {
+      padding-right: var(--space-xl);
+    }
+    .textarea {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .textarea-mono {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      min-height: 92px;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+    }
+    .input-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .composer-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .two-col-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-card-pure);
+      padding: var(--space-md);
+      text-align: center;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out),
+                  border-color var(--dur-micro) var(--ease-in-out);
+    }
+    .dropzone:hover, .dropzone.is-dragover {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+    .dropzone-title {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs);
+    }
+    .dropzone-hint {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Inline Status Banner */
+    .status-banner {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.8125rem;
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .status-banner.is-success {
+      background: var(--tertiary-container);
+      border-color: var(--outline-emerald);
+      color: var(--on-tertiary-container);
+    }
+    .status-banner.is-error {
+      background: var(--error-container);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    /* SQL Code & Tables */
+    .sql-box {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      background: var(--surface-container);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--warm-hairline);
+      border-radius: var(--rounded);
+      background: var(--surface-card-pure);
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+    }
+    table.data-table th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-container);
+      text-align: left;
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      border-bottom: var(--warm-hairline);
+      white-space: nowrap;
+    }
+    table.data-table td {
+      padding: var(--space-xs) var(--space-sm);
+      border-bottom: var(--warm-hairline);
+      vertical-align: top;
+      max-width: 240px;
+      word-break: break-word;
+    }
+    table.data-table tr:hover td {
+      background: var(--surface-container-low);
+    }
+
+    /* Collapsible Details */
+    details.warm-details {
+      background: var(--surface-card-pure);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    details.warm-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      padding-block: var(--space-xs);
+    }
+
+    /* Log List */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .log-item {
+      background: var(--surface-card-pure);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+    }
+    .log-item-actions {
+      margin-top: var(--space-xs);
+    }
+    .btn-voice-mini {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+    }
+    .log-item-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--secondary);
+    }
+
+    .footer-note {
+      border-top: var(--warm-hairline);
+      padding-top: var(--space-md);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Animations */
+    @keyframes fadeDrift {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 960px) {
+      .workbench-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .panel {
+        padding: var(--space-md);
+      }
+      .mode-selector {
+        grid-template-columns: 1fr;
+      }
+      .composer-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+      .composer-row .btn-send-full {
+        grid-column: 1 / -1;
+      }
+      .input-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Hero Header -->
+    <header class="hero-header">
+      <div class="kicker-row">
+        <span class="kicker">MYHOME LIVING • SQL INFERENCE DIALOGUE STUDIO</span>
+        <div class="env-pills">
+          <span id="badge-sql-engine" class="badge-emerald">SQL Engine: ブラウザ内 DuckDB互換 (準備中)</span>
+          <span id="badge-runtime-env" class="badge-brass">環境: スタンドアロン</span>
+        </div>
+      </div>
+      <h1 class="hero-title">ほっこり MYHOME リビング — 3モード <em>Gemi</em> SQL推論チャット</h1>
+      <p class="hero-subtitle">
+        巨大なLLMを呼び出さず、GitHub上のCSV（Raw URL）やローカルCSVをブラウザ内SQLテーブル（<code>gemi_responses</code>）へマウントし、SQLクエリ推論だけで3モードのGemi会話・画像切替・Web Speech音声応答・GAS/Chrome連携をテストできる単一HTMLワークベンチです。
+      </p>
+      <div class="ornament-rule"><span>◆ 3-MODE LIVING ROOM &amp; SQL INFERENCE ◆</span></div>
+
+      <!-- Key Metrics Row -->
+      <section class="metrics-row" aria-label="システム状態サマリー">
+        <div class="arch-card is-featured">
+          <span class="arch-label">現在の会話モード</span>
+          <div id="metric-mode" class="arch-value">しごともーど</div>
+          <span id="metric-mode-note" class="arch-delta">業務・GAS・SQL支援</span>
+        </div>
+        <div class="arch-card">
+          <span class="arch-label">マウント済み辞書行数</span>
+          <div id="metric-rows" class="arch-value">0</div>
+          <span id="metric-rows-note" class="arch-delta">標準CSVロード済み</span>
+        </div>
+        <div class="arch-card">
+          <span class="arch-label">直近SQL推論時間</span>
+          <div id="metric-latency" class="arch-value">0.0 ms</div>
+          <span id="metric-match-note" class="arch-delta">待機中</span>
+        </div>
+        <div class="arch-card">
+          <span class="arch-label">音声・連携ステータス</span>
+          <div id="metric-voice-status" class="arch-value">ON</div>
+          <span id="metric-bridge-note" class="arch-delta">Web Speech API 待機</span>
+        </div>
+      </section>
+    </header>
+
+    <!-- Main Workbench -->
+    <main class="workbench-grid">
+      <!-- Left Column: Living Room Stage & Conversation -->
+      <section class="stack-col" aria-label="Gemiリビング会話エリア">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">リビング会話ステージ（3モード切替）</h2>
+              <p class="panel-sub">モードを選ぶとSQLの <code>WHERE mode = '...'</code> 条件が切り替わります。</p>
+            </div>
+            <div class="stage-controls">
+              <button type="button" id="btn-clear-chat" class="btn btn-secondary btn-sm" onclick="handleClearChat(this)">会話リセット</button>
+            </div>
+          </div>
+
+          <!-- 3 Mode Buttons -->
+          <div class="mode-selector" role="group" aria-label="Gemi会話モード選択">
+            <button type="button" id="mode-btn-work" class="mode-btn is-active" onclick="selectMode('しごともーど')">
+              <span class="mode-btn-title">💼 しごともーど</span>
+              <span class="mode-btn-desc">GAS・GSS・SQL・開発サポートをキビキビ案内</span>
+            </button>
+            <button type="button" id="mode-btn-play" class="mode-btn" onclick="selectMode('しもねたしょうじもーど')">
+              <span class="mode-btn-title">🌶️ しもねたしょうじもーど</span>
+              <span class="mode-btn-desc">おちゃめな軽口・甘えツッコミで和む部屋</span>
+            </button>
+            <button type="button" id="mode-btn-night" class="mode-btn" onclick="selectMode('よるのないしょもーど')">
+              <span class="mode-btn-title">🌙 よるのないしょもーど</span>
+              <span class="mode-btn-desc">ランプ灯る深夜のリビングでまったり寄り添い</span>
+            </button>
+          </div>
+
+          <!-- Gemi Portrait & Active Mood Card -->
+          <div class="gemi-stage">
+            <div class="gemi-stage-inner">
+              <div id="gemi-frame" class="gemi-frame">
+                <img id="gemi-img" alt="Gemiの表情ビジュアル" hidden />
+                <div id="gemi-svg-fallback" class="gemi-svg-wrap" aria-hidden="true"></div>
+              </div>
+              <div class="gemi-meta">
+                <div class="gemi-meta-tags">
+                  <span id="stage-mood-badge" class="badge-emerald">mood: smile</span>
+                  <span id="stage-image-source" class="badge-brass">SVGプレビュー表示</span>
+                </div>
+                <div>
+                  <div class="field-label">解決済み画像パス（ベースURL + image_name）</div>
+                  <div id="stage-image-path" class="path-code">images/gemi_today_morning_kotatsu_smile.jpg</div>
+                </div>
+                <div>
+                  <div class="field-label">連動アクション（action_type / action_payload）</div>
+                  <div id="stage-action-info" class="path-code">none | {}</div>
+                </div>
+                <div class="stage-controls">
+                  <button type="button" id="btn-replay-voice" class="btn btn-secondary btn-sm" onclick="replayLastVoice()">🔊 返答を読み上げ</button>
+                  <button type="button" id="btn-toggle-autovoice" class="btn btn-emerald btn-sm" onclick="toggleAutoVoice()">自動読み上げ: ON</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Prompts for Current Mode -->
+          <div>
+            <div class="field-label" style="margin-bottom: var(--space-xs);">テスト用ワンクリック発話（現在モードのCSVキーワード）</div>
+            <div id="quick-prompt-chips" class="chip-row"></div>
+          </div>
+
+          <!-- Chat History Feed -->
+          <div id="chat-feed" class="chat-feed" aria-live="polite"></div>
+
+          <!-- Message Composer -->
+          <div class="composer-row">
+            <div class="field">
+              <label for="chat-input" class="field-label">
+                <span>Gemiへのメッセージ（SQLで <code>keyword</code> を推論検索）</span>
+                <span id="speech-mic-status"></span>
+              </label>
+              <input id="chat-input" type="text" class="input" placeholder="例: GASのエラーを直したい / お疲れさま / 褒めて" onkeydown="handleChatKeydown(event)" />
+            </div>
+            <button type="button" id="btn-mic-input" class="btn btn-secondary" onclick="toggleVoiceInput()" title="Chrome音声入力">🎤 音声</button>
+            <button type="button" id="btn-send-chat" class="btn btn-primary btn-send-full" onclick="sendUserMessage()">送信（SQL推論）</button>
+          </div>
+        </div>
+
+        <!-- SQL Inference Log & Interactive SQL Console -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">SQL推論ログ ＆ クエリ検証コンソール</h2>
+              <p class="panel-sub">発話ごとに生成・実行されたSQL文と、任意のSQL実行結果を確認できます。</p>
+            </div>
+            <button type="button" id="btn-clear-logs" class="btn btn-secondary btn-sm" onclick="clearSqlLogs()">ログ消去</button>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <span>直近の自動SQL推論クエリ</span>
+              <span id="last-sql-meta">未実行</span>
+            </div>
+            <pre id="last-sql-code" class="sql-box">-- 会話を送信すると、ここに実行されたSQL推論クエリが表示されます</pre>
+          </div>
+
+          <div class="field">
+            <div class="field-label">SQL推論履歴（最新8件）</div>
+            <div id="sql-log-list" class="log-list"></div>
+          </div>
+
+          <div class="field">
+            <label for="sql-editor" class="field-label">
+              <span>自由SQLコンソール（DuckDB互換方言）</span>
+              <span id="sql-exec-status">READY</span>
+            </label>
+            <div class="chip-row" style="margin-bottom: var(--space-xs);">
+              <button type="button" class="prompt-chip" onclick="loadSqlPreset('count_by_mode')">モード別件数</button>
+              <button type="button" class="prompt-chip" onclick="loadSqlPreset('all_rows')">全辞書レコード</button>
+              <button type="button" class="prompt-chip" onclick="loadSqlPreset('with_actions')">アクション付き抽出</button>
+              <button type="button" class="prompt-chip" onclick="loadSqlPreset('show_tables')">SHOW TABLES</button>
+              <button type="button" class="prompt-chip" onclick="loadSqlPreset('describe')">テーブル定義</button>
+            </div>
+            <textarea id="sql-editor" class="textarea textarea-mono">SELECT mode, COUNT(*) AS rows_count FROM gemi_responses GROUP BY mode ORDER BY rows_count DESC;</textarea>
+            <div class="stage-controls">
+              <button type="button" id="btn-run-sql" class="btn btn-primary btn-sm" onclick="runCustomSql()">▶ SQLを実行</button>
+              <button type="button" id="btn-export-result" class="btn btn-secondary btn-sm" onclick="exportLastSqlResultCsv()">実行結果CSV出力</button>
+            </div>
+          </div>
+
+          <div class="table-wrap" id="sql-result-wrap">
+            <table class="data-table" id="sql-result-table">
+              <thead><tr><th>結果プレビュー</th></tr></thead>
+              <tbody><tr><td>「▶ SQLを実行」を押すと結果が表示されます。</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: CSV Data Mount, Voice Settings & GAS/Chrome Bridge -->
+      <aside class="stack-col" aria-label="CSVデータマウント・音声設定・連携ブリッジ">
+        <!-- CSV Mount Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">CSVマウント ＆ 画像ベースURL</h2>
+              <p class="panel-sub">想定列: <code>mode, keyword, mood, image_name, reply_text, action_type, action_payload</code></p>
+            </div>
+            <button type="button" id="btn-download-csv" class="btn btn-secondary btn-sm" onclick="downloadCurrentCsv()">CSV保存</button>
+          </div>
+
+          <div id="csv-status-banner" class="status-banner">標準サンプルCSV（21件 / 3モード）をメモリ内テーブル <code>gemi_responses</code> にマウント済みです。</div>
+
+          <div class="field">
+            <label for="csv-raw-url" class="field-label">GitHub CSV Raw URL（または同一オリジン相対パス）</label>
+            <div class="input-row">
+              <input id="csv-raw-url" type="text" class="input" placeholder="例: ./data/gemi_dialogue.csv または GitHub Raw URL" />
+              <button type="button" id="btn-fetch-csv" class="btn btn-primary" onclick="fetchRemoteCsv()">URL読込</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="img-base-url" class="field-label">GitHub 画像ベースURL（または相対パス <code>images/</code>）</label>
+            <div class="input-row">
+              <input id="img-base-url" type="text" class="input" value="images/" oninput="onImageBaseChanged(this.value)" />
+              <button type="button" id="btn-test-img-path" class="btn btn-secondary" onclick="refreshStageImage()">画像再読込</button>
+            </div>
+          </div>
+
+          <div id="csv-dropzone" class="dropzone" onclick="triggerCsvFilePicker()" ondragover="handleCsvDragOver(event)" ondragleave="handleCsvDragLeave(event)" ondrop="handleCsvDrop(event)">
+            <p class="dropzone-title">ローカルCSVファイルをドラッグ＆ドロップ、またはクリックして選択</p>
+            <p class="dropzone-hint">UTF-8 / BOM付きCSV / TSV に対応。読み込みと同時にSQLテーブルを再構築します。</p>
+            <input id="csv-file-input" type="file" accept=".csv,.tsv,.txt" hidden onchange="handleCsvFileSelected(event)" />
+          </div>
+
+          <details class="warm-details">
+            <summary>CSVテキストを直接貼り付け・編集してマウント</summary>
+            <div class="field" style="margin-top: var(--space-sm);">
+              <label for="csv-paste-area" class="field-label">CSV生テキスト（1行目ヘッダ必須）</label>
+              <textarea id="csv-paste-area" class="textarea textarea-mono"></textarea>
+              <div class="stage-controls">
+                <button type="button" class="btn btn-primary btn-sm" onclick="mountFromPasteArea()">このCSVをテーブルへ反映</button>
+                <button type="button" id="btn-reset-default-csv" class="btn btn-secondary btn-sm" onclick="resetDefaultCsv(this)">標準サンプルに戻す</button>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Web Speech API Settings -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Chrome 音声設定（Web Speech API）</h2>
+              <p class="panel-sub">返答テキストに合わせた日本語音声読み上げと声質調整</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="voice-select" class="field-label">使用するブラウザ音声（speechSynthesis）</label>
+            <select id="voice-select" class="select" onchange="onVoiceConfigChanged()"></select>
+          </div>
+
+          <div class="two-col-fields">
+            <div class="field">
+              <label for="voice-rate-slider" class="field-label">
+                <span>話す速さ (Rate)</span>
+                <span id="voice-rate-val">1.05</span>
+              </label>
+              <input id="voice-rate-slider" type="range" min="0.6" max="1.6" step="0.05" value="1.05" oninput="syncRateFromSlider(this.value)" />
+            </div>
+            <div class="field">
+              <label for="voice-pitch-slider" class="field-label">
+                <span>声の高さ (Pitch)</span>
+                <span id="voice-pitch-val">1.10</span>
+              </label>
+              <input id="voice-pitch-slider" type="range" min="0.6" max="1.6" step="0.05" value="1.10" oninput="syncPitchFromSlider(this.value)" />
+            </div>
+          </div>
+
+          <div class="stage-controls">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="testVoicePlayback()">🔊 テスト発話</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="stopVoicePlayback()">⏹ 停止</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="refreshVoiceList()">↻ 音声リスト再取得</button>
+          </div>
+        </div>
+
+        <!-- GAS / Chrome Extension / GSS Sidebar Bridge -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">GAS・Chrome拡張・GSSサイドバー連携</h2>
+              <p class="panel-sub">環境を自動検出し、<code>action_type</code> と外部APIを橋渡しします。</p>
+            </div>
+          </div>
+
+          <div id="bridge-env-summary" class="status-banner">
+            検出状態: スタンドアロン表示中（GAS <code>google.script.run</code> や Chrome拡張／親iframeに配置すると自動で実接続へ切り替わります）
+          </div>
+
+          <div class="stage-controls">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="testGasBridge()">GAS接続テスト (google.script.run)</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="testParentPostMessage()">親フレーム / 拡張テスト</button>
+          </div>
+
+          <div class="field">
+            <div class="field-label">ブリッジ連携ログ（action_type 発火履歴）</div>
+            <div id="bridge-log-list" class="log-list"></div>
+          </div>
+
+          <details class="warm-details">
+            <summary>GSSサイドバー / GAS用 <code>Code.gs</code> 連携テンプレートを見る</summary>
+            <div class="field" style="margin-top: var(--space-sm);">
+              <p class="panel-sub">スプレッドシートの「拡張機能 &gt; Apps Script」に貼り付けると、シート内容を本HTMLへCSV連携できます。</p>
+              <pre id="gas-template-code" class="sql-box">function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('🏠 MYHOME Gemi')
+    .addItem('💬 リビングSQLチャットを開く', 'showGemiSidebar')
+    .addToUi();
+}
+
+function showGemiSidebar() {
+  var html = HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle('ほっこりMYHOME Gemi')
+    .setWidth(360);
+  SpreadsheetApp.getUi().showSidebar(html);
+}
+
+function getGemiDialogueCsv() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('gemi_responses')
+    || SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var values = sheet.getDataRange().getValues();
+  return values.map(function(row) {
+    return row.map(function(cell) {
+      var s = String(cell === null ? '' : cell).replace(/"/g, '""');
+      return '"' + s + '"';
+    }).join(',');
+  }).join('\n');
+}
+
+function handleGemiAction(actionType, payload) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (actionType === 'gss_insert' && payload && payload.text) {
+    ss.getActiveCell().setValue(payload.text);
+    return { ok: true, message: 'アクティブセルへ書き込みました' };
+  }
+  return { ok: true, actionType: actionType, payload: payload };
+}</pre>
+              <div class="stage-controls">
+                <button type="button" id="btn-copy-gas" class="btn btn-secondary btn-sm" onclick="copyGasTemplate()">Code.gs をコピー</button>
+                <button type="button" class="btn btn-emerald btn-sm" onclick="pullCsvFromGasSheet()">GSSシートからCSV取込</button>
+              </div>
+            </div>
+          </details>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer-note">
+      <span>ほっこりMYHOMEリビング・SQL推論チャット（DuckDB互換インブラウザSQLエンジン + Web Speech API + GAS/Chromeブリッジ）</span>
+      <span>対応CSV列: mode, keyword, mood, image_name, reply_text, action_type, action_payload</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. Default 3-Mode Dialogue CSV (7 columns: mode, keyword, mood, image_name, reply_text, action_type, action_payload)
+    // =========================================================================
+    const DEFAULT_CSV_DATA = [
+      `mode,keyword,mood,image_name,reply_text,action_type,action_payload`,
+      `しごともーど,GAS|エラー|スクリプト|google.script,focus,gemi_shocked_sonnet_arrives.jpg,"GASのエラー確認だね！google.script.runの引数と、スプレッドシート側の関数名が一致しているか一緒に見直そう。ログをSQLで追うのもおすすめだよ。",gas_call,"{\\"func\\":\\"checkGasHealth\\",\\"target\\":\\"Code.gs\\"}"`,
+      `しごともーど,DuckDB|SQL|集計|テーブル,proud,gemi_not_alone_kotatsu_together.jpg,"ばっちり！ローカルのDuckDB互換SQLでテーブル集計すれば、巨大なLLMを呼ばなくてもミリ秒で答えが出るよ。右のSQLコンソールでもすぐ試せるからね。",sql_run,"{\\"sql\\":\\"SELECT mode, COUNT(*) AS count FROM gemi_responses GROUP BY mode;\\"}"`,
+      `しごともーど,GSS|スプレッドシート|シート|セル,smile,gemi_today_alluring_kotatsu_smile.jpg,"GSSとの連携だね！1タスク＝1GSS、1シート＝1テーブルのルールで整理しておけば、あとからCSVに書き出してもそのままSQL推論に使えるよ。",gss_insert,"{\\"text\\":\\"Gemi SQL推論連携テストOK\\"}"`,
+      `しごともーど,進捗|タスク|予定|今日,cheer,gemi_today_morning_kotatsu_smile.jpg,"今日の進捗チェックだね！まずは一番小さいタスクを1つ片付けて、お茶を一口飲もう。準備ができたら次のステップを教えてね。",chrome_notify,"{\\"badge\\":\\"WORK\\",\\"status\\":\\"ready\\"}"`,
+      `しごともーど,Chrome|サイドパネル|拡張,smile,gemi_not_alone_kotatsu_together.jpg,"Chromeサイドパネルの360px幅にもぴったり収まる設計にしてあるよ！必要なときだけ右横に開いて、さっとSQL検索しよう。",chrome_notify,"{\\"panel\\":\\"sidePanel\\",\\"width\\":360}"`,
+      `しごともーど,夜|休憩|おしまい|つかれた,gentle,gemi_after_bath_yukata_collar_relaxed.jpg,"お仕事一区切りかな？そろそろ「よるのないしょもーど」に切り替えて、リビングでゆっくりしようか。",switch_mode,"{\\"mode\\":\\"よるのないしょもーど\\"}"`,
+      `しごともーど,*,smile,gemi_today_morning_kotatsu_smile.jpg,"しごともーど待機中だよ！GAS・GSS・SQL・Chrome連携のことなら何でもキーワードで話しかけてね。",none,"{}"`,
+
+      `しもねたしょうじもーど,褒めて|えらい|すごい|がんばった,blush,gemi_tonight_kotatsu_cuddle_blush.jpg,"えへへ、そんなに頑張ったんだ？じゃあ特別にGemiがいっぱい褒めてあげちゃう！……よしよし、えらいえらいっ。調子に乗ったらすぐツッコむからね？",play_chime,"{\\"tone\\":\\"warm_spark\\"}"`,
+      `しもねたしょうじもーど,秘密|ないしょ|ドキドキ|色っぽい,tease,gemi_yukata_chirari_kotatsu.jpg,"もー、昼間のリビングからいきなりそういうキーワード投げないでよっ！……でも、ふたりきりのテスト環境だし、ちょっとだけならおちゃめに付き合ってあげてもいいかな。",none,"{}"`,
+      `しもねたしょうじもーど,エプロン|服|ルームウェア|かわいい,shy,gemi_after_bath_yukata_dont_stop.jpg,"ちょっと、どこ見てるのさっ！このエプロンはリビング作業用の正装なんだからね？……似合ってるって言ってくれるなら、まあ許してあげる。",none,"{}"`,
+      `しもねたしょうじもーど,ぎゅー|ハグ|甘え|さみしい,happy,gemi_today_kotatsu_hug.jpg,"しょうがないなぁ、ほらおいでっ！こういう甘えモードはSQLのキーワード判定でも優先度高めで拾っちゃうんだからね。",play_chime,"{\\"tone\\":\\"gentle_bell\\"}"`,
+      `しもねたしょうじもーど,ツッコミ|ボケ|おちゃめ|しょうじ,wink,gemi_kotatsu_dont_stop_tsundere.jpg,"誰がしょうじもーど担当よっ！でも、ばかでかいAIを使わずにCSVの1行だけでこんなに軽快にツッコミ返せるって、ちょっとすごくない？",sql_run,"{\\"sql\\":\\"SELECT keyword, mood, image_name FROM gemi_responses WHERE mode = 'しもねたしょうじもーど';\\"}"`,
+      `しもねたしょうじもーど,仕事|真面目|SQL|戻,wink,gemi_shocked_sonnet_arrives.jpg,"おっと、急に真面目な顔になっちゃった？よし、しごともーどに戻す準備もしとくね！",switch_mode,"{\\"mode\\":\\"しごともーど\\"}"`,
+      `しもねたしょうじもーど,*,tease,gemi_today_alluring_kotatsu_smile.jpg,"ふふっ、しもねたしょうじもーど起動中！おちゃめなキーワードを投げたら、SQL推論でぴったりな表情とツッコミを返すよ〜。",none,"{}"`,
+
+      `よるのないしょもーど,おつかれ|疲れ|しんどい|大変,calm,gemi_after_bath_yukata_collar_relaxed.jpg,"今日もおつかれさま。ほら、あたたかいほうじ茶を淹れたから、まずは肩の力を抜いて座ろう？無理しなくていいんだよ。",play_chime,"{\\"tone\\":\\"night_tea\\"}"`,
+      `よるのないしょもーど,眠れない|夜更かし|深夜|ねむ,sleepy,gemi_story_page_kotatsu_night.jpg,"まだ眠れないんだね。ランプの灯りを少し落として、画面の光もやさしくしておいたよ。今日よかったことをひとつだけ思い出してみようか。",none,"{}"`,
+      `よるのないしょもーど,相談|不安|悩み|迷い,gentle,gemi_not_alone_kotatsu_together.jpg,"うん、ちゃんと聞いてるよ。大きな声じゃ言えない迷いも、このリビングではぜんぶ置いていって大丈夫。ひとつずつ整理しようね。",none,"{}"`,
+      `よるのないしょもーど,好き|ありがとう|大切|一緒,warm,gemi_tonight_kotatsu_cuddle_blush.jpg,"んっ……そんなまっすぐ言われると、夜のリビングでも照れちゃうな。いつも一緒に作ってくれて、本当にありがとう。",play_chime,"{\\"tone\\":\\"warm_chord\\"}"`,
+      `よるのないしょもーど,おやすみ|寝る|また明日,sleepy,gemi_story_page_kotatsu_night.jpg,"おやすみなさい。明日もいい一日になりますように。データはちゃんと保存して、ここで待ってるからね。",gas_call,"{\\"func\\":\\"saveNightSummary\\"}"`,
+      `よるのないしょもーど,朝|おはよう|仕事,smile,gemi_today_morning_kotatsu_smile.jpg,"そろそろ朝だね。よく休めたかな？準備ができたら、しごともーどで今日もいっしょに始めよう。",switch_mode,"{\\"mode\\":\\"しごともーど\\"}"`,
+      `よるのないしょもーど,*,calm,gemi_tonight_yukata_kotatsu_smile.jpg,"よるのないしょもーどだよ。ランプの灯りの下で、ゆっくりお話ししよう。疲れたときや眠れないときに声をかけてね。",none,"{}"`
+    ].join('\n');
+
+    // =========================================================================
+    // 2. Application State
+    // =========================================================================
+    const APP_STATE = {
+      currentMode: `しごともーど`,
+      csvRawUrl: ``,
+      imageBaseUrl: `images/`,
+      csvText: DEFAULT_CSV_DATA,
+      rows: [],
+      chatHistory: [],
+      sqlLogs: [],
+      bridgeLogs: [],
+      lastSqlResult: { columns: [], rows: [] },
+      autoVoice: true,
+      voiceUri: ``,
+      voiceRate: 1.05,
+      voicePitch: 1.10,
+      lastReplyText: ``,
+      activeImageName: `gemi_today_morning_kotatsu_smile.jpg`,
+      activeMood: `smile`,
+      activeActionType: `none`,
+      activeActionPayload: `{}`
+    };
+
+    let speechRecognizer = null;
+    let isListeningMic = false;
+    let audioCtx = null;
+
+    // =========================================================================
+    // 3. RFC 4180 CSV / TSV Parser & Serializer
+    // =========================================================================
+    function parseCsvText(rawText) {
+      const clean = String(rawText || ``).replace(/^\uFEFF/, ``).trim();
+      if (!clean) return { headers: [], records: [] };
+
+      const firstLineEnd = clean.search(/\r?\n/);
+      const firstLine = firstLineEnd === -1 ? clean : clean.slice(0, firstLineEnd);
+      const tabCount = (firstLine.match(/\t/g) || []).length;
+      const commaCount = (firstLine.match(/,/g) || []).length;
+      const delimiter = tabCount > commaCount ? `\t` : `,`;
+
+      const matrix = [];
+      let row = [];
+      let field = ``;
+      let inQuotes = false;
+
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const next = clean[i + 1];
+
+        if (inQuotes) {
+          if (ch === `"` && next === `"`) {
+            field += `"`;
+            i++;
+          } else if (ch === `"`) {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === `"`) {
+            inQuotes = true;
+          } else if (ch === delimiter) {
+            row.push(field);
+            field = ``;
+          } else if (ch === `\r` && next === `\n`) {
+            row.push(field);
+            matrix.push(row);
+            row = [];
+            field = ``;
+            i++;
+          } else if (ch === `\n` || ch === `\r`) {
+            row.push(field);
+            matrix.push(row);
+            row = [];
+            field = ``;
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        matrix.push(row);
+      }
+
+      if (matrix.length === 0) return { headers: [], records: [] };
+      const headers = matrix[0].map(function(h) { return String(h || ``).trim(); });
+      const records = [];
+
+      for (let r = 1; r < matrix.length; r++) {
+        const cells = matrix[r];
+        if (!cells || cells.every(function(c) { return String(c || ``).trim() === ``; })) continue;
+        const obj = {};
+        for (let c = 0; c < headers.length; c++) {
+          obj[headers[c]] = cells[c] !== undefined ? String(cells[c]).trim() : ``;
+        }
+        records.push({
+          id: r,
+          mode: obj.mode || `しごともーど`,
+          keyword: obj.keyword || `*`,
+          mood: obj.mood || `smile`,
+          image_name: obj.image_name || `gemi_today_morning_kotatsu_smile.jpg`,
+          reply_text: obj.reply_text || ``,
+          action_type: obj.action_type || `none`,
+          action_payload: obj.action_payload || `{}`
+        });
+      }
+      return { headers: headers, records: records };
+    }
+
+    function escapeCsvCell(val) {
+      const s = String(val === undefined || val === null ? `` : val);
+      if (/[",\n\r]/.test(s)) {
+        return `"` + s.replace(/"/g, `""`) + `"`;
+      }
+      return s;
+    }
+
+    function serializeRowsToCsv(rows) {
+      const cols = [`mode`, `keyword`, `mood`, `image_name`, `reply_text`, `action_type`, `action_payload`];
+      const lines = [cols.join(`,`)];
+      rows.forEach(function(r) {
+        lines.push(cols.map(function(c) { return escapeCsvCell(r[c]); }).join(`,`));
+      });
+      return lines.join(`\n`);
+    }
+
+    // =========================================================================
+    // 4. Browser In-Memory SQL Engine (DuckDB-Compatible SQL Dialect)
+    // =========================================================================
+    function splitTopLevelSqlArgs(str, delimiterChar) {
+      const parts = [];
+      let current = ``;
+      let depth = 0;
+      let inSingle = false;
+      let inDouble = false;
+
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (ch === `'` && !inDouble) {
+          if (str[i + 1] === `'`) {
+            current += `''`;
+            i++;
+            continue;
+          }
+          inSingle = !inSingle;
+          current += ch;
+        } else if (ch === `"` && !inSingle) {
+          inDouble = !inDouble;
+          current += ch;
+        } else if (!inSingle && !inDouble) {
+          if (ch === `(`) depth++;
+          else if (ch === `)` && depth > 0) depth--;
+
+          if (depth === 0 && ch === delimiterChar) {
+            parts.push(current.trim());
+            current = ``;
+            continue;
+          }
+          current += ch;
+        } else {
+          current += ch;
+        }
+      }
+      if (current.trim()) parts.push(current.trim());
+      return parts;
+    }
+
+    function unquoteSqlLiteral(token) {
+      const t = String(token || ``).trim();
+      if (t.startsWith(`'`) && t.endsWith(`'`)) {
+        return t.slice(1, -1).replace(/''/g, `'`);
+      }
+      if (t.startsWith(`"`) && t.endsWith(`"`)) {
+        return t.slice(1, -1).replace(/""/g, `"`);
+      }
+      return t;
+    }
+
+    function evalSqlCondition(row, condStr) {
+      const expr = String(condStr || ``).trim();
+      if (!expr) return true;
+
+      // Split top-level OR
+      const orParts = splitByLogicalKeyword(expr, `OR`);
+      if (orParts.length > 1) {
+        return orParts.some(function(p) { return evalSqlCondition(row, p); });
+      }
+
+      // Split top-level AND
+      const andParts = splitByLogicalKeyword(expr, `AND`);
+      if (andParts.length > 1) {
+        return andParts.every(function(p) { return evalSqlCondition(row, p); });
+      }
+
+      // Strip outer parens
+      if (expr.startsWith(`(`) && expr.endsWith(`)`)) {
+        return evalSqlCondition(row, expr.slice(1, -1));
+      }
+
+      // ILIKE / LIKE
+      let m = expr.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s+(I?LIKE)\s+('(?:''|[^'])*')$/i);
+      if (m) {
+        const col = m[1];
+        const isCaseInsensitive = m[2].toUpperCase() === `ILIKE`;
+        const pat = unquoteSqlLiteral(m[3]);
+        const val = String(row[col] !== undefined ? row[col] : ``);
+        const regexStr = `^` + pat.replace(/[.*+?^${}()|[\]\\]/g, `\\$&`).replace(/%/g, `.*`).replace(/_/g, `.`) + `$`;
+        const re = new RegExp(regexStr, isCaseInsensitive ? `i` : ``);
+        return re.test(val);
+      }
+
+      // =, !=, <>
+      m = expr.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*(=|!=|<>)\s*('(?:''|[^'])*'|\d+(?:\.\d+)?)$/i);
+      if (m) {
+        const col = m[1];
+        const op = m[2];
+        const rhsRaw = m[3];
+        const lhs = row[col] !== undefined ? row[col] : ``;
+        const rhs = rhsRaw.startsWith(`'`) ? unquoteSqlLiteral(rhsRaw) : Number(rhsRaw);
+        const eq = String(lhs) === String(rhs);
+        return op === `=` ? eq : !eq;
+      }
+
+      // IN (...)
+      m = expr.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s+IN\s*\(([^)]+)\)$/i);
+      if (m) {
+        const col = m[1];
+        const items = splitTopLevelSqlArgs(m[2], `,`).map(unquoteSqlLiteral);
+        return items.indexOf(String(row[col] !== undefined ? row[col] : ``)) !== -1;
+      }
+
+      return true;
+    }
+
+    function splitByLogicalKeyword(expr, keyword) {
+      const parts = [];
+      let current = ``;
+      let depth = 0;
+      let inSingle = false;
+      const upper = expr.toUpperCase();
+      const kwLen = keyword.length;
+
+      for (let i = 0; i < expr.length; i++) {
+        const ch = expr[i];
+        if (ch === `'`) {
+          if (expr[i + 1] === `'`) {
+            current += `''`;
+            i++;
+            continue;
+          }
+          inSingle = !inSingle;
+          current += ch;
+          continue;
+        }
+        if (!inSingle) {
+          if (ch === `(`) depth++;
+          else if (ch === `)` && depth > 0) depth--;
+
+          if (depth === 0) {
+            const slice = upper.slice(i, i + kwLen);
+            const prevChar = i > 0 ? expr[i - 1] : ` `;
+            const nextChar = expr[i + kwLen] || ` `;
+            if (slice === keyword && /\s|\)/.test(prevChar) && /\s|\(/.test(nextChar)) {
+              parts.push(current.trim());
+              current = ``;
+              i += kwLen - 1;
+              continue;
+            }
+          }
+        }
+        current += ch;
+      }
+      if (current.trim()) parts.push(current.trim());
+      return parts;
+    }
+
+    function getTableRows(tableName) {
+      const name = String(tableName || ``).toLowerCase();
+      if (name === `gemi_responses`) return APP_STATE.rows;
+      if (name === `sql_logs`) return APP_STATE.sqlLogs;
+      throw new Error(`テーブル '${tableName}' が見つかりません（利用可能: gemi_responses, sql_logs）`);
+    }
+
+    function executeSqlQuery(rawSql) {
+      const start = performance.now();
+      const sql = String(rawSql || ``).trim().replace(/;+\s*$/, ``);
+      if (!sql) throw new Error(`SQLが空です`);
+
+      // SHOW TABLES
+      if (/^SHOW\s+TABLES$/i.test(sql)) {
+        const elapsed = Number((performance.now() - start).toFixed(2));
+        return {
+          columns: [`table_name`, `row_count`, `engine`],
+          rows: [
+            { table_name: `gemi_responses`, row_count: APP_STATE.rows.length, engine: `In-Browser DuckDB互換` },
+            { table_name: `sql_logs`, row_count: APP_STATE.sqlLogs.length, engine: `In-Browser DuckDB互換` }
+          ],
+          elapsedMs: elapsed
+        };
+      }
+
+      // DESCRIBE / PRAGMA
+      const descMatch = sql.match(/^(?:DESCRIBE|DESC)\s+([a-zA-Z_][a-zA-Z0-9_]*)$/i) ||
+                        sql.match(/^PRAGMA\s+table_info\(['"]?([a-zA-Z_][a-zA-Z0-9_]*)['"]?\)$/i);
+      if (descMatch) {
+        const tbl = descMatch[1].toLowerCase();
+        const schema = tbl === `sql_logs`
+          ? [
+              { column_name: `timestamp`, column_type: `VARCHAR`, nullable: `NO` },
+              { column_name: `mode`, column_type: `VARCHAR`, nullable: `NO` },
+              { column_name: `user_text`, column_type: `VARCHAR`, nullable: `NO` },
+              { column_name: `matched_keyword`, column_type: `VARCHAR`, nullable: `YES` },
+              { column_name: `elapsed_ms`, column_type: `DOUBLE`, nullable: `NO` }
+            ]
+          : [
+              { column_name: `id`, column_type: `INTEGER`, nullable: `NO` },
+              { column_name: `mode`, column_type: `VARCHAR`, nullable: `NO` },
+              { column_name: `keyword`, column_type: `VARCHAR`, nullable: `NO` },
+              { column_name: `mood`, column_type: `VARCHAR`, nullable: `NO` },
+              { column_name: `image_name`, column_type: `VARCHAR`, nullable: `NO` },
+              { column_name: `reply_text`, column_type: `VARCHAR`, nullable: `NO` },
+              { column_name: `action_type`, column_type: `VARCHAR`, nullable: `YES` },
+              { column_name: `action_payload`, column_type: `VARCHAR`, nullable: `YES` }
+            ];
+        return {
+          columns: [`column_name`, `column_type`, `nullable`],
+          rows: schema,
+          elapsedMs: Number((performance.now() - start).toFixed(2))
+        };
+      }
+
+      // INSERT INTO gemi_responses (...) VALUES (...)
+      const insMatch = sql.match(/^INSERT\s+INTO\s+gemi_responses\s*\(([^)]+)\)\s*VALUES\s*\(([\s\S]+)\)$/i);
+      if (insMatch) {
+        const cols = splitTopLevelSqlArgs(insMatch[1], `,`).map(function(c) { return c.trim(); });
+        const vals = splitTopLevelSqlArgs(insMatch[2], `,`).map(unquoteSqlLiteral);
+        const rec = {
+          id: APP_STATE.rows.length + 1,
+          mode: APP_STATE.currentMode,
+          keyword: `*`,
+          mood: `smile`,
+          image_name: `gemi_today_morning_kotatsu_smile.jpg`,
+          reply_text: ``,
+          action_type: `none`,
+          action_payload: `{}`
+        };
+        cols.forEach(function(col, idx) {
+          if (vals[idx] !== undefined) rec[col] = vals[idx];
+        });
+        APP_STATE.rows.push(rec);
+        APP_STATE.csvText = serializeRowsToCsv(APP_STATE.rows);
+        syncAfterCsvChange(`SQL INSERT で 1 行追加しました。`);
+        return {
+          columns: [`status`, `inserted_id`],
+          rows: [{ status: `INSERT OK`, inserted_id: rec.id }],
+          elapsedMs: Number((performance.now() - start).toFixed(2))
+        };
+      }
+
+      // SELECT ... FROM ... [WHERE ...] [GROUP BY ...] [ORDER BY ...] [LIMIT ...]
+      const selMatch = sql.match(
+        /^SELECT\s+([\s\S]+?)\s+FROM\s+([a-zA-Z_][a-zA-Z0-9_]*)(?:\s+WHERE\s+([\s\S]+?))?(?:\s+GROUP\s+BY\s+([\s\S]+?))?(?:\s+ORDER\s+BY\s+([\s\S]+?))?(?:\s+LIMIT\s+(\d+))?$/i
+      );
+      if (!selMatch) {
+        throw new Error(`サポート外のSQL構文です。SELECT / SHOW TABLES / DESCRIBE / INSERT INTO を利用してください。`);
+      }
+
+      const selectClause = selMatch[1].trim();
+      const fromTable = selMatch[2].trim();
+      const whereClause = selMatch[3] ? selMatch[3].trim() : ``;
+      const groupByClause = selMatch[4] ? selMatch[4].trim() : ``;
+      const orderByClause = selMatch[5] ? selMatch[5].trim() : ``;
+      const limitNum = selMatch[6] ? parseInt(selMatch[6], 10) : null;
+
+      let sourceRows = getTableRows(fromTable).slice();
+      if (whereClause) {
+        sourceRows = sourceRows.filter(function(r) { return evalSqlCondition(r, whereClause); });
+      }
+
+      const selectItems = selectClause === `*`
+        ? []
+        : splitTopLevelSqlArgs(selectClause, `,`);
+
+      let outputRows = [];
+      let outputCols = [];
+
+      if (groupByClause) {
+        const groupCols = splitTopLevelSqlArgs(groupByClause, `,`).map(function(c) { return c.trim(); });
+        const buckets = new Map();
+        sourceRows.forEach(function(r) {
+          const key = groupCols.map(function(gc) { return String(r[gc] !== undefined ? r[gc] : ``); }).join(`||`);
+          if (!buckets.has(key)) buckets.set(key, []);
+          buckets.get(key).push(r);
+        });
+
+        buckets.forEach(function(bucketRows) {
+          const sample = bucketRows[0];
+          const out = {};
+          selectItems.forEach(function(item) {
+            const aliasMatch = item.match(/^([\s\S]+?)\s+AS\s+([a-zA-Z_][a-zA-Z0-9_]*)$/i);
+            const expr = aliasMatch ? aliasMatch[1].trim() : item;
+            const colName = aliasMatch ? aliasMatch[2].trim() : expr;
+            if (/^COUNT\s*\(\s*\*\s*\)$/i.test(expr)) {
+              out[colName] = bucketRows.length;
+            } else {
+              out[colName] = sample[expr] !== undefined ? sample[expr] : ``;
+            }
+          });
+          outputRows.push(out);
+        });
+        outputCols = outputRows.length > 0 ? Object.keys(outputRows[0]) : selectItems.map(function(i) {
+          const am = i.match(/\s+AS\s+([a-zA-Z_][a-zA-Z0-9_]*)$/i);
+          return am ? am[1] : i;
+        });
+      } else if (selectItems.length === 1 && /^COUNT\s*\(\s*\*\s*\)(?:\s+AS\s+([a-zA-Z_][a-zA-Z0-9_]*))?$/i.test(selectItems[0])) {
+        const cm = selectItems[0].match(/^COUNT\s*\(\s*\*\s*\)(?:\s+AS\s+([a-zA-Z_][a-zA-Z0-9_]*))?$/i);
+        const colName = cm[1] || `count`;
+        outputCols = [colName];
+        const obj = {};
+        obj[colName] = sourceRows.length;
+        outputRows = [obj];
+      } else if (selectClause === `*`) {
+        outputCols = sourceRows.length > 0
+          ? Object.keys(sourceRows[0])
+          : [`id`, `mode`, `keyword`, `mood`, `image_name`, `reply_text`, `action_type`, `action_payload`];
+        outputRows = sourceRows.map(function(r) {
+          const copy = {};
+          outputCols.forEach(function(c) { copy[c] = r[c]; });
+          return copy;
+        });
+      } else {
+        outputRows = sourceRows.map(function(r) {
+          const out = {};
+          selectItems.forEach(function(item) {
+            const aliasMatch = item.match(/^([\s\S]+?)\s+AS\s+([a-zA-Z_][a-zA-Z0-9_]*)$/i);
+            const expr = aliasMatch ? aliasMatch[1].trim() : item;
+            const colName = aliasMatch ? aliasMatch[2].trim() : expr;
+            out[colName] = r[expr] !== undefined ? r[expr] : ``;
+          });
+          return out;
+        });
+        outputCols = outputRows.length > 0 ? Object.keys(outputRows[0]) : selectItems.map(function(i) {
+          const am = i.match(/\s+AS\s+([a-zA-Z_][a-zA-Z0-9_]*)$/i);
+          return am ? am[1] : i;
+        });
+      }
+
+      if (orderByClause) {
+        const orderParts = splitTopLevelSqlArgs(orderByClause, `,`).map(function(p) {
+          const m = p.match(/^([a-zA-Z_][a-zA-Z0-9_]*)(?:\s+(ASC|DESC))?$/i);
+          return m ? { col: m[1], dir: (m[2] || `ASC`).toUpperCase() } : null;
+        }).filter(Boolean);
+
+        outputRows.sort(function(a, b) {
+          for (let i = 0; i < orderParts.length; i++) {
+            const o = orderParts[i];
+            const va = a[o.col];
+            const vb = b[o.col];
+            const na = Number(va);
+            const nb = Number(vb);
+            let cmp = 0;
+            if (!isNaN(na) && !isNaN(nb) && va !== `` && vb !== ``) {
+              cmp = na - nb;
+            } else {
+              cmp = String(va || ``).localeCompare(String(vb || ``), `ja`);
+            }
+            if (cmp !== 0) return o.dir === `DESC` ? -cmp : cmp;
+          }
+          return 0;
+        });
+      }
+
+      if (limitNum !== null && !isNaN(limitNum)) {
+        outputRows = outputRows.slice(0, limitNum);
+      }
+
+      return {
+        columns: outputCols,
+        rows: outputRows,
+        elapsedMs: Number((performance.now() - start).toFixed(2))
+      };
+    }
+
+    // =========================================================================
+    // 5. SQL Inference Dialogue Resolver (No Heavy LLM Required)
+    // =========================================================================
+    function escapeSqlStr(s) {
+      return `'` + String(s || ``).replace(/'/g, `''`) + `'`;
+    }
+
+    function runDialogueSqlInference(userText, mode) {
+      const start = performance.now();
+      const inputLower = String(userText || ``).toLowerCase().trim();
+
+      // Step 1: Query all candidate rows for the selected mode via SQL Engine
+      const candidateSql =
+        `SELECT id, mode, keyword, mood, image_name, reply_text, action_type, action_payload\n` +
+        `FROM gemi_responses\n` +
+        `WHERE mode = ${escapeSqlStr(mode)}\n` +
+        `ORDER BY id ASC;`;
+
+      const queryRes = executeSqlQuery(candidateSql);
+      const candidates = queryRes.rows;
+
+      // Step 2: Score each row's pipe-separated keywords (e.g. "GAS|エラー|スクリプト")
+      let bestRow = null;
+      let bestScore = -1;
+      let matchedToken = `*`;
+
+      candidates.forEach(function(row) {
+        const kwField = String(row.keyword || ``).trim();
+        if (kwField === `*` || kwField.toUpperCase() === `DEFAULT`) {
+          if (bestScore < 0) {
+            bestRow = row;
+            bestScore = 0;
+            matchedToken = kwField;
+          }
+          return;
+        }
+        const tokens = kwField.split(/[|｜,、]/).map(function(t) { return t.trim().toLowerCase(); }).filter(Boolean);
+        let rowScore = 0;
+        let hitToken = ``;
+        tokens.forEach(function(tok) {
+          if (inputLower.includes(tok)) {
+            const weight = tok.length * 10;
+            rowScore += weight;
+            if (!hitToken || tok.length > hitToken.length) hitToken = tok;
+          }
+        });
+        if (rowScore > bestScore && rowScore > 0) {
+          bestScore = rowScore;
+          bestRow = row;
+          matchedToken = hitToken;
+        }
+      });
+
+      // Fallback if mode had no wildcard row
+      if (!bestRow && APP_STATE.rows.length > 0) {
+        bestRow = APP_STATE.rows[0];
+        matchedToken = `fallback`;
+        bestScore = 0;
+      }
+
+      const elapsedMs = Number((performance.now() - start).toFixed(2));
+      const traceSql =
+        `-- [SQL推論] Hit: "${matchedToken}" (Score: ${Math.max(bestScore, 0)}, ${elapsedMs} ms)\n` +
+        `SELECT mode, keyword, mood, image_name, reply_text, action_type, action_payload\n` +
+        `FROM gemi_responses\n` +
+        `WHERE mode = ${escapeSqlStr(mode)}\n` +
+        `  AND (keyword ILIKE ${escapeSqlStr(`%` + matchedToken + `%`)} OR keyword = '*')\n` +
+        `ORDER BY CASE WHEN keyword = '*' THEN 0 ELSE LENGTH(keyword) END DESC\n` +
+        `LIMIT 1;`;
+
+      return {
+        row: bestRow,
+        matchedToken: matchedToken,
+        score: Math.max(bestScore, 0),
+        elapsedMs: elapsedMs,
+        sql: traceSql
+      };
+    }
+
+    // =========================================================================
+    // 6. Gemi SVG Portrait Generator (Zero-Dependency Offline / Fallback Art)
+    // =========================================================================
+    function buildGemiPortraitSvg(mode, mood) {
+      const isNight = mode === `よるのないしょもーど`;
+      const isPlay = mode === `しもねたしょうじもーど`;
+      const dressColor = isNight
+        ? `var(--gemi-dress-night)`
+        : isPlay
+          ? `var(--gemi-dress-play)`
+          : `var(--gemi-dress-work)`;
+      const bgFill = isNight ? `var(--gemi-night-sky)` : `var(--primary-container)`;
+      const blushOpacity = (mood === `blush` || mood === `shy` || mood === `tease` || mood === `warm`) ? `0.85` : `0.35`;
+
+      let eyesSvg = `
+        <ellipse cx="64" cy="76" rx="4.2" ry="5" fill="var(--on-surface)" />
+        <ellipse cx="96" cy="76" rx="4.2" ry="5" fill="var(--on-surface)" />
+        <circle cx="65.5" cy="74.2" r="1.5" fill="var(--on-primary)" />
+        <circle cx="97.5" cy="74.2" r="1.5" fill="var(--on-primary)" />
+      `;
+      if (mood === `wink` || mood === `tease`) {
+        eyesSvg = `
+          <ellipse cx="64" cy="76" rx="4.2" ry="5" fill="var(--on-surface)" />
+          <circle cx="65.5" cy="74.2" r="1.5" fill="var(--on-primary)" />
+          <path d="M90 77 Q96 71 102 77" fill="none" stroke="var(--on-surface)" stroke-width="2.6" stroke-linecap="round" />
+        `;
+      } else if (mood === `sleepy` || mood === `calm` || mood === `happy`) {
+        eyesSvg = `
+          <path d="M58 76 Q64 71 70 76" fill="none" stroke="var(--on-surface)" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M90 76 Q96 71 102 76" fill="none" stroke="var(--on-surface)" stroke-width="2.5" stroke-linecap="round" />
+        `;
+      } else if (mood === `focus` || mood === `proud`) {
+        eyesSvg = `
+          <ellipse cx="64" cy="76" rx="4" ry="4.5" fill="var(--on-surface)" />
+          <ellipse cx="96" cy="76" rx="4" ry="4.5" fill="var(--on-surface)" />
+          <path d="M57 67 L70 69" stroke="var(--gemi-hair)" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M103 67 L90 69" stroke="var(--gemi-hair)" stroke-width="2.2" stroke-linecap="round" />
+          <circle cx="65" cy="74.5" r="1.4" fill="var(--on-primary)" />
+          <circle cx="97" cy="74.5" r="1.4" fill="var(--on-primary)" />
+        `;
+      }
+
+      let mouthSvg = `<path d="M74 91 Q80 96 86 91" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round" />`;
+      if (mood === `cheer` || mood === `happy` || mood === `proud`) {
+        mouthSvg = `<path d="M72 89 Q80 99 88 89 Z" fill="var(--primary)" />`;
+      } else if (mood === `sleepy` || mood === `calm`) {
+        mouthSvg = `<path d="M76 92 Q80 94 84 92" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" />`;
+      } else if (mood === `tease` || mood === `wink`) {
+        mouthSvg = `<path d="M73 91 Q81 95 88 88" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round" />`;
+      }
+
+      const ambientDecor = isNight
+        ? `<circle cx="128" cy="28" r="12" fill="var(--gemi-lantern)" opacity="0.9" />
+           <circle cx="128" cy="28" r="19" fill="var(--gemi-lantern)" opacity="0.22" />
+           <circle cx="30" cy="34" r="2.5" fill="var(--gemi-lantern)" />
+           <circle cx="44" cy="22" r="1.8" fill="var(--gemi-lantern)" />`
+        : isPlay
+          ? `<path d="M126 30 C126 26 131 24 134 28 C137 24 142 26 142 30 C142 36 134 41 134 41 C134 41 126 36 126 30 Z" fill="var(--primary)" opacity="0.85" />
+             <circle cx="28" cy="32" r="5" fill="var(--secondary)" opacity="0.25" />`
+          : `<rect x="116" y="20" width="26" height="20" rx="4" fill="var(--tertiary)" opacity="0.18" stroke="var(--tertiary)" stroke-width="1.5" />
+             <path d="M122 27 L127 31 L122 35 M129 35 L136 35" stroke="var(--tertiary)" stroke-width="1.8" stroke-linecap="round" fill="none" />`;
+
+      return `
+        <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gemi ${mood}">
+          <rect width="160" height="160" fill="${bgFill}" />
+          ${ambientDecor}
+          <!-- Back hair -->
+          <path d="M40 74 C38 38 56 24 80 24 C104 24 122 38 120 74 L124 126 C110 132 50 132 36 126 Z" fill="var(--gemi-hair)" />
+          <!-- Body & Dress -->
+          <path d="M42 156 C44 126 58 114 80 114 C102 114 116 126 118 156 Z" fill="${dressColor}" />
+          <!-- Apron -->
+          <path d="M56 120 L104 120 L108 156 L52 156 Z" fill="var(--gemi-apron)" />
+          <path d="M64 115 L64 126 M96 115 L96 126" stroke="var(--gemi-apron)" stroke-width="4" stroke-linecap="round" />
+          <!-- Neck -->
+          <rect x="72" y="102" width="16" height="16" rx="6" fill="var(--gemi-skin-shadow)" />
+          <!-- Face -->
+          <path d="M49 72 C49 48 62 38 80 38 C98 38 111 48 111 72 C111 94 97 108 80 108 C63 108 49 94 49 72 Z" fill="var(--gemi-skin)" />
+          <!-- Blush -->
+          <ellipse cx="58" cy="84" rx="7" ry="4" fill="var(--gemi-blush)" opacity="${blushOpacity}" />
+          <ellipse cx="102" cy="84" rx="7" ry="4" fill="var(--gemi-blush)" opacity="${blushOpacity}" />
+          <!-- Eyes & Mouth -->
+          ${eyesSvg}
+          ${mouthSvg}
+          <!-- Front Hair Bangs -->
+          <path d="M46 66 C48 38 66 28 82 28 C100 28 113 40 114 66 C106 54 98 48 90 56 C82 46 72 48 64 58 C57 50 51 56 46 66 Z" fill="var(--gemi-hair)" />
+          <!-- Hairpin -->
+          <rect x="98" y="48" width="11" height="4" rx="2" transform="rotate(-18 98 48)" fill="var(--secondary)" />
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 7. Image Resolution (GitHub Base URL or relative images/ + SVG Fallback)
+    // =========================================================================
+    function resolveImageUrl(baseUrl, imageName) {
+      const name = String(imageName || ``).trim();
+      if (!name) return ``;
+      if (/^(?:https?:|data:|blob:)/i.test(name)) return name;
+      let base = String(baseUrl || ``).trim();
+      if (base && !base.endsWith(`/`)) base += `/`;
+      return base + name.replace(/^\/+/, ``);
+    }
+
+    function updateVisualStage(mode, mood, imageName, actionType, actionPayload) {
+      APP_STATE.activeMood = mood || `smile`;
+      APP_STATE.activeImageName = imageName || `gemi_today_morning_kotatsu_smile.jpg`;
+      APP_STATE.activeActionType = actionType || `none`;
+      APP_STATE.activeActionPayload = actionPayload || `{}`;
+
+      const frameEl = document.getElementById(`gemi-frame`);
+      const imgEl = document.getElementById(`gemi-img`);
+      const svgWrap = document.getElementById(`gemi-svg-fallback`);
+      const moodBadge = document.getElementById(`stage-mood-badge`);
+      const srcBadge = document.getElementById(`stage-image-source`);
+      const pathEl = document.getElementById(`stage-image-path`);
+      const actionEl = document.getElementById(`stage-action-info`);
+
+      if (frameEl) {
+        frameEl.classList.toggle(`is-night`, mode === `よるのないしょもーど`);
+      }
+      if (moodBadge) moodBadge.textContent = `mood: ${APP_STATE.activeMood}`;
+      if (actionEl) actionEl.textContent = `${APP_STATE.activeActionType} | ${APP_STATE.activeActionPayload}`;
+
+      const resolvedPath = resolveImageUrl(APP_STATE.imageBaseUrl, APP_STATE.activeImageName);
+      if (pathEl) pathEl.textContent = resolvedPath || `(画像名未指定)`;
+
+      if (svgWrap) {
+        svgWrap.innerHTML = buildGemiPortraitSvg(mode, APP_STATE.activeMood);
+      }
+
+      if (imgEl && svgWrap) {
+        if (!resolvedPath) {
+          imgEl.hidden = true;
+          svgWrap.hidden = false;
+          if (srcBadge) srcBadge.textContent = `SVGプレビュー表示`;
+          return;
+        }
+        imgEl.hidden = true;
+        svgWrap.hidden = false;
+        if (srcBadge) srcBadge.textContent = `SVG表示 (外部画像確認中)`;
+
+        imgEl.onload = function() {
+          imgEl.hidden = false;
+          svgWrap.hidden = true;
+          if (srcBadge) srcBadge.textContent = `外部画像読込成功`;
+        };
+        imgEl.onerror = function() {
+          imgEl.hidden = true;
+          svgWrap.hidden = false;
+          if (srcBadge) srcBadge.textContent = `SVGフォールバック中`;
+        };
+        imgEl.src = resolvedPath;
+      }
+    }
+
+    function refreshStageImage() {
+      updateVisualStage(
+        APP_STATE.currentMode,
+        APP_STATE.activeMood,
+        APP_STATE.activeImageName,
+        APP_STATE.activeActionType,
+        APP_STATE.activeActionPayload
+      );
+    }
+
+    function onImageBaseChanged(val) {
+      APP_STATE.imageBaseUrl = String(val || ``);
+      refreshStageImage();
+      saveStateAsync();
+    }
+
+    // =========================================================================
+    // 8. Web Speech API (Synthesis & Recognition) + Gentle Chime Synth
+    // =========================================================================
+    function refreshVoiceList() {
+      const select = document.getElementById(`voice-select`);
+      if (!select) return;
+      if (!(`speechSynthesis` in window)) {
+        select.innerHTML = `<option value="">このブラウザはWeb Speech API非対応です</option>`;
+        return;
+      }
+      const voices = window.speechSynthesis.getVoices() || [];
+      const jaVoices = voices.filter(function(v) { return /^ja/i.test(v.lang); });
+      const list = jaVoices.length > 0 ? jaVoices : voices;
+
+      select.innerHTML = ``;
+      if (list.length === 0) {
+        const opt = document.createElement(`option`);
+        opt.value = ``;
+        opt.textContent = `ブラウザ既定の日本語音声（自動選択）`;
+        select.appendChild(opt);
+        return;
+      }
+      list.forEach(function(v) {
+        const opt = document.createElement(`option`);
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name} (${v.lang})`;
+        if (APP_STATE.voiceUri && v.voiceURI === APP_STATE.voiceUri) opt.selected = true;
+        select.appendChild(opt);
+      });
+      if (!APP_STATE.voiceUri && list.length > 0) {
+        APP_STATE.voiceUri = list[0].voiceURI;
+      }
+    }
+
+    function speakGemiText(text) {
+      const clean = String(text || ``).trim();
+      if (!clean || !(`speechSynthesis` in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(clean);
+        utt.lang = `ja-JP`;
+        utt.rate = Number(APP_STATE.voiceRate) || 1.05;
+        utt.pitch = Number(APP_STATE.voicePitch) || 1.10;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const matched = voices.find(function(v) { return v.voiceURI === APP_STATE.voiceUri; }) ||
+                        voices.find(function(v) { return /^ja/i.test(v.lang); });
+        if (matched) utt.voice = matched;
+        window.speechSynthesis.speak(utt);
+      } catch (e) {
+        updateVoiceMetric(`音声待機`);
+      }
+    }
+
+    function stopVoicePlayback() {
+      if (`speechSynthesis` in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function replayLastVoice() {
+      const text = APP_STATE.lastReplyText || `ほっこりMYHOMEリビング、SQL推論の準備はばっちりだよ。`;
+      speakGemiText(text);
+    }
+
+    function testVoicePlayback() {
+      speakGemiText(`こんにちは！ほっこりマイホームリビングの、Gemiだよ。いまは${APP_STATE.currentMode}で待機しているよ。`);
+    }
+
+    function toggleAutoVoice() {
+      APP_STATE.autoVoice = !APP_STATE.autoVoice;
+      renderVoiceControls();
+      saveStateAsync();
+    }
+
+    function onVoiceConfigChanged() {
+      const sel = document.getElementById(`voice-select`);
+      if (sel) APP_STATE.voiceUri = sel.value;
+      saveStateAsync();
+    }
+
+    function syncRateFromSlider(val) {
+      APP_STATE.voiceRate = parseFloat(val) || 1.05;
+      const el = document.getElementById(`voice-rate-val`);
+      if (el) el.textContent = APP_STATE.voiceRate.toFixed(2);
+      saveStateAsync();
+    }
+
+    function syncPitchFromSlider(val) {
+      APP_STATE.voicePitch = parseFloat(val) || 1.10;
+      const el = document.getElementById(`voice-pitch-val`);
+      if (el) el.textContent = APP_STATE.voicePitch.toFixed(2);
+      saveStateAsync();
+    }
+
+    function renderVoiceControls() {
+      const btn = document.getElementById(`btn-toggle-autovoice`);
+      if (btn) {
+        btn.textContent = `自動読み上げ: ${APP_STATE.autoVoice ? `ON` : `OFF`}`;
+        btn.className = APP_STATE.autoVoice ? `btn btn-emerald btn-sm` : `btn btn-secondary btn-sm`;
+      }
+      const metric = document.getElementById(`metric-voice-status`);
+      if (metric) metric.textContent = APP_STATE.autoVoice ? `ON` : `OFF`;
+      const rateEl = document.getElementById(`voice-rate-val`);
+      const pitchEl = document.getElementById(`voice-pitch-val`);
+      const rateSlider = document.getElementById(`voice-rate-slider`);
+      const pitchSlider = document.getElementById(`voice-pitch-slider`);
+      if (rateEl) rateEl.textContent = Number(APP_STATE.voiceRate).toFixed(2);
+      if (pitchEl) pitchEl.textContent = Number(APP_STATE.voicePitch).toFixed(2);
+      if (rateSlider) rateSlider.value = APP_STATE.voiceRate;
+      if (pitchSlider) pitchSlider.value = APP_STATE.voicePitch;
+    }
+
+    function updateVoiceMetric(note) {
+      const el = document.getElementById(`metric-bridge-note`);
+      if (el) el.textContent = note;
+    }
+
+    function toggleVoiceInput() {
+      const micStatus = document.getElementById(`speech-mic-status`);
+      const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Rec) {
+        if (micStatus) micStatus.textContent = `※この環境は音声認識未対応`;
+        return;
+      }
+      if (isListeningMic && speechRecognizer) {
+        speechRecognizer.stop();
+        isListeningMic = false;
+        if (micStatus) micStatus.textContent = ``;
+        return;
+      }
+      speechRecognizer = new Rec();
+      speechRecognizer.lang = `ja-JP`;
+      speechRecognizer.interimResults = false;
+      speechRecognizer.maxAlternatives = 1;
+      isListeningMic = true;
+      if (micStatus) micStatus.textContent = `🎤 聞き取り中…`;
+
+      speechRecognizer.onresult = function(event) {
+        const transcript = event.results[0] && event.results[0][0] ? event.results[0][0].transcript : ``;
+        const inputEl = document.getElementById(`chat-input`);
+        if (inputEl && transcript) {
+          inputEl.value = transcript;
+          sendUserMessage();
+        }
+      };
+      speechRecognizer.onerror = function() {
+        isListeningMic = false;
+        if (micStatus) micStatus.textContent = `マイク認識を終了しました`;
+      };
+      speechRecognizer.onend = function() {
+        isListeningMic = false;
+        if (micStatus) micStatus.textContent = ``;
+      };
+      speechRecognizer.start();
+    }
+
+    function playGentleChime(toneName) {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        const now = audioCtx.currentTime;
+        const freqs = toneName === `night_tea` ? [392, 493.88, 587.33] : [523.25, 659.25, 783.99];
+        freqs.forEach(function(freq, idx) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = `sine`;
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.04, now + idx * 0.08 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.48);
+        });
+      } catch (e) {
+        // Ignore audio policy restrictions before gesture
+      }
+    }
+
+    // =========================================================================
+    // 9. GAS / Chrome Extension / GSS Side Panel Bridge
+    // =========================================================================
+    function detectRuntimeEnvironment() {
+      const hasGas = Boolean(window.google && window.google.script && window.google.script.run);
+      const hasChromeExt = Boolean(window.chrome && window.chrome.runtime && window.chrome.runtime.id);
+      const inIframe = window.parent && window.parent !== window;
+
+      const envBadge = document.getElementById(`badge-runtime-env`);
+      const summaryEl = document.getElementById(`bridge-env-summary`);
+      let label = `スタンドアロン`;
+      let detail = `検出状態: スタンドアロン表示中（GAS google.script.run や Chrome拡張／親iframeに配置すると自動で実接続へ切り替わります）`;
+
+      if (hasGas) {
+        label = `GAS サイドバー接続済`;
+        detail = `検出状態: Google Apps Script (google.script.run) を検出しました。action_type の GAS 関数呼び出しが直接動作します。`;
+      } else if (hasChromeExt) {
+        label = `Chrome拡張 SidePanel`;
+        detail = `検出状態: Chrome拡張機能コンテキスト (chrome.runtime) を検出しました。`;
+      } else if (inIframe) {
+        label = `親iframe / Studio接続`;
+        detail = `検出状態: iframe埋め込み環境です。window.parent.postMessage で親ウィンドウ（MyHomeStudio / WorkAdventure等）と連携します。`;
+      }
+
+      if (envBadge) envBadge.textContent = `環境: ${label}`;
+      if (summaryEl) summaryEl.textContent = detail;
+    }
+
+    function appendBridgeLog(channel, detail) {
+      const ts = new Date().toLocaleTimeString(`ja-JP`, { hour12: false });
+      APP_STATE.bridgeLogs.unshift({ ts: ts, channel: channel, detail: detail });
+      if (APP_STATE.bridgeLogs.length > 20) APP_STATE.bridgeLogs.pop();
+      renderBridgeLogs();
+    }
+
+    function renderBridgeLogs() {
+      const list = document.getElementById(`bridge-log-list`);
+      if (!list) return;
+      if (APP_STATE.bridgeLogs.length === 0) {
+        list.innerHTML = `<div class="log-item">まだ連携発火ログはありません。会話やテストボタンで発火します。</div>`;
+        return;
+      }
+      list.innerHTML = APP_STATE.bridgeLogs.map(function(item) {
+        return `<div class="log-item"><div class="log-item-head"><span>${escapeHtml(item.channel)}</span><span>${escapeHtml(item.ts)}</span></div><div>${escapeHtml(item.detail)}</div></div>`;
+      }).join(``);
+    }
+
+    function dispatchRowAction(actionType, payloadStr) {
+      const type = String(actionType || `none`).trim();
+      if (!type || type === `none`) return;
+
+      let payload = {};
+      try {
+        payload = payloadStr ? JSON.parse(payloadStr) : {};
+      } catch (e) {
+        payload = { raw: String(payloadStr || ``) };
+      }
+
+      if (type === `play_chime`) {
+        playGentleChime(payload.tone || `warm`);
+        appendBridgeLog(`WebAudio`, `チャイム再生: ${payload.tone || `warm`}`);
+        return;
+      }
+
+      if (type === `sql_run` && payload.sql) {
+        const editor = document.getElementById(`sql-editor`);
+        if (editor) editor.value = payload.sql;
+        runCustomSql();
+        appendBridgeLog(`SQL連動`, payload.sql);
+        return;
+      }
+
+      if (type === `switch_mode` && payload.mode) {
+        appendBridgeLog(`モード提案`, `次の推奨モード: ${payload.mode}`);
+        return;
+      }
+
+      if (type === `gas_call` || type === `gss_insert`) {
+        if (window.google && window.google.script && window.google.script.run) {
+          try {
+            window.google.script.run
+              .withSuccessHandler(function(res) {
+                appendBridgeLog(`GAS応答`, JSON.stringify(res));
+              })
+              .withFailureHandler(function(err) {
+                appendBridgeLog(`GASエラー`, String(err && err.message ? err.message : err));
+              })
+              .handleGemiAction(type, payload);
+            appendBridgeLog(`GAS送信`, `${type}: ${JSON.stringify(payload)}`);
+          } catch (err) {
+            appendBridgeLog(`GAS送信失敗`, String(err));
+          }
+        } else {
+          appendBridgeLog(`GASシミュレート (${type})`, `非GAS環境のためローカル記録: ${JSON.stringify(payload)}`);
+        }
+        return;
+      }
+
+      if (type === `chrome_notify`) {
+        if (window.chrome && window.chrome.runtime && window.chrome.runtime.sendMessage) {
+          try {
+            window.chrome.runtime.sendMessage({ type: `GEMI_ACTION`, payload: payload });
+            appendBridgeLog(`Chrome拡張送信`, JSON.stringify(payload));
+            return;
+          } catch (e) {
+            // Fall through
+          }
+        }
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: `GEMI_ACTION`, actionType: type, payload: payload }, `*`);
+        }
+        appendBridgeLog(`拡張/親連携`, JSON.stringify(payload));
+      }
+    }
+
+    function testGasBridge() {
+      dispatchRowAction(`gas_call`, JSON.stringify({ func: `pingFromLivingRoom`, mode: APP_STATE.currentMode }));
+    }
+
+    function testParentPostMessage() {
+      const msg = { type: `MYHOME_GEMI_PING`, mode: APP_STATE.currentMode, rows: APP_STATE.rows.length };
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(msg, `*`);
+        appendBridgeLog(`postMessage送信`, JSON.stringify(msg));
+      } else {
+        appendBridgeLog(`postMessage(親なし)`, JSON.stringify(msg));
+      }
+    }
+
+    function pullCsvFromGasSheet() {
+      if (window.google && window.google.script && window.google.script.run) {
+        window.google.script.run
+          .withSuccessHandler(function(csvText) {
+            if (csvText) {
+              mountCsvString(csvText, `Googleスプレッドシート (Code.gs)`);
+              appendBridgeLog(`GSS取込成功`, `${APP_STATE.rows.length}行マウント`);
+            }
+          })
+          .withFailureHandler(function(err) {
+            setCsvBanner(`GSS取込エラー: ${err && err.message ? err.message : err}`, `error`);
+          })
+          .getGemiDialogueCsv();
+      } else {
+        setCsvBanner(`現在はGAS環境外です。「Code.gs をコピー」してGoogleスプレッドシートのApps Scriptに配置すると直接読み込めます。`, `default`);
+      }
+    }
+
+    function copyGasTemplate() {
+      const codeEl = document.getElementById(`gas-template-code`);
+      const btn = document.getElementById(`btn-copy-gas`);
+      if (!codeEl) return;
+      const text = codeEl.textContent || ``;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          if (btn) btn.textContent = `✓ コピーしました`;
+          setTimeout(function() { if (btn) btn.textContent = `Code.gs をコピー`; }, 1800);
+        });
+      }
+    }
+
+    // Expose external integration globals for GAS / Chrome Extension / MyHomeStudio
+    window.gemiRunSql = function(sqlText) {
+      const editor = document.getElementById(`sql-editor`);
+      if (editor) editor.value = sqlText;
+      return runCustomSql();
+    };
+    window.gemiAsk = function(text, mode) {
+      if (mode) selectMode(mode);
+      const input = document.getElementById(`chat-input`);
+      if (input) input.value = text;
+      sendUserMessage();
+    };
+    window.gemiLoadCsvText = function(csvText, sourceLabel) {
+      return mountCsvString(csvText, sourceLabel || `外部ブリッジ`);
+    };
+
+    window.addEventListener(`message`, function(event) {
+      if (!event || !event.data) return;
+      if (event.data.type === `LOAD_GEMI_CSV` && event.data.csv) {
+        mountCsvString(event.data.csv, `親ウィンドウ postMessage`);
+      } else if (event.data.type === `ASK_GEMI` && event.data.text) {
+        window.gemiAsk(event.data.text, event.data.mode);
+      }
+    });
+
+    // =========================================================================
+    // 10. CSV Mounting & Remote Fetch
+    // =========================================================================
+    function setCsvBanner(msg, kind) {
+      const el = document.getElementById(`csv-status-banner`);
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `status-banner`;
+      if (kind === `success`) el.classList.add(`is-success`);
+      else if (kind === `error`) el.classList.add(`is-error`);
+    }
+
+    function mountCsvString(rawCsv, sourceLabel) {
+      const parsed = parseCsvText(rawCsv);
+      if (parsed.records.length === 0) {
+        setCsvBanner(`CSVの有効なデータ行が見つかりませんでした。1行目に mode, keyword, mood, image_name, reply_text, action_type, action_payload を指定してください。`, `error`);
+        return false;
+      }
+      APP_STATE.csvText = String(rawCsv);
+      APP_STATE.rows = parsed.records;
+      syncAfterCsvChange(`${sourceLabel} から ${parsed.records.length} 件をマウントしました。`);
+      saveStateAsync();
+      return true;
+    }
+
+    function syncAfterCsvChange(statusMessage) {
+      const pasteArea = document.getElementById(`csv-paste-area`);
+      if (pasteArea) pasteArea.value = APP_STATE.csvText;
+
+      const countEl = document.getElementById(`metric-rows`);
+      const noteEl = document.getElementById(`metric-rows-note`);
+      if (countEl) countEl.textContent = String(APP_STATE.rows.length);
+
+      const counts = {};
+      APP_STATE.rows.forEach(function(r) {
+        counts[r.mode] = (counts[r.mode] || 0) + 1;
+      });
+      const summaryText = Object.keys(counts).map(function(k) { return `${k}: ${counts[k]}件`; }).join(` / `);
+      if (noteEl) noteEl.textContent = summaryText || `0件`;
+      if (statusMessage) setCsvBanner(statusMessage + `（${summaryText}）`, `success`);
+
+      renderQuickPrompts();
+    }
+
+    async function fetchRemoteCsv() {
+      const input = document.getElementById(`csv-raw-url`);
+      const btn = document.getElementById(`btn-fetch-csv`);
+      if (!input) return;
+      const url = input.value.trim();
+      if (!url) {
+        setCsvBanner(`CSVのRaw URLまたは相対パスを入力してください。`, `error`);
+        return;
+      }
+      APP_STATE.csvRawUrl = url;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = `読込中…`;
+      }
+      try {
+        const res = await fetch(url, { cache: `no-store` });
+        if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+        const text = await res.text();
+        mountCsvString(text, `URL読込 (${url})`);
+      } catch (err) {
+        setCsvBanner(
+          `外部URL取得エラー (${err && err.message ? err.message : err})。サンドボックスCSPまたはCORSで外部取得がブロックされている場合は、ローカルCSVをドラッグ＆ドロップするか下の貼り付け欄をご利用ください。`,
+          `error`
+        );
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = `URL読込`;
+        }
+      }
+    }
+
+    function triggerCsvFilePicker() {
+      const input = document.getElementById(`csv-file-input`);
+      if (input) input.click();
+    }
+
+    function handleCsvFileSelected(event) {
+      const file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      readCsvFileObject(file);
+    }
+
+    function handleCsvDragOver(event) {
+      event.preventDefault();
+      const dz = document.getElementById(`csv-dropzone`);
+      if (dz) dz.classList.add(`is-dragover`);
+    }
+
+    function handleCsvDragLeave(event) {
+      event.preventDefault();
+      const dz = document.getElementById(`csv-dropzone`);
+      if (dz) dz.classList.remove(`is-dragover`);
+    }
+
+    function handleCsvDrop(event) {
+      event.preventDefault();
+      const dz = document.getElementById(`csv-dropzone`);
+      if (dz) dz.classList.remove(`is-dragover`);
+      const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+      if (file) readCsvFileObject(file);
+    }
+
+    function readCsvFileObject(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        mountCsvString(String(e.target.result || ``), `ローカルファイル (${file.name})`);
+      };
+      reader.onerror = function() {
+        setCsvBanner(`ファイル読み込みに失敗しました: ${file.name}`, `error`);
+      };
+      reader.readAsText(file, `UTF-8`);
+    }
+
+    function mountFromPasteArea() {
+      const area = document.getElementById(`csv-paste-area`);
+      if (!area) return;
+      mountCsvString(area.value, `テキスト貼り付け`);
+    }
+
+    function resetDefaultCsv(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `もう一度押すと標準CSVに戻ります`;
+        setTimeout(function() {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `標準サンプルに戻す`;
+          }
+        }, 3000);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `標準サンプルに戻す`;
+      }
+      mountCsvString(DEFAULT_CSV_DATA, `標準サンプルCSV`);
+    }
+
+    function downloadCurrentCsv() {
+      const csv = serializeRowsToCsv(APP_STATE.rows);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: `\uFEFF` + csv,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `gemi_responses.csv`
+        });
+        return;
+      }
+      const blob = new Blob([`\uFEFF` + csv], { type: `text/csv;charset=utf-8;` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(`a`);
+      a.href = url;
+      a.download = `gemi_responses.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 11. Chat Interaction, Rendering & SQL Console
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str === undefined || str === null ? `` : str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function selectMode(modeName) {
+      APP_STATE.currentMode = modeName;
+      const modes = [
+        { id: `mode-btn-work`, name: `しごともーど`, note: `業務・GAS・SQL支援` },
+        { id: `mode-btn-play`, name: `しもねたしょうじもーど`, note: `おちゃめ・軽口ツッコミ` },
+        { id: `mode-btn-night`, name: `よるのないしょもーど`, note: `深夜リラックス・寄り添い` }
+      ];
+      modes.forEach(function(m) {
+        const btn = document.getElementById(m.id);
+        if (btn) btn.classList.toggle(`is-active`, m.name === modeName);
+        if (m.name === modeName) {
+          const metricMode = document.getElementById(`metric-mode`);
+          const metricNote = document.getElementById(`metric-mode-note`);
+          if (metricMode) metricMode.textContent = m.name;
+          if (metricNote) metricNote.textContent = m.note;
+        }
+      });
+
+      // Switch stage preview to the mode's default row
+      const defaultRow = APP_STATE.rows.find(function(r) {
+        return r.mode === modeName && (r.keyword === `*` || r.keyword.toUpperCase() === `DEFAULT`);
+      }) || APP_STATE.rows.find(function(r) { return r.mode === modeName; });
+
+      if (defaultRow) {
+        updateVisualStage(modeName, defaultRow.mood, defaultRow.image_name, defaultRow.action_type, defaultRow.action_payload);
+      }
+      renderQuickPrompts();
+      saveStateAsync();
+    }
+
+    function renderQuickPrompts() {
+      const container = document.getElementById(`quick-prompt-chips`);
+      if (!container) return;
+      const modeRows = APP_STATE.rows.filter(function(r) {
+        return r.mode === APP_STATE.currentMode && r.keyword !== `*` && r.keyword.toUpperCase() !== `DEFAULT`;
+      });
+
+      container.innerHTML = ``;
+      modeRows.slice(0, 6).forEach(function(row) {
+        const firstToken = row.keyword.split(/[|｜,、]/)[0].trim();
+        if (!firstToken) return;
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `prompt-chip`;
+        btn.textContent = firstToken;
+        btn.onclick = function() {
+          const input = document.getElementById(`chat-input`);
+          if (input) input.value = firstToken;
+          sendUserMessage();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function handleChatKeydown(event) {
+      if (event.key === `Enter` && !event.isComposing) {
+        event.preventDefault();
+        sendUserMessage();
+      }
+    }
+
+    function sendUserMessage() {
+      const input = document.getElementById(`chat-input`);
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = ``;
+
+      const nowTime = new Date().toLocaleTimeString(`ja-JP`, { hour: `2-digit`, minute: `2-digit`, second: `2-digit` });
+      APP_STATE.chatHistory.push({
+        sender: `user`,
+        mode: APP_STATE.currentMode,
+        text: text,
+        time: nowTime
+      });
+
+      const inf = runDialogueSqlInference(text, APP_STATE.currentMode);
+      const row = inf.row;
+
+      if (row) {
+        APP_STATE.lastReplyText = row.reply_text;
+        APP_STATE.chatHistory.push({
+          sender: `gemi`,
+          mode: row.mode,
+          text: row.reply_text,
+          mood: row.mood,
+          keyword: inf.matchedToken,
+          imageName: row.image_name,
+          actionType: row.action_type,
+          elapsedMs: inf.elapsedMs,
+          time: nowTime
+        });
+
+        updateVisualStage(row.mode, row.mood, row.image_name, row.action_type, row.action_payload);
+
+        // Update SQL inference metrics & log
+        const latEl = document.getElementById(`metric-latency`);
+        const matchEl = document.getElementById(`metric-match-note`);
+        const sqlCodeEl = document.getElementById(`last-sql-code`);
+        const sqlMetaEl = document.getElementById(`last-sql-meta`);
+        if (latEl) latEl.textContent = `${inf.elapsedMs} ms`;
+        if (matchEl) matchEl.textContent = `Hit: "${inf.matchedToken}" (${row.mood})`;
+        if (sqlCodeEl) sqlCodeEl.textContent = inf.sql;
+        if (sqlMetaEl) sqlMetaEl.textContent = `実行時間: ${inf.elapsedMs} ms | Score: ${inf.score}`;
+
+        APP_STATE.sqlLogs.unshift({
+          timestamp: nowTime,
+          mode: row.mode,
+          user_text: text,
+          matched_keyword: inf.matchedToken,
+          mood: row.mood,
+          image_name: row.image_name,
+          action_type: row.action_type,
+          elapsed_ms: inf.elapsedMs,
+          sql: inf.sql
+        });
+        if (APP_STATE.sqlLogs.length > 40) APP_STATE.sqlLogs.pop();
+
+        if (APP_STATE.autoVoice) {
+          speakGemiText(row.reply_text);
+        }
+        dispatchRowAction(row.action_type, row.action_payload);
+      }
+
+      if (APP_STATE.chatHistory.length > 60) {
+        APP_STATE.chatHistory = APP_STATE.chatHistory.slice(-60);
+      }
+      renderChatFeed();
+      renderSqlLogs();
+      saveStateAsync();
+    }
+
+    function renderChatFeed() {
+      const feed = document.getElementById(`chat-feed`);
+      if (!feed) return;
+      if (APP_STATE.chatHistory.length === 0) {
+        feed.innerHTML = `<div class="chat-msg is-gemi"><div class="chat-msg-head"><span>Gemi (${escapeHtml(APP_STATE.currentMode)})</span><span>初期案内</span></div><p class="chat-msg-text">ほっこりMYHOMEリビングへようこそ！上の3つのモードを選んで、キーワードを含むメッセージを送信してみてね。SQL推論で返答・表情・音声が連動するよ。</p></div>`;
+        return;
+      }
+
+      feed.innerHTML = APP_STATE.chatHistory.map(function(msg, idx) {
+        if (msg.sender === `user`) {
+          return `<div class="chat-msg is-user"><div class="chat-msg-head"><span>あなた (${escapeHtml(msg.mode)})</span><span>${escapeHtml(msg.time)}</span></div><p class="chat-msg-text">${escapeHtml(msg.text)}</p></div>`;
+        }
+        return `<div class="chat-msg is-gemi">
+          <div class="chat-msg-head">
+            <span>Gemi • ${escapeHtml(msg.mood || `smile`)}</span>
+            <span>${escapeHtml(msg.time)} (${escapeHtml(msg.elapsedMs)} ms)</span>
+          </div>
+          <p class="chat-msg-text">${escapeHtml(msg.text)}</p>
+          <div class="chat-msg-foot">
+            <span>kw: ${escapeHtml(msg.keyword)}</span>
+            <span>| img: ${escapeHtml(msg.imageName)}</span>
+            <span>| act: ${escapeHtml(msg.actionType)}</span>
+            <button type="button" class="btn btn-secondary btn-sm btn-voice-mini" onclick="speakMsgIndex(${idx})" aria-label="この返答を読み上げ">🔊</button>
+          </div>
+        </div>`;
+      }).join(``);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function speakMsgIndex(idx) {
+      const msg = APP_STATE.chatHistory[idx];
+      if (msg && msg.text) speakGemiText(msg.text);
+    }
+
+    function handleClearChat(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `もう一度押すと消去`;
+        setTimeout(function() {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `会話リセット`;
+          }
+        }, 3000);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `会話リセット`;
+      }
+      APP_STATE.chatHistory = [];
+      renderChatFeed();
+      saveStateAsync();
+    }
+
+    function renderSqlLogs() {
+      const list = document.getElementById(`sql-log-list`);
+      if (!list) return;
+      if (APP_STATE.sqlLogs.length === 0) {
+        list.innerHTML = `<div class="log-item">会話メッセージを送信すると、ここにSQL推論ログが記録されます。</div>`;
+        return;
+      }
+      list.innerHTML = APP_STATE.sqlLogs.slice(0, 8).map(function(log, idx) {
+        return `<div class="log-item">
+          <div class="log-item-head">
+            <span>[${escapeHtml(log.timestamp)}] ${escapeHtml(log.mode)} | kw=${escapeHtml(log.matched_keyword)}</span>
+            <span>${escapeHtml(log.elapsed_ms)} ms</span>
+          </div>
+          <div>入力: 「${escapeHtml(log.user_text)}」 → img: ${escapeHtml(log.image_name)} / act: ${escapeHtml(log.action_type)}</div>
+          <div class="log-item-actions"><button type="button" class="prompt-chip" onclick="inspectSqlLog(${idx})">このSQLをコンソールへコピー</button></div>
+        </div>`;
+      }).join(``);
+    }
+
+    function inspectSqlLog(idx) {
+      const log = APP_STATE.sqlLogs[idx];
+      const editor = document.getElementById(`sql-editor`);
+      if (log && editor) {
+        editor.value = log.sql.replace(/^--.*\n/, ``);
+      }
+    }
+
+    function clearSqlLogs() {
+      APP_STATE.sqlLogs = [];
+      renderSqlLogs();
+      saveStateAsync();
+    }
+
+    function loadSqlPreset(presetKey) {
+      const editor = document.getElementById(`sql-editor`);
+      if (!editor) return;
+      const presets = {
+        count_by_mode: `SELECT mode, COUNT(*) AS rows_count FROM gemi_responses GROUP BY mode ORDER BY rows_count DESC;`,
+        all_rows: `SELECT id, mode, keyword, mood, image_name, action_type FROM gemi_responses ORDER BY id ASC LIMIT 30;`,
+        with_actions: `SELECT mode, keyword, action_type, action_payload FROM gemi_responses WHERE action_type != 'none';`,
+        show_tables: `SHOW TABLES;`,
+        describe: `DESCRIBE gemi_responses;`
+      };
+      editor.value = presets[presetKey] || presets.count_by_mode;
+      runCustomSql();
+    }
+
+    function runCustomSql() {
+      const editor = document.getElementById(`sql-editor`);
+      const statusEl = document.getElementById(`sql-exec-status`);
+      const tableEl = document.getElementById(`sql-result-table`);
+      if (!editor || !tableEl) return;
+
+      try {
+        const res = executeSqlQuery(editor.value);
+        APP_STATE.lastSqlResult = res;
+        if (statusEl) statusEl.textContent = `OK (${res.rows.length}行 / ${res.elapsedMs} ms)`;
+
+        if (res.columns.length === 0) {
+          tableEl.innerHTML = `<thead><tr><th>結果</th></tr></thead><tbody><tr><td>0 行</td></tr></tbody>`;
+          return res;
+        }
+        const thead = `<thead><tr>${res.columns.map(function(c) { return `<th>${escapeHtml(c)}</th>`; }).join(``)}</tr></thead>`;
+        const tbody = res.rows.length === 0
+          ? `<tbody><tr><td colspan="${res.columns.length}">該当データがありません（0 行）</td></tr></tbody>`
+          : `<tbody>${res.rows.map(function(r) {
+              return `<tr>${res.columns.map(function(c) { return `<td>${escapeHtml(r[c])}</td>`; }).join(``)}</tr>`;
+            }).join(``)}</tbody>`;
+        tableEl.innerHTML = thead + tbody;
+        return res;
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `ERROR`;
+        tableEl.innerHTML = `<thead><tr><th>SQLエラー</th></tr></thead><tbody><tr><td>${escapeHtml(err && err.message ? err.message : err)}</td></tr></tbody>`;
+        return null;
+      }
+    }
+
+    function exportLastSqlResultCsv() {
+      const res = APP_STATE.lastSqlResult;
+      if (!res || !res.columns || res.columns.length === 0) return;
+      const lines = [res.columns.map(escapeCsvCell).join(`,`)];
+      res.rows.forEach(function(r) {
+        lines.push(res.columns.map(function(c) { return escapeCsvCell(r[c]); }).join(`,`));
+      });
+      const csvStr = lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: `\uFEFF` + csvStr,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `gemi_sql_result.csv`
+        });
+      }
+    }
+
+    // =========================================================================
+    // 12. State Persistence (notebookAppApi) & Initialization
+    // =========================================================================
+    async function saveStateAsync() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      try {
+        await window.notebookAppApi.setAppState({
+          currentMode: APP_STATE.currentMode,
+          csvRawUrl: APP_STATE.csvRawUrl,
+          imageBaseUrl: APP_STATE.imageBaseUrl,
+          csvText: APP_STATE.csvText,
+          chatHistory: APP_STATE.chatHistory.slice(-25),
+          sqlLogs: APP_STATE.sqlLogs.slice(-15),
+          autoVoice: APP_STATE.autoVoice,
+          voiceUri: APP_STATE.voiceUri,
+          voiceRate: APP_STATE.voiceRate,
+          voicePitch: APP_STATE.voicePitch
+        });
+      } catch (e) {
+        // Ignore state save errors safely
+      }
+    }
+
+    async function loadInitialState() {
+      let saved = null;
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          saved = await window.notebookAppApi.getAppState();
+        } catch (e) {
+          saved = null;
+        }
+      }
+
+      if (saved && typeof saved === `object`) {
+        if (saved.currentMode) APP_STATE.currentMode = saved.currentMode;
+        if (typeof saved.csvRawUrl === `string`) APP_STATE.csvRawUrl = saved.csvRawUrl;
+        if (typeof saved.imageBaseUrl === `string`) APP_STATE.imageBaseUrl = saved.imageBaseUrl;
+        if (typeof saved.csvText === `string` && saved.csvText.trim()) APP_STATE.csvText = saved.csvText;
+        if (Array.isArray(saved.chatHistory)) APP_STATE.chatHistory = saved.chatHistory;
+        if (Array.isArray(saved.sqlLogs)) APP_STATE.sqlLogs = saved.sqlLogs;
+        if (typeof saved.autoVoice === `boolean`) APP_STATE.autoVoice = saved.autoVoice;
+        if (typeof saved.voiceUri === `string`) APP_STATE.voiceUri = saved.voiceUri;
+        if (typeof saved.voiceRate === `number`) APP_STATE.voiceRate = saved.voiceRate;
+        if (typeof saved.voicePitch === `number`) APP_STATE.voicePitch = saved.voicePitch;
+      }
+
+      const rawUrlInput = document.getElementById(`csv-raw-url`);
+      const imgBaseInput = document.getElementById(`img-base-url`);
+      if (rawUrlInput) rawUrlInput.value = APP_STATE.csvRawUrl;
+      if (imgBaseInput) imgBaseInput.value = APP_STATE.imageBaseUrl;
+
+      mountCsvString(APP_STATE.csvText, `初期CSVロード`);
+      selectMode(APP_STATE.currentMode);
+      renderChatFeed();
+      renderSqlLogs();
+      renderBridgeLogs();
+      renderVoiceControls();
+      detectRuntimeEnvironment();
+      runCustomSql();
+
+      const engineBadge = document.getElementById(`badge-sql-engine`);
+      if (engineBadge) engineBadge.textContent = `SQL Engine: ブラウザ内 DuckDB互換 (稼働中)`;
+
+      if (`speechSynthesis` in window) {
+        refreshVoiceList();
+        window.speechSynthesis.onvoiceschanged = refreshVoiceList;
+      } else {
+        refreshVoiceList();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, loadInitialState);
+  </script>
+</body>
+</html>

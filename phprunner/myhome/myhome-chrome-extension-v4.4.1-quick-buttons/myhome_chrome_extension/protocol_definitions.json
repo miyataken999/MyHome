@@ -1,0 +1,146 @@
+[
+  {
+    "id": "mcp_http_jsonrpc",
+    "protocol_name": "MCP (Model Context Protocol)",
+    "category": "MCP",
+    "transport": "HTTP POST (JSON-RPC 2.0)",
+    "endpoint_template": "{hfSpaceUrl}/mcp",
+    "method": "POST",
+    "auth_type": "Optional Token",
+    "request_schema": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/list",
+      "params": {}
+    },
+    "description": "HF Space / miniGEMI の MCP サーバーからツール一覧取得(tools/list)やツール実行(tools/call)を行う標準プロトコル。",
+    "enabled": "true"
+  },
+  {
+    "id": "http_over_sql_sow_v1",
+    "protocol_name": "HTTP over SQL (SoW v1.0)",
+    "category": "HTTP_OVER_SQL",
+    "transport": "HTTP POST (JSON)",
+    "endpoint_template": "{gasSowUrl}",
+    "method": "POST",
+    "auth_type": "WebApp / Optional Token",
+    "request_schema": {
+      "action": "query",
+      "sql": "SELECT * FROM tasks LIMIT 50;"
+    },
+    "description": "GAS WebApp (SQL over Web v1.0) や外部ゲートウェイへ HTTP POST で SQL を送信し、JSON 行配列を受け取るプロトコル。",
+    "enabled": "true"
+  },
+  {
+    "id": "appsheet_api_v2",
+    "protocol_name": "AppSheet Inbound API v2",
+    "category": "REST_API",
+    "transport": "HTTP POST (JSON)",
+    "endpoint_template": "plugin://appsheet/api/v2/apps/{appId}/tables/{tableName}/Action",
+    "method": "POST",
+    "auth_type": "AppSheet Access Header",
+    "request_schema": {
+      "Action": "Find",
+      "Properties": {
+        "Locale": "ja-JP"
+      },
+      "Rows": []
+    },
+    "description": "AppSheet を統合ハブとして Find / Add / Edit / Delete を実行。GAS中継URL経由で CORS 回避可能。",
+    "enabled": "true"
+  },
+  {
+    "id": "supabase_exec_sql",
+    "protocol_name": "Supabase PostgREST & exec_sql",
+    "category": "HTTP_OVER_SQL",
+    "transport": "HTTP POST (RPC)",
+    "endpoint_template": "{sbUrl}/rest/v1/rpc/exec_sql",
+    "method": "POST",
+    "auth_type": "Supabase Project Header",
+    "request_schema": {
+      "query": "SELECT table_name FROM information_schema.tables WHERE table_schema='public';"
+    },
+    "description": "Supabase PostgreSQL へ HTTPS 経由で SQL 実行や Realtime 購読を行う中枢ハブ。",
+    "enabled": "true"
+  },
+  {
+    "id": "phprunner_rest_api",
+    "protocol_name": "PHPRunner REST API",
+    "category": "REST_API",
+    "transport": "HTTP GET/POST",
+    "endpoint_template": "{baseUrl}/api/v1?table={table}&action=list",
+    "method": "GET",
+    "auth_type": "REST API Header",
+    "request_schema": {
+      "table": "tasks",
+      "action": "list"
+    },
+    "description": "PHPRunner 業務画面の REST API (list/view/insert/update/delete)。AppSheet ハブや外部DBと連携。",
+    "enabled": "true"
+  },
+  {
+    "id": "gas_scripts_run",
+    "protocol_name": "GAS API (scripts.run / Drive)",
+    "category": "REST_API",
+    "transport": "HTTP POST (OAuth2)",
+    "endpoint_template": "plugin://gas/v1/scripts/{scriptId}:run",
+    "method": "POST",
+    "auth_type": "Google OAuth2",
+    "request_schema": {
+      "function": "myFunction",
+      "parameters": [],
+      "devMode": true
+    },
+    "description": "GAS プロジェクトのコード取得・保存・関数実行を拡張機能から直接実行。",
+    "enabled": "true"
+  },
+  {
+    "id": "n8n_webhook_api",
+    "protocol_name": "n8n Webhook & Workflow API",
+    "category": "WEBHOOK_REST",
+    "transport": "HTTP POST/GET",
+    "endpoint_template": "{n8nBaseUrl}/webhook/{path}",
+    "method": "POST",
+    "auth_type": "n8n API Header",
+    "request_schema": {
+      "prompt": "run workflow",
+      "source": "myhome_extension"
+    },
+    "description": "n8n の Webhook 実行および /api/v1/workflows 一覧取得・制御を行う。",
+    "enabled": "true"
+  },
+  {
+    "id": "duckdb_local_sql",
+    "protocol_name": "拡張内ローカル DuckDB/CSV SQL",
+    "category": "LOCAL_SQL",
+    "transport": "In-Browser SQL",
+    "endpoint_template": "local://duckdb/csvTables",
+    "method": "SQL",
+    "auth_type": "None (完全ローカル)",
+    "request_schema": {
+      "sql": "SHOW TABLES;"
+    },
+    "description": "ブラウザ内完結のローカルテーブル群 (GSS CSV / AppSheet取得結果 / site_links / extension_protocols) に対する高速SQL。",
+    "enabled": "true"
+  },
+  {
+    "id": "chrome_sidepanel_rpa",
+    "protocol_name": "Chrome拡張 DOM/RPA & サイト快適化",
+    "category": "BROWSER_RPA",
+    "transport": "chrome.tabs / scripting",
+    "endpoint_template": "sidepanel://rpa",
+    "method": "MERMAID_OR_JSON",
+    "auth_type": "Extension Session",
+    "request_schema": {
+      "steps": [
+        {
+          "type": "fill",
+          "selector": "#input",
+          "value": "demo"
+        }
+      ]
+    },
+    "description": "開いているWeb業務画面の入力欄取得、Mermaid図解RPA自動入力、独自オーバーレイボタン注入を実行。",
+    "enabled": "true"
+  }
+]

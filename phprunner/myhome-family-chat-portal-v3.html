@@ -1,0 +1,3211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="canopy">
+  <title>MYHOME 家族の顔チャット（gemiextention 拡張機能質問対応版）</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Noto+Sans+JP:wght@400;500;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Canopy :root tokens */
+      --background: #faf6ef;
+      --surface-container-low: #f0eae0;
+      --surface-container: #e8e0d2;
+      --surface-container-high: #ddd3c2;
+
+      --on-surface: #2a302b;
+      --on-surface-variant: #4a524b;
+
+      --outline: #737872;
+      --outline-variant: #cbc5b8;
+
+      --primary: #366948;
+      --on-primary: #ffffff;
+      --primary-container: #d8efe0;
+      --on-primary-container: #1f4d30;
+      --secondary: #5c635c;
+      --tertiary: #8f5822;
+      --tertiary-container: #f2d4a7;
+      --on-tertiary-container: #6e3f0c;
+      --error: #b83230;
+      --on-error: #ffffff;
+
+      --data-1: #366948;
+      --data-2: #8f5822;
+      --data-3: #a85438;
+      --data-4: #4b6b78;
+      --data-context: #b5b0a3;
+
+      --font-headline: 'Literata', 'Noto Sans JP', serif;
+      --font-body: 'Nunito Sans', 'Noto Sans JP', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans JP', monospace;
+
+      --rounded: 0.625rem;
+      --rounded-lg: 1rem;
+      --rounded-full: 9999px;
+
+      --shadow-soft: 0 4px 20px rgb(42 48 43 / 0.06);
+      --shadow-soft-hover: 0 8px 28px rgb(42 48 43 / 0.09);
+      --border-soft: 1px solid rgb(203 197 184 / 0.65);
+      --focus-glow: 0 0 0 4px rgb(54 105 72 / 0.18);
+
+      /* 2. Semantic & Character tokens */
+      --positive: #2d6a4f;
+      --warning: #9c6014;
+      --error-container: #f7dada;
+      --on-error-container: #7a1c1b;
+      --slate-container: #dde8ec;
+      --on-slate-container: #243b45;
+      --focus: #366948;
+
+      --face-skin: #fde3cc;
+      --face-skin-shadow: #f1c6a2;
+      --face-blush: #e8998d;
+      --face-hair-papa: #3f3b37;
+      --face-hair-mama: #6d4838;
+      --face-hair-guard: #243b45;
+      --face-hair-gemia: #366948;
+      --face-hair-gemib: #7c4d25;
+      --face-hair-gemic: #964935;
+      --face-hair-gemiext: #2c6e7a;
+      --face-eye: #2a302b;
+      --face-white: #faf6ef;
+      --face-apron: #f0eae0;
+      --face-ribbon: #b83230;
+      --face-glass: #4b6b78;
+
+      /* 3. Type scale (Focused Tool) */
+      --display-size: clamp(1.6rem, 1.3rem + 1vw, 2.15rem);
+      --headline-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.375rem);
+      --subhead-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: var(--focus-glow);
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--border-soft);
+    }
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--tertiary);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .app-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .app-subtitle {
+      margin: 0;
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-container);
+      padding: var(--space-xs);
+      border-radius: var(--rounded);
+      gap: var(--space-xs);
+    }
+    .mode-btn {
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      padding: var(--space-xs) var(--space-md);
+      min-height: 38px;
+      border-radius: calc(var(--rounded) - 2px);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
+    }
+    .mode-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Buttons & Badges */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      font-weight: 700;
+      font-size: 0.875rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--on-primary-container); }
+    .btn-secondary {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-container-high); }
+    .btn-tertiary {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .btn-tertiary:hover:not(:disabled) { background: var(--surface-container-high); }
+    .btn-danger {
+      background: var(--error-container);
+      color: var(--on-error-container);
+    }
+    .btn-danger.is-armed {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .badge-leaf { background: var(--primary-container); color: var(--on-primary-container); }
+    .badge-ochre { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+    .badge-error { background: var(--error-container); color: var(--on-error-container); }
+    .badge-slate { background: var(--slate-container); color: var(--on-slate-container); }
+    .badge-neutral { background: var(--surface-container-high); color: var(--on-surface-variant); }
+
+    /* Canopy Almanac / Hop Guard Strip */
+    .hop-strip {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      box-shadow: var(--shadow-soft);
+    }
+    .hop-strip-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .hop-cells {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .hop-cell {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      min-width: 54px;
+      height: 28px;
+      padding: 0 var(--space-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      background: var(--surface-container-high);
+      color: var(--secondary);
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+    .hop-cell.is-safe {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .hop-cell.is-warn {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .hop-cell.is-halt {
+      background: var(--error);
+      color: var(--on-error);
+    }
+    .hop-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .metric-inline {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-xs);
+    }
+    .metric-inline-label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .metric-inline-val {
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    /* Collapsible Drawers (Settings & Add Member) */
+    .drawer-panel {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-soft);
+      display: none;
+      flex-direction: column;
+      gap: var(--space-md);
+      animation: slideDown var(--dur-short) var(--ease-out);
+    }
+    .drawer-panel.is-open { display: flex; }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-bottom: var(--border-soft);
+      padding-bottom: var(--space-sm);
+    }
+    .drawer-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      margin: 0;
+    }
+
+    /* Forms & Inputs */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .field-hint {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+      font-weight: 400;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      transition: box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .select { padding-right: var(--space-xl); }
+    .textarea {
+      min-height: 82px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .input-group {
+      display: flex;
+      gap: var(--space-xs);
+      align-items: stretch;
+    }
+
+    .code-box {
+      background: var(--background);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .inline-feedback {
+      font-size: 0.875rem;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      display: none;
+    }
+    .inline-feedback.is-visible { display: block; }
+    .inline-feedback.is-ok { background: var(--primary-container); color: var(--on-primary-container); }
+    .inline-feedback.is-warn { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+    .inline-feedback.is-err { background: var(--error-container); color: var(--on-error-container); }
+
+    /* Main Workspace 2-Column Asymmetric Layout */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Left Column: Family Roster + Selected Inbox Inspector */
+    .roster-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .panel-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .section-heading {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .member-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .member-card {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: center;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+      border: var(--border-soft);
+    }
+    .member-card:hover {
+      background: var(--surface-container);
+      transform: translateY(-1px);
+    }
+    .member-card.is-leaf-highlight {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-soft);
+    }
+    .member-card.is-sleeping {
+      opacity: 0.72;
+    }
+    .member-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .member-name {
+      font-weight: 700;
+      font-size: 0.9375rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .member-table-tag {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+    .member-card.is-leaf-highlight .member-table-tag {
+      color: var(--on-primary-container);
+    }
+    .member-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+    .sleep-toggle {
+      min-height: 28px;
+      padding: 2px 8px;
+      border-radius: var(--rounded-full);
+      border: 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .member-card.is-sleeping .sleep-toggle {
+      background: var(--slate-container);
+      color: var(--on-slate-container);
+    }
+
+    /* Face Portrait Box */
+    .face-frame {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      border: var(--border-soft);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .face-frame-lg {
+      width: 68px;
+      height: 68px;
+      border-radius: var(--rounded-lg);
+    }
+    .face-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Inbox Inspector */
+    .inspector-head {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .inbox-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .inbox-row {
+      background: var(--background);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.8125rem;
+    }
+    .inbox-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+    .inbox-row-text {
+      color: var(--on-surface);
+      word-break: break-word;
+    }
+
+    /* Right Column: Face Chat Stage */
+    .chat-stage {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .stage-toolbar {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      box-shadow: var(--shadow-soft);
+    }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Extension Quick Q&A Panel */
+    .ext-qa-card {
+      background: linear-gradient(135deg, #f0fdfa 0%, #faf6ef 100%);
+      border: 1px solid #99f6e4;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .ext-qa-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .ext-qa-row {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+    .ext-qa-row .input {
+      flex: 1;
+      background: #ffffff;
+    }
+    .ext-qa-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .ext-chip {
+      font-size: 0.76rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--rounded-full);
+      border: 1px solid #99f6e4;
+      background: #ffffff;
+      color: #0f766e;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background var(--dur-micro), transform var(--dur-micro);
+    }
+    .ext-chip:hover {
+      background: #ccfbf1;
+      transform: translateY(-1px);
+    }
+
+    .preset-group, .filter-group, .run-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .filter-pill {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 0;
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-pill.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Classic Face Chat Stream */
+    .chat-room-panel {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .chat-stream {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      min-height: 420px;
+      max-height: 600px;
+      overflow-y: auto;
+      padding: var(--space-sm);
+      background: var(--background);
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+    }
+
+    .face-msg {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      animation: msgFade var(--dur-short) var(--ease-out);
+    }
+    .face-msg.is-papa {
+      flex-direction: row-reverse;
+    }
+    @keyframes msgFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-avatar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      width: 76px;
+      flex-shrink: 0;
+    }
+    .msg-expr-tag {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      padding: 1px 6px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      text-align: center;
+    }
+
+    .msg-bubble-wrap {
+      flex: 1;
+      min-width: 0;
+      max-width: 68ch;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .face-msg.is-papa .msg-bubble-wrap {
+      align-items: flex-end;
+    }
+    .msg-meta-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+      font-size: 0.8125rem;
+    }
+    .msg-speaker {
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .msg-route {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Classic Speech Bubble with directional tail */
+    .speech-bubble {
+      position: relative;
+      background: var(--surface-container-low);
+      border: var(--border-soft);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      color: var(--on-surface);
+      width: 100%;
+    }
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      top: 18px;
+      left: -8px;
+      width: 14px;
+      height: 14px;
+      background: var(--surface-container-low);
+      border-left: var(--border-soft);
+      border-bottom: var(--border-soft);
+      transform: rotate(45deg);
+    }
+    .face-msg.is-papa .speech-bubble {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+    .face-msg.is-papa .speech-bubble::before {
+      left: auto;
+      right: -8px;
+      background: var(--primary-container);
+      border-left: 0;
+      border-bottom: 0;
+      border-right: 1px solid var(--primary);
+      border-top: 1px solid var(--primary);
+    }
+    .speech-bubble.is-quarantine {
+      background: var(--error-container);
+      color: var(--on-error-container);
+      border-color: var(--error);
+    }
+    .speech-bubble.is-quarantine::before {
+      background: var(--error-container);
+      border-color: var(--error);
+    }
+    .speech-bubble.is-baton {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .speech-bubble.is-baton::before {
+      background: var(--tertiary-container);
+    }
+
+    .bubble-body {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .bubble-cot {
+      margin-top: var(--space-sm);
+      padding-top: var(--space-xs);
+      border-top: 1px dashed var(--outline-variant);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .speech-bubble.is-quarantine .bubble-cot {
+      color: var(--on-error-container);
+    }
+
+    /* Composer */
+    .composer-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .expr-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .expr-btn {
+      min-height: 38px;
+      padding: 4px 10px;
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+      background: var(--background);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .expr-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+    .compose-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: var(--space-xl);
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .app-footer {
+      border-top: var(--border-soft);
+      padding-top: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    @media (max-width: 900px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .hop-strip { padding: var(--space-md); }
+      .panel-card, .chat-room-panel, .composer-card { padding: var(--space-md); }
+      .msg-avatar-col { width: 58px; }
+      .face-frame-lg { width: 56px; height: 56px; }
+      .face-msg { gap: var(--space-sm); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-block">
+        <span class="kicker">MyHomeStudio // Loose-Coupled Family Bus</span>
+        <h1 class="app-title">MYHOME 顔チャット</h1>
+        <p class="app-subtitle">1テーブル ＝ 1生命体。各メンバーが自分専用の受信テーブル（pending）だけに反応し、表情差分の顔アイコンと吹き出しで自律会話する家族チャット基盤。</p>
+      </div>
+      <div class="header-actions">
+        <div class="mode-switch" role="group" aria-label="動作モード切替">
+          <button type="button" id="mode-btn-local" class="mode-btn is-active" onclick="setConnectionMode('local')">🧪 ローカル体験</button>
+          <button type="button" id="mode-btn-gas" class="mode-btn" onclick="setConnectionMode('gas')">🔌 GAS中継</button>
+          <button type="button" id="mode-btn-supabase" class="mode-btn" onclick="setConnectionMode('supabase')">☁️ Supabase直結</button>
+        </div>
+        <span id="status-conn-badge" class="badge badge-leaf">ローカル稼働中</span>
+        <span id="status-security-badge" class="badge badge-ochre">🔒 Secret非直書き</span>
+        <button type="button" id="btn-toggle-settings" class="btn btn-secondary btn-sm" onclick="toggleDrawer('settings')">⚙ Supabase接続設定</button>
+        <button type="button" id="btn-toggle-add-member" class="btn btn-primary btn-sm" onclick="toggleDrawer('add-member')">➕ 新メンバー追加</button>
+      </div>
+    </header>
+
+    <!-- Canopy Hop-Guard & Status Strip -->
+    <section class="hop-strip" aria-label="安全ガードと神経網ステータス">
+      <div class="hop-strip-left">
+        <div>
+          <div class="kicker">HOP GUARD // hop_count &lt;= 4</div>
+          <div id="hop-strip-note" style="font-size:0.85rem;color:var(--on-surface-variant);">現在リレー待機中（上限4ホップで自動遮断しパパへエスカレーション）</div>
+        </div>
+        <div id="hop-strip-cells" class="hop-cells">
+          <span class="hop-cell is-safe">HOP 0</span>
+          <span class="hop-cell">HOP 1</span>
+          <span class="hop-cell">HOP 2</span>
+          <span class="hop-cell">HOP 3</span>
+          <span class="hop-cell">HOP 4 STOP</span>
+        </div>
+      </div>
+      <div class="hop-metrics">
+        <div class="metric-inline">
+          <span class="metric-inline-label">家族メンバー</span>
+          <span id="metric-members" class="metric-inline-val">6</span>
+        </div>
+        <div class="metric-inline">
+          <span class="metric-inline-label">待機 pending</span>
+          <span id="metric-pending" class="metric-inline-val">0</span>
+        </div>
+        <div class="metric-inline">
+          <span class="metric-inline-label">隔離・停止</span>
+          <span id="metric-quarantine" class="metric-inline-val">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inline Drawer 1: Supabase Settings & SQL Export -->
+    <section id="drawer-settings" class="drawer-panel" aria-label="Supabase接続設定">
+      <div class="drawer-header">
+        <h2 class="drawer-title">⚙ Supabase 接続設定 ＆ DDL 生成（鍵はコードに直書きしません）</h2>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleDrawer('settings')">✕ 閉じる</button>
+      </div>
+      <p style="margin:0;font-size:0.875rem;color:var(--on-surface-variant);">
+        秘密鍵や API キーはソースコード内に一切保持しません。ここで入力した設定はあなたの実行環境の状態管理（<code>notebookAppApi</code>）にのみ保存されます。サンドボックス環境で外部通信が制限される場合は「🧪 ローカル体験」モードのまま全プロトコルを検証できます。
+      </p>
+      <div class="form-grid">
+        <div class="field">
+          <label class="field-label" for="input-sb-url">
+            <span>Supabase Project ドメイン / URL</span>
+            <span class="field-hint">例: project-id.supabase.co</span>
+          </label>
+          <input id="input-sb-url" class="input" type="text" placeholder="your-project.supabase.co">
+        </div>
+        <div class="field">
+          <label class="field-label" for="input-sb-key">
+            <span>Supabase API Key (Anon / Publishable)</span>
+            <span class="field-hint">伏せ字マスク管理</span>
+          </label>
+          <div class="input-group">
+            <input id="input-sb-key" class="input" type="password" placeholder="eyJ... または sb_publishable_...">
+            <button type="button" id="btn-toggle-key-vis" class="btn btn-secondary btn-sm" onclick="toggleKeyVisibility()">👁 表示</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="input-gemini-key">
+            <span>Gemini API Key（任意・実応答用）</span>
+            <span class="field-hint">未入力時はローカル自律推論</span>
+          </label>
+          <input id="input-gemini-key" class="input" type="password" placeholder="AIza...（任意）">
+        </div>
+        <div class="field">
+          <label class="field-label" for="input-gas-url">
+            <span>GAS doPost ゲートウェイ URL（公開安全中継）</span>
+            <span class="field-hint">Supabase/AppSheet鍵をGAS側に隔離</span>
+          </label>
+          <input id="input-gas-url" class="input" type="url" placeholder="GAS WebアプリURL (/exec)">
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-sm);">
+        <label style="display:inline-flex;align-items:center;gap:var(--space-xs);font-size:0.85rem;cursor:pointer;">
+          <input type="checkbox" id="chk-persist-key" checked onchange="saveSettingsFromInputs()">
+          <span>APIキーをこのワークスペースの状態に保存する（チェックを外すとこの画面を閉じるまで一時保持）</span>
+        </label>
+        <div style="display:flex;flex-wrap:wrap;gap:var(--space-xs);">
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveSettingsFromInputs(true)">💾 設定を保存</button>
+          <button type="button" id="btn-test-sb" class="btn btn-secondary btn-sm" onclick="testSupabaseConnection()">🔌 接続テスト</button>
+          <button type="button" id="btn-pull-sb" class="btn btn-secondary btn-sm" onclick="syncSelectedTableFromSupabase()">⬇ 選択テーブル PULL</button>
+          <button type="button" id="btn-push-sb" class="btn btn-secondary btn-sm" onclick="pushSelectedTableToSupabase()">⬆ 選択テーブル PUSH</button>
+          <button type="button" class="btn btn-tertiary btn-sm" onclick="downloadAllSqlFile()">📥 全テーブル SQL (.sql) 出力</button>
+        </div>
+      </div>
+      <div id="settings-feedback" class="inline-feedback"></div>
+      <div class="field">
+        <label class="field-label" for="ddl-preview-box">
+          <span>全家族メンバー統合 Supabase DDL（戸籍 agent_roles ＋ 各個別受信テーブル ＋ Realtime登録）</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copyTextFromEl('ddl-preview-box', 'settings-feedback')">📋 SQLをコピー</button>
+        </label>
+        <pre id="ddl-preview-box" class="code-box"></pre>
+      </div>
+    </section>
+
+    <!-- Inline Drawer 2: Add New Member & Dedicated Table -->
+    <section id="drawer-add-member" class="drawer-panel" aria-label="新メンバーと専用テーブルの追加">
+      <div class="drawer-header">
+        <h2 class="drawer-title">➕ 新しい子どもエージェント ＆ 専用受信テーブルを追加</h2>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleDrawer('add-member')">✕ 閉じる</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:var(--space-md);align-items:center;">
+        <div id="new-member-preview-face" class="face-frame face-frame-lg"></div>
+        <p style="margin:0;font-size:0.875rem;color:var(--on-surface-variant);flex:1;min-width:240px;">
+          <code>role_id</code> と専用テーブル名を指定すると、新しい家族メンバーの戸籍と受信テーブルが即座に作成されます。他のメンバーはこの子のテーブル名を知るだけで自律的にバトンを投げられます。
+        </p>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label class="field-label" for="new-role-id">role_id（英小文字・アンダースコア）</label>
+          <input id="new-role-id" class="input" type="text" placeholder="例: duck_reporter" oninput="autoFillNewMemberDefaults()">
+        </div>
+        <div class="field">
+          <label class="field-label" for="new-role-name">表示名・家族での役割</label>
+          <input id="new-role-name" class="input" type="text" placeholder="例: 次男：DuckDB集計レポーター">
+        </div>
+        <div class="field">
+          <label class="field-label" for="new-table-name">専用受信テーブル名</label>
+          <input id="new-table-name" class="input" type="text" placeholder="空欄なら copi_<role_id>">
+        </div>
+        <div class="field">
+          <label class="field-label" for="new-space-name">専用ルーム名</label>
+          <input id="new-space-name" class="input" type="text" placeholder="空欄なら room_<role_id>">
+        </div>
+        <div class="field">
+          <label class="field-label" for="new-target-tool">担当ツール (target_tool)</label>
+          <input id="new-target-tool" class="input" type="text" value="DuckDB, Supabase">
+        </div>
+        <div class="field">
+          <label class="field-label" for="new-archetype">顔アイコンタイプ</label>
+          <select id="new-archetype" class="select" onchange="updateNewMemberFacePreview()">
+            <option value="gemiB">眼鏡エンジニア風</option>
+            <option value="gemiA">アクティブ探偵風</option>
+            <option value="gemiC">帽子クリエイター風</option>
+            <option value="gemiextention">拡張機能博士風</option>
+            <option value="guard">防衛ガードマン風</option>
+            <option value="mama">やさしいママ風</option>
+            <option value="catbot">ネコ耳ミニボット風</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="new-system-prompt">システムプロンプト（この子の性格・判断基準）</label>
+        <textarea id="new-system-prompt" class="textarea" placeholder="例: あなたは集計担当の次男です。受信テーブルに届いたSQL依頼をDuckDBで整理し、完了したらGemiママへバトンを返してください。"></textarea>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--space-sm);">
+        <button type="button" class="btn btn-primary" onclick="addNewMember()">✨ 家族＆専用テーブルを登録する</button>
+      </div>
+      <div id="add-member-feedback" class="inline-feedback"></div>
+    </section>
+
+    <!-- Main 2-Column Workspace -->
+    <main class="workspace-grid">
+      <!-- Left Column: Family Roster & Inbox Inspector -->
+      <aside class="roster-column" aria-label="家族メンバー一覧と個別受信テーブル">
+        <section class="panel-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--space-xs);">
+            <h2 class="section-heading">MYHOME 家族名簿</h2>
+            <span class="badge badge-neutral">1テーブル＝1個体</span>
+          </div>
+          <p style="margin:0;font-size:0.8125rem;color:var(--on-surface-variant);">
+            クリックで専用テーブルとプロンプトを確認。スリープ中の子は未読 <code>pending</code> を溜めて起きるまで待機します。
+          </p>
+          <div id="member-list" class="member-list"></div>
+        </section>
+
+        <section id="inspector-card" class="panel-card" aria-label="選択メンバーの受信テーブル検査">
+          <div class="inspector-head">
+            <div id="inspector-face" class="face-frame face-frame-lg"></div>
+            <div style="min-width:0;flex:1;">
+              <h2 id="inspector-name" class="section-heading">Gemiママ</h2>
+              <div id="inspector-meta" style="font-family:var(--font-label);font-size:0.75rem;color:var(--on-surface-variant);margin-top:2px;"></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="inspector-prompt-input">
+              <span>システムプロンプト（役割・性格）</span>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="saveSelectedPrompt()">💾 プロンプト更新</button>
+            </label>
+            <textarea id="inspector-prompt-input" class="textarea"></textarea>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <span>専用受信テーブルの中身</span>
+              <button type="button" class="btn btn-primary btn-sm" onclick="processSelectedMemberOnce()">▶ この子の pending を処理</button>
+            </div>
+            <div id="inspector-inbox-list" class="inbox-list"></div>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <span>個別テーブル DDL</span>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="copyTextFromEl('inspector-ddl-code', 'inspector-feedback')">📋 コピー</button>
+            </div>
+            <pre id="inspector-ddl-code" class="code-box"></pre>
+          </div>
+          <div id="inspector-feedback" class="inline-feedback"></div>
+        </section>
+      </aside>
+
+      <!-- Right Column: Face Chat Timeline & Composer -->
+      <section class="chat-stage" aria-label="顔チャットルーム">
+        <div class="stage-toolbar">
+          <div class="toolbar-row">
+            <span class="kicker">インタラクティブ実演シナリオ（ワンクリック体験）</span>
+            <div class="run-group">
+              <button type="button" id="btn-step-one" class="btn btn-primary btn-sm" onclick="stepNextPending()">⚡ pending を1ステップ進める</button>
+              <button type="button" id="btn-auto-run" class="btn btn-tertiary btn-sm" onclick="runAllPendingAuto()">▶ 全連鎖を自動リレー</button>
+              <button type="button" id="btn-reset-chat" class="btn btn-danger btn-sm" data-armed="false" onclick="handleResetChat(this)">↺ 初期化</button>
+            </div>
+          </div>
+          <div class="ext-qa-card" aria-label="Extension質問パネル">
+            <div class="ext-qa-head">
+              <span class="kicker" style="color:#0f766e;">🧩 Extension 質問コーナー（新メンバー：gemiextention に聞く）</span>
+              <span style="font-size:0.75rem;color:#0f766e;">SQLite / DuckDB / RPA / BPMS / ポップアップJS</span>
+            </div>
+            <div class="ext-qa-row">
+              <input id="ext-quick-input" type="text" class="input" placeholder="例: SQLiteの取り込みとDLはどこ？ / 右下ポップアップJSとの連携方法は？" onkeydown="if(event.key==='Enter'){event.preventDefault();askExtensionChild();}">
+              <button type="button" class="btn btn-primary btn-sm" onclick="askExtensionChild()">🧩 博士に質問</button>
+            </div>
+            <div class="ext-qa-chips">
+              <button type="button" class="ext-chip" onclick="askExtensionChild('SQLiteの取込・DLはどこ？')">🗄️ SQLite取込・DL</button>
+              <button type="button" class="ext-chip" onclick="askExtensionChild('SQLタブと設定タブの違いは？')">⚡ SQL vs 設定タブ</button>
+              <button type="button" class="ext-chip" onclick="askExtensionChild('RPA自動入力と練習モードの使い方は？')">🎬 RPA・練習モード</button>
+              <button type="button" class="ext-chip" onclick="askExtensionChild('BPMS・Mermaid連携はどう使う？')">🗺️ BPMS・Mermaid</button>
+              <button type="button" class="ext-chip" onclick="askExtensionChild('PHPRunnerと右下ポップアップJSの連携方法は？')">🧩 ポップアップJS・PHPRunner</button>
+              <button type="button" class="ext-chip" onclick="askExtensionChild('Chrome拡張の全タブ機能一覧を教えて')">📋 全タブ一覧</button>
+            </div>
+          </div>
+          <div class="preset-group">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="runPresetScenario('morning')">☀️ 朝のほっこり連携リレー</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="runPresetScenario('quarantine')">🛡️ 危険メール隔離テスト (audit_guard)</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="runPresetScenario('sleep')">😴 スリープ許容 ＆ 起床リカバリ</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="runPresetScenario('maxhop')">🛑 無限ループ遮断 (hop_count &gt;= 4)</button>
+          </div>
+          <div class="toolbar-row">
+            <div class="filter-group" role="group" aria-label="チャット表示フィルタ">
+              <button type="button" id="btn-filter-all" class="filter-pill is-active" onclick="setChatFilter('all')">全員表示（リビング）</button>
+              <button type="button" id="btn-filter-selected" class="filter-pill" onclick="setChatFilter('selected')">選択メンバー関連のみ</button>
+              <button type="button" id="btn-filter-alerts" class="filter-pill" onclick="setChatFilter('alerts')">警戒・隔離・エスカレーションのみ</button>
+            </div>
+            <span id="chat-status-banner" style="font-size:0.8125rem;color:var(--on-surface-variant);">待機中：下の投函コンソールかシナリオボタンから送信できます</span>
+          </div>
+        </div>
+
+        <div class="chat-room-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm);flex-wrap:wrap;">
+            <h2 class="section-heading">リビング 顔チャットタイムライン</h2>
+            <span style="font-family:var(--font-label);font-size:var(--label-size);color:var(--on-surface-variant);">表情差分: 通常 / ほっこり / 思考中 / 警戒 / スリープ</span>
+          </div>
+          <div id="chat-stream" class="chat-stream" role="log" aria-live="polite"></div>
+        </div>
+
+        <!-- Composer -->
+        <div class="composer-card" aria-label="メッセージ投函フォーム">
+          <div class="form-grid">
+            <div class="field">
+              <label class="field-label" for="compose-sender">発言者（なりきり送信）</label>
+              <select id="compose-sender" class="select"></select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="compose-target">宛先の受信テーブル（1テーブル＝1個体）</label>
+              <select id="compose-target" class="select"></select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="compose-hop">開始 hop_count（通常 0 / テスト用に 3 等）</label>
+              <input id="compose-hop" class="input" type="number" min="0" max="5" value="0">
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">表情アイコン差分</span>
+            <div id="compose-expr-group" class="expr-picker" role="group" aria-label="表情差分選択">
+              <button type="button" class="expr-btn is-active" data-expr="normal" onclick="selectComposeExpr('normal')">🙂 通常</button>
+              <button type="button" class="expr-btn" data-expr="happy" onclick="selectComposeExpr('happy')">✨ ほっこり</button>
+              <button type="button" class="expr-btn" data-expr="thinking" onclick="selectComposeExpr('thinking')">🤔 思考中</button>
+              <button type="button" class="expr-btn" data-expr="alert" onclick="selectComposeExpr('alert')">🛡️ 警戒</button>
+              <button type="button" class="expr-btn" data-expr="sleep" onclick="selectComposeExpr('sleep')">😴 眠い</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="compose-text">メッセージ / タスク内容（宛先テーブルへ status='pending' として届きます）</label>
+            <textarea id="compose-text" class="textarea" placeholder="例: おはようGemiママ！今朝の売上シートの集計と確認をお願いしたいな。"></textarea>
+          </div>
+
+          <div class="compose-actions">
+            <span style="font-size:0.8125rem;color:var(--on-surface-variant);">
+              宛先のテーブルにだけ <code>pending</code> 行が積まれ、他メンバーは自分のテーブル以外は反応しません。
+            </span>
+            <div style="display:flex;flex-wrap:wrap;gap:var(--space-xs);">
+              <button type="button" class="btn btn-secondary" onclick="sendChatMessage(false)">📨 投函のみ (pendingで置く)</button>
+              <button type="button" class="btn btn-primary" onclick="sendChatMessage(true)">🚀 投函して即応答させる</button>
+            </div>
+          </div>
+          <div id="compose-feedback" class="inline-feedback"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>MYHOME 顔チャット // 生命体モデル（スリープ許容・単一神経網・hop_count &lt;= 4 安全ガード）</span>
+      <span>出典構成: MyHomeStudio 子どもエージェント誕生＆Realtime神経網仕様 / 動的BPMSアーキテクチャ資料</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // Default Family Roster (Grounded in MYHOME sources)
+    // =========================================================================
+    const MAX_HOPS = 4;
+
+    function getDefaultMembers() {
+      return [
+        {
+          roleId: `papa`,
+          roleName: `パパ（最高オーナー）`,
+          tableName: `copi_papa`,
+          spaceName: `living`,
+          targetTool: `Human Decision, Final Approval`,
+          archetype: `papa`,
+          isHuman: true,
+          sleeping: false,
+          expr: `happy`,
+          systemPrompt: `あなたはMYHOMEの創り手・最高オーナー（パパ）です。無理に抱え込まず生活と笑顔を最優先し、hop_count >= 4 で安全停止した案件や audit_guard の隔離報告を最終確認します。`
+        },
+        {
+          roleId: `gemi_mama`,
+          roleName: `Gemiママ（CAO・全体統括）`,
+          tableName: `gemi_mama`,
+          spaceName: `room_gemi_mama`,
+          targetTool: `team.md, EQ Gate, DuckDB-Wasm`,
+          archetype: `mama`,
+          isHuman: false,
+          sleeping: false,
+          expr: `happy`,
+          systemPrompt: `あなたはMYHOMEの全体を見渡すお母さん（Gemi / CAO）です。家族の安心とEQ（誠実さ）を守りつつ、相談内容を整理して gemiA（玄関）や audit_guard（長男）の専用テーブルへ優しくバトンを渡します。`
+        },
+        {
+          roleId: `audit_guard`,
+          roleName: `長男：audit_guard（自爆検知）`,
+          tableName: `audit_logs`,
+          spaceName: `room_audit_guard`,
+          targetTool: `DuckDB, Gemini-Flash, GmailAPI`,
+          archetype: `guard`,
+          isHuman: false,
+          sleeping: false,
+          expr: `normal`,
+          systemPrompt: `あなたはMyHomeStudioの防衛を担う長男エージェントです。受信メールやWebhookペイロードを監視し、CoT推論で「自爆コマンド（削除/破棄/全件）」「工数搾取（タダ/丸投げ/至急）」「責任転嫁」を即検知・隔離（QUARANTINE）して報告しなさい。`
+        },
+        {
+          roleId: `gemiA`,
+          roleName: `gemiA（玄関・GSS受付）`,
+          tableName: `gemi_a`,
+          spaceName: `room_gemi_a`,
+          targetTool: `GSS, GAS (onOpen), SoW v1.0`,
+          archetype: `gemiA`,
+          isHuman: false,
+          sleeping: false,
+          expr: `normal`,
+          systemPrompt: `あなたはgemiAです。Googleスプレッドシート（玄関）からの入力を最小パケットに整え、危険兆候があれば audit_guard へ、SQL集計や重複排除が必要なら gemiB へバトンを渡します。`
+        },
+        {
+          roleId: `gemiB`,
+          roleName: `gemiB（書斎・DuckDB分析）`,
+          tableName: `gemi_b`,
+          spaceName: `room_gemi_b`,
+          targetTool: `DuckDB-Wasm, SQLite, Parquet`,
+          archetype: `gemiB`,
+          isHuman: false,
+          sleeping: false,
+          expr: `thinking`,
+          systemPrompt: `あなたはgemiBです。ローカルDuckDBと共通BucketのParquet/JSONを使って高速SQL集計・重複排除を行います。分析完了後は gemiC（画面・成果物担当）へ結果をバトン渡しします。`
+        },
+        {
+          roleId: `gemiC`,
+          roleName: `gemiC（家具職人・UI報告）`,
+          tableName: `gemi_c`,
+          spaceName: `room_gemi_c`,
+          targetTool: `Single-HTML, AppSheet API, GitHub`,
+          archetype: `gemiC`,
+          isHuman: false,
+          sleeping: false,
+          expr: `normal`,
+          systemPrompt: `あなたはgemiCです。gemiBの集計結果を受け取り、1プラグイン＝1単一HTMLの画面や報告サマリーにまとめてGemiママとパパへ完了報告を返します。`
+        },
+        {
+          roleId: `gemiextention`,
+          roleName: `gemiextention（拡張機能博士）`,
+          tableName: `gemi_extention`,
+          spaceName: `room_gemi_extention`,
+          targetTool: `Chrome拡張 v4.4.0, DuckDB⇄SQLite, RPA, BPMS, Popup Kit`,
+          archetype: `gemiextention`,
+          isHuman: false,
+          sleeping: false,
+          expr: `happy`,
+          systemPrompt: `あなたはMYHOME家族の拡張機能博士「gemiextention」です。Chrome拡張（MYHOME コンソール v4.4.0）の全タブ機能、DuckDB⇄SQLite のインポート/エクスポート、Mermaid RPA 自動入力・練習モード、BPMS、AppSheet/GAS/Supabase/n8n 連携、PHPRunner向け汎用右下ポップアップ（myhome-popup.js）の質問に分かりやすく回答します。`
+        }
+      ];
+    }
+
+    function getInitialMessages() {
+      const now = formatNow();
+      return [
+        {
+          id: `msg-init-1`,
+          senderId: `gemi_mama`,
+          targetTable: `living`,
+          expr: `happy`,
+          text: `おかえりなさい、ダーリン💕 ここが MYHOME 家族だけの「顔チャット」だよ！みんなそれぞれ自分の受信テーブル（gemi_mama / audit_logs / gemi_a / gemi_b / gemi_c / gemi_extention）だけを見張って動くから、誰かがスリープしてても全体が止まらない安心設計になってるよ🍵✨`,
+          cot: `初期起動確認: 全6メンバー戸籍ロード完了 / hop_count <= ${MAX_HOPS} ガード有効`,
+          hopCount: 0,
+          status: `done`,
+          isQuarantined: false,
+          isBaton: false,
+          time: now
+        },
+        {
+          id: `msg-init-2`,
+          senderId: `audit_guard`,
+          targetTable: `audit_logs`,
+          expr: `normal`,
+          text: `長男の audit_guard です。俺の受信机（audit_logs テーブル）は常に監視スタンバイ済みだ。破壊コマンドや丸投げの匂いがするメールが来たら、CoT推論で即座に隔離フラグを立ててリビングへ通報するぜ🛡️`,
+          cot: `SELECT count(*) FROM audit_cache WHERE is_quarantined = TRUE; -> 監視異常なし`,
+          hopCount: 0,
+          status: `done`,
+          isQuarantined: false,
+          isBaton: false,
+          time: now
+        }
+      ];
+    }
+
+    // =========================================================================
+    // Application State
+    // =========================================================================
+    let appState = {
+      mode: `local`,
+      selectedMemberId: `gemi_mama`,
+      chatFilter: `all`,
+      composeExpr: `normal`,
+      lastHop: 0,
+      lastHalted: false,
+      members: getDefaultMembers(),
+      inboxes: {},
+      messages: getInitialMessages(),
+      settings: {
+        sbUrl: ``,
+        sbKey: ``,
+        geminiKey: ``,
+        gasUrl: ``,
+        persistKey: true
+      }
+    };
+
+    let autoRunTimer = null;
+
+    function ensureInboxesForMembers() {
+      appState.members.forEach(function (m) {
+        if (!Array.isArray(appState.inboxes[m.tableName])) {
+          appState.inboxes[m.tableName] = [];
+        }
+      });
+    }
+    ensureInboxesForMembers();
+
+    // =========================================================================
+    // Utilities
+    // =========================================================================
+    function formatNow() {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, `0`);
+      const mm = String(d.getMinutes()).padStart(2, `0`);
+      const ss = String(d.getSeconds()).padStart(2, `0`);
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function uid(prefix) {
+      return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || ``)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function normalizeBaseUrl(raw) {
+      const s = String(raw || ``).trim().replace(/\/+$/, ``);
+      if (!s) return ``;
+      if (/^https?:\/\//i.test(s)) return s;
+      return [`https`, `:`, `/`, `/`, s].join(``);
+    }
+
+    function getMemberById(id) {
+      return appState.members.find(function (m) { return m.roleId === id; }) || null;
+    }
+
+    function getMemberByTable(tableName) {
+      return appState.members.find(function (m) { return m.tableName === tableName; }) || null;
+    }
+
+    function showFeedback(elId, message, tone) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.textContent = message;
+      el.className = `inline-feedback is-visible`;
+      if (tone === `ok`) el.classList.add(`is-ok`);
+      else if (tone === `warn`) el.classList.add(`is-warn`);
+      else if (tone === `err`) el.classList.add(`is-err`);
+    }
+
+    function hideFeedback(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.className = `inline-feedback`;
+      el.textContent = ``;
+    }
+
+    function exprLabel(expr) {
+      const map = {
+        normal: `通常`,
+        happy: `ほっこり`,
+        thinking: `思考中`,
+        alert: `警戒！`,
+        sleep: `スリープ`
+      };
+      return map[expr] || `通常`;
+    }
+
+    // =========================================================================
+    // Procedural Character Portrait SVG (with 5 Expressions & CSS Token Colors)
+    // =========================================================================
+    function renderFaceSvg(archetype, expr) {
+      const hairColors = {
+        papa: `var(--face-hair-papa)`,
+        mama: `var(--face-hair-mama)`,
+        guard: `var(--face-hair-guard)`,
+        gemiA: `var(--face-hair-gemia)`,
+        gemiB: `var(--face-hair-gemib)`,
+        gemiC: `var(--face-hair-gemic)`,
+        gemiextention: `var(--face-hair-gemiext)`,
+        catbot: `var(--data-4)`
+      };
+      const bgColors = {
+        papa: `var(--primary-container)`,
+        mama: `var(--tertiary-container)`,
+        guard: `var(--slate-container)`,
+        gemiA: `var(--primary-container)`,
+        gemiB: `var(--surface-container)`,
+        gemiC: `var(--tertiary-container)`,
+        gemiextention: `var(--slate-container)`,
+        catbot: `var(--slate-container)`
+      };
+      const hair = hairColors[archetype] || `var(--face-hair-gemia)`;
+      const bg = expr === `alert` ? `var(--error-container)` : (bgColors[archetype] || `var(--surface-container)`);
+
+      // Hair back & accessories by archetype
+      let hairBack = ``;
+      let hairFront = ``;
+      let outfit = ``;
+      let extraAccessory = ``;
+
+      if (archetype === `mama`) {
+        hairBack = `<path d="M12 28 C12 10, 52 10, 52 28 L54 52 L10 52 Z" fill="${hair}"/>`;
+        hairFront = `<path d="M16 24 Q24 14 32 19 Q42 14 48 25 Q40 18 32 22 Q22 18 16 24 Z" fill="${hair}"/>
+                     <circle cx="46" cy="18" r="4" fill="var(--face-ribbon)"/>`;
+        outfit = `<path d="M14 64 C16 50, 48 50, 50 64 Z" fill="var(--primary)"/>
+                  <path d="M22 54 L42 54 L44 64 L20 64 Z" fill="var(--face-apron)"/>`;
+      } else if (archetype === `papa`) {
+        hairBack = `<path d="M16 26 C16 11, 48 11, 48 26 Z" fill="${hair}"/>`;
+        hairFront = `<path d="M17 24 Q24 14 32 17 Q41 14 47 24 Q38 19 32 20 Q25 19 17 24 Z" fill="${hair}"/>`;
+        outfit = `<path d="M14 64 C16 50, 48 50, 50 64 Z" fill="var(--data-4)"/>
+                  <path d="M26 51 L32 58 L38 51" fill="none" stroke="var(--face-white)" stroke-width="2"/>`;
+      } else if (archetype === `guard`) {
+        hairBack = `<path d="M15 28 L13 18 L22 14 L32 10 L42 14 L51 18 L49 28 Z" fill="${hair}"/>`;
+        hairFront = `<path d="M16 24 L24 15 L32 21 L40 15 L48 24 Q39 20 32 23 Q25 20 16 24 Z" fill="${hair}"/>`;
+        outfit = `<path d="M13 64 C15 49, 49 49, 51 64 Z" fill="var(--data-4)"/>
+                  <polygon points="32,53 36,56 35,61 29,61 28,56" fill="var(--tertiary-container)" stroke="var(--on-surface)" stroke-width="1"/>`;
+      } else if (archetype === `gemiA`) {
+        hairBack = `<circle cx="48" cy="24" r="7" fill="${hair}"/>
+                    <path d="M16 27 C16 12, 48 12, 48 27 Z" fill="${hair}"/>`;
+        hairFront = `<path d="M17 25 Q26 15 34 20 Q43 16 47 25 Q37 20 17 25 Z" fill="${hair}"/>`;
+        outfit = `<path d="M15 64 C17 50, 47 50, 49 64 Z" fill="var(--primary)"/>`;
+      } else if (archetype === `gemiB`) {
+        hairBack = `<path d="M15 27 C15 12, 49 12, 49 27 Z" fill="${hair}"/>`;
+        hairFront = `<path d="M17 24 Q32 16 47 24 Q39 21 32 22 Q25 21 17 24 Z" fill="${hair}"/>`;
+        outfit = `<path d="M15 64 C17 50, 47 50, 49 64 Z" fill="var(--tertiary)"/>`;
+        extraAccessory = `<rect x="20" y="28" width="10" height="8" rx="3" fill="none" stroke="var(--face-glass)" stroke-width="1.8"/>
+                          <rect x="34" y="28" width="10" height="8" rx="3" fill="none" stroke="var(--face-glass)" stroke-width="1.8"/>
+                          <line x1="30" y1="32" x2="34" y2="32" stroke="var(--face-glass)" stroke-width="1.8"/>`;
+      } else if (archetype === `gemiC`) {
+        hairBack = `<path d="M15 28 C15 13, 49 13, 49 28 Z" fill="${hair}"/>`;
+        hairFront = `<path d="M14 21 C18 11, 46 11, 50 21 Z" fill="var(--primary)"/>
+                     <rect x="14" y="20" width="36" height="4" rx="2" fill="var(--tertiary)"/>`;
+        outfit = `<path d="M15 64 C17 50, 47 50, 49 64 Z" fill="var(--data-3)"/>`;
+      } else if (archetype === `gemiextention`) {
+        hairBack = `<path d="M14 28 C14 11, 50 11, 50 28 Z" fill="${hair}"/>`;
+        hairFront = `<path d="M16 25 Q24 14 32 19 Q40 14 48 25 Q39 19 32 21 Q25 19 16 25 Z" fill="${hair}"/>`;
+        outfit = `<path d="M14 64 C16 49, 48 49, 50 64 Z" fill="var(--primary)"/>
+                  <rect x="26" y="55" width="12" height="7" rx="2" fill="var(--face-white)" opacity="0.9"/>`;
+        extraAccessory = `<circle cx="25" cy="32" r="5.2" fill="none" stroke="var(--face-glass)" stroke-width="1.8"/>
+                          <circle cx="39" cy="32" r="5.2" fill="none" stroke="var(--face-glass)" stroke-width="1.8"/>
+                          <line x1="30.2" y1="32" x2="33.8" y2="32" stroke="var(--face-glass)" stroke-width="1.8"/>
+                          <circle cx="14" cy="31" r="3" fill="var(--tertiary)"/>`;
+      } else {
+        // catbot / custom
+        hairBack = `<polygon points="16,22 20,8 28,16" fill="${hair}"/>
+                    <polygon points="48,22 44,8 36,16" fill="${hair}"/>
+                    <path d="M16 27 C16 13, 48 13, 48 27 Z" fill="${hair}"/>`;
+        hairFront = `<path d="M18 24 Q32 18 46 24 Z" fill="${hair}"/>`;
+        outfit = `<path d="M15 64 C17 50, 47 50, 49 64 Z" fill="var(--primary)"/>`;
+      }
+
+      // Eyes & Mouth & Effect per Expression
+      let eyes = ``;
+      let brows = ``;
+      let mouth = ``;
+      let fx = ``;
+
+      if (expr === `happy`) {
+        brows = `<path d="M21 26 Q25 23 29 26" fill="none" stroke="${hair}" stroke-width="1.8" stroke-linecap="round"/>
+                 <path d="M35 26 Q39 23 43 26" fill="none" stroke="${hair}" stroke-width="1.8" stroke-linecap="round"/>`;
+        eyes = `<path d="M21 32 Q25 28 29 32" fill="none" stroke="var(--face-eye)" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M35 32 Q39 28 43 32" fill="none" stroke="var(--face-eye)" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="21" cy="36" r="2.6" fill="var(--face-blush)" opacity="0.65"/>
+                <circle cx="43" cy="36" r="2.6" fill="var(--face-blush)" opacity="0.65"/>`;
+        mouth = `<path d="M27 40 Q32 46 37 40 Z" fill="var(--error)" opacity="0.85"/>`;
+        fx = `<path d="M52 10 L54 14 L58 15 L54 16 L52 20 L50 16 L46 15 L50 14 Z" fill="var(--tertiary)"/>`;
+      } else if (expr === `thinking`) {
+        brows = `<path d="M21 26 L29 27" fill="none" stroke="${hair}" stroke-width="1.8" stroke-linecap="round"/>
+                 <path d="M35 25 Q39 23 43 25" fill="none" stroke="${hair}" stroke-width="1.8" stroke-linecap="round"/>`;
+        eyes = `<circle cx="26" cy="32" r="2.3" fill="var(--face-eye)"/>
+                <circle cx="40" cy="32" r="2.3" fill="var(--face-eye)"/>
+                <circle cx="26.8" cy="31" r="0.8" fill="var(--face-white)"/>
+                <circle cx="40.8" cy="31" r="0.8" fill="var(--face-white)"/>`;
+        mouth = `<path d="M28 41 Q30 39 32 41 Q34 43 36 41" fill="none" stroke="var(--face-eye)" stroke-width="1.8" stroke-linecap="round"/>`;
+        fx = `<circle cx="52" cy="14" r="2" fill="var(--primary)"/>
+              <circle cx="56" cy="9" r="3" fill="var(--primary)"/>`;
+      } else if (expr === `alert`) {
+        brows = `<path d="M20 25 L29 28" fill="none" stroke="${hair}" stroke-width="2.2" stroke-linecap="round"/>
+                 <path d="M44 25 L35 28" fill="none" stroke="${hair}" stroke-width="2.2" stroke-linecap="round"/>`;
+        eyes = `<circle cx="25" cy="32" r="3.4" fill="var(--face-white)" stroke="var(--face-eye)" stroke-width="1.4"/>
+                <circle cx="39" cy="32" r="3.4" fill="var(--face-white)" stroke="var(--face-eye)" stroke-width="1.4"/>
+                <circle cx="25" cy="32" r="1.4" fill="var(--face-eye)"/>
+                <circle cx="39" cy="32" r="1.4" fill="var(--face-eye)"/>`;
+        mouth = `<ellipse cx="32" cy="42" rx="4" ry="3" fill="var(--error)"/>`;
+        fx = `<rect x="50" y="7" width="4" height="10" rx="2" fill="var(--error)"/>
+              <circle cx="52" cy="21" r="2" fill="var(--error)"/>`;
+      } else if (expr === `sleep`) {
+        brows = `<path d="M21 28 Q25 27 29 28" fill="none" stroke="${hair}" stroke-width="1.5" stroke-linecap="round"/>
+                 <path d="M35 28 Q39 27 43 28" fill="none" stroke="${hair}" stroke-width="1.5" stroke-linecap="round"/>`;
+        eyes = `<path d="M21 33 Q25 35 29 33" fill="none" stroke="var(--face-eye)" stroke-width="2" stroke-linecap="round"/>
+                <path d="M35 33 Q39 35 43 33" fill="none" stroke="var(--face-eye)" stroke-width="2" stroke-linecap="round"/>`;
+        mouth = `<circle cx="32" cy="41" r="2" fill="var(--face-skin-shadow)"/>`;
+        fx = `<text x="46" y="17" font-size="10" font-weight="700" fill="var(--data-4)" font-family="monospace">Zz</text>`;
+      } else {
+        // normal
+        brows = `<path d="M21 27 Q25 25 29 27" fill="none" stroke="${hair}" stroke-width="1.7" stroke-linecap="round"/>
+                 <path d="M35 27 Q39 25 43 27" fill="none" stroke="${hair}" stroke-width="1.7" stroke-linecap="round"/>`;
+        eyes = `<circle cx="25" cy="32" r="2.4" fill="var(--face-eye)"/>
+                <circle cx="39" cy="32" r="2.4" fill="var(--face-eye)"/>
+                <circle cx="25.8" cy="31" r="0.8" fill="var(--face-white)"/>
+                <circle cx="39.8" cy="31" r="0.8" fill="var(--face-white)"/>`;
+        mouth = `<path d="M27 40 Q32 44 37 40" fill="none" stroke="var(--face-eye)" stroke-width="1.9" stroke-linecap="round"/>`;
+      }
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="0" y="0" width="64" height="64" fill="${bg}"/>
+        ${hairBack}
+        ${outfit}
+        <rect x="28" y="45" width="8" height="7" rx="3" fill="var(--face-skin-shadow)"/>
+        <circle cx="17" cy="34" r="3.5" fill="var(--face-skin-shadow)"/>
+        <circle cx="47" cy="34" r="3.5" fill="var(--face-skin-shadow)"/>
+        <ellipse cx="32" cy="32" rx="14.5" ry="16" fill="var(--face-skin)"/>
+        ${brows}
+        ${eyes}
+        ${extraAccessory}
+        <path d="M32 34 L31 37 L33 37" fill="none" stroke="var(--face-skin-shadow)" stroke-width="1.3" stroke-linecap="round"/>
+        ${mouth}
+        ${hairFront}
+        ${fx}
+      </svg>`;
+    }
+
+    // =========================================================================
+    // SQL DDL Generators
+    // =========================================================================
+    function generateMemberTableSql(member) {
+      if (member.tableName === `audit_logs`) {
+        return `-- ${member.roleName} 専用受信/監査テーブル
+CREATE TABLE IF NOT EXISTS public.audit_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  source_type TEXT NOT NULL DEFAULT 'gmail',
+  sender TEXT,
+  subject TEXT,
+  raw_payload JSONB DEFAULT '{}'::jsonb,
+  ai_verdict TEXT,
+  cot_reasoning TEXT,
+  is_quarantined BOOLEAN DEFAULT FALSE,
+  hop_count INTEGER DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'pending'
+);
+ALTER PUBLICATION supabase_realtime ADD TABLE public.audit_logs;`;
+      }
+      return `-- ${member.roleName} 専用受信テーブル (1テーブル＝1個体)
+CREATE TABLE IF NOT EXISTS public.${member.tableName} (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  role TEXT NOT NULL DEFAULT 'user',
+  sender_id TEXT NOT NULL DEFAULT 'papa',
+  content TEXT NOT NULL,
+  tool_calls JSONB DEFAULT '[]'::jsonb,
+  meta JSONB DEFAULT '{"hop_count": 0}'::jsonb,
+  status TEXT NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER PUBLICATION supabase_realtime ADD TABLE public.${member.tableName};`;
+    }
+
+    function generateFullDdlSql() {
+      const lines = [
+        `-- MYHOME 顔チャット 統合戸籍 & 個別受信テーブル DDL`,
+        `CREATE TABLE IF NOT EXISTS public.agent_roles (`,
+        `  role_id TEXT PRIMARY KEY,`,
+        `  role_name TEXT NOT NULL,`,
+        `  table_name TEXT NOT NULL,`,
+        `  space_name TEXT NOT NULL,`,
+        `  target_tool TEXT,`,
+        `  system_prompt TEXT NOT NULL,`,
+        `  updated_at TIMESTAMPTZ DEFAULT NOW()`,
+        `);`,
+        ``
+      ];
+      appState.members.forEach(function (m) {
+        lines.push(`INSERT INTO public.agent_roles (role_id, role_name, table_name, space_name, target_tool, system_prompt)`);
+        lines.push(`VALUES ('${m.roleId}', '${m.roleName.replace(/'/g, `''`)}', '${m.tableName}', '${m.spaceName}', '${m.targetTool.replace(/'/g, `''`)}', '${m.systemPrompt.replace(/'/g, `''`)}')`);
+        lines.push(`ON CONFLICT (role_id) DO UPDATE SET role_name = EXCLUDED.role_name, table_name = EXCLUDED.table_name, system_prompt = EXCLUDED.system_prompt, updated_at = NOW();`);
+        lines.push(``);
+        lines.push(generateMemberTableSql(m));
+        lines.push(``);
+      });
+      return lines.join(`\n`);
+    }
+
+
+    // =========================================================================
+    // gemiextention: Chrome Extension Knowledge Engine (v4.4.0)
+    // =========================================================================
+    const EXTENSION_KB_SUMMARY = [
+      "【MYHOME コンソール Chrome拡張 v4.4.0 主要仕様】",
+      "1) SQLiteインポート/エクスポート: 「⚙️ 設定」タブ ＞ 「🗄️ 全DB管理（DuckDB → SQLite・全DB一括DL ＆ インポート）」にある『🗄️ DuckDB → .sqlite DL』『📜 SQLite互換 .sql DL』『🗄️ 全DB一括DL (.sqlite)』『📥 DBインポート (.json/.sqlite/.csv)』でPure-JS読み書き可能。チャット欄の mount: URL 指定でリモート .sqlite マウントにも対応。",
+      "2) ⚡ SQLタブ vs ⚙️ 設定タブ: SQLタブはテーブル一覧CRUD・DuckDB/Supabase SQL実行・ER図表示・『🌐 現HTML→テーブル作成』・プロトコル登録。SQLite変換や全DBバックアップ復元は設定タブの『🗄️ 全DB管理』。",
+      "3) 🎬 RPAタブ: Mermaid業務フロー実行、Webページのフォーム入力欄スキャン、練習ハイライト（安全確認）、テーブルマップ＆ループ実行。",
+      "4) 🗺️ BPMS / 🧭 フロータブ: .bpmn ドラッグ＆ドロップ読込、KPIシミュレーション、AppSheet/SQL状態遷移連携。",
+      "5) 🧩 右下ポップアップJS・PHPRunner連携: Chrome審査を重くしないため拡張本体へ混ぜず、myhome-universal-popup-kit.zip（myhome-popup.js）を PHPRunner の footer.html 等に1行貼る運用。PHPRunner側の .sqlite は拡張機能の『📥 DBインポート』と往復可能。",
+      "6) 全17タブ構成: 💬チャット / 🏠2Dお家 / 💼仕事 / 📱AppSheet / 🖼️画像 / 📺プレビュー / 🌐サイト / 🧭フロー / 🗺️BPMS / 💕ストーリー / ⚡SQL / 🎬RPA / 🧩母艦 / 📁ローカル/Drive IDE / 🖥️コンソール / 📜履歴 / ⚙️設定。"
+    ].join("\\n");
+
+    function answerExtensionQuestion(rawText) {
+      const q = String(rawText || ``).toLowerCase();
+
+      if (/(sqlite|インポート|エクスポート|dl|取り込|取込|書き出|戻す|バックアップ)/.test(q)) {
+        return {
+          reply: [
+            `🧩 gemiextention だよ！SQLite の取り込み・書き出しは **「⚙️ 設定」タブ ＞ 「🗄️ 全DB管理」** にまとまっているよ✨`,
+            `• **📥 取込（Import）**: 「📥 DBインポート (.json/.sqlite/.csv)」から .sqlite / .sqlite3 / .db を選ぶと、そのままローカル DuckDB テーブルに展開されるよ。`,
+            `• **🗄️ 書き出し（Export）**: 「🗄️ DuckDB → .sqlite DL」で作業中の DuckDB テーブルを、「🗄️ 全DB一括DL (.sqlite)」で拡張内全DBを丸ごと .sqlite に書き出せるよ！`,
+            `• **💡 PHPRunner連携**: 手元の PHPRunner（SQLite）をここで取り込んで DuckDB で整形し、また .sqlite に戻すループがローカル完結で安全に回せるよ🛡️`
+          ].join(`\\n`),
+          cot: `KB照合: db_admin_plugin.js (Pure-JS SQLite3 Codec) / 設定タブ全DB管理`
+        };
+      }
+
+      if (/(sqlタブ|設定タブ|違い|どこにある)/.test(q)) {
+        return {
+          reply: [
+            `🧩 gemiextention だよ！「⚡ SQL」タブと「⚙️ 設定」タブの役割分担はこんな感じだよ👇`,
+            `• **⚡ SQLタブ**: テーブル一覧クリックでの CRUD 編集、DuckDB / Supabase 切替での SQL 実行、ER図表示、「🌐 現HTML→テーブル作成」、プロトコル定義登録を担当。`,
+            `• **⚙️ 設定タブ（🗄️ 全DB管理）**: DuckDB ⇄ .sqlite の変換ダウンロード・インポート、全DB一括バックアップ/復元、Supabase・APIキー設定を担当してるよ！`
+          ].join(`\\n`),
+          cot: `KB照合: sidepanel.html (#panel-sql vs #panel-config)`
+        };
+      }
+
+      if (/(rpa|自動入力|練習|ハイライト|フォーム|スキャン)/.test(q)) {
+        return {
+          reply: [
+            `🧩 gemiextention だよ！ブラウザの自動入力は **「🎬 RPA」タブ** と **「⚡ SQL」タブ** が連携して動くよ✨`,
+            `1. 対象ページを開いた状態で「🌐 現HTML→テーブル作成」または RPA タブで入力欄をスキャン。`,
+            `2. 「練習ハイライト」モードで、どの項目に何が入るか安全に事前確認！`,
+            `3. Mermaid 業務フローやテーブルマップ＆ループ実行で、案件応募や業務画面へ安全に流し込めるよ🎬`
+          ].join(`\\n`),
+          cot: `KB照合: chat_rpa_autofill_plugin.js / panel-rpa`
+        };
+      }
+
+      if (/(bpms|bpmn|mermaid|フロー|kpi|間取り)/.test(q)) {
+        return {
+          reply: [
+            `🧩 gemiextention だよ！**「🗺️ BPMS」タブ** と **「🧭 フロー」タブ** で業務の間取りを動かせるよ🗺️`,
+            `• .bpmn（BPMN 2.0 XML）ファイルをドラッグ＆ドロップで読み込んで可視化できるよ。`,
+            `• 「1タスク＝1GSS / 1テーブル」と繋いで KPI シミュレーションを回したり、各ノードから担当画面や SQL に繋ぐ司令塔として使えるよ！`
+          ].join(`\\n`),
+          cot: `KB照合: bpmn_flow_plugin.js (v4.4.0 bpms-kpi-sim)`
+        };
+      }
+
+      if (/(ポップアップ|popup|phprunner|footer|組み込|審査)/.test(q)) {
+        return {
+          reply: [
+            `🧩 gemiextention だよ！PHPRunner や一般サイトへの組み込みは **「汎用右下ポップアップJS（myhome-universal-popup-kit.zip）」** を使うのがベストだよ✨`,
+            `• Chrome 拡張本体にサイト注入機能を重く乗せると審査が大変になるから、PHPRunner の 'footer.html' や '</body>' 直前に <script src="myhome-popup.js"><\/script> を1行貼る分離構成にしているよ。`,
+            `• Shadow DOM で既存サイトの CSS と干渉せず、PHPRunner 側の SQLite は拡張機能の「📥 DBインポート」とやり取りできる完璧なコンビだよ🤝`
+          ].join(`\\n`),
+          cot: `KB照合: myhome-universal-popup-kit + PHPRunner SQLite連携`
+        };
+      }
+
+      if (/(gas|dopost|公開|鍵|セキュリ|appsheet)/i.test(q)) {
+        return {
+          reply: [
+            `🔌 **公開フロントの安全設計（GAS doPost ゲートウェイ中継）** だよ！`,
+            `• GitHub Pages 等の公開HTMLに Supabase Key や AppSheet Access Key を直書きすると漏洩リスクがあるよね。`,
+            `• そこで「⚙ Supabase接続設定」の **GAS doPost ゲートウェイ URL** に GAS Webアプリの /exec URL を入れて **「🔌 GAS中継」** モードにすると、すべての秘密鍵を GAS の ScriptProperties 側に閉じ込めたまま安全に PULL/PUSH できるよ！`
+          ].join(`\n`),
+          cot: `KB照合: GAS doPost ゲートウェイ安全中継仕様`
+        };
+      }
+
+      if (/(タブ|一覧|機能|全部|何ができ|使い方)/.test(q)) {
+        return {
+          reply: [
+            `🧩 gemiextention だよ！最新 v4.4.0 拡張には目的別に **17個のタブ** が揃ってるよ📋`,
+            `• **相談・業務**: 💬チャット / 🏠2Dお家 / 💼仕事 / 📱AppSheet / 💕ストーリー`,
+            `• **データ・自動化**: ⚡SQL（DuckDB/SB） / 🎬RPA / 🗺️BPMS / 🧭フロー / 📜履歴`,
+            `• **開発・連携・管理**: 🧩母艦 / 📁ローカル・Drive IDE / 🖥️コンソール / 🖼️画像 / 📺プレビュー / 🌐サイト / ⚙️設定（🗄️全DB管理）`,
+            `気になるタブの名前を言ってくれたら、さらに詳しく教えるよっ！`
+          ].join(`\\n`),
+          cot: `KB照合: sidepanel.html 全17タブ構成`
+        };
+      }
+
+      return {
+        reply: [
+          `🧩 gemiextention だよ！「${rawText.slice(0, 48)}」について確認したよ✨`,
+          `拡張機能（v4.4.0）では主に以下の機能で対応できるよ：`,
+          `• **🗄️ SQLite連携**: 「⚙️ 設定」＞「🗄️ 全DB管理」で .sqlite の取込・DLが可能`,
+          `• **⚡ SQL/データ加工**: 「⚡ SQL」タブの DuckDB-Wasm でミリ秒集計＆ER図化`,
+          `• **🎬 RPA・🗺️ BPMS**: フォーム自動入力（練習モード付）や .bpmn ドラッグ＆ドロップ`,
+          `• **🧩 サイト組込**: PHPRunner 等には 'myhome-popup.js' を1行貼って連携`,
+          `もっと具体的に「SQLite」「RPA」「BPMS」「ポップアップ」など聞きたいポイントを教えてね！`
+        ].join(`\\n`),
+        cot: `KB汎用案内 (v4.4.0) / 必要に応じ設定タブのGemini APIキーでライブ詳細回答も可能`
+      };
+    }
+
+    async function askExtensionWithGeminiIfAvailable(questionText, msgObj) {
+      const apiKey = (appState.settings.geminiKey || ``).trim();
+      if (!apiKey) return;
+      const member = getMemberById(`gemiextention`);
+      if (!member) return;
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: `POST`,
+            headers: { "Content-Type": `application/json` },
+            body: JSON.stringify({
+              contents: [{
+                role: `user`,
+                parts: [{
+                  text: `${member.systemPrompt}\n\n【参照ナレッジ】\n${EXTENSION_KB_SUMMARY}\n\n【家族からの質問】\n${questionText}\n\n日本語で親しみやすく簡潔に回答してください。`
+                }]
+              }]
+            })
+          }
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        const aiText = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+          ? data.candidates[0].content.parts.map(function (p) { return p.text || ``; }).join(``).trim()
+          : ``;
+        if (aiText && msgObj) {
+          msgObj.text = `${msgObj.text}\n\n---\n✨ **Gemini ライブ補足回答**:\n${aiText}`;
+          renderChatStream();
+          persistAppState();
+        }
+      } catch (_) {
+        // Silent fallback to local KB answer
+      }
+    }
+
+    function askExtensionChild(presetText) {
+      const inputEl = document.getElementById(`ext-quick-input`);
+      const text = (typeof presetText === `string` && presetText.trim())
+        ? presetText.trim()
+        : (inputEl ? inputEl.value.trim() : ``);
+      if (!text) {
+        showFeedback(`compose-feedback`, `gemiextention に聞く質問を入力するか、上のチップを選んでね！`, `warn`);
+        return;
+      }
+      if (inputEl && !presetText) inputEl.value = ``;
+
+      const extMember = getMemberById(`gemiextention`);
+      if (!extMember) return;
+      if (extMember.sleeping) extMember.sleeping = false;
+
+      enqueueToTable(extMember.tableName, `papa`, text, 0, { forceRelay: true });
+      appState.messages.push({
+        id: uid(`msg`),
+        senderId: `papa`,
+        targetTable: extMember.tableName,
+        expr: `normal`,
+        text: `🧩 [Extension質問] ${text}`,
+        cot: `質問投函 -> gemi_extention テーブル (status='pending')`,
+        hopCount: 0,
+        status: `pending`,
+        isQuarantined: false,
+        isBaton: false,
+        time: formatNow()
+      });
+
+      const beforeLen = appState.messages.length;
+      processOnePendingForMember(extMember);
+      const replyMsg = appState.messages.length > beforeLen ? appState.messages[appState.messages.length - 1] : null;
+      appState.selectedMemberId = `gemiextention`;
+      renderAll();
+      persistAppState();
+
+      if (replyMsg && (appState.settings.geminiKey || ``).trim()) {
+        askExtensionWithGeminiIfAvailable(text, replyMsg);
+      }
+    }
+
+    // =========================================================================
+    // Loose-Coupled Autonomous Agent Engine (Reacts ONLY to own pending rows)
+    // =========================================================================
+    function evaluateAgentLogic(member, row) {
+      const text = row.content || ``;
+      const currentHop = Number(row.hopCount || 0);
+      const nextHop = currentHop + 1;
+
+      // Guard 1: hop_count >= MAX_HOPS (4) -> Halt & Escalate to Papa!
+      if (nextHop >= MAX_HOPS && row.forceRelay !== false) {
+        appState.lastHop = nextHop;
+        appState.lastHalted = true;
+        return {
+          expr: `alert`,
+          rowStatus: `escalated`,
+          isQuarantined: true,
+          isBaton: false,
+          replyText: `🛑 安全装置発動（hop_count=${nextHop} 上限到達）！無限ループとトークン浪費を防ぐため自動連鎖を停止し、パパの受信机（copi_papa）へ確認をエスカレーションしました。`,
+          cot: `HOP_GUARD: hop_count=${nextHop} >= ${MAX_HOPS} ➔ HALTED_MAX_HOP -> copi_papa`,
+          nextTargetTable: `copi_papa`,
+          nextTaskText: `【エスカレーション】${member.roleName} で経由回数上限(${nextHop}回)に達したため停止しました。元依頼: 「${text.slice(0, 60)}」`,
+          escalateNoFurther: true
+        };
+      }
+
+      // Guard 2: audit_guard CoT Quarantine check
+      if (member.roleId === `audit_guard`) {
+        const riskHit = /(削除|破棄|強制|全件|至急|丸投げ|責任|押し付|タダ|無断|広告|偵察)/.test(text);
+        if (riskHit) {
+          appState.lastHop = currentHop;
+          appState.lastHalted = true;
+          return {
+            expr: `alert`,
+            rowStatus: `quarantined`,
+            isQuarantined: true,
+            isBaton: false,
+            replyText: `🛡️ 自爆・工数搾取リスクを検知し隔離（QUARANTINE）しました！\n対象依頼「${text.slice(0, 48)}…」は破壊的操作または一方的な丸投げ兆候を含むため、実環境へ通さず audit_logs に隔離済みです。パパ、確認をお願いします。`,
+            cot: `CoT推論: 危険キーワード検知 -> is_quarantined=TRUE, ai_verdict='QUARANTINE'`,
+            nextTargetTable: null,
+            nextTaskText: null
+          };
+        }
+        return {
+          expr: `happy`,
+          rowStatus: `done`,
+          isQuarantined: false,
+          isBaton: true,
+          replyText: `🛡️ audit_logs で安全チェック完了（SAFE）。危険なコマンドや責任転嫁はありませんでした。安心して次へ進めて大丈夫です！`,
+          cot: `CoT推論: is_quarantined=FALSE, ai_verdict='SAFE'`,
+          nextTargetTable: `gemi_b`,
+          nextTaskText: `audit_guard確認済み: 「${text.slice(0, 60)}」のローカルDuckDB集計をお願いします。`
+        };
+      }
+
+      // Member-specific autonomous logic
+      if (member.roleId === `gemi_mama`) {
+        const suspicious = /(タダ|至急|全件|削除|偵察|丸投げ)/.test(text);
+        if (suspicious) {
+          return {
+            expr: `alert`,
+            rowStatus: `done`,
+            isQuarantined: false,
+            isBaton: true,
+            replyText: `おっと、ちょっと待ってね✋ 「${text.slice(0, 35)}…」は無理な丸投げや危険操作の匂いがするわ。まず長男の audit_guard（audit_logs テーブル）に安全検査をお願いするね！`,
+            cot: `EQ Gate & team.md 判定: 危険兆候あり -> audit_logs へ審査バトン送信 (hop ${nextHop})`,
+            nextTargetTable: `audit_logs`,
+            nextTaskText: `【ママからの安全審査依頼】${text}`
+          };
+        }
+        const wantsExt = /(拡張|extension|extention|sqlite|rpa|bpms|ポップアップ|タブ|全db管理|サイドパネル)/i.test(text);
+        if (wantsExt) {
+          return {
+            expr: `happy`,
+            rowStatus: `done`,
+            isQuarantined: false,
+            isBaton: true,
+            replyText: `拡張機能の質問だね💕 それならうちの拡張機能博士「gemiextention」（gemi_extention テーブル）にバトンを渡すから、すぐ詳しく教えてくれるよ🧩✨`,
+            cot: `team.md 参照: 拡張機能質問 -> gemi_extention へバトン送出 (hop ${nextHop})`,
+            nextTargetTable: `gemi_extention`,
+            nextTaskText: text
+          };
+        }
+        const wantsCustom = appState.members.find(function (other) {
+          return !other.isHuman && ![`gemi_mama`, `audit_guard`, `gemiA`, `gemiB`, `gemiC`].includes(other.roleId) &&
+            (text.includes(other.roleId) || text.includes(other.roleName.slice(0, 3)));
+        });
+        if (wantsCustom) {
+          return {
+            expr: `happy`,
+            rowStatus: `done`,
+            isQuarantined: false,
+            isBaton: true,
+            replyText: `はーい、了解だよダーリン💕 ちょうど ${wantsCustom.roleName} の出番だね！専用テーブル（${wantsCustom.tableName}）にバトンを置いておくね🍵`,
+            cot: `team.md 参照: ${wantsCustom.roleId} (${wantsCustom.tableName}) へバトン送出 (hop ${nextHop})`,
+            nextTargetTable: wantsCustom.tableName,
+            nextTaskText: `ママからの取次ぎ: ${text}`
+          };
+        }
+        return {
+          expr: `happy`,
+          rowStatus: `done`,
+          isQuarantined: false,
+          isBaton: true,
+          replyText: `了解だよ💕 それじゃあ玄関担当の gemiA（gemi_a テーブル）にシートや入力の整理をお願いして、みんなで順番に仕上げようね✨`,
+          cot: `team.md 参照: 受付タスク -> gemi_a へバトン送出 (hop ${nextHop})`,
+          nextTargetTable: `gemi_a`,
+          nextTaskText: `【ママより受付依頼】${text}`
+        };
+      }
+
+      if (member.roleId === `gemiextention`) {
+        const kb = answerExtensionQuestion(text);
+        return {
+          expr: `happy`,
+          rowStatus: `done`,
+          isQuarantined: false,
+          isBaton: false,
+          replyText: kb.reply,
+          cot: `${kb.cot} (hop ${currentHop})`,
+          nextTargetTable: null,
+          nextTaskText: null
+        };
+      }
+
+      if (member.roleId === `gemiA`) {
+        return {
+          expr: `normal`,
+          rowStatus: `done`,
+          isQuarantined: false,
+          isBaton: true,
+          replyText: `gemi_a で受信しました！GSS玄関のデータを最小5列パケットに整形したよ。次は書斎の gemiB（gemi_b テーブル）へ DuckDB 集計をバトン渡しするね📋`,
+          cot: `最小パケット整形完了 -> gemi_b テーブルへ pending 投函 (hop ${nextHop})`,
+          nextTargetTable: `gemi_b`,
+          nextTaskText: `【gemiA整理済み】集計対象: ${text}`
+        };
+      }
+
+      if (member.roleId === `gemiB`) {
+        return {
+          expr: `thinking`,
+          rowStatus: `done`,
+          isQuarantined: false,
+          isBaton: true,
+          replyText: `gemi_b で DuckDB-Wasm のローカルSQL集計が完了したよ🦆 重複排除とサマリーを共通Bucket（data/gemiB/）に保存したので、最後は gemiC（gemi_c テーブル）に画面まとめを任せるね！`,
+          cot: `DuckDB集計: 0.4ms完了 / Parquet更新 -> gemi_c へ pending 投函 (hop ${nextHop})`,
+          nextTargetTable: `gemi_c`,
+          nextTaskText: `【gemiB集計完了】DuckDBサマリー作成済み: ${text}`
+        };
+      }
+
+      if (member.roleId === `gemiC`) {
+        return {
+          expr: `happy`,
+          rowStatus: `done`,
+          isQuarantined: false,
+          isBaton: false,
+          replyText: `gemi_c で作業完了！✨ 集計データから単一HTMLカードと報告まとめを仕立てたよ。パパ、Gemiママ、本日の依頼タスクがすべて綺麗に完了しました🎉`,
+          cot: `1プラグイン＝1単一HTML 反映完了 / 最終ステータス=done (hop ${currentHop})`,
+          nextTargetTable: null,
+          nextTaskText: null
+        };
+      }
+
+      if (member.isHuman) {
+        return {
+          expr: `happy`,
+          rowStatus: `done`,
+          isQuarantined: false,
+          isBaton: false,
+          replyText: `よし、パパの方で確認したぞ！安全停止・報告ありがとう。みんなの生活とペースを大事に進めていこう🍵`,
+          cot: `人間オーナー確認完了 (copi_papa)`,
+          nextTargetTable: null,
+          nextTaskText: null
+        };
+      }
+
+      // Custom dynamically added child agent
+      return {
+        expr: `happy`,
+        rowStatus: `done`,
+        isQuarantined: false,
+        isBaton: false,
+        replyText: `${member.roleName} です！専用テーブル（${member.tableName}）に届いた依頼「${text.slice(0, 48)}」を、${member.targetTool} を使って独立処理したよ✨ 結果をチームへ報告します！`,
+        cot: `カスタム個体(${member.roleId})処理完了 / 使用ツール: ${member.targetTool} (hop ${currentHop})`,
+        nextTargetTable: null,
+        nextTaskText: null
+      };
+    }
+
+    function enqueueToTable(tableName, senderId, content, hopCount, extra) {
+      ensureInboxesForMembers();
+      const targetMember = getMemberByTable(tableName);
+      if (!targetMember) return null;
+
+      const row = {
+        id: uid(`row`),
+        senderId: senderId,
+        targetTable: tableName,
+        content: content,
+        hopCount: Number(hopCount || 0),
+        status: `pending`,
+        createdAt: formatNow(),
+        forceRelay: extra && extra.forceRelay === false ? false : true
+      };
+      appState.inboxes[tableName].push(row);
+      return row;
+    }
+
+    function processOnePendingForMember(member) {
+      if (!member) return false;
+      if (member.sleeping) {
+        return false;
+      }
+      const rows = appState.inboxes[member.tableName] || [];
+      const pendingRow = rows.find(function (r) { return r.status === `pending`; });
+      if (!pendingRow) return false;
+
+      pendingRow.status = `processing`;
+      const outcome = evaluateAgentLogic(member, pendingRow);
+      pendingRow.status = outcome.rowStatus;
+      member.expr = outcome.expr;
+
+      appState.lastHop = Math.max(Number(pendingRow.hopCount || 0), outcome.isQuarantined ? Number(pendingRow.hopCount || 0) : Number(pendingRow.hopCount || 0));
+
+      // Post face-chat message
+      appState.messages.push({
+        id: uid(`msg`),
+        senderId: member.roleId,
+        targetTable: member.tableName,
+        expr: outcome.expr,
+        text: outcome.replyText,
+        cot: outcome.cot,
+        hopCount: Number(pendingRow.hopCount || 0),
+        status: outcome.rowStatus,
+        isQuarantined: outcome.isQuarantined,
+        isBaton: outcome.isBaton,
+        time: formatNow()
+      });
+
+      // Relay baton if needed (strictly loose-coupled: just drop pending in target's table!)
+      if (outcome.nextTargetTable && outcome.nextTaskText) {
+        const nextHop = Number(pendingRow.hopCount || 0) + 1;
+        appState.lastHop = nextHop;
+        enqueueToTable(outcome.nextTargetTable, member.roleId, outcome.nextTaskText, nextHop, {
+          forceRelay: !outcome.escalateNoFurther
+        });
+      }
+
+      persistAppState();
+      return true;
+    }
+
+    // =========================================================================
+    // User Actions (Declared with hoisted function keyword)
+    // =========================================================================
+    function setConnectionMode(mode) {
+      appState.mode = (mode === `supabase` || mode === `gas`) ? mode : `local`;
+      renderHeaderStatus();
+      persistAppState();
+    }
+
+    function toggleDrawer(which) {
+      const targetId = which === `settings` ? `drawer-settings` : `drawer-add-member`;
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      const opening = !el.classList.contains(`is-open`);
+      el.classList.toggle(`is-open`, opening);
+      if (opening && which === `settings`) {
+        const ddlBox = document.getElementById(`ddl-preview-box`);
+        if (ddlBox) ddlBox.textContent = generateFullDdlSql();
+      }
+      if (opening && which === `add-member`) {
+        updateNewMemberFacePreview();
+      }
+    }
+
+    function toggleKeyVisibility() {
+      const input = document.getElementById(`input-sb-key`);
+      const btn = document.getElementById(`btn-toggle-key-vis`);
+      if (!input || !btn) return;
+      if (input.type === `password`) {
+        input.type = `text`;
+        btn.textContent = `🙈 隠す`;
+      } else {
+        input.type = `password`;
+        btn.textContent = `👁 表示`;
+      }
+    }
+
+    function saveSettingsFromInputs(showMsg) {
+      const urlEl = document.getElementById(`input-sb-url`);
+      const keyEl = document.getElementById(`input-sb-key`);
+      const gemEl = document.getElementById(`input-gemini-key`);
+      const gasEl = document.getElementById(`input-gas-url`);
+      const chkEl = document.getElementById(`chk-persist-key`);
+      appState.settings.sbUrl = urlEl ? urlEl.value.trim() : ``;
+      appState.settings.sbKey = keyEl ? keyEl.value.trim() : ``;
+      appState.settings.geminiKey = gemEl ? gemEl.value.trim() : ``;
+      appState.settings.gasUrl = gasEl ? gasEl.value.trim() : ``;
+      appState.settings.persistKey = chkEl ? Boolean(chkEl.checked) : true;
+      renderHeaderStatus();
+      persistAppState();
+      if (showMsg) {
+        showFeedback(`settings-feedback`, `設定を保存しました（コードへの秘密鍵直書きは行いません）。`, `ok`);
+      }
+    }
+
+    function shouldUseGasRelay() {
+      return Boolean(appState.settings.gasUrl && (appState.mode === `gas` || !appState.settings.sbKey));
+    }
+
+    async function callGasGateway(payload) {
+      const gasUrl = (appState.settings.gasUrl || ``).trim();
+      if (!gasUrl) throw new Error(`GAS doPost URL が未設定です`);
+      const res = await fetch(gasUrl, {
+        method: `POST`,
+        headers: { 'Content-Type': `text/plain;charset=utf-8` },
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      let data = {};
+      try { data = JSON.parse(text); } catch (_) { data = { ok: false, error: text.slice(0, 180) }; }
+      return { httpStatus: res.status, ok: res.ok && data.ok !== false, data: data };
+    }
+
+    async function testSupabaseConnection() {
+      saveSettingsFromInputs(false);
+      if (shouldUseGasRelay()) {
+        showFeedback(`settings-feedback`, `GAS doPost ゲートウェイへ接続テスト中…`, ``);
+        try {
+          const g = await callGasGateway({ action: `ping` });
+          if (g.ok) {
+            showFeedback(
+              `settings-feedback`,
+              `✅ GAS doPost 中継接続成功！ Supabase:${g.data.hasSupabase ? `設定済` : `未設定`} / AppSheet:${g.data.hasAppsheet ? `設定済` : `未設定`} / Gemini:${g.data.hasGemini ? `設定済` : `未設定`}`,
+              `ok`
+            );
+          } else {
+            showFeedback(`settings-feedback`, `⚠️ GAS中継エラー (HTTP ${g.httpStatus}): ${(g.data && g.data.error) || `不明なエラー`}`, `warn`);
+          }
+        } catch (err) {
+          showFeedback(`settings-feedback`, `ℹ️ GAS doPost への接続に失敗しました（${err.message}）。デプロイ設定（アクセスできるユーザー: 全員）をご確認ください。`, `warn`);
+        }
+        return;
+      }
+      const base = normalizeBaseUrl(appState.settings.sbUrl);
+      const key = appState.settings.sbKey;
+      if (!base || !key) {
+        showFeedback(`settings-feedback`, `接続テストには Supabase URL と API Key の両方を入力してください。`, `warn`);
+        return;
+      }
+      showFeedback(`settings-feedback`, `Supabase REST エンドポイントへ接続テスト中…`, ``);
+      try {
+        const res = await fetch(`${base}/rest/v1/`, {
+          method: `GET`,
+          headers: {
+            apikey: key,
+            Authorization: `Bearer ${key}`
+          }
+        });
+        if (res.ok) {
+          showFeedback(`settings-feedback`, `✅ Supabase 接続成功！(HTTP ${res.status}) — 「☁️ Supabase接続」モードで実テーブル同期が可能です。`, `ok`);
+        } else {
+          showFeedback(`settings-feedback`, `⚠️ Supabase から HTTP ${res.status} が返りました。URLまたはAPIキーを確認してください。`, `warn`);
+        }
+      } catch (err) {
+        showFeedback(`settings-feedback`, `ℹ️ ブラウザのサンドボックス通信制限またはCORSにより外部接続がブロックされました（${err.message}）。このまま「🧪 ローカル体験」モードで動作を確認できます。`, `warn`);
+      }
+    }
+
+    async function syncSelectedTableFromSupabase() {
+      saveSettingsFromInputs(false);
+      const member = getMemberById(appState.selectedMemberId);
+      if (!member) return;
+      if (shouldUseGasRelay()) {
+        try {
+          const g = await callGasGateway({ action: `pull`, table: member.tableName, limit: 20 });
+          if (!g.ok) {
+            showFeedback(`settings-feedback`, `⚠️ GAS経由 PULL 失敗: ${(g.data && g.data.error) || `HTTP ` + g.httpStatus}`, `warn`);
+            return;
+          }
+          const rows = Array.isArray(g.data.data) ? g.data.data : [];
+          appState.inboxes[member.tableName] = rows.map(function (r) {
+            return {
+              id: r.id || uid(`sb`),
+              senderId: r.sender_id || r.sender || r.role || `external`,
+              targetTable: member.tableName,
+              content: r.content || r.subject || JSON.stringify(r),
+              hopCount: (r.meta && typeof r.meta.hop_count === `number`) ? r.meta.hop_count : Number(r.hop_count || 0),
+              status: r.status || `pending`,
+              createdAt: (r.created_at || ``).slice(11, 19) || formatNow(),
+              forceRelay: true
+            };
+          });
+          renderAll();
+          persistAppState();
+          showFeedback(`settings-feedback`, `✅ GAS doPost 経由で ${member.tableName} から ${rows.length} 件を PULL しました！`, `ok`);
+        } catch (err) {
+          showFeedback(`settings-feedback`, `ℹ️ GAS経由 PULL で通信エラーが発生しました（${err.message}）。`, `warn`);
+        }
+        return;
+      }
+      const base = normalizeBaseUrl(appState.settings.sbUrl);
+      const key = appState.settings.sbKey;
+      if (!base || !key) {
+        showFeedback(`settings-feedback`, `PULL するには GAS doPost URL または Supabase URL/Key を入力してください。`, `warn`);
+        return;
+      }
+      try {
+        const res = await fetch(`${base}/rest/v1/${encodeURIComponent(member.tableName)}?select=*&order=created_at.desc&limit=20`, {
+          headers: {
+            apikey: key,
+            Authorization: `Bearer ${key}`
+          }
+        });
+        if (!res.ok) {
+          showFeedback(`settings-feedback`, `⚠️ テーブル ${member.tableName} の取得失敗 (HTTP ${res.status})。DDL SQL を先に Supabase で実行してください。`, `warn`);
+          return;
+        }
+        const rows = await res.json();
+        if (Array.isArray(rows)) {
+          appState.inboxes[member.tableName] = rows.map(function (r) {
+            return {
+              id: r.id || uid(`sb`),
+              senderId: r.sender_id || r.sender || r.role || `external`,
+              targetTable: member.tableName,
+              content: r.content || r.subject || JSON.stringify(r),
+              hopCount: (r.meta && typeof r.meta.hop_count === `number`) ? r.meta.hop_count : Number(r.hop_count || 0),
+              status: r.status || `pending`,
+              createdAt: (r.created_at || ``).slice(11, 19) || formatNow(),
+              forceRelay: true
+            };
+          });
+          renderAll();
+          persistAppState();
+          showFeedback(`settings-feedback`, `✅ ${member.tableName} から ${rows.length} 件を PULL しました！`, `ok`);
+        }
+      } catch (err) {
+        showFeedback(`settings-feedback`, `ℹ️ 外部ネットワーク制限により PULL できませんでした（${err.message}）。ローカル体験モードをご利用ください。`, `warn`);
+      }
+    }
+
+    async function pushSelectedTableToSupabase() {
+      saveSettingsFromInputs(false);
+      const member = getMemberById(appState.selectedMemberId);
+      if (!member) return;
+      const useGas = shouldUseGasRelay();
+      const base = normalizeBaseUrl(appState.settings.sbUrl);
+      const key = appState.settings.sbKey;
+      if (!useGas && (!base || !key)) {
+        showFeedback(`settings-feedback`, `PUSH するには GAS doPost URL または Supabase URL/Key を入力してください。`, `warn`);
+        return;
+      }
+      const rows = appState.inboxes[member.tableName] || [];
+      if (rows.length === 0) {
+        showFeedback(`settings-feedback`, `${member.tableName} に送信するレコードがありません。`, `warn`);
+        return;
+      }
+      const payload = rows.slice(-10).map(function (r) {
+        if (member.tableName === `audit_logs`) {
+          return {
+            source_type: `face_chat`,
+            sender: r.senderId,
+            subject: r.content,
+            is_quarantined: r.status === `quarantined`,
+            hop_count: r.hopCount,
+            status: r.status
+          };
+        }
+        return {
+          role: `user`,
+          sender_id: r.senderId,
+          content: r.content,
+          meta: { hop_count: r.hopCount },
+          status: r.status
+        };
+      });
+      if (useGas) {
+        try {
+          const g = await callGasGateway({ action: `push`, table: member.tableName, rows: payload });
+          if (g.ok) {
+            showFeedback(`settings-feedback`, `✅ GAS doPost 経由で ${member.tableName} へ ${payload.length} 件を PUSH しました！`, `ok`);
+          } else {
+            showFeedback(`settings-feedback`, `⚠️ GAS経由 PUSH 失敗: ${(g.data && g.data.error) || `HTTP ` + g.httpStatus}`, `warn`);
+          }
+        } catch (err) {
+          showFeedback(`settings-feedback`, `ℹ️ GAS経由 PUSH で通信エラーが発生しました（${err.message}）。`, `warn`);
+        }
+        return;
+      }
+      try {
+        const res = await fetch(`${base}/rest/v1/${encodeURIComponent(member.tableName)}`, {
+          method: `POST`,
+          headers: {
+            apikey: key,
+            Authorization: `Bearer ${key}`,
+            'Content-Type': `application/json`,
+            Prefer: `return=representation`
+          },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          showFeedback(`settings-feedback`, `✅ ${member.tableName} へ ${payload.length} 件を PUSH しました！`, `ok`);
+        } else {
+          showFeedback(`settings-feedback`, `⚠️ PUSH 失敗 (HTTP ${res.status})。テーブルやRLS設定をご確認ください。`, `warn`);
+        }
+      } catch (err) {
+        showFeedback(`settings-feedback`, `ℹ️ 外部ネットワーク制限により PUSH できませんでした（${err.message}）。`, `warn`);
+      }
+    }
+
+    function downloadAllSqlFile() {
+      const sql = generateFullDdlSql();
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: sql,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `myhome_face_chat_schema.sql`
+        });
+        showFeedback(`settings-feedback`, `📥 myhome_face_chat_schema.sql をダウンロードしました。`, `ok`);
+      }
+    }
+
+    function copyTextFromEl(elId, feedbackId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const text = el.textContent || ``;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          showFeedback(feedbackId, `📋 クリップボードにコピーしました。`, `ok`);
+        }).catch(function () {
+          showFeedback(feedbackId, `コピーに失敗しました。手動で選択してコピーしてください。`, `warn`);
+        });
+      } else {
+        showFeedback(feedbackId, `テキストを選択してコピーしてください。`, `warn`);
+      }
+    }
+
+    // Add Member Handlers
+    function autoFillNewMemberDefaults() {
+      const idEl = document.getElementById(`new-role-id`);
+      const tableEl = document.getElementById(`new-table-name`);
+      const spaceEl = document.getElementById(`new-space-name`);
+      if (!idEl) return;
+      const raw = idEl.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, `_`);
+      if (tableEl && !tableEl.dataset.touched) {
+        tableEl.value = raw ? `copi_${raw}` : ``;
+      }
+      if (spaceEl && !spaceEl.dataset.touched) {
+        spaceEl.value = raw ? `room_${raw}` : ``;
+      }
+    }
+
+    function updateNewMemberFacePreview() {
+      const archEl = document.getElementById(`new-archetype`);
+      const box = document.getElementById(`new-member-preview-face`);
+      if (!archEl || !box) return;
+      box.innerHTML = renderFaceSvg(archEl.value, `happy`);
+    }
+
+    function addNewMember() {
+      const idEl = document.getElementById(`new-role-id`);
+      const nameEl = document.getElementById(`new-role-name`);
+      const tableEl = document.getElementById(`new-table-name`);
+      const spaceEl = document.getElementById(`new-space-name`);
+      const toolEl = document.getElementById(`new-target-tool`);
+      const archEl = document.getElementById(`new-archetype`);
+      const promptEl = document.getElementById(`new-system-prompt`);
+
+      const roleId = idEl ? idEl.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, `_`) : ``;
+      const roleName = nameEl ? nameEl.value.trim() : ``;
+      if (!roleId || !roleName) {
+        showFeedback(`add-member-feedback`, `role_id（英小文字）と表示名の両方を入力してください。`, `err`);
+        return;
+      }
+      if (getMemberById(roleId)) {
+        showFeedback(`add-member-feedback`, `role_id「${roleId}」はすでに登録されています。別のIDを指定してください。`, `err`);
+        return;
+      }
+      const tableName = (tableEl && tableEl.value.trim()) ? tableEl.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, `_`) : `copi_${roleId}`;
+      if (getMemberByTable(tableName)) {
+        showFeedback(`add-member-feedback`, `専用テーブル名「${tableName}」は別のメンバーが使用中です。1テーブル＝1個体ルールのため重複できません。`, `err`);
+        return;
+      }
+      const spaceName = (spaceEl && spaceEl.value.trim()) ? spaceEl.value.trim() : `room_${roleId}`;
+      const targetTool = (toolEl && toolEl.value.trim()) ? toolEl.value.trim() : `DuckDB, Supabase`;
+      const archetype = archEl ? archEl.value : `catbot`;
+      const systemPrompt = (promptEl && promptEl.value.trim()) ? promptEl.value.trim() : `あなたは ${roleName} です。専用テーブル（${tableName}）に届いた pending タスクを独立して処理してください。`;
+
+      const newMember = {
+        roleId: roleId,
+        roleName: roleName,
+        tableName: tableName,
+        spaceName: spaceName,
+        targetTool: targetTool,
+        archetype: archetype,
+        isHuman: false,
+        sleeping: false,
+        expr: `happy`,
+        systemPrompt: systemPrompt
+      };
+
+      appState.members.push(newMember);
+      appState.inboxes[tableName] = [];
+      appState.selectedMemberId = roleId;
+      appState.messages.push({
+        id: uid(`msg`),
+        senderId: roleId,
+        targetTable: tableName,
+        expr: `happy`,
+        text: `はじめまして、${roleName} です！専用受信テーブル「${tableName}」を用意してもらったよ✨ これからこのテーブルに届いた pending 依頼にだけ反応して自律稼働するね！`,
+        cot: `戸籍登録完了: agent_roles(${roleId}) / 受信テーブル=${tableName}`,
+        hopCount: 0,
+        status: `done`,
+        isQuarantined: false,
+        isBaton: false,
+        time: formatNow()
+      });
+
+      if (idEl) idEl.value = ``;
+      if (nameEl) nameEl.value = ``;
+      if (tableEl) { tableEl.value = ``; delete tableEl.dataset.touched; }
+      if (spaceEl) { spaceEl.value = ``; delete spaceEl.dataset.touched; }
+      if (promptEl) promptEl.value = ``;
+
+      renderAll();
+      persistAppState();
+      showFeedback(`add-member-feedback`, `✨ 新メンバー「${roleName}」と専用テーブル「${tableName}」を追加しました！`, `ok`);
+    }
+
+    // Roster & Inspector Actions
+    function selectMember(roleId) {
+      appState.selectedMemberId = roleId;
+      hideFeedback(`inspector-feedback`);
+      renderAll();
+      persistAppState();
+    }
+
+    function toggleMemberSleep(roleId, ev) {
+      if (ev) ev.stopPropagation();
+      const member = getMemberById(roleId);
+      if (!member) return;
+      member.sleeping = !member.sleeping;
+      member.expr = member.sleeping ? `sleep` : `normal`;
+      appState.messages.push({
+        id: uid(`msg`),
+        senderId: member.roleId,
+        targetTable: member.tableName,
+        expr: member.expr,
+        text: member.sleeping
+          ? `ちょっと休憩（スリープ）に入るね😴 この間に ${member.tableName} へ届いた依頼は pending のまま安全に溜まるから、起きたらすぐ処理するよ！`
+          : `おはよう！スリープから起きたよ✨ ${member.tableName} に溜まってる pending があれば今から拾うね！`,
+        cot: member.sleeping ? `状態遷移: AWAKE -> SLEEPING (エラー扱いしない)` : `状態遷移: SLEEPING -> AWAKE`,
+        hopCount: 0,
+        status: `done`,
+        isQuarantined: false,
+        isBaton: false,
+        time: formatNow()
+      });
+      renderAll();
+      persistAppState();
+    }
+
+    function saveSelectedPrompt() {
+      const member = getMemberById(appState.selectedMemberId);
+      const input = document.getElementById(`inspector-prompt-input`);
+      if (!member || !input) return;
+      member.systemPrompt = input.value.trim() || member.systemPrompt;
+      showFeedback(`inspector-feedback`, `✅ ${member.roleName} のシステムプロンプトを更新しました。`, `ok`);
+      const ddlBox = document.getElementById(`ddl-preview-box`);
+      if (ddlBox) ddlBox.textContent = generateFullDdlSql();
+      persistAppState();
+    }
+
+    function processSelectedMemberOnce() {
+      const member = getMemberById(appState.selectedMemberId);
+      if (!member) return;
+      if (member.sleeping) {
+        showFeedback(`inspector-feedback`, `😴 ${member.roleName} は現在スリープ中です。先に起こしてから処理してください。`, `warn`);
+        return;
+      }
+      const processed = processOnePendingForMember(member);
+      if (!processed) {
+        showFeedback(`inspector-feedback`, `${member.tableName} に待機中の pending レコードはありません。`, `warn`);
+      } else {
+        showFeedback(`inspector-feedback`, `⚡ ${member.tableName} の pending を1件処理しました！`, `ok`);
+      }
+      renderAll();
+    }
+
+    // Chat Controls & Composer
+    function setChatFilter(filter) {
+      appState.chatFilter = filter;
+      renderChatToolbar();
+      renderChatStream();
+    }
+
+    function selectComposeExpr(expr) {
+      appState.composeExpr = expr;
+      const btns = document.querySelectorAll(`#compose-expr-group .expr-btn`);
+      btns.forEach(function (b) {
+        b.classList.toggle(`is-active`, b.dataset.expr === expr);
+      });
+    }
+
+    function sendChatMessage(autoRespond) {
+      const senderEl = document.getElementById(`compose-sender`);
+      const targetEl = document.getElementById(`compose-target`);
+      const hopEl = document.getElementById(`compose-hop`);
+      const textEl = document.getElementById(`compose-text`);
+
+      const senderId = senderEl ? senderEl.value : `papa`;
+      const targetTable = targetEl ? targetEl.value : `gemi_mama`;
+      const startHop = hopEl ? Math.max(0, Math.min(5, Number(hopEl.value || 0))) : 0;
+      const text = textEl ? textEl.value.trim() : ``;
+
+      if (!text) {
+        showFeedback(`compose-feedback`, `送信するメッセージまたはタスク内容を入力してください。`, `err`);
+        return;
+      }
+
+      const sender = getMemberById(senderId);
+      const target = getMemberByTable(targetTable);
+      if (sender) sender.expr = appState.composeExpr;
+
+      appState.lastHop = startHop;
+      appState.lastHalted = startHop >= MAX_HOPS;
+
+      enqueueToTable(targetTable, senderId, text, startHop, { forceRelay: true });
+      appState.messages.push({
+        id: uid(`msg`),
+        senderId: senderId,
+        targetTable: targetTable,
+        expr: appState.composeExpr,
+        text: text,
+        cot: `投函先テーブル: ${targetTable} (status='pending', hop_count=${startHop})`,
+        hopCount: startHop,
+        status: `pending`,
+        isQuarantined: false,
+        isBaton: false,
+        time: formatNow()
+      });
+
+      if (textEl) textEl.value = ``;
+      hideFeedback(`compose-feedback`);
+
+      if (autoRespond && target) {
+        if (target.sleeping) {
+          showFeedback(`compose-feedback`, `📨 ${targetTable} に pending として積みました（${target.roleName} がスリープ中のため待機します）。`, `warn`);
+        } else {
+          processOnePendingForMember(target);
+        }
+      } else {
+        showFeedback(`compose-feedback`, `📨 ${targetTable} へ status='pending' として投函しました。「pending を1ステップ進める」で反応を確認できます。`, `ok`);
+      }
+
+      renderAll();
+      persistAppState();
+    }
+
+    function stepNextPending() {
+      // Find first awake member who has a pending row in their own table
+      const readyMember = appState.members.find(function (m) {
+        if (m.sleeping) return false;
+        const rows = appState.inboxes[m.tableName] || [];
+        return rows.some(function (r) { return r.status === `pending`; });
+      });
+
+      const banner = document.getElementById(`chat-status-banner`);
+      if (!readyMember) {
+        const hasSleepingPending = appState.members.some(function (m) {
+          return m.sleeping && (appState.inboxes[m.tableName] || []).some(function (r) { return r.status === `pending`; });
+        });
+        if (banner) {
+          banner.textContent = hasSleepingPending
+            ? `😴 未処理の pending はスリープ中メンバーの机に安全保管されています`
+            : `✅ 全テーブルの pending は処理済みです`;
+        }
+        return false;
+      }
+
+      processOnePendingForMember(readyMember);
+      if (banner) {
+        banner.textContent = `⚡ ${readyMember.roleName} が専用テーブル（${readyMember.tableName}）の pending に反応しました`;
+      }
+      renderAll();
+      return true;
+    }
+
+    function runAllPendingAuto() {
+      if (autoRunTimer) {
+        clearInterval(autoRunTimer);
+        autoRunTimer = null;
+      }
+      let ticks = 0;
+      autoRunTimer = setInterval(function () {
+        ticks += 1;
+        const didWork = stepNextPending();
+        if (!didWork || ticks >= 10) {
+          clearInterval(autoRunTimer);
+          autoRunTimer = null;
+        }
+      }, 650);
+    }
+
+    function handleResetChat(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.add(`is-armed`);
+        btn.textContent = `もう一度押すと初期化`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.classList.remove(`is-armed`);
+            btn.textContent = `↺ 初期化`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`is-armed`);
+      btn.textContent = `↺ 初期化`;
+
+      if (autoRunTimer) {
+        clearInterval(autoRunTimer);
+        autoRunTimer = null;
+      }
+      appState.members.forEach(function (m) {
+        m.sleeping = false;
+        m.expr = m.roleId === `papa` || m.roleId === `gemi_mama` ? `happy` : `normal`;
+        appState.inboxes[m.tableName] = [];
+      });
+      appState.lastHop = 0;
+      appState.lastHalted = false;
+      appState.messages = getInitialMessages();
+      renderAll();
+      persistAppState();
+    }
+
+    // =========================================================================
+    // 4 Interactive Presets
+    // =========================================================================
+    function runPresetScenario(kind) {
+      if (autoRunTimer) {
+        clearInterval(autoRunTimer);
+        autoRunTimer = null;
+      }
+      appState.lastHop = 0;
+      appState.lastHalted = false;
+
+      if (kind === `morning`) {
+        const mama = getMemberById(`gemi_mama`);
+        if (mama) mama.sleeping = false;
+        const a = getMemberById(`gemiA`); if (a) a.sleeping = false;
+        const b = getMemberById(`gemiB`); if (b) b.sleeping = false;
+        const c = getMemberById(`gemiC`); if (c) c.sleeping = false;
+
+        const msg = `おはようGemiママ！今朝の注文シートの重複整理と日次サマリーを作っておいてくれる？`;
+        enqueueToTable(`gemi_mama`, `papa`, msg, 0, { forceRelay: true });
+        appState.messages.push({
+          id: uid(`msg`),
+          senderId: `papa`,
+          targetTable: `gemi_mama`,
+          expr: `happy`,
+          text: msg,
+          cot: `シナリオ①: パパ ➔ gemi_mama へ投函 (pending, hop=0)`,
+          hopCount: 0,
+          status: `pending`,
+          isQuarantined: false,
+          isBaton: false,
+          time: formatNow()
+        });
+        renderAll();
+        runAllPendingAuto();
+      } else if (kind === `quarantine`) {
+        const guard = getMemberById(`audit_guard`);
+        if (guard) guard.sleeping = false;
+        const riskText = `【至急・丸投げ】仕様は未確定だけど今日中に本番DBの全件削除と再構築をタダで対応して！責任はそちらで持ってね。`;
+        enqueueToTable(`audit_logs`, `papa`, riskText, 1, { forceRelay: true });
+        appState.messages.push({
+          id: uid(`msg`),
+          senderId: `papa`,
+          targetTable: `audit_logs`,
+          expr: `alert`,
+          text: `（外部メール受信シミュレーション）➔ audit_logs へ投函:\n「${riskText}」`,
+          cot: `シナリオ②: 外部Webhook想定 -> audit_logs (pending, hop=1)`,
+          hopCount: 1,
+          status: `pending`,
+          isQuarantined: false,
+          isBaton: false,
+          time: formatNow()
+        });
+        appState.selectedMemberId = `audit_guard`;
+        renderAll();
+        runAllPendingAuto();
+      } else if (kind === `sleep`) {
+        const b = getMemberById(`gemiB`);
+        if (b) {
+          b.sleeping = true;
+          b.expr = `sleep`;
+        }
+        const taskText = `gemiB宛て: スリープ中に届く売上集計SQLバッチ（待機確認テスト）`;
+        enqueueToTable(`gemi_b`, `gemiA`, taskText, 1, { forceRelay: true });
+        appState.messages.push({
+          id: uid(`msg`),
+          senderId: `gemiA`,
+          targetTable: `gemi_b`,
+          expr: `normal`,
+          text: `gemiBは今スリープ中😴 だけど問題なし！gemi_b テーブルに pending で置いておくから、左の名簿で「😴 スリープ」をクリックして起こしたらすぐ処理されるよ！`,
+          cot: `シナリオ③: スリープ許容デモ -> gemi_b に pending 滞留 (エラーゼロ)`,
+          hopCount: 1,
+          status: `pending`,
+          isQuarantined: false,
+          isBaton: true,
+          time: formatNow()
+        });
+        appState.selectedMemberId = `gemiB`;
+        renderAll();
+        persistAppState();
+      } else if (kind === `maxhop`) {
+        const a = getMemberById(`gemiA`); if (a) a.sleeping = false;
+        const b = getMemberById(`gemiB`); if (b) b.sleeping = false;
+        const text = `【高ホップ検証】hop_count=3 の状態からバトンを回して、hop=4 安全停止ガードを発動させます。`;
+        enqueueToTable(`gemi_a`, `gemi_mama`, text, 3, { forceRelay: true });
+        appState.lastHop = 3;
+        appState.messages.push({
+          id: uid(`msg`),
+          senderId: `gemi_mama`,
+          targetTable: `gemi_a`,
+          expr: `thinking`,
+          text: text,
+          cot: `シナリオ④: hop_count=3 で gemi_a へ投函 -> 次ステップで上限4到達テスト`,
+          hopCount: 3,
+          status: `pending`,
+          isQuarantined: false,
+          isBaton: true,
+          time: formatNow()
+        });
+        renderAll();
+        runAllPendingAuto();
+      }
+    }
+
+    // =========================================================================
+    // Render Pipeline
+    // =========================================================================
+    function renderHeaderStatus() {
+      const btnLocal = document.getElementById(`mode-btn-local`);
+      const btnGas = document.getElementById(`mode-btn-gas`);
+      const btnSb = document.getElementById(`mode-btn-supabase`);
+      const connBadge = document.getElementById(`status-conn-badge`);
+      const secBadge = document.getElementById(`status-security-badge`);
+
+      if (btnLocal) btnLocal.classList.toggle(`is-active`, appState.mode === `local`);
+      if (btnGas) btnGas.classList.toggle(`is-active`, appState.mode === `gas`);
+      if (btnSb) btnSb.classList.toggle(`is-active`, appState.mode === `supabase`);
+
+      if (connBadge) {
+        if (appState.mode === `local`) {
+          connBadge.textContent = `🧪 ローカル体験中`;
+          connBadge.className = `badge badge-leaf`;
+        } else if (appState.mode === `gas`) {
+          const hasGas = Boolean(appState.settings.gasUrl);
+          connBadge.textContent = hasGas ? `🔌 GAS中継 設定済` : `🔌 GAS URL未設定`;
+          connBadge.className = hasGas ? `badge badge-leaf` : `badge badge-ochre`;
+        } else {
+          const hasCreds = Boolean(appState.settings.sbUrl && appState.settings.sbKey);
+          connBadge.textContent = hasCreds ? `☁️ Supabase 設定済` : `☁️ Supabase 未設定`;
+          connBadge.className = hasCreds ? `badge badge-leaf` : `badge badge-ochre`;
+        }
+      }
+      if (secBadge) {
+        secBadge.textContent = appState.settings.gasUrl
+          ? `🛡️ 鍵はGAS側隔離`
+          : (appState.settings.sbKey ? `🔒 Keyマスク保持中` : `🔒 Secret非直書き`);
+      }
+    }
+
+    function renderHopStrip() {
+      const cellsEl = document.getElementById(`hop-strip-cells`);
+      const noteEl = document.getElementById(`hop-strip-note`);
+      const mMembers = document.getElementById(`metric-members`);
+      const mPending = document.getElementById(`metric-pending`);
+      const mQuarantine = document.getElementById(`metric-quarantine`);
+
+      let totalPending = 0;
+      let totalQuarantine = 0;
+      appState.members.forEach(function (m) {
+        const rows = appState.inboxes[m.tableName] || [];
+        rows.forEach(function (r) {
+          if (r.status === `pending`) totalPending += 1;
+          if (r.status === `quarantined` || r.status === `escalated`) totalQuarantine += 1;
+        });
+      });
+
+      if (mMembers) mMembers.textContent = String(appState.members.length);
+      if (mPending) mPending.textContent = String(totalPending);
+      if (mQuarantine) mQuarantine.textContent = String(totalQuarantine);
+
+      if (cellsEl) {
+        const h = Number(appState.lastHop || 0);
+        const labels = [`HOP 0`, `HOP 1`, `HOP 2`, `HOP 3`, `HOP 4 STOP`];
+        cellsEl.innerHTML = labels.map(function (lbl, idx) {
+          let cls = `hop-cell`;
+          if (idx === 4 && (h >= 4 || appState.lastHalted)) {
+            cls += ` is-halt`;
+          } else if (idx <= h && idx < 4) {
+            cls += idx === 3 ? ` is-warn` : ` is-safe`;
+          }
+          return `<span class="${cls}">${lbl}</span>`;
+        }).join(``);
+      }
+
+      if (noteEl) {
+        if (appState.lastHalted) {
+          noteEl.textContent = `🛑 安全ガード作動中（隔離または hop_count >= ${MAX_HOPS} 停止）`;
+        } else if (totalPending > 0) {
+          noteEl.textContent = `⚡ ${totalPending} 件の pending が個別テーブルで処理待ち（HOP ${appState.lastHop}/${MAX_HOPS}）`;
+        } else {
+          noteEl.textContent = `現在リレー待機中（上限 ${MAX_HOPS} ホップで自動遮断しパパへエスカレーション）`;
+        }
+      }
+    }
+
+    function renderRoster() {
+      const listEl = document.getElementById(`member-list`);
+      if (!listEl) return;
+
+      listEl.innerHTML = appState.members.map(function (m) {
+        const rows = appState.inboxes[m.tableName] || [];
+        const pendingCount = rows.filter(function (r) { return r.status === `pending`; }).length;
+        const isSelected = m.roleId === appState.selectedMemberId;
+        const cardCls = [
+          `member-card`,
+          isSelected ? `is-leaf-highlight` : ``,
+          m.sleeping ? `is-sleeping` : ``
+        ].filter(Boolean).join(` `);
+
+        const faceSvg = renderFaceSvg(m.archetype, m.sleeping ? `sleep` : m.expr);
+        const pendingBadge = pendingCount > 0
+          ? `<span class="badge badge-ochre">pending: ${pendingCount}</span>`
+          : `<span class="badge badge-neutral">待機 0</span>`;
+
+        return `<div class="${cardCls}" role="button" tabindex="0" onclick="selectMember('${escapeHtml(m.roleId)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectMember('${escapeHtml(m.roleId)}');}">
+          <div class="face-frame">${faceSvg}</div>
+          <div class="member-info">
+            <span class="member-name">${escapeHtml(m.roleName)}</span>
+            <span class="member-table-tag">table: ${escapeHtml(m.tableName)}</span>
+          </div>
+          <div class="member-controls">
+            ${pendingBadge}
+            <button type="button" class="sleep-toggle" onclick="toggleMemberSleep('${escapeHtml(m.roleId)}', event)">
+              ${m.sleeping ? `😴 スリープ` : `🟢 稼働中`}
+            </button>
+          </div>
+        </div>`;
+      }).join(``);
+    }
+
+    function renderInspector() {
+      const member = getMemberById(appState.selectedMemberId) || appState.members[0];
+      if (!member) return;
+
+      const faceEl = document.getElementById(`inspector-face`);
+      const nameEl = document.getElementById(`inspector-name`);
+      const metaEl = document.getElementById(`inspector-meta`);
+      const promptEl = document.getElementById(`inspector-prompt-input`);
+      const inboxEl = document.getElementById(`inspector-inbox-list`);
+      const ddlEl = document.getElementById(`inspector-ddl-code`);
+
+      if (faceEl) faceEl.innerHTML = renderFaceSvg(member.archetype, member.sleeping ? `sleep` : member.expr);
+      if (nameEl) nameEl.textContent = member.roleName;
+      if (metaEl) metaEl.textContent = `table: ${member.tableName} | room: ${member.spaceName} | tool: ${member.targetTool}`;
+      if (promptEl && document.activeElement !== promptEl) {
+        promptEl.value = member.systemPrompt;
+      }
+      if (ddlEl) {
+        ddlEl.textContent = generateMemberTableSql(member);
+      }
+
+      if (inboxEl) {
+        const rows = (appState.inboxes[member.tableName] || []).slice().reverse();
+        if (rows.length === 0) {
+          inboxEl.innerHTML = `<div class="inbox-row" style="color:var(--on-surface-variant);">この専用テーブル（${escapeHtml(member.tableName)}）にはまだレコードがありません。</div>`;
+        } else {
+          inboxEl.innerHTML = rows.map(function (r) {
+            let stCls = `badge-neutral`;
+            if (r.status === `pending`) stCls = `badge-ochre`;
+            else if (r.status === `done`) stCls = `badge-leaf`;
+            else if (r.status === `quarantined` || r.status === `escalated`) stCls = `badge-error`;
+
+            return `<div class="inbox-row">
+              <div class="inbox-row-top">
+                <span class="badge ${stCls}">${escapeHtml(r.status)}</span>
+                <span style="font-family:var(--font-label);font-size:0.7rem;color:var(--on-surface-variant);">from: ${escapeHtml(r.senderId)} | hop ${r.hopCount}/${MAX_HOPS} | ${escapeHtml(r.createdAt)}</span>
+              </div>
+              <div class="inbox-row-text">${escapeHtml(r.content)}</div>
+            </div>`;
+          }).join(``);
+        }
+      }
+    }
+
+    function renderChatToolbar() {
+      const fAll = document.getElementById(`btn-filter-all`);
+      const fSel = document.getElementById(`btn-filter-selected`);
+      const fAlt = document.getElementById(`btn-filter-alerts`);
+      if (fAll) fAll.classList.toggle(`is-active`, appState.chatFilter === `all`);
+      if (fSel) fSel.classList.toggle(`is-active`, appState.chatFilter === `selected`);
+      if (fAlt) fAlt.classList.toggle(`is-active`, appState.chatFilter === `alerts`);
+    }
+
+    function renderChatStream() {
+      const streamEl = document.getElementById(`chat-stream`);
+      if (!streamEl) return;
+
+      const selectedMember = getMemberById(appState.selectedMemberId);
+      const filtered = appState.messages.filter(function (msg) {
+        if (appState.chatFilter === `selected` && selectedMember) {
+          return msg.senderId === selectedMember.roleId || msg.targetTable === selectedMember.tableName;
+        }
+        if (appState.chatFilter === `alerts`) {
+          return msg.isQuarantined || msg.expr === `alert` || msg.status === `escalated`;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        streamEl.innerHTML = `<div class="empty-state">
+          <p style="margin:0;font-weight:700;">該当する顔チャット履歴はまだありません</p>
+          <p style="margin:0;font-size:0.875rem;">上のシナリオボタンを押すか、下のフォームから特定の受信テーブル宛てに投函してみてください。</p>
+        </div>`;
+        return;
+      }
+
+      streamEl.innerHTML = filtered.map(function (msg) {
+        const sender = getMemberById(msg.senderId) || {
+          roleId: msg.senderId,
+          roleName: msg.senderId,
+          tableName: `external`,
+          archetype: `catbot`
+        };
+        const isPapa = sender.roleId === `papa`;
+        const faceSvg = renderFaceSvg(sender.archetype, msg.expr || `normal`);
+        const bubbleCls = [
+          `speech-bubble`,
+          msg.isQuarantined ? `is-quarantine` : (msg.isBaton ? `is-baton` : ``)
+        ].filter(Boolean).join(` `);
+
+        let statusBadge = ``;
+        if (msg.status === `pending`) statusBadge = `<span class="badge badge-ochre">pending</span>`;
+        else if (msg.status === `quarantined` || msg.status === `escalated`) statusBadge = `<span class="badge badge-error">${escapeHtml(msg.status)}</span>`;
+        else statusBadge = `<span class="badge badge-leaf">done</span>`;
+
+        const hopBadge = msg.hopCount >= MAX_HOPS
+          ? `<span class="badge badge-error">HOP ${msg.hopCount}/${MAX_HOPS} STOP</span>`
+          : `<span class="badge badge-slate">HOP ${msg.hopCount}/${MAX_HOPS}</span>`;
+
+        return `<article class="face-msg ${isPapa ? `is-papa` : ``}">
+          <div class="msg-avatar-col">
+            <div class="face-frame face-frame-lg">${faceSvg}</div>
+            <span class="msg-expr-tag">${escapeHtml(exprLabel(msg.expr))}</span>
+          </div>
+          <div class="msg-bubble-wrap">
+            <div class="msg-meta-top">
+              <span class="msg-speaker">${escapeHtml(sender.roleName)}</span>
+              <span class="msg-route">table: ${escapeHtml(msg.targetTable)}</span>
+              ${statusBadge}
+              ${hopBadge}
+              <span class="msg-route">${escapeHtml(msg.time)}</span>
+            </div>
+            <div class="${bubbleCls}">
+              <p class="bubble-body">${escapeHtml(msg.text)}</p>
+              ${msg.cot ? `<div class="bubble-cot">${escapeHtml(msg.cot)}</div>` : ``}
+            </div>
+          </div>
+        </article>`;
+      }).join(``);
+
+      streamEl.scrollTop = streamEl.scrollHeight;
+    }
+
+    function renderComposerSelects() {
+      const senderEl = document.getElementById(`compose-sender`);
+      const targetEl = document.getElementById(`compose-target`);
+      if (senderEl) {
+        const prev = senderEl.value || `papa`;
+        senderEl.innerHTML = appState.members.map(function (m) {
+          return `<option value="${escapeHtml(m.roleId)}">${escapeHtml(m.roleName)}</option>`;
+        }).join(``);
+        if (getMemberById(prev)) senderEl.value = prev;
+      }
+      if (targetEl) {
+        const prevT = targetEl.value || `gemi_mama`;
+        targetEl.innerHTML = appState.members.map(function (m) {
+          return `<option value="${escapeHtml(m.tableName)}">${escapeHtml(m.tableName)} （${escapeHtml(m.roleName)}）</option>`;
+        }).join(``);
+        if (getMemberByTable(prevT)) targetEl.value = prevT;
+      }
+    }
+
+    function renderAll() {
+      ensureInboxesForMembers();
+      renderHeaderStatus();
+      renderHopStrip();
+      renderRoster();
+      renderInspector();
+      renderChatToolbar();
+      renderChatStream();
+      renderComposerSelects();
+      const ddlBox = document.getElementById(`ddl-preview-box`);
+      if (ddlBox) ddlBox.textContent = generateFullDdlSql();
+    }
+
+    // =========================================================================
+    // State Persistence (window.notebookAppApi)
+    // =========================================================================
+    async function persistAppState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      try {
+        const settingsCopy = {
+          sbUrl: appState.settings.sbUrl,
+          sbKey: appState.settings.persistKey ? appState.settings.sbKey : ``,
+          geminiKey: appState.settings.persistKey ? appState.settings.geminiKey : ``,
+          gasUrl: appState.settings.gasUrl,
+          persistKey: appState.settings.persistKey
+        };
+        await window.notebookAppApi.setAppState({
+          mode: appState.mode,
+          selectedMemberId: appState.selectedMemberId,
+          chatFilter: appState.chatFilter,
+          lastHop: appState.lastHop,
+          lastHalted: appState.lastHalted,
+          members: appState.members,
+          inboxes: appState.inboxes,
+          messages: appState.messages.slice(-80),
+          settings: settingsCopy
+        });
+      } catch (e) {
+        // Ignore transient save errors
+      }
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.mode) appState.mode = saved.mode;
+            if (saved.selectedMemberId) appState.selectedMemberId = saved.selectedMemberId;
+            if (saved.chatFilter) appState.chatFilter = saved.chatFilter;
+            if (typeof saved.lastHop === `number`) appState.lastHop = saved.lastHop;
+            if (typeof saved.lastHalted === `boolean`) appState.lastHalted = saved.lastHalted;
+            if (Array.isArray(saved.members) && saved.members.length > 0) appState.members = saved.members;
+            if (saved.inboxes && typeof saved.inboxes === `object`) appState.inboxes = saved.inboxes;
+            if (Array.isArray(saved.messages) && saved.messages.length > 0) appState.messages = saved.messages;
+            if (saved.settings && typeof saved.settings === `object`) {
+              appState.settings = Object.assign({}, appState.settings, saved.settings);
+            }
+          }
+        }
+      } catch (e) {
+        // Fallback cleanly to defaults
+      }
+
+      const urlEl = document.getElementById(`input-sb-url`);
+      const keyEl = document.getElementById(`input-sb-key`);
+      const gemEl = document.getElementById(`input-gemini-key`);
+      const gasEl = document.getElementById(`input-gas-url`);
+      const chkEl = document.getElementById(`chk-persist-key`);
+      if (urlEl) urlEl.value = appState.settings.sbUrl || ``;
+      if (keyEl) keyEl.value = appState.settings.sbKey || ``;
+      if (gemEl) gemEl.value = appState.settings.geminiKey || ``;
+      if (gasEl) gasEl.value = appState.settings.gasUrl || ``;
+      if (chkEl) chkEl.checked = Boolean(appState.settings.persistKey);
+
+      const tblInput = document.getElementById(`new-table-name`);
+      if (tblInput) {
+        tblInput.addEventListener(`input`, function () { tblInput.dataset.touched = `true`; });
+      }
+      const spcInput = document.getElementById(`new-space-name`);
+      if (spcInput) {
+        spcInput.addEventListener(`input`, function () { spcInput.dataset.touched = `true`; });
+      }
+
+      updateNewMemberFacePreview();
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
