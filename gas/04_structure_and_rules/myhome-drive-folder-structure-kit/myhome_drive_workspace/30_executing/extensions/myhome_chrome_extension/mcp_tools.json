@@ -1,0 +1,189 @@
+{
+  "serverInfo": {
+    "name": "myhome-chrome-extension",
+    "version": "4.5.6",
+    "protocolVersion": "2024-11-05"
+  },
+  "tools": [
+    {
+      "name": "ui_navigate_focus",
+      "description": "拡張機能の画面を指定タブへ切り替え、該当ボタンや入力欄を色付きパルス枠でフォーカスし、ガイド吹き出しで共同作業ナビゲートする。"
+    },
+    {
+      "name": "ui_clear_highlight",
+      "description": "現在表示中の画面フォーカス枠とナビゲートガイド吹き出しをすべて解除する。"
+    },
+    {
+      "name": "ui_list_targets",
+      "description": "拡張機能内でナビゲート・実行できるタブやボタンのカタログ一覧を取得する。"
+    },
+    {
+      "name": "ui_execute_action",
+      "description": "拡張機能内の指定ボタンまたはタブ切り替えを代理クリックして実行する。"
+    },
+    {
+      "name": "gchat_share_progress",
+      "description": "いま拡張機能で進めている共同作業のステップ・操作画面・メモを Google Chat 経由で本体 Gemi へ共有する。"
+    },
+    {
+      "name": "quick_button_add",
+      "description": "チャット画面上部の「⭐ よく使うボタン」バーに新しいクイックボタンを追加する。"
+    },
+    {
+      "name": "duckdb_query_local",
+      "description": "拡張機能内のローカル DuckDB / CSV テーブルに参照系 SQL を実行して結果を取得する。"
+    },
+    {
+      "name": "tab_get_current",
+      "description": "現在ブラウザでアクティブなタブのタイトル・URLを取得する。"
+    },
+    {
+      "name": "gas_run_function",
+      "description": "GAS API (scripts.run) 経由で母艦または指定GASプロジェクトの関数を実行する（例: startPytchatMonitorViaGas, runPythonOnColabMcp）。"
+    },
+    {
+      "name": "yt_live_start_pytchat",
+      "description": "YouTube Live の動画IDまたはURLを指定して、GAS経由で Colab MCP 上の pytchat コメント監視（→Supabase chat_history同期）をバックグラウンド起動する。"
+    },
+    {
+      "name": "gemini_canvas_register",
+      "description": "https://gemini.google.com/app を開いてCanvasモードをONにし、指定内容を自動登録（入力＆送信）する。"
+    },
+    {
+      "name": "vids_register_prompt",
+      "description": "Google Vids (https://docs.google.com/videos) を開いて動画作成プロンプト・台本を自動入力する。"
+    },
+    {
+      "name": "capture_and_save_drive",
+      "description": "現在のアクティブタブの画面キャプチャを撮影し、Google Driveへ自動でPNG保存する。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prefix": {
+            "type": "string"
+          },
+          "folder_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "rpa_auto_loop_until_ok",
+      "description": "指示またはRPAフローを実行→毎回Drive自動保存→Supabase OK/NG判定待ちを成功するまで自動ループする。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "instruction": {
+            "type": "string"
+          },
+          "max_tries": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "gws_append_gss",
+      "description": "指定したGoogleスプレッドシート(GSS)の末尾に1行データを追記・登録する（ID空欄なら新規GSSを作成）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "spreadsheet_id": {
+            "type": "string",
+            "description": "スプレッドシートURLまたはID（空欄で新規作成）"
+          },
+          "sheet_name": {
+            "type": "string",
+            "description": "シート名（省略時 Sheet1）"
+          },
+          "label": {
+            "type": "string",
+            "description": "ラベル・件名"
+          },
+          "content": {
+            "type": "string",
+            "description": "登録する本文"
+          }
+        },
+        "required": [
+          "content"
+        ]
+      }
+    },
+    {
+      "name": "gws_append_docs",
+      "description": "指定したGoogleドキュメント(Docs)の末尾に見出しと本文を追記・登録する（ID空欄なら新規Docsを作成）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "description": "ドキュメントURLまたはID（空欄で新規作成）"
+          },
+          "heading": {
+            "type": "string",
+            "description": "見出し"
+          },
+          "content": {
+            "type": "string",
+            "description": "追記する本文"
+          }
+        },
+        "required": [
+          "content"
+        ]
+      }
+    },
+    {
+      "name": "gas_create_website",
+      "description": "新規GASプロジェクトを作成し、doGet(ALLOWALL)とindex.htmlのセットを注入してWebアプリ公開用サイトを作成する（Google Sites埋め込み対応）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "サイト/GASプロジェクト名"
+          },
+          "content": {
+            "type": "string",
+            "description": "HTMLソースまたは本文テキスト"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      }
+    },
+    {
+      "name": "gas_build_mcp_sow_kit",
+      "description": "取得済みGASプロジェクト(projects.getContent)の関数群から mcp_tools.json・doGet/doPost・sqlOverWeb()・index.html セットを生成し、任意で配布用新規GASプロジェクトとして作成する。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "preview",
+              "create_new_gas"
+            ],
+            "description": "preview=セット生成のみ / create_new_gas=新規GASプロジェクトとして作成＆注入"
+          },
+          "title": {
+            "type": "string",
+            "description": "新規作成時のGASプロジェクト名"
+          },
+          "include_source_fns": {
+            "type": "boolean",
+            "description": "取得中GASの元.gsコードも新規GASへ同梱コピーするか（デフォルトtrue）"
+          },
+          "auto_deploy": {
+            "type": "boolean",
+            "description": "新規作成後にWebアプリ自動デプロイを試行するか（デフォルトtrue）"
+          }
+        }
+      }
+    }
+  ],
+  "version": "4.5.9"
+}

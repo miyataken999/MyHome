@@ -1,0 +1,11 @@
+# Secrets & local configs
+.env
+.env.*
+*.key
+*.pem
+.clasp.json
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

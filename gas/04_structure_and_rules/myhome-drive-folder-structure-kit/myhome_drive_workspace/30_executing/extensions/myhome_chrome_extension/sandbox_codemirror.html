@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyHome Hybrid CodeMirror</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    #topBar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      height: 26px;
+      padding: 0 8px;
+      background: #0f172a;
+      border-bottom: 1px solid #334155;
+      font-size: 11px;
+    }
+    #fileTag {
+      color: #93c5fd;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #barRight {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    #engineBadge {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #34d399;
+      border: 1px solid #065f46;
+      cursor: pointer;
+    }
+    #findBtn {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #334155;
+      color: #e2e8f0;
+      border: none;
+      cursor: pointer;
+    }
+    #findBtn:hover { background: #475569; }
+    #editorHost {
+      position: relative;
+      width: 100%;
+      height: calc(100% - 26px);
+    }
+    .CodeMirror {
+      height: 100% !important;
+      font-size: 12px !important;
+      line-height: 1.5 !important;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+    }
+    /* Local Fallback Editor (行番号 + Tab + Ctrl+F + Ctrl+S) */
+    #localWrap {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: #1e293b;
+    }
+    #localWrap.active {
+      display: flex;
+    }
+    #localGutter {
+      width: 42px;
+      padding: 8px 6px 8px 4px;
+      background: #0f172a;
+      color: #64748b;
+      border-right: 1px solid #334155;
+      text-align: right;
+      font-size: 11.5px;
+      line-height: 1.5;
+      overflow: hidden;
+      user-select: none;
+      white-space: pre;
+      flex-shrink: 0;
+    }
+    #localArea {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      padding: 8px 10px;
+      border: none;
+      outline: none;
+      resize: none;
+      background: #1e293b;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 12px;
+      line-height: 1.5;
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+    }
+    #localSearchBar {
+      display: none;
+      position: absolute;
+      top: 6px;
+      right: 12px;
+      z-index: 20;
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 4px 6px;
+      gap: 4px;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    #localSearchBar.open { display: flex; }
+    #localSearchInput {
+      width: 140px;
+      padding: 2px 6px;
+      font-size: 11px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      outline: none;
+    }
+    .s-btn {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid #475569;
+      background: #334155;
+      color: #f8fafc;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="topBar">
+    <span id="fileTag">未選択</span>
+    <div id="barRight">
+      <button id="findBtn" type="button" title="検索 (Ctrl+F)">🔍 検索</button>
+      <button id="engineBadge" type="button" title="クリックで CodeMirror / Local Editor を切替">⏳ 読込中...</button>
+    </div>
+  </div>
+  <div id="editorHost">
+    <div id="cmMount" style="width:100%; height:100%;"></div>
+    <div id="localWrap">
+      <div id="localGutter">1</div>
+      <textarea id="localArea" spellcheck="false" wrap="off"></textarea>
+      <div id="localSearchBar">
+        <input id="localSearchInput" type="text" placeholder="検索語..." />
+        <button id="localFindNextBtn" class="s-btn" type="button">次へ</button>
+        <button id="localFindCloseBtn" class="s-btn" type="button">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let currentCode = "";
+      let currentMode = "javascript";
+      let currentFilename = "";
+      let cmInstance = null;
+      let activeEngine = "local_fallback";
+      let suppressChange = false;
+      let cmLoadAttempted = false;
+      let cmAvailable = false;
+
+      const cmMount = document.getElementById("cmMount");
+      const localWrap = document.getElementById("localWrap");
+      const localGutter = document.getElementById("localGutter");
+      const localArea = document.getElementById("localArea");
+      const engineBadge = document.getElementById("engineBadge");
+      const fileTag = document.getElementById("fileTag");
+      const findBtn = document.getElementById("findBtn");
+      const localSearchBar = document.getElementById("localSearchBar");
+      const localSearchInput = document.getElementById("localSearchInput");
+
+      function postToParent(payload) {
+        try {
+          window.parent.postMessage(payload, "*");
+        } catch (_) {}
+      }
+
+      function updateLocalGutter() {
+        const lines = (localArea.value || "").split(/\r?\n/).length;
+        let out = "";
+        for (let i = 1; i <= lines; i++) {
+          out += i + (i < lines ? "\n" : "");
+        }
+        localGutter.textContent = out || "1";
+      }
+
+      function useLocalFallback(reason) {
+        activeEngine = "local_fallback";
+        cmMount.style.display = "none";
+        localWrap.classList.add("active");
+        suppressChange = true;
+        localArea.value = currentCode;
+        suppressChange = false;
+        updateLocalGutter();
+        engineBadge.textContent = "🛡️ Local Editor";
+        engineBadge.style.color = "#fbbf24";
+        engineBadge.title = reason || "オフライン対応ローカルエディタ稼働中（クリックで切替）";
+        postToParent({ type: "cm_ready", engine: activeEngine });
+      }
+
+      function useCodeMirror() {
+        if (!window.CodeMirror) {
+          useLocalFallback("CodeMirror未読込のためローカルエディタを使用中");
+          return;
+        }
+        activeEngine = "codemirror";
+        localWrap.classList.remove("active");
+        cmMount.style.display = "block";
+        if (!cmInstance) {
+          cmInstance = window.CodeMirror(cmMount, {
+            value: currentCode,
+            mode: currentMode,
+            theme: "material-darker",
+            lineNumbers: true,
+            matchBrackets: true,
+            autoCloseBrackets: true,
+            indentUnit: 2,
+            tabSize: 2,
+            indentWithTabs: false,
+            lineWrapping: false,
+            extraKeys: {
+              "Ctrl-S": function () { postToParent({ type: "cm_save" }); },
+              "Cmd-S": function () { postToParent({ type: "cm_save" }); },
+              "Tab": function (cm) {
+                if (cm.somethingSelected()) {
+                  cm.indentSelection("add");
+                } else {
+                  cm.replaceSelection("  ", "end");
+                }
+              }
+            }
+          });
+          cmInstance.on("change", function () {
+            if (suppressChange) return;
+            currentCode = cmInstance.getValue();
+            postToParent({ type: "cm_change", code: currentCode });
+          });
+        } else {
+          suppressChange = true;
+          if (cmInstance.getValue() !== currentCode) {
+            cmInstance.setValue(currentCode);
+          }
+          cmInstance.setOption("mode", currentMode);
+          suppressChange = false;
+        }
+        setTimeout(() => cmInstance && cmInstance.refresh(), 20);
+        engineBadge.textContent = "✨ CodeMirror";
+        engineBadge.style.color = "#34d399";
+        engineBadge.title = "CodeMirror 稼働中（クリックでローカルエディタへ切替）";
+        postToParent({ type: "cm_ready", engine: activeEngine });
+      }
+
+      function loadCss(href) {
+        return new Promise((resolve, reject) => {
+          const link = document.createElement("link");
+          link.rel = "stylesheet";
+          link.href = href;
+          link.onload = resolve;
+          link.onerror = reject;
+          document.head.appendChild(link);
+        });
+      }
+
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          const s = document.createElement("script");
+          s.src = src;
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+
+      async function bootHybridCodeMirror() {
+        if (cmLoadAttempted) return;
+        cmLoadAttempted = true;
+        const base = "https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16";
+
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("CDN timeout")), 3500)
+        );
+
+        try {
+          await Promise.race([
+            (async () => {
+              await loadCss(base + "/codemirror.min.css");
+              await loadCss(base + "/theme/material-darker.min.css");
+              await loadCss(base + "/addon/dialog/dialog.min.css");
+              await loadScript(base + "/codemirror.min.js");
+              await loadScript(base + "/mode/javascript/javascript.min.js");
+              await loadScript(base + "/mode/xml/xml.min.js");
+              await loadScript(base + "/mode/css/css.min.js");
+              await loadScript(base + "/mode/htmlmixed/htmlmixed.min.js");
+              await loadScript(base + "/mode/python/python.min.js");
+              await loadScript(base + "/mode/sql/sql.min.js");
+              await loadScript(base + "/mode/markdown/markdown.min.js");
+              await loadScript(base + "/addon/edit/matchbrackets.min.js");
+              await loadScript(base + "/addon/edit/closebrackets.min.js");
+              await loadScript(base + "/addon/search/searchcursor.min.js");
+              await loadScript(base + "/addon/search/search.min.js");
+              await loadScript(base + "/addon/dialog/dialog.min.js");
+            })(),
+            timeoutPromise
+          ]);
+          cmAvailable = Boolean(window.CodeMirror);
+          if (cmAvailable) {
+            useCodeMirror();
+          } else {
+            useLocalFallback("CodeMirror object missing");
+          }
+        } catch (err) {
+          useLocalFallback("オフライン/CDN制限のためローカルエディタへ自動切替: " + (err && err.message ? err.message : ""));
+        }
+      }
+
+      // Local Fallback Events
+      localArea.addEventListener("input", () => {
+        updateLocalGutter();
+        if (suppressChange) return;
+        currentCode = localArea.value;
+        postToParent({ type: "cm_change", code: currentCode });
+      });
+
+      localArea.addEventListener("scroll", () => {
+        localGutter.scrollTop = localArea.scrollTop;
+      });
+
+      localArea.addEventListener("keydown", (e) => {
+        if (e.key === "Tab") {
+          e.preventDefault();
+          const start = localArea.selectionStart;
+          const end = localArea.selectionEnd;
+          const val = localArea.value;
+          localArea.value = val.slice(0, start) + "  " + val.slice(end);
+          localArea.selectionStart = localArea.selectionEnd = start + 2;
+          localArea.dispatchEvent(new Event("input"));
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+          e.preventDefault();
+          postToParent({ type: "cm_save" });
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") {
+          e.preventDefault();
+          localSearchBar.classList.add("open");
+          localSearchInput.focus();
+          localSearchInput.select();
+        }
+      });
+
+      function findInLocalArea() {
+        const q = localSearchInput.value;
+        if (!q) return;
+        const text = localArea.value;
+        const from = localArea.selectionEnd || 0;
+        let idx = text.indexOf(q, from);
+        if (idx < 0) idx = text.indexOf(q, 0);
+        if (idx >= 0) {
+          localArea.focus();
+          localArea.setSelectionRange(idx, idx + q.length);
+        }
+      }
+
+      document.getElementById("localFindNextBtn").addEventListener("click", findInLocalArea);
+      document.getElementById("localFindCloseBtn").addEventListener("click", () => {
+        localSearchBar.classList.remove("open");
+        localArea.focus();
+      });
+      localSearchInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          findInLocalArea();
+        } else if (e.key === "Escape") {
+          localSearchBar.classList.remove("open");
+          localArea.focus();
+        }
+      });
+
+      findBtn.addEventListener("click", () => {
+        if (activeEngine === "codemirror" && cmInstance) {
+          cmInstance.execCommand("find");
+        } else {
+          localSearchBar.classList.add("open");
+          localSearchInput.focus();
+          localSearchInput.select();
+        }
+      });
+
+      engineBadge.addEventListener("click", () => {
+        if (activeEngine === "codemirror") {
+          useLocalFallback("手動でローカルエディタへ切替");
+        } else if (cmAvailable) {
+          useCodeMirror();
+        } else {
+          cmLoadAttempted = false;
+          engineBadge.textContent = "⏳ 再読込中...";
+          bootHybridCodeMirror();
+        }
+      });
+
+      window.addEventListener("message", (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.type === "cm_set") {
+          currentCode = String(msg.code || "");
+          currentMode = String(msg.mode || "javascript");
+          currentFilename = String(msg.filename || "");
+          fileTag.textContent = currentFilename || "untitled";
+
+          if (activeEngine === "codemirror" && cmInstance) {
+            suppressChange = true;
+            if (cmInstance.getValue() !== currentCode) {
+              cmInstance.setValue(currentCode);
+            }
+            cmInstance.setOption("mode", currentMode);
+            suppressChange = false;
+            setTimeout(() => cmInstance && cmInstance.refresh(), 10);
+          } else {
+            suppressChange = true;
+            if (localArea.value !== currentCode) {
+              localArea.value = currentCode;
+            }
+            suppressChange = false;
+            updateLocalGutter();
+          }
+        } else if (msg.type === "cm_focus") {
+          if (activeEngine === "codemirror" && cmInstance) cmInstance.focus();
+          else localArea.focus();
+        }
+      });
+
+      // まずローカルを即描画しておき、バックグラウンドでCodeMirrorをハイブリッド読込
+      useLocalFallback("初期表示（CodeMirror読込中）");
+      bootHybridCodeMirror();
+    })();
+  </script>
+</body>
+</html>

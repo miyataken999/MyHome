@@ -1,0 +1,20 @@
+id,name,category,url,memo
+1,Gemini Notebook (母艦ノート),AI,https://notebook.google.com/notebook/541d4c89-1539-4155-87ed-1d7d2dba1758,2つの記憶・設計ナレッジ拠点
+2,Google Cloud トップ,GAS/DB,https://cloud.google.com/gcp,GCP クラウド基盤ポータル
+3,GitHub: MyHome Issue #29,GitHub/IDE,https://github.com/miyataken999/MyHome/issues/29,tests Issue 管理
+4,VS Code Web: miyataken999/MyHome,GitHub/IDE,https://vscode.dev/github/miyataken999/MyHome,ブラウザ版コードエディタ
+5,n8n [DEV] (HF Space),HF,https://kenken999-n8n-free.hf.space/workflow/7RUYWi6NVk8mviYp,GAS_mermaid 1画面UI＆レスポンス返却フロー
+6,Google AI Studio - API Keys,AI,https://aistudio.google.com/api-keys,Gemini APIキー管理
+7,Remix AI Team Hub (eva/jemio),AI,https://aistudio.google.com/apps/dbd1eb1f-3f1f-4894-8113-f1804e1a19c0?showPreview=true&showAssistant=true,Google AI Studio アプリプレビュー
+8,Jira Issue: KAN-13 (aisyncs),BPMS,https://bpmboxes-40623753.atlassian.net/jira/software/projects/KAN/boards/1?filter=&groupBy=none&selectedIssue=KAN-13&issueViewVariant=modern,個別タスク詳細ビュー
+9,Jira Board: aisyncs (KAN),BPMS,https://bpmboxes-40623753.atlassian.net/jira/software/projects/KAN/boards/1?filter=&groupBy=none,プロジェクトカンバンボード全体
+10,Google Chat (開発ルーム),BPMS,https://chat.google.com/app/chat/AAAAzcV4QOo,チーム連絡・通知チャンネル
+11,Google Workspace Studio (フロー),BPMS,https://studio.workspace.google.com/u/0/manage,Workspace 自動化フロー管理
+12,TODOList Laravel (HF Space),HF,https://huggingface.co/spaces/kenken999/laravalmypage-poc-demo2,Laravel PoC デモ2
+13,Google Cloud Console (認証情報),GAS/DB,https://console.cloud.google.com/apis/credentials?project=praxis-citron-246515,GCP API＆OAuthクライアント管理
+14,Apps Script: 1000_BPMCHATExecution,GAS/DB,https://script.google.com/home/projects/1RBWcN6ILy9PbwPyuzzNIKZPF8UXAu8n-bPvNjgp7wmv_qxtPUmUWdNy1/edit,PHP/BPM連携 GASスクリプトエディタ
+15,Gemini Chat: 001_002_hf_bucketdatasetide,AI,https://gemini.google.com/app/3015ec0608c5ea46,HFバケット・データセットIDE開発チャット
+16,Gemini Chat: 003 GAS n8n Plugin Editor,AI,https://gemini.google.com/app/a33c900899b9c90a,GAS×n8nプラグイン開発チャット
+17,ProcessMaker PHP Runner (HF Space),HF,https://huggingface.co/spaces/kenken999/processmaker-runner,PHPプロセス実行ランナー
+18,ai-team-hub-node Settings (HF Space),HF,https://huggingface.co/spaces/kenken999/ai-team-hub-node/settings,AIチームハブ Node設定
+19,Supabase Advisors (Security),GAS/DB,https://supabase.com/dashboard/project/rootomzbucovwdqsscqd/advisors/security?method=github,Supabase セキュリティ＆構成確認

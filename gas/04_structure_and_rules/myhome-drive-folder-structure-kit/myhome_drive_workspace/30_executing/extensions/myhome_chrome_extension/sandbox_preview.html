@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>MyHome Sandbox Preview</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    #stage {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <iframe id="stage" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>
+  <script>
+    (function () {
+      const stage = document.getElementById("stage");
+      let lastHtml = "<p style='padding:12px;font-family:sans-serif;color:#64748b;'>プレビュー待機中...</p>";
+
+      function stripCodeFence(raw) {
+        let s = String(raw || "").trim();
+        const fence = s.match(/^```(?:html|htm)?\s*\n?([\s\S]*?)\n?```$/i);
+        if (fence && fence[1]) {
+          s = fence[1].trim();
+        }
+        return s;
+      }
+
+      function buildBridgeScript() {
+        const lines = [
+          "<script data-myhome-bridge=\"1\">",
+          "(function () {",
+          "  if (window.__MYHOME_BRIDGE_INSTALLED__) return;",
+          "  window.__MYHOME_BRIDGE_INSTALLED__ = true;",
+          "  const pending = new Map();",
+          "  window.addEventListener('message', function (ev) {",
+          "    const d = ev && ev.data;",
+          "    if (!d || typeof d !== 'object') return;",
+          "    if (d.type === 'MYHOME_GAS_PREVIEW_RESULT' || d.type === 'MYHOME_BRIDGE_RESULT') {",
+          "      const entry = pending.get(d.reqId);",
+          "      if (!entry) return;",
+          "      pending.delete(d.reqId);",
+          "      if (d.error) {",
+          "        if (typeof entry.reject === 'function') entry.reject(new Error(d.error));",
+          "        if (typeof entry.onFailure === 'function') entry.onFailure(new Error(d.error), entry.userObject);",
+          "      } else {",
+          "        if (typeof entry.resolve === 'function') entry.resolve(d.result);",
+          "        if (typeof entry.onSuccess === 'function') entry.onSuccess(d.result, entry.userObject);",
+          "      }",
+          "      return;",
+          "    }",
+          "    if (d.type === 'MYHOME_STAGE_EXEC_JS') {",
+          "      try {",
+          "        const fn = new Function(String(d.code || ''));",
+          "        const out = fn();",
+          "        window.parent.postMessage({ type: 'MYHOME_STAGE_EXEC_RESULT', reqId: d.reqId, ok: true, result: out }, '*');",
+          "      } catch (err) {",
+          "        window.parent.postMessage({ type: 'MYHOME_STAGE_EXEC_RESULT', reqId: d.reqId, ok: false, error: err && err.message ? err.message : String(err) }, '*');",
+          "      }",
+          "    }",
+          "  });",
+          "  function nextId(prefix) {",
+          "    return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);",
+          "  }",
+          "  function createGasRunner(onSuccess, onFailure, userObject) {",
+          "    return new Proxy({}, {",
+          "      get: function (_target, prop) {",
+          "        if (prop === 'withSuccessHandler') return function (fn) { return createGasRunner(fn, onFailure, userObject); };",
+          "        if (prop === 'withFailureHandler') return function (fn) { return createGasRunner(onSuccess, fn, userObject); };",
+          "        if (prop === 'withUserObject') return function (obj) { return createGasRunner(onSuccess, onFailure, obj); };",
+          "        return function () {",
+          "          const args = Array.prototype.slice.call(arguments);",
+          "          const reqId = nextId('gas');",
+          "          return new Promise(function (resolve, reject) {",
+          "            pending.set(reqId, { onSuccess: onSuccess, onFailure: onFailure, userObject: userObject, resolve: resolve, reject: reject });",
+          "            window.parent.postMessage({ type: 'MYHOME_GAS_PREVIEW_CALL', reqId: reqId, fnName: String(prop), args: args }, '*');",
+          "          });",
+          "        };",
+          "      }",
+          "    });",
+          "  }",
+          "  if (!window.google || !window.google.script || !window.google.script.run) {",
+          "    window.google = window.google || {};",
+          "    window.google.script = window.google.script || {};",
+          "    window.google.script.run = createGasRunner(null, null, undefined);",
+          "  }",
+          "  function callBridge(action, payload) {",
+          "    const reqId = nextId('br');",
+          "    return new Promise(function (resolve, reject) {",
+          "      pending.set(reqId, { resolve: resolve, reject: reject });",
+          "      window.parent.postMessage({ type: 'MYHOME_BRIDGE_CALL', reqId: reqId, action: action, payload: payload || {} }, '*');",
+          "    });",
+          "  }",
+          "  window.MyHomeBridge = {",
+          "    version: '3.8.9',",
+          "    callGas: function (fnName) {",
+          "      const args = Array.prototype.slice.call(arguments, 1);",
+          "      return callBridge('callGas', { fnName: fnName, args: args });",
+          "    },",
+          "    captureTab: function () {",
+          "      return callBridge('captureTab', {});",
+          "    },",
+          "    getActiveTab: function () {",
+          "      return callBridge('getActiveTab', {});",
+          "    },",
+          "    ping: function () {",
+          "      return callBridge('ping', {});",
+          "    }",
+          "  };",
+          "})();",
+          "<" + "/script>"
+        ];
+        return lines.join("\n");
+      }
+
+      function injectBridgeIntoHtml(html) {
+        const bridge = buildBridgeScript();
+        if (/<head[^>]*>/i.test(html)) {
+          return html.replace(/<head[^>]*>/i, function (m) { return m + "\n" + bridge; });
+        }
+        if (/<body[^>]*>/i.test(html)) {
+          return html.replace(/<body[^>]*>/i, function (m) { return m + "\n" + bridge; });
+        }
+        return bridge + "\n" + html;
+      }
+
+      function renderHtml(rawHtml, options) {
+        const clean = stripCodeFence(rawHtml);
+        const base = clean || "<p style='padding:12px;font-family:sans-serif;color:#64748b;'>HTMLが空です</p>";
+        const shouldInject = !options || options.injectBridge !== false;
+        lastHtml = shouldInject ? injectBridgeIntoHtml(base) : base;
+        stage.srcdoc = lastHtml;
+      }
+
+      window.addEventListener("message", function (event) {
+        const data = event && event.data;
+        if (!data || typeof data !== "object") return;
+
+        // 親 (sidepanel) -> sandbox_preview -> stage
+        if (data.type === "MYHOME_SANDBOX_RENDER") {
+          renderHtml(data.html, { injectBridge: data.injectBridge !== false });
+          return;
+        }
+        if (data.type === "MYHOME_GAS_PREVIEW_RESULT" || data.type === "MYHOME_BRIDGE_RESULT" || data.type === "MYHOME_SANDBOX_EXEC_JS") {
+          if (stage && stage.contentWindow) {
+            const forwardType = data.type === "MYHOME_SANDBOX_EXEC_JS" ? "MYHOME_STAGE_EXEC_JS" : data.type;
+            stage.contentWindow.postMessage(Object.assign({}, data, { type: forwardType }), "*");
+          }
+          return;
+        }
+
+        // stage -> sandbox_preview -> 親 (sidepanel iframe または 別タブ opener)
+        if (data.type === "MYHOME_GAS_PREVIEW_CALL" || data.type === "MYHOME_BRIDGE_CALL" || data.type === "MYHOME_STAGE_EXEC_RESULT") {
+          const hostWin = (window.parent && window.parent !== window)
+            ? window.parent
+            : (window.opener && !window.opener.closed ? window.opener : null);
+          if (hostWin) {
+            hostWin.postMessage(data, "*");
+          }
+        }
+      });
+
+      renderHtml(lastHtml);
+      const readyHost = (window.parent && window.parent !== window)
+        ? window.parent
+        : (window.opener && !window.opener.closed ? window.opener : null);
+      if (readyHost) {
+        readyHost.postMessage({ type: "MYHOME_SANDBOX_READY" }, "*");
+      }
+    })();
+  </script>
+</body>
+</html>

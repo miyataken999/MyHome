@@ -1,0 +1,74 @@
+{
+  "manifest_version": 3,
+  "name": "Myホーム コンソール (Canvas統合×GAS API×miniGEMI HF)",
+  "version": "4.5.11",
+  "description": "v4.5.8: GSS登録(/gss)・Docs登録(/docs)・新規GASサイト作成(doGet+index.htmlセット /site)を追加。",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "sidePanel",
+    "tabs",
+    "contextMenus",
+    "identity",
+    "activeTab",
+    "scripting",
+    "declarativeNetRequest",
+    "history"
+  ],
+  "host_permissions": [
+    "<all_urls>",
+    "https://notebook.google.com/*"
+  ],
+  "sandbox": {
+    "pages": [
+      "sandbox_preview.html",
+      "sandbox_codemirror.html",
+      "sandbox_bpmn.html"
+    ]
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';",
+    "sandbox": "sandbox allow-scripts allow-forms allow-modals allow-popups; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: http:; style-src 'self' 'unsafe-inline' https: http:; img-src 'self' data: blob: https: http:; font-src 'self' data: https: http:; connect-src 'self' https: http: ws: wss:;"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "🏠 Myホーム サイドパネルを開く",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "oauth2": {
+    "client_id": "YOUR_CHROME_EXTENSION_CLIENT_ID.apps.googleusercontent.com",
+    "scopes": [
+      "openid",
+      "email",
+      "profile"
+    ]
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "appsheet_iframe_rules",
+        "enabled": true,
+        "path": "rules_appsheet_iframe.json"
+      },
+      {
+        "id": "preview_iframe_rules",
+        "enabled": true,
+        "path": "rules_preview_iframe.json"
+      }
+    ]
+  }
+}

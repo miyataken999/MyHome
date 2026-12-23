@@ -1,0 +1,71 @@
+# ==============================================================================
+# 🛡️ MYHOME Drive & Git 統合セキュリティ .gitignore
+# 「表（テンプレート・UI・設計）」はGitで共有し、「裏（鍵・認証・個人DB）」は絶対除外！
+# ==============================================================================
+
+# 1. 最重要：秘密鍵・トークン・プロファイル隔離フォルダ
+99_private_secrets/**
+!99_private_secrets/.gitkeep
+!99_private_secrets/README_SECRETS.md
+!99_private_secrets/env/.gitkeep
+!99_private_secrets/oauth_tokens/.gitkeep
+!99_private_secrets/profiles_backup/.gitkeep
+
+# 2. Chrome拡張機能の危険ファイル・署名鍵・ビルドZIP・ローカル設定
+30_executing/extensions/_private_ext_keys/**
+!30_executing/extensions/_private_ext_keys/.gitkeep
+*.pem
+*.crx
+*.key
+*.p12
+*.pfx
+**/local_secrets.js
+**/config.local.json
+**/env.local.js
+30_executing/extensions/*.zip
+
+# 3. 環境変数・OAuth認証・サービスアカウント・rclone設定
+.env
+.env.*
+!.env.example
+*secret*.json
+*token*.json
+*credentials*.json
+*service_account*.json
+*oauth*.json
+rclone.conf
+.clasprc.json
+
+# 4. PHPRunner ローカルDB・ビルド済み出力・一時ファイル
+30_executing/phprunner/_local_db_and_output/**
+!30_executing/phprunner/_local_db_and_output/.gitkeep
+30_executing/phprunner/**/output/
+30_executing/phprunner/**/tmp/
+30_executing/phprunner/**/templates_c/
+30_executing/phprunner/**/connections/db_local*
+*.sqlite
+*.sqlite3
+*.db
+*.duckdb
+*.duckdb.wal
+
+# 5. 監視ログ・一時キャッシュ・ビルド依存
+40_monitoring/logs/**
+!40_monitoring/logs/.gitkeep
+*.log
+node_modules/
+vendor/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+tmp/
+temp/
+
+# 6. OS / エディタ生成ファイル
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/settings.local.json

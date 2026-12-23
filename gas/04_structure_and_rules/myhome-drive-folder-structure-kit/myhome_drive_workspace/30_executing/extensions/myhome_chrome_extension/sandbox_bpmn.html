@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyHome BPMN 2.0 Modeler (Built-in Drag&amp;Drop + bpmn-js)</title>
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@18.3.1/dist/assets/diagram-js.css" />
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@18.3.1/dist/assets/bpmn-js.css" />
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@18.3.1/dist/assets/bpmn-font/css/bpmn.css" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+      user-select: none;
+    }
+    #appWrap {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+    #palette {
+      width: 74px;
+      background: #ffffff;
+      border-right: 1px solid #cbd5e1;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 4px;
+      z-index: 15;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    #palette.visible {
+      display: flex;
+    }
+    .pal-title {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #64748b;
+      text-align: center;
+      line-height: 1.2;
+      margin-bottom: 2px;
+    }
+    .pal-item {
+      width: 62px;
+      padding: 6px 3px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: grab;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #1e293b;
+      transition: all 0.12s ease;
+      text-align: center;
+    }
+    .pal-item:hover {
+      background: #eff6ff;
+      border-color: #3b82f6;
+      transform: translateY(-1px);
+    }
+    .pal-item:active {
+      cursor: grabbing;
+    }
+    .pal-icon {
+      font-size: 16px;
+      line-height: 1;
+    }
+    #canvas {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+    #canvas.drag-over {
+      outline: 3px dashed #0d9488;
+      outline-offset: -4px;
+      background-color: #f0fdfa;
+    }
+    #toolbar {
+      position: fixed;
+      top: 6px;
+      right: 8px;
+      z-index: 25;
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 3px 6px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      font-size: 11px;
+      max-width: calc(100% - 90px);
+    }
+    #toolbar button {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #toolbar button:hover {
+      background: #e2e8f0;
+    }
+    #toolbar button.active {
+      background: #0d9488;
+      color: #ffffff;
+      border-color: #0f766e;
+    }
+    #toolbar button.danger {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+    #toolbar button.danger:hover {
+      background: #fee2e2;
+    }
+    #enginePill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      align-self: center;
+    }
+    #hintBar {
+      position: fixed;
+      bottom: 6px;
+      right: 8px;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.78);
+      color: #f8fafc;
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+    .bjs-powered-by { display: none !important; }
+    .bpmn-svg-root {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    .bpmn-svg-root.panning {
+      cursor: grabbing;
+    }
+    .bpmn-node-g {
+      cursor: move;
+    }
+
+    .bpmn-node-g.sim-active .node-shape,
+    .djs-element.sim-active .djs-visual > :first-child {
+      stroke: #f59e0b !important;
+      stroke-width: 4px !important;
+      filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.75));
+    }
+    .bpmn-node-g.sim-bottleneck .node-shape,
+    .djs-element.sim-bottleneck .djs-visual > :first-child {
+      stroke: #ef4444 !important;
+      stroke-width: 4px !important;
+      filter: drop-shadow(0 0 9px rgba(239, 68, 68, 0.8));
+    }
+
+    .bpmn-node-g.selected .node-shape {
+      stroke-width: 3px !important;
+      filter: drop-shadow(0 0 5px rgba(13, 148, 136, 0.45));
+    }
+    .bpmn-edge-g {
+      cursor: pointer;
+    }
+    .bpmn-edge-g:hover path.edge-vis,
+    .bpmn-edge-g.selected path.edge-vis {
+      stroke: #0d9488;
+      stroke-width: 3px;
+    }
+    .port-handle {
+      cursor: crosshair;
+      opacity: 0;
+      transition: opacity 0.12s;
+    }
+    .bpmn-node-g:hover .port-handle,
+    .bpmn-node-g.selected .port-handle {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="toolbar">
+    <span id="enginePill">読込中...</span>
+    <button id="connectModeBtn" type="button" title="ノードをクリック順に矢印で繋ぎます" style="display:none;">🔗 線で繋ぐ</button>
+    <button id="autoLayoutBtn" type="button" title="ノードを左から綺麗に整列" style="display:none;">⚡ 整列</button>
+    <button id="deleteSelBtn" type="button" class="danger" title="選択中のノード・矢印を削除 (Delete)" style="display:none;">🗑 削除</button>
+    <button id="fitBtn" type="button" title="全体表示">⛶ 全体</button>
+    <button id="zoomInBtn" type="button" title="拡大">＋</button>
+    <button id="zoomOutBtn" type="button" title="縮小">－</button>
+  </div>
+
+  <div id="appWrap">
+    <aside id="palette" aria-label="BPMNパレット">
+      <div class="pal-title">ドラッグで<br />追加</div>
+      <div class="pal-item" draggable="true" data-node-type="startEvent" title="ドラッグまたはクリックで追加">
+        <span class="pal-icon">🟢</span><span>開始</span>
+      </div>
+      <div class="pal-item" draggable="true" data-node-type="task" title="ドラッグまたはクリックで追加">
+        <span class="pal-icon">📋</span><span>タスク</span>
+      </div>
+      <div class="pal-item" draggable="true" data-node-type="userTask" title="ドラッグまたはクリックで追加">
+        <span class="pal-icon">👤</span><span>人タスク</span>
+      </div>
+      <div class="pal-item" draggable="true" data-node-type="serviceTask" title="ドラッグまたはクリックで追加">
+        <span class="pal-icon">⚙️</span><span>自動API</span>
+      </div>
+      <div class="pal-item" draggable="true" data-node-type="exclusiveGateway" title="ドラッグまたはクリックで追加">
+        <span class="pal-icon">◇</span><span>分岐</span>
+      </div>
+      <div class="pal-item" draggable="true" data-node-type="endEvent" title="ドラッグまたはクリックで追加">
+        <span class="pal-icon">🔴</span><span>終了</span>
+      </div>
+    </aside>
+    <div id="canvas"></div>
+  </div>
+  <div id="hintBar" style="display:none;">左からドラッグ配置 / ノード移動 / 右端●ドラッグで矢印接続 / ダブルクリックで名前変更</div>
+
+  <!-- 1. 本家 bpmn-js が同梱されている場合のみローカル読み込み (vendor/bpmn-js/bpmn-modeler.production.min.js) -->
+  <script src="vendor/bpmn-js/bpmn-modeler.production.min.js"></script>
+  <!-- 2. オンラインCDNフォールバック（失敗時は下の内蔵Drag&Drop Modelerが即起動） -->
+  <script src="https://unpkg.com/bpmn-js@18.3.1/dist/bpmn-modeler.development.js"></script>
+  <script>
+    (function () {
+      let modeler = null;
+      let currentXml = "";
+      let isBuiltinMode = false;
+
+      const DEFAULT_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_MyHome" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_1" name="1. 玄関受付">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Duck" name="2. DuckDB 検証">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Gss" name="3. GSS 台帳同期">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Eq" name="4. EQゲート確認">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EndEvent_1" name="5. 完了記録">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_Duck" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Duck" targetRef="Task_Gss" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_Gss" targetRef="Gateway_Eq" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Gateway_Eq" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_MyHome">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="60" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Duck_di" bpmnElement="Task_Duck">
+        <dc:Bounds x="145" y="80" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Gss_di" bpmnElement="Task_Gss">
+        <dc:Bounds x="295" y="80" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Eq_di" bpmnElement="Gateway_Eq" isMarkerVisible="true">
+        <dc:Bounds x="445" y="95" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="540" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="96" y="120" />
+        <di:waypoint x="145" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="255" y="120" />
+        <di:waypoint x="295" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="405" y="120" />
+        <di:waypoint x="445" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="495" y="120" />
+        <di:waypoint x="540" y="120" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>`;
+
+      function postToParent(type, payload) {
+        try {
+          window.parent.postMessage({ source: "myhome-bpmn-sandbox", type, payload }, "*");
+        } catch (_) {}
+      }
+
+      function setPill(text, ok = true) {
+        const pill = document.getElementById("enginePill");
+        if (!pill) return;
+        pill.textContent = text;
+        pill.style.background = ok ? "#dcfce7" : "#dbeafe";
+        pill.style.color = ok ? "#166534" : "#1e40af";
+      }
+
+      function escXml(s) {
+        return String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&apos;");
+      }
+
+      function parseNodesFromXml(xml) {
+        const doc = new DOMParser().parseFromString(xml || DEFAULT_XML, "text/xml");
+        const nodes = [];
+        const tagTypes = ["startEvent", "task", "userTask", "serviceTask", "scriptTask", "exclusiveGateway", "parallelGateway", "endEvent"];
+        tagTypes.forEach((t) => {
+          const els = Array.from(doc.getElementsByTagNameNS("*", t));
+          els.forEach((el) => {
+            nodes.push({
+              id: el.getAttribute("id") || "",
+              name: el.getAttribute("name") || el.getAttribute("id") || t,
+              type: t
+            });
+          });
+        });
+        return nodes;
+      }
+
+      /* ==================== 内蔵 Drag & Drop BPMN 2.0 Modeler ==================== */
+      const builtin = {
+        processId: "Process_MyHome",
+        nodes: [], // { id, name, type, x, y, w, h }
+        edges: [], // { id, sourceRef, targetRef, name }
+        selectedType: null, // "node" | "edge" | null
+        selectedId: null,
+        connectMode: false,
+        connectSourceId: null,
+        viewBox: { x: 0, y: 0, w: 720, h: 320 },
+        dragState: null, // { mode: 'node'|'connect'|'pan', ... }
+        tempLine: null
+      };
+
+      function getDefaultSize(type) {
+        if (/Event$/i.test(type)) return { w: 46, h: 46 };
+        if (/Gateway$/i.test(type)) return { w: 56, h: 56 };
+        return { w: 120, h: 66 };
+      }
+
+      function getDefaultLabel(type, index) {
+        const map = {
+          startEvent: "開始",
+          task: `タスク ${index}`,
+          userTask: `人タスク ${index}`,
+          serviceTask: `自動API ${index}`,
+          exclusiveGateway: "分岐条件",
+          endEvent: "完了"
+        };
+        return map[type] || `ノード ${index}`;
+      }
+
+      function parseModelFromXml(xml) {
+        const doc = new DOMParser().parseFromString(xml || DEFAULT_XML, "text/xml");
+        const procEl = doc.getElementsByTagNameNS("*", "process")[0];
+        builtin.processId = procEl ? (procEl.getAttribute("id") || "Process_MyHome") : "Process_MyHome";
+
+        const boundsMap = new Map();
+        Array.from(doc.getElementsByTagNameNS("*", "BPMNShape")).forEach((sh) => {
+          const elemId = sh.getAttribute("bpmnElement");
+          const b = sh.getElementsByTagNameNS("*", "Bounds")[0];
+          if (elemId && b) {
+            boundsMap.set(elemId, {
+              x: Number(b.getAttribute("x")) || 0,
+              y: Number(b.getAttribute("y")) || 0,
+              w: Number(b.getAttribute("width")) || 110,
+              h: Number(b.getAttribute("height")) || 66
+            });
+          }
+        });
+
+        const nodes = [];
+        const tagTypes = ["startEvent", "task", "userTask", "serviceTask", "scriptTask", "exclusiveGateway", "parallelGateway", "endEvent"];
+        let autoIdx = 0;
+        if (procEl) {
+          Array.from(procEl.children).forEach((el) => {
+            const localName = el.localName || el.nodeName.replace(/^.*:/, "");
+            if (!tagTypes.includes(localName)) return;
+            const id = el.getAttribute("id") || `${localName}_${Date.now()}_${autoIdx}`;
+            const name = el.getAttribute("name") || id;
+            const defSz = getDefaultSize(localName);
+            const b = boundsMap.get(id);
+            const x = b ? b.x : 50 + autoIdx * 155;
+            const y = b ? b.y : (localName.includes("Event") ? 105 : localName.includes("Gateway") ? 97 : 90);
+            const w = b ? Math.max(defSz.w, b.w) : defSz.w;
+            const h = b ? Math.max(defSz.h, b.h) : defSz.h;
+            nodes.push({ id, name, type: localName, x, y, w, h });
+            autoIdx++;
+          });
+        }
+
+        const edges = [];
+        Array.from(doc.getElementsByTagNameNS("*", "sequenceFlow")).forEach((sf) => {
+          const id = sf.getAttribute("id") || `Flow_${edges.length + 1}`;
+          const sourceRef = sf.getAttribute("sourceRef") || "";
+          const targetRef = sf.getAttribute("targetRef") || "";
+          const name = sf.getAttribute("name") || "";
+          if (sourceRef && targetRef) {
+            edges.push({ id, sourceRef, targetRef, name });
+          }
+        });
+
+        builtin.nodes = nodes;
+        builtin.edges = edges;
+      }
+
+      function serializeModelToXml() {
+        const nodeXml = builtin.nodes.map((n) => {
+          const inc = builtin.edges.filter((e) => e.targetRef === n.id).map((e) => `<bpmn:incoming>${escXml(e.id)}</bpmn:incoming>`).join("");
+          const out = builtin.edges.filter((e) => e.sourceRef === n.id).map((e) => `<bpmn:outgoing>${escXml(e.id)}</bpmn:outgoing>`).join("");
+          return `    <bpmn:${n.type} id="${escXml(n.id)}" name="${escXml(n.name)}">${inc}${out}</bpmn:${n.type}>`;
+        }).join("\n");
+
+        const edgeXml = builtin.edges.map((e) => {
+          const nameAttr = e.name ? ` name="${escXml(e.name)}"` : "";
+          return `    <bpmn:sequenceFlow id="${escXml(e.id)}" sourceRef="${escXml(e.sourceRef)}" targetRef="${escXml(e.targetRef)}"${nameAttr} />`;
+        }).join("\n");
+
+        const shapeXml = builtin.nodes.map((n) => {
+          const extra = /Gateway/i.test(n.type) ? ` isMarkerVisible="true"` : "";
+          return `      <bpmndi:BPMNShape id="${escXml(n.id)}_di" bpmnElement="${escXml(n.id)}"${extra}>\n        <dc:Bounds x="${Math.round(n.x)}" y="${Math.round(n.y)}" width="${Math.round(n.w)}" height="${Math.round(n.h)}" />\n      </bpmndi:BPMNShape>`;
+        }).join("\n");
+
+        const edgeDiXml = builtin.edges.map((e) => {
+          const s = builtin.nodes.find((n) => n.id === e.sourceRef);
+          const t = builtin.nodes.find((n) => n.id === e.targetRef);
+          if (!s || !t) return "";
+          const p1 = getEdgeAnchor(s, t);
+          const p2 = getEdgeAnchor(t, s);
+          return `      <bpmndi:BPMNEdge id="${escXml(e.id)}_di" bpmnElement="${escXml(e.id)}">\n        <di:waypoint x="${Math.round(p1.x)}" y="${Math.round(p1.y)}" />\n        <di:waypoint x="${Math.round(p2.x)}" y="${Math.round(p2.y)}" />\n      </bpmndi:BPMNEdge>`;
+        }).filter(Boolean).join("\n");
+
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="Definitions_MyHome" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="${escXml(builtin.processId)}" isExecutable="false">
+${nodeXml}
+${edgeXml}
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="${escXml(builtin.processId)}">
+${shapeXml}
+${edgeDiXml}
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>`;
+      }
+
+      function getEdgeAnchor(fromNode, toNode) {
+        const cx1 = fromNode.x + fromNode.w / 2;
+        const cy1 = fromNode.y + fromNode.h / 2;
+        const cx2 = toNode.x + toNode.w / 2;
+        const cy2 = toNode.y + toNode.h / 2;
+        const dx = cx2 - cx1;
+        const dy = cy2 - cy1;
+        if (Math.abs(dx) >= Math.abs(dy)) {
+          return dx >= 0
+            ? { x: fromNode.x + fromNode.w, y: cy1 }
+            : { x: fromNode.x, y: cy1 };
+        }
+        return dy >= 0
+          ? { x: cx1, y: fromNode.y + fromNode.h }
+          : { x: cx1, y: fromNode.y };
+      }
+
+      function notifyBuiltinChanged() {
+        currentXml = serializeModelToXml();
+        const nodes = builtin.nodes.map((n) => ({ id: n.id, name: n.name, type: n.type }));
+        postToParent("bpmn:changed", { xml: currentXml, nodes });
+      }
+
+      function clientToSvg(clientX, clientY) {
+        const canvas = document.getElementById("canvas");
+        const rect = canvas.getBoundingClientRect();
+        const rx = (clientX - rect.left) / Math.max(1, rect.width);
+        const ry = (clientY - rect.top) / Math.max(1, rect.height);
+        return {
+          x: builtin.viewBox.x + rx * builtin.viewBox.w,
+          y: builtin.viewBox.y + ry * builtin.viewBox.h
+        };
+      }
+
+      function fitBuiltinView() {
+        const canvas = document.getElementById("canvas");
+        const rect = canvas ? canvas.getBoundingClientRect() : { width: 640, height: 300 };
+        const aspect = Math.max(1.2, rect.width / Math.max(160, rect.height));
+        if (builtin.nodes.length === 0) {
+          builtin.viewBox = { x: 0, y: 0, w: 680, h: Math.round(680 / aspect) };
+          renderBuiltinSvg();
+          return;
+        }
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        builtin.nodes.forEach((n) => {
+          minX = Math.min(minX, n.x);
+          minY = Math.min(minY, n.y);
+          maxX = Math.max(maxX, n.x + n.w);
+          maxY = Math.max(maxY, n.y + n.h);
+        });
+        const pad = 55;
+        let w = Math.max(420, (maxX - minX) + pad * 2);
+        let h = Math.max(220, (maxY - minY) + pad * 2);
+        if (w / h < aspect) w = h * aspect;
+        else h = w / aspect;
+        builtin.viewBox = {
+          x: minX - pad - (w - ((maxX - minX) + pad * 2)) / 2,
+          y: minY - pad - (h - ((maxY - minY) + pad * 2)) / 2,
+          w,
+          h
+        };
+        renderBuiltinSvg();
+      }
+
+      function renderBuiltinSvg() {
+        const canvas = document.getElementById("canvas");
+        if (!canvas) return;
+        const vb = `${builtin.viewBox.x} ${builtin.viewBox.y} ${builtin.viewBox.w} ${builtin.viewBox.h}`;
+
+        const edgesSvg = builtin.edges.map((e) => {
+          const s = builtin.nodes.find((n) => n.id === e.sourceRef);
+          const t = builtin.nodes.find((n) => n.id === e.targetRef);
+          if (!s || !t) return "";
+          const p1 = getEdgeAnchor(s, t);
+          const p2 = getEdgeAnchor(t, s);
+          const isSel = builtin.selectedType === "edge" && builtin.selectedId === e.id;
+          return `
+            <g class="bpmn-edge-g ${isSel ? "selected" : ""}" data-edge-id="${escXml(e.id)}">
+              <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="transparent" stroke-width="14" />
+              <path class="edge-vis" d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" stroke="${isSel ? "#0d9488" : "#64748b"}" stroke-width="${isSel ? 3 : 2}" fill="none" marker-end="url(#arrow)" />
+            </g>
+          `;
+        }).join("");
+
+        const tempSvg = builtin.tempLine
+          ? `<line x1="${builtin.tempLine.x1}" y1="${builtin.tempLine.y1}" x2="${builtin.tempLine.x2}" y2="${builtin.tempLine.y2}" stroke="#0d9488" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)" />`
+          : "";
+
+        const nodesSvg = builtin.nodes.map((n) => {
+          const isSel = builtin.selectedType === "node" && builtin.selectedId === n.id;
+          const isConnSrc = builtin.connectSourceId === n.id;
+          const isStart = n.type === "startEvent";
+          const isEnd = n.type === "endEvent";
+          const isGw = /Gateway/i.test(n.type);
+          const isUser = n.type === "userTask";
+          const isSvc = n.type === "serviceTask";
+
+          let shape = "";
+          let textY = n.y + n.h / 2 + 4;
+          let subText = "";
+
+          if (isStart || isEnd) {
+            const cx = n.x + n.w / 2;
+            const cy = n.y + n.h / 2;
+            const r = Math.min(n.w, n.h) / 2;
+            shape = `<circle class="node-shape" cx="${cx}" cy="${cy}" r="${r}" fill="${isStart ? "#ecfdf5" : "#fef2f2"}" stroke="${isStart ? "#10b981" : "#ef4444"}" stroke-width="${isEnd ? 3.5 : 2}" />`;
+            textY = n.y + n.h + 14;
+          } else if (isGw) {
+            const cx = n.x + n.w / 2;
+            const cy = n.y + n.h / 2;
+            const pts = `${cx},${n.y} ${n.x + n.w},${cy} ${cx},${n.y + n.h} ${n.x},${cy}`;
+            shape = `<polygon class="node-shape" points="${pts}" fill="#fffbeb" stroke="#f59e0b" stroke-width="2" />
+              <text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="16" font-weight="800" fill="#b45309">×</text>`;
+            textY = n.y + n.h + 14;
+          } else {
+            const fill = isUser ? "#f0fdfa" : (isSvc ? "#f5f3ff" : "#eff6ff");
+            const stroke = isUser ? "#0d9488" : (isSvc ? "#7c3aed" : "#3b82f6");
+            const badge = isUser ? "👤 人タスク" : (isSvc ? "⚙️ 自動API" : "📋 タスク");
+            shape = `<rect class="node-shape" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2" />`;
+            textY = n.y + n.h / 2 - 2;
+            subText = `<text x="${n.x + n.w / 2}" y="${n.y + n.h / 2 + 15}" text-anchor="middle" font-size="9.5" fill="#475569">${badge}</text>`;
+          }
+
+          const connRing = isConnSrc
+            ? `<rect x="${n.x - 4}" y="${n.y - 4}" width="${n.w + 8}" height="${n.h + 8}" rx="12" fill="none" stroke="#0d9488" stroke-width="2" stroke-dasharray="4,3" />`
+            : "";
+
+          const labelShort = String(n.name || n.id).slice(0, 14);
+          return `
+            <g class="bpmn-node-g ${isSel ? "selected" : ""}" data-node-id="${escXml(n.id)}">
+              ${connRing}
+              ${shape}
+              <text x="${n.x + n.w / 2}" y="${textY}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">${escXml(labelShort)}</text>
+              ${subText}
+              <circle class="port-handle" data-port-node="${escXml(n.id)}" cx="${n.x + n.w}" cy="${n.y + n.h / 2}" r="6" fill="#0d9488" stroke="#ffffff" stroke-width="2" title="ドラッグして別のノードへ接続" />
+            </g>
+          `;
+        }).join("");
+
+        canvas.innerHTML = `
+          <svg class="bpmn-svg-root ${builtin.dragState && builtin.dragState.mode === "pan" ? "panning" : ""}" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+              </marker>
+            </defs>
+            ${edgesSvg}
+            ${tempSvg}
+            ${nodesSvg}
+          </svg>
+        `;
+
+        const svgEl = canvas.querySelector("svg.bpmn-svg-root");
+        svgEl?.addEventListener("mousedown", (ev) => {
+          if (ev.target === svgEl) {
+            builtin.selectedType = null;
+            builtin.selectedId = null;
+            builtin.dragState = {
+              mode: "pan",
+              startClientX: ev.clientX,
+              startClientY: ev.clientY,
+              origVbX: builtin.viewBox.x,
+              origVbY: builtin.viewBox.y
+            };
+            renderBuiltinSvg();
+          }
+        });
+
+        canvas.querySelectorAll(".bpmn-edge-g").forEach((g) => {
+          g.addEventListener("mousedown", (ev) => {
+            ev.stopPropagation();
+            builtin.selectedType = "edge";
+            builtin.selectedId = g.getAttribute("data-edge-id");
+            renderBuiltinSvg();
+          });
+        });
+
+        canvas.querySelectorAll(".port-handle").forEach((port) => {
+          port.addEventListener("mousedown", (ev) => {
+            ev.stopPropagation();
+            const srcId = port.getAttribute("data-port-node");
+            const srcNode = builtin.nodes.find((n) => n.id === srcId);
+            if (!srcNode) return;
+            const pt = clientToSvg(ev.clientX, ev.clientY);
+            builtin.dragState = { mode: "connect", sourceId: srcId };
+            builtin.tempLine = { x1: srcNode.x + srcNode.w, y1: srcNode.y + srcNode.h / 2, x2: pt.x, y2: pt.y };
+            renderBuiltinSvg();
+          });
+        });
+
+        canvas.querySelectorAll(".bpmn-node-g").forEach((g) => {
+          const nid = g.getAttribute("data-node-id");
+          g.addEventListener("mousedown", (ev) => {
+            if (ev.target.classList.contains("port-handle")) return;
+            ev.stopPropagation();
+            const node = builtin.nodes.find((n) => n.id === nid);
+            if (!node) return;
+
+            if (builtin.connectMode) {
+              if (!builtin.connectSourceId) {
+                builtin.connectSourceId = nid;
+                renderBuiltinSvg();
+              } else if (builtin.connectSourceId !== nid) {
+                addSequenceFlow(builtin.connectSourceId, nid);
+                builtin.connectSourceId = null;
+                builtin.connectMode = false;
+                document.getElementById("connectModeBtn")?.classList.remove("active");
+              } else {
+                builtin.connectSourceId = null;
+                renderBuiltinSvg();
+              }
+              return;
+            }
+
+            builtin.selectedType = "node";
+            builtin.selectedId = nid;
+            postToParent("bpmn:elementSelected", { id: node.id, name: node.name, type: node.type });
+
+            const pt = clientToSvg(ev.clientX, ev.clientY);
+            builtin.dragState = {
+              mode: "node",
+              nodeId: nid,
+              offsetX: pt.x - node.x,
+              offsetY: pt.y - node.y,
+              moved: false
+            };
+            renderBuiltinSvg();
+          });
+
+          g.addEventListener("dblclick", (ev) => {
+            ev.stopPropagation();
+            const node = builtin.nodes.find((n) => n.id === nid);
+            if (!node) return;
+            const nextName = window.prompt("タスク名を入力してください", node.name);
+            if (nextName !== null && nextName.trim()) {
+              node.name = nextName.trim();
+              renderBuiltinSvg();
+              notifyBuiltinChanged();
+              postToParent("bpmn:elementSelected", { id: node.id, name: node.name, type: node.type });
+            }
+          });
+        });
+      }
+
+      function addSequenceFlow(sourceId, targetId) {
+        if (!sourceId || !targetId || sourceId === targetId) return;
+        const dup = builtin.edges.some((e) => e.sourceRef === sourceId && e.targetRef === targetId);
+        if (dup) return;
+        const id = `Flow_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`;
+        builtin.edges.push({ id, sourceRef: sourceId, targetRef: targetId, name: "" });
+        renderBuiltinSvg();
+        notifyBuiltinChanged();
+      }
+
+      function addBuiltinNode(type, x, y) {
+        const sz = getDefaultSize(type);
+        const idx = builtin.nodes.length + 1;
+        const id = `${type === "startEvent" ? "Start" : type === "endEvent" ? "End" : type === "exclusiveGateway" ? "Gw" : "Task"}_${Date.now().toString(36).slice(-4)}_${idx}`;
+        const node = {
+          id,
+          name: getDefaultLabel(type, idx),
+          type,
+          x: Math.round(x - sz.w / 2),
+          y: Math.round(y - sz.h / 2),
+          w: sz.w,
+          h: sz.h
+        };
+        builtin.nodes.push(node);
+        builtin.selectedType = "node";
+        builtin.selectedId = node.id;
+        renderBuiltinSvg();
+        notifyBuiltinChanged();
+        postToParent("bpmn:elementSelected", { id: node.id, name: node.name, type: node.type });
+      }
+
+      function deleteSelectedBuiltin() {
+        if (!builtin.selectedId) return;
+        if (builtin.selectedType === "node") {
+          const nid = builtin.selectedId;
+          builtin.nodes = builtin.nodes.filter((n) => n.id !== nid);
+          builtin.edges = builtin.edges.filter((e) => e.sourceRef !== nid && e.targetRef !== nid);
+        } else if (builtin.selectedType === "edge") {
+          const eid = builtin.selectedId;
+          builtin.edges = builtin.edges.filter((e) => e.id !== eid);
+        }
+        builtin.selectedType = null;
+        builtin.selectedId = null;
+        renderBuiltinSvg();
+        notifyBuiltinChanged();
+      }
+
+      function autoLayoutBuiltin() {
+        if (builtin.nodes.length === 0) return;
+        const visited = new Set();
+        const ordered = [];
+        const starts = builtin.nodes.filter((n) => n.type === "startEvent" || !builtin.edges.some((e) => e.targetRef === n.id));
+        const queue = [...starts];
+        while (queue.length > 0) {
+          const cur = queue.shift();
+          if (!cur || visited.has(cur.id)) continue;
+          visited.add(cur.id);
+          ordered.push(cur);
+          builtin.edges.filter((e) => e.sourceRef === cur.id).forEach((e) => {
+            const nxt = builtin.nodes.find((n) => n.id === e.targetRef);
+            if (nxt && !visited.has(nxt.id)) queue.push(nxt);
+          });
+        }
+        builtin.nodes.forEach((n) => {
+          if (!visited.has(n.id)) ordered.push(n);
+        });
+        ordered.forEach((n, i) => {
+          n.x = 50 + i * 165;
+          n.y = /Event/i.test(n.type) ? 105 : /Gateway/i.test(n.type) ? 100 : 95;
+        });
+        fitBuiltinView();
+        notifyBuiltinChanged();
+      }
+
+      function bindBuiltinGlobalEvents() {
+        const canvas = document.getElementById("canvas");
+        document.getElementById("palette")?.classList.add("visible");
+        document.getElementById("connectModeBtn").style.display = "inline-block";
+        document.getElementById("autoLayoutBtn").style.display = "inline-block";
+        document.getElementById("deleteSelBtn").style.display = "inline-block";
+        document.getElementById("hintBar").style.display = "block";
+
+        document.querySelectorAll(".pal-item").forEach((item) => {
+          const nodeType = item.getAttribute("data-node-type");
+          item.addEventListener("dragstart", (ev) => {
+            ev.dataTransfer.setData("text/myhome-bpmn-type", nodeType);
+            ev.dataTransfer.effectAllowed = "copy";
+          });
+          item.addEventListener("click", () => {
+            const last = builtin.nodes[builtin.nodes.length - 1];
+            const nx = last ? last.x + last.w + 90 : builtin.viewBox.x + 120;
+            const ny = last ? last.y + last.h / 2 : builtin.viewBox.y + 130;
+            addBuiltinNode(nodeType, nx, ny);
+          });
+        });
+
+        canvas?.addEventListener("dragover", (ev) => {
+          ev.preventDefault();
+          canvas.classList.add("drag-over");
+        });
+        canvas?.addEventListener("dragleave", () => {
+          canvas.classList.remove("drag-over");
+        });
+        canvas?.addEventListener("drop", async (ev) => {
+          ev.preventDefault();
+          canvas.classList.remove("drag-over");
+          const nodeType = ev.dataTransfer?.getData("text/myhome-bpmn-type");
+          if (nodeType) {
+            const pt = clientToSvg(ev.clientX, ev.clientY);
+            addBuiltinNode(nodeType, pt.x, pt.y);
+            return;
+          }
+          const file = ev.dataTransfer?.files?.[0];
+          if (file && /\.(bpmn|xml)$/i.test(file.name)) {
+            const xml = await file.text();
+            await loadXml(xml);
+            notifyBuiltinChanged();
+          }
+        });
+
+        window.addEventListener("mousemove", (ev) => {
+          if (!builtin.dragState) return;
+          if (builtin.dragState.mode === "node") {
+            const node = builtin.nodes.find((n) => n.id === builtin.dragState.nodeId);
+            if (!node) return;
+            const pt = clientToSvg(ev.clientX, ev.clientY);
+            node.x = Math.round(pt.x - builtin.dragState.offsetX);
+            node.y = Math.round(pt.y - builtin.dragState.offsetY);
+            builtin.dragState.moved = true;
+            renderBuiltinSvg();
+          } else if (builtin.dragState.mode === "connect") {
+            const pt = clientToSvg(ev.clientX, ev.clientY);
+            if (builtin.tempLine) {
+              builtin.tempLine.x2 = pt.x;
+              builtin.tempLine.y2 = pt.y;
+            }
+            renderBuiltinSvg();
+          } else if (builtin.dragState.mode === "pan") {
+            const rect = canvas.getBoundingClientRect();
+            const dx = ((ev.clientX - builtin.dragState.startClientX) / Math.max(1, rect.width)) * builtin.viewBox.w;
+            const dy = ((ev.clientY - builtin.dragState.startClientY) / Math.max(1, rect.height)) * builtin.viewBox.h;
+            builtin.viewBox.x = builtin.dragState.origVbX - dx;
+            builtin.viewBox.y = builtin.dragState.origVbY - dy;
+            renderBuiltinSvg();
+          }
+        });
+
+        window.addEventListener("mouseup", (ev) => {
+          if (!builtin.dragState) return;
+          const st = builtin.dragState;
+          builtin.dragState = null;
+          if (st.mode === "node" && st.moved) {
+            notifyBuiltinChanged();
+          } else if (st.mode === "connect") {
+            const pt = clientToSvg(ev.clientX, ev.clientY);
+            const target = builtin.nodes.find((n) =>
+              n.id !== st.sourceId &&
+              pt.x >= n.x - 10 && pt.x <= n.x + n.w + 10 &&
+              pt.y >= n.y - 10 && pt.y <= n.y + n.h + 10
+            );
+            builtin.tempLine = null;
+            if (target) {
+              addSequenceFlow(st.sourceId, target.id);
+            } else {
+              renderBuiltinSvg();
+            }
+          } else if (st.mode === "pan") {
+            renderBuiltinSvg();
+          }
+        });
+
+        document.getElementById("connectModeBtn")?.addEventListener("click", (e) => {
+          builtin.connectMode = !builtin.connectMode;
+          builtin.connectSourceId = null;
+          e.currentTarget.classList.toggle("active", builtin.connectMode);
+          renderBuiltinSvg();
+        });
+        document.getElementById("autoLayoutBtn")?.addEventListener("click", autoLayoutBuiltin);
+        document.getElementById("deleteSelBtn")?.addEventListener("click", deleteSelectedBuiltin);
+        window.addEventListener("keydown", (ev) => {
+          if ((ev.key === "Delete" || ev.key === "Backspace") && !/input|textarea/i.test(document.activeElement?.tagName || "")) {
+            deleteSelectedBuiltin();
+          }
+        });
+      }
+
+      function renderBuiltinEditor(xml) {
+        isBuiltinMode = true;
+        currentXml = xml || DEFAULT_XML;
+        parseModelFromXml(currentXml);
+        fitBuiltinView();
+        postToParent("bpmn:nodesParsed", {
+          nodes: builtin.nodes.map((n) => ({ id: n.id, name: n.name, type: n.type }))
+        });
+      }
+
+      async function loadXml(xml) {
+        const targetXml = (xml && String(xml).trim()) ? String(xml) : DEFAULT_XML;
+        currentXml = targetXml;
+        if (modeler && !isBuiltinMode) {
+          try {
+            await modeler.importXML(targetXml);
+            modeler.get("canvas").zoom("fit-viewport", "auto");
+            const nodes = parseNodesFromXml(targetXml);
+            postToParent("bpmn:nodesParsed", { nodes });
+            return;
+          } catch (err) {
+            setPill("内蔵Drag&Dropモード", false);
+            bindBuiltinGlobalEvents();
+            renderBuiltinEditor(targetXml);
+            return;
+          }
+        }
+        renderBuiltinEditor(targetXml);
+      }
+
+      async function init() {
+        if (typeof window.BpmnJS === "function") {
+          try {
+            modeler = new window.BpmnJS({ container: "#canvas" });
+            setPill("bpmn-js Modeler Ready", true);
+
+            modeler.on("selection.changed", (e) => {
+              const el = e && e.newSelection && e.newSelection[0];
+              if (!el || !el.businessObject) return;
+              const bo = el.businessObject;
+              postToParent("bpmn:elementSelected", {
+                id: bo.id || el.id,
+                name: bo.name || bo.id || el.type,
+                type: (bo.$type || el.type || "").replace(/^bpmn:/, "")
+              });
+            });
+
+            modeler.on("commandStack.changed", async () => {
+              try {
+                const { xml } = await modeler.saveXML({ format: true });
+                currentXml = xml;
+                postToParent("bpmn:changed", { xml, nodes: parseNodesFromXml(xml) });
+              } catch (_) {}
+            });
+
+            await loadXml(DEFAULT_XML);
+          } catch (err) {
+            setPill("内蔵Drag&Drop BPMN", false);
+            bindBuiltinGlobalEvents();
+            renderBuiltinEditor(DEFAULT_XML);
+          }
+        } else {
+          setPill("内蔵Drag&Drop BPMN", false);
+          bindBuiltinGlobalEvents();
+          renderBuiltinEditor(DEFAULT_XML);
+        }
+
+        document.getElementById("fitBtn")?.addEventListener("click", () => {
+          if (modeler && !isBuiltinMode) {
+            modeler.get("canvas").zoom("fit-viewport", "auto");
+          } else {
+            fitBuiltinView();
+          }
+        });
+        document.getElementById("zoomInBtn")?.addEventListener("click", () => {
+          if (modeler && !isBuiltinMode) {
+            const c = modeler.get("canvas");
+            c.zoom(c.zoom() * 1.15);
+          } else {
+            const cx = builtin.viewBox.x + builtin.viewBox.w / 2;
+            const cy = builtin.viewBox.y + builtin.viewBox.h / 2;
+            builtin.viewBox.w *= 0.85;
+            builtin.viewBox.h *= 0.85;
+            builtin.viewBox.x = cx - builtin.viewBox.w / 2;
+            builtin.viewBox.y = cy - builtin.viewBox.h / 2;
+            renderBuiltinSvg();
+          }
+        });
+        document.getElementById("zoomOutBtn")?.addEventListener("click", () => {
+          if (modeler && !isBuiltinMode) {
+            const c = modeler.get("canvas");
+            c.zoom(c.zoom() * 0.85);
+          } else {
+            const cx = builtin.viewBox.x + builtin.viewBox.w / 2;
+            const cy = builtin.viewBox.y + builtin.viewBox.h / 2;
+            builtin.viewBox.w *= 1.15;
+            builtin.viewBox.h *= 1.15;
+            builtin.viewBox.x = cx - builtin.viewBox.w / 2;
+            builtin.viewBox.y = cy - builtin.viewBox.h / 2;
+            renderBuiltinSvg();
+          }
+        });
+
+        window.addEventListener("message", async (ev) => {
+          const msg = ev.data;
+          if (!msg || msg.target !== "myhome-bpmn-sandbox") return;
+          if (msg.type === "bpmn:loadXml") {
+            await loadXml(msg.xml);
+          } else if (msg.type === "bpmn:getXml") {
+            if (modeler && !isBuiltinMode) {
+              const { xml } = await modeler.saveXML({ format: true });
+              currentXml = xml;
+            } else {
+              currentXml = serializeModelToXml();
+            }
+            postToParent("bpmn:xmlExported", { xml: currentXml, requestId: msg.requestId || "" });
+          } else if (msg.type === "bpmn:getSvg") {
+            if (modeler && !isBuiltinMode) {
+              const { svg } = await modeler.saveSVG();
+              postToParent("bpmn:svgExported", { svg, requestId: msg.requestId || "" });
+            } else {
+              const svgEl = document.querySelector("#canvas svg");
+              postToParent("bpmn:svgExported", { svg: svgEl ? svgEl.outerHTML : "", requestId: msg.requestId || "" });
+            }
+          } else if (msg.type === "bpmn:updateNodeName" && msg.nodeId) {
+            if (modeler && !isBuiltinMode) {
+              const reg = modeler.get("elementRegistry");
+              const modeling = modeler.get("modeling");
+              const el = reg.get(msg.nodeId);
+              if (el) {
+                modeling.updateProperties(el, { name: msg.name || "" });
+                const { xml } = await modeler.saveXML({ format: true });
+                currentXml = xml;
+                postToParent("bpmn:changed", { xml, nodes: parseNodesFromXml(xml) });
+              }
+            } else {
+              const node = builtin.nodes.find((n) => n.id === msg.nodeId);
+              if (node) {
+                node.name = msg.name || node.name;
+                renderBuiltinSvg();
+                notifyBuiltinChanged();
+              }
+            }
+
+          } else if (msg.type === "bpmn:simClear") {
+            document.querySelectorAll(".sim-active, .sim-bottleneck").forEach((el) => {
+              el.classList.remove("sim-active", "sim-bottleneck");
+            });
+          } else if (msg.type === "bpmn:simHighlight" && msg.nodeId) {
+            document.querySelectorAll(".sim-active").forEach((el) => el.classList.remove("sim-active"));
+            if (!msg.keepBottleneck) {
+              document.querySelectorAll(".sim-bottleneck").forEach((el) => el.classList.remove("sim-bottleneck"));
+            }
+            const target =
+              document.querySelector(`.bpmn-node-g[data-node-id="${CSS.escape(msg.nodeId)}"]`) ||
+              document.querySelector(`.djs-element[data-element-id="${CSS.escape(msg.nodeId)}"]`);
+            if (target) {
+              target.classList.add(msg.isBottleneck ? "sim-bottleneck" : "sim-active");
+            }
+          }
+        });
+
+        postToParent("bpmn:ready", { fallback: isBuiltinMode });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

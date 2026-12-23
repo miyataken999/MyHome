@@ -1,0 +1,100 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  MYHOME Hard-Case Sample (SQS + S3 + Lambda Function)
+  Designed for LocalStack verification and production AWS CloudFormation deployment.
+
+Parameters:
+  ProjectPrefix:
+    Type: String
+    Default: myhome-poc
+    Description: Prefix for S3, SQS, and Lambda resources
+
+Resources:
+  IntakeBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "${ProjectPrefix}-intake-bucket"
+
+  TaskQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub "${ProjectPrefix}-task-queue"
+      VisibilityTimeout: 60
+
+  LambdaExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${ProjectPrefix}-lambda-role"
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: !Sub "${ProjectPrefix}-lambda-policy"
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: "*"
+              - Effect: Allow
+                Action:
+                  - sqs:ReceiveMessage
+                  - sqs:DeleteMessage
+                  - sqs:GetQueueAttributes
+                Resource: !GetAtt TaskQueue.Arn
+              - Effect: Allow
+                Action:
+                  - s3:PutObject
+                  - s3:GetObject
+                Resource: !Sub "${IntakeBucket.Arn}/*"
+
+  IntakeWorkerFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub "${ProjectPrefix}-intake-worker"
+      Runtime: python3.12
+      Handler: handler.lambda_handler
+      Role: !GetAtt LambdaExecutionRole.Arn
+      Timeout: 30
+      Environment:
+        Variables:
+          BUCKET_NAME: !Ref IntakeBucket
+      Code:
+        ZipFile: |
+          import json, os, datetime, boto3
+
+          def lambda_handler(event, context):
+              bucket = os.environ.get("BUCKET_NAME", "")
+              s3 = boto3.client("s3")
+              records = event.get("Records", [])
+              saved = []
+              for idx, rec in enumerate(records):
+                  body = rec.get("body", "{}")
+                  key = f"logs/{datetime.datetime.utcnow().strftime('%Y%m%dT%H%M%S')}_{idx}.json"
+                  if bucket:
+                      s3.put_object(Bucket=bucket, Key=key, Body=json.dumps({"body": body}, ensure_ascii=False).encode("utf-8"))
+                  saved.append(key)
+              return {"statusCode": 200, "processed": len(records), "saved_keys": saved}
+
+  TaskQueueEventMapping:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      EventSourceArn: !GetAtt TaskQueue.Arn
+      FunctionName: !Ref IntakeWorkerFunction
+      BatchSize: 5
+      Enabled: true
+
+Outputs:
+  BucketName:
+    Value: !Ref IntakeBucket
+  QueueUrl:
+    Value: !Ref TaskQueue
+  LambdaFunctionName:
+    Value: !Ref IntakeWorkerFunction
