@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_MyHomeJobHunting"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+
+  <bpmn:process id="Process_MyHomeJobHunting" name="MYHOME AIチーム 仕事獲得BPMS" isExecutable="true">
+    <bpmn:startEvent id="Start_CatchJob" name="案件・求人キャッチ&#10;(サイト取得/巡回)">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:serviceTask id="Task_EqGate" name="ほっこり門番判定&#10;(EQ Gate / audit_guard)">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:exclusiveGateway id="Gateway_EqCheck" name="誠実・安全案件か？">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_EqOk</bpmn:outgoing>
+      <bpmn:outgoing>Flow_EqNg</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:endEvent id="End_Blocked" name="隔離・見送り&#10;(リスク案件)">
+      <bpmn:incoming>Flow_EqNg</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:userTask id="Task_ResumeMatch" name="履歴書マッチ・ギャップ分析&#10;(Gemi + gemiA)">
+      <bpmn:incoming>Flow_EqOk</bpmn:incoming>
+      <bpmn:incoming>Flow_FeedbackLoop</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:userTask id="Task_PocDemo" name="PoC定義・1HTMLデモ作成&#10;(gemiB + copi子)">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:serviceTask id="Task_ApplyRpa" name="応募・RPA自動登録&#10;(拡張RPA / gpt営業)">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:userTask id="Task_PdcaReview" name="面談・参画・PDCA分析&#10;(gemiC + ダーリン)">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:userTask>
+
+    <bpmn:exclusiveGateway id="Gateway_ResultCheck" name="参画決定 / 履歴書改善？">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_Joined</bpmn:outgoing>
+      <bpmn:outgoing>Flow_FeedbackLoop</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:endEvent id="End_Joined" name="参画・継続ループ完了">
+      <bpmn:incoming>Flow_Joined</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_CatchJob" targetRef="Task_EqGate" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_EqGate" targetRef="Gateway_EqCheck" />
+    <bpmn:sequenceFlow id="Flow_EqOk" name="OK (安全)" sourceRef="Gateway_EqCheck" targetRef="Task_ResumeMatch" />
+    <bpmn:sequenceFlow id="Flow_EqNg" name="NG (地雷)" sourceRef="Gateway_EqCheck" targetRef="End_Blocked" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_ResumeMatch" targetRef="Task_PocDemo" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_PocDemo" targetRef="Task_ApplyRpa" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_ApplyRpa" targetRef="Task_PdcaReview" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_PdcaReview" targetRef="Gateway_ResultCheck" />
+    <bpmn:sequenceFlow id="Flow_Joined" name="参画決定" sourceRef="Gateway_ResultCheck" targetRef="End_Joined" />
+    <bpmn:sequenceFlow id="Flow_FeedbackLoop" name="履歴書・デモ改善" sourceRef="Gateway_ResultCheck" targetRef="Task_ResumeMatch" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_MyHomeJobHunting">
+    <bpmndi:BPMNPlane id="BPMNPlane_MyHomeJobHunting" bpmnElement="Process_MyHomeJobHunting">
+      <bpmndi:BPMNShape id="Shape_Start_CatchJob" bpmnElement="Start_CatchJob">
+        <dc:Bounds x="100" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="72" y="225" width="92" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_EqGate" bpmnElement="Task_EqGate">
+        <dc:Bounds x="190" y="160" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_EqCheck" bpmnElement="Gateway_EqCheck" isMarkerVisible="true">
+        <dc:Bounds x="365" y="175" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="345" y="145" width="90" height="20" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Blocked" bpmnElement="End_Blocked">
+        <dc:Bounds x="372" y="312" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="348" y="355" width="84" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ResumeMatch" bpmnElement="Task_ResumeMatch">
+        <dc:Bounds x="480" y="160" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_PocDemo" bpmnElement="Task_PocDemo">
+        <dc:Bounds x="665" y="160" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ApplyRpa" bpmnElement="Task_ApplyRpa">
+        <dc:Bounds x="850" y="160" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_PdcaReview" bpmnElement="Task_PdcaReview">
+        <dc:Bounds x="1035" y="160" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_ResultCheck" bpmnElement="Gateway_ResultCheck" isMarkerVisible="true">
+        <dc:Bounds x="1220" y="175" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1195" y="145" width="100" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Joined" bpmnElement="End_Joined">
+        <dc:Bounds x="1332" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1305" y="225" width="90" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Edge_Flow_1" bpmnElement="Flow_1">
+        <di:waypoint x="136" y="200" /><di:waypoint x="190" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_2" bpmnElement="Flow_2">
+        <di:waypoint x="310" y="200" /><di:waypoint x="365" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_EqOk" bpmnElement="Flow_EqOk">
+        <di:waypoint x="415" y="200" /><di:waypoint x="480" y="200" />
+        <bpmndi:BPMNLabel><dc:Bounds x="422" y="182" width="50" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_EqNg" bpmnElement="Flow_EqNg">
+        <di:waypoint x="390" y="225" /><di:waypoint x="390" y="312" />
+        <bpmndi:BPMNLabel><dc:Bounds x="396" y="260" width="50" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_3" bpmnElement="Flow_3">
+        <di:waypoint x="610" y="200" /><di:waypoint x="665" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_4" bpmnElement="Flow_4">
+        <di:waypoint x="795" y="200" /><di:waypoint x="850" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_5" bpmnElement="Flow_5">
+        <di:waypoint x="980" y="200" /><di:waypoint x="1035" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_6" bpmnElement="Flow_6">
+        <di:waypoint x="1165" y="200" /><di:waypoint x="1220" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Joined" bpmnElement="Flow_Joined">
+        <di:waypoint x="1270" y="200" /><di:waypoint x="1332" y="200" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1276" y="182" width="48" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_FeedbackLoop" bpmnElement="Flow_FeedbackLoop">
+        <di:waypoint x="1245" y="225" /><di:waypoint x="1245" y="310" /><di:waypoint x="545" y="310" /><di:waypoint x="545" y="240" />
+        <bpmndi:BPMNLabel><dc:Bounds x="845" y="292" width="100" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

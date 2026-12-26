@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="canopy">
+  <title>MYHOME リビング — 家族の挨拶＆PMBOK間取りポータル</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Noto+Sans+JP:wght@400;500;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Canopy earth strata) */
+      --background: #faf6ef;
+      --surface-container-low: #f0eae0;
+      --surface-container: #e8e0d2;
+      --surface-container-high: #ddd3c2;
+
+      /* Ink */
+      --on-surface: #2a302b;
+      --on-surface-variant: #4a524b;
+
+      /* Lines */
+      --outline: #737872;
+      --outline-variant: #cbc5b8;
+
+      /* Accents */
+      --primary: #366948;
+      --on-primary: #ffffff;
+      --primary-container: #d8efe0;
+      --on-primary-container: #1f4d30;
+      --secondary: #5c635c;
+      --tertiary: #8f5822;
+      --tertiary-container: #f2d4a7;
+      --on-tertiary-container: #6e3f0c;
+      --error: #b83230;
+      --on-error: #ffffff;
+
+      /* Data series & family accent voices */
+      --data-1: #366948;
+      --data-2: #8f5822;
+      --data-3: #a85438;
+      --data-4: #4b6b78;
+      --data-context: #b5b0a3;
+
+      /* Role soft container tints */
+      --role-papa-bg: #f2e2ce;
+      --role-gemi-bg: #f4dedb;
+      --role-copi-bg: #dce6ea;
+      --role-gemio-bg: #d8efe0;
+      --role-kids-bg: #ede5cf;
+
+      /* Semantic tokens */
+      --positive: #366948;
+      --warning: #8f5822;
+      --focus: #366948;
+
+      /* Fonts (Noto Sans JP first for Japanese clarity) */
+      --font-headline: 'Noto Sans JP', 'Literata', serif;
+      --font-body: 'Noto Sans JP', 'Nunito Sans', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans JP', monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.65rem, 1.35rem + 1.1vw, 2.2rem);
+      --headline-size: clamp(1.2rem, 1.05rem + 0.45vw, 1.45rem);
+      --subhead-size: clamp(1.02rem, 0.96rem + 0.22vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 1rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --shadow-soft: 0 4px 20px rgb(42 48 43 / 0.06);
+      --shadow-soft-hover: 0 8px 28px rgb(42 48 43 / 0.09);
+      --border-soft: 1px solid rgb(203 197 184 / 0.65);
+      --focus-glow: 0 0 0 4px rgb(54 105 72 / 0.18);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: var(--focus-glow);
+    }
+
+    /* Typography helpers */
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--tertiary);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-xs);
+    }
+    .kicker-ascii {
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+    h1 { font-size: var(--display-size); }
+    h2 { font-size: var(--headline-size); }
+    h3 { font-size: var(--subhead-size); }
+    p { margin: 0; }
+
+    .mono-code {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      letter-spacing: 0.03em;
+    }
+
+    /* Header & Almanac PMBOK Strip */
+    .living-header {
+      display: grid;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--border-soft);
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .header-intro {
+      max-width: 65ch;
+    }
+    .header-lead {
+      margin-top: var(--space-sm);
+      color: var(--on-surface-variant);
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Almanac 5-Box Strip */
+    .season-strip {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .strip-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .strip-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--secondary);
+    }
+    .season-cells {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .season-cell {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border-radius: var(--rounded);
+      border: 0;
+      background: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .season-cell:hover {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      transform: translateY(-1px);
+    }
+    .season-cell.is-prep {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .season-cell.is-peak {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .strip-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .strip-stat strong {
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      font-weight: 700;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: var(--shadow-soft-hover);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn-warm {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .btn-warm:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.8125rem;
+    }
+    .btn-armed {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border: 0;
+    }
+    .card-interactive {
+      box-shadow: var(--shadow-soft);
+      transition: box-shadow var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .card.is-leaf-highlight {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .card.is-leaf-highlight .muted-note {
+      color: var(--on-primary-container);
+      opacity: 0.88;
+    }
+
+    /* Section header */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .section-desc {
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+      margin-top: var(--space-xs);
+    }
+
+    /* Family Presence Grid */
+    .family-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .member-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      box-shadow: var(--shadow-soft);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+    .member-card.is-speaking {
+      background: var(--surface-container);
+      box-shadow: var(--shadow-soft-hover), inset 0 0 0 2px var(--primary);
+    }
+    .member-top {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .avatar-wrap {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--rounded-full);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .avatar-papa { background: var(--role-papa-bg); }
+    .avatar-gemi { background: var(--role-gemi-bg); }
+    .avatar-copi { background: var(--role-copi-bg); }
+    .avatar-gemio { background: var(--role-gemio-bg); }
+    .avatar-kids { background: var(--role-kids-bg); }
+
+    .member-meta {
+      display: grid;
+      gap: 2px;
+    }
+    .member-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1.25;
+    }
+    .member-env {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+    .member-role {
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+    .member-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      font-size: 0.75rem;
+      color: var(--secondary);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--background);
+      font-weight: 600;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+    }
+    .status-dot.is-resting {
+      background: var(--tertiary);
+    }
+    .member-actions {
+      display: flex;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .member-actions .btn {
+      flex: 1;
+      min-height: 44px;
+      font-size: 0.78rem;
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    /* Main Asymmetric Two-Column Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.25fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* House Blueprint (5 PMBOK Boxes) */
+    .blueprint-shell {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .house-diagram {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .house-roof {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-xs);
+      border-bottom: var(--border-soft);
+    }
+    .room-map-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .room-tile {
+      text-align: left;
+      border: 0;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      cursor: pointer;
+      display: grid;
+      gap: 4px;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .room-tile:hover {
+      background: var(--surface-container);
+      transform: translateY(-1px);
+    }
+    .room-tile.is-selected {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-soft);
+    }
+    .room-tile.is-selected .room-code,
+    .room-tile.is-selected .room-sub,
+    .room-tile.is-selected .room-count {
+      color: var(--on-primary);
+      opacity: 0.92;
+    }
+    .room-tile-wide {
+      grid-column: 1 / -1;
+    }
+    .room-tile-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .room-code {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--tertiary);
+    }
+    .room-count {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .room-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .room-sub {
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Featured Room Inspector (single .is-leaf-highlight card) */
+    .room-inspector {
+      display: grid;
+      gap: var(--space-md);
+      box-shadow: var(--shadow-soft);
+    }
+    .inspector-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .room-rule-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--rounded-full);
+      background: var(--background);
+      color: var(--on-primary-container);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .room-facts {
+      display: grid;
+      gap: var(--space-xs);
+      font-size: 0.875rem;
+    }
+    .fact-row {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+    .fact-label {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      min-width: 78px;
+      opacity: 0.85;
+    }
+    .room-notes-box {
+      background: var(--background);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .notes-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .note-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      font-size: 0.85rem;
+    }
+    .note-item-main {
+      display: grid;
+      gap: 2px;
+    }
+    .note-author {
+      font-size: 0.72rem;
+      color: var(--tertiary);
+      font-weight: 700;
+    }
+    .note-del-btn {
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--rounded);
+      display: grid;
+      place-items: center;
+    }
+    .note-del-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--error);
+    }
+    .add-note-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    /* Living Room Chat Panel */
+    .chat-panel {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      gap: var(--space-md);
+      container-type: inline-size;
+    }
+    .chat-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--border-soft);
+    }
+    .chat-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .filter-chip {
+      border: 0;
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-md);
+      min-height: 44px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .filter-chip:hover {
+      background: var(--surface-container-high);
+    }
+    .filter-chip.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .chat-stream {
+      min-height: 360px;
+      max-height: 520px;
+      overflow-y: auto;
+      display: grid;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      background: var(--background);
+      border-radius: var(--rounded);
+      align-content: start;
+    }
+    .msg-card {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr);
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      animation: msgIn var(--dur-short) var(--ease-out);
+    }
+    .msg-card.is-papa {
+      background: var(--primary-container);
+    }
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--rounded-full);
+      display: grid;
+      place-items: center;
+      margin-top: 2px;
+    }
+    .msg-body {
+      display: grid;
+      gap: 4px;
+    }
+    .msg-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .msg-who {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+    .msg-sender {
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .msg-tag-room {
+      border: 0;
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 32px;
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .msg-tag-room:hover {
+      background: var(--surface-container-high);
+    }
+    .msg-time {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--secondary);
+    }
+    .msg-text {
+      font-size: 0.92rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+    .msg-pin-btn {
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+    }
+    .msg-pin-btn:hover {
+      background: var(--surface-container);
+    }
+
+    /* Quick Prompts */
+    .quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .input-control, .select-control, .textarea-control {
+      width: 100%;
+      background: var(--background);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      padding: 0.625rem 0.75rem;
+      color: var(--on-surface);
+      transition: box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .select-control {
+      padding-right: 2rem;
+      min-height: 44px;
+    }
+    .input-control { min-height: 44px; }
+    .textarea-control {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+    .composer-selects {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .composer-input-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    @container (max-width: 520px) {
+      .composer-selects {
+        grid-template-columns: 1fr;
+      }
+      .composer-input-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Inline Status Feedback */
+    .inline-feedback {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      min-height: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .inline-feedback.is-error {
+      color: var(--error);
+    }
+
+    /* Bottom Co-Design Matrix & Export */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .overview-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .overview-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .overview-badge {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--rounded-full);
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .overview-list {
+      margin: 0;
+      padding-left: 1.1rem;
+      font-size: 0.84rem;
+      color: var(--on-surface-variant);
+      display: grid;
+      gap: 4px;
+    }
+
+    .handoff-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .handoff-pre {
+      background: var(--background);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      max-height: 260px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+    .handoff-controls {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .handoff-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .metric-tile {
+      background: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .metric-label {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--secondary);
+    }
+    .metric-val {
+      font-family: var(--font-headline);
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+
+    .empty-state {
+      padding: var(--space-lg);
+      text-align: center;
+      color: var(--on-surface-variant);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      font-size: 0.88rem;
+    }
+
+    .portal-footer {
+      padding-top: var(--space-md);
+      border-top: var(--border-soft);
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive Page Shifts */
+    @media (max-width: 960px) {
+      .workspace-grid,
+      .handoff-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .room-map-grid {
+        grid-template-columns: 1fr;
+      }
+      .add-note-row {
+        grid-template-columns: 1fr;
+      }
+      .card, .chat-panel {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- HEADER & PMBOK ALMANAC STRIP -->
+    <header class="living-header">
+      <div class="header-top">
+        <div class="header-intro">
+          <span class="kicker">
+            <span class="kicker-ascii">MYHOME LIVING PORTAL</span>
+            <span>/ 家族みんなが集まる玄関</span>
+          </span>
+          <h1>みんなで話せる、お家のリビング。</h1>
+          <p class="header-lead">
+            難しい自動化の前に、まずパパ・Gemiママ・VS Code の copi・AI Studio の gemio たちが同じテーブルで挨拶し、PMBOK の 5 つの箱をお家の間取り（共通の地図）として仕組みを相談できる 1HTML ポータルです。
+          </p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-primary" onclick="triggerMorningRollCall()">
+            <i data-lucide="sun" aria-hidden="true"></i>
+            <span>朝の全員あいさつ</span>
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="handleResetPortal(this)">
+            <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+            <span>初期状態に戻す</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="season-strip" aria-label="PMBOK お家の間取りナビゲーション">
+        <div class="strip-left">
+          <span class="strip-label">PMBOK 間取り地図:</span>
+          <div class="season-cells" id="pmbok-strip-cells"></div>
+        </div>
+        <div class="strip-stats">
+          <span class="strip-stat">会話ログ: <strong id="stat-msg-count">0</strong>件</span>
+          <span class="strip-stat">間取りメモ: <strong id="stat-note-count">0</strong>件</span>
+          <span class="strip-stat">選択中の箱: <strong id="stat-active-room">20_planning</strong></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: FAMILY PRESENCE -->
+    <section aria-labelledby="family-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="family-heading">リビングにいる家族メンバー</h2>
+          <p class="section-desc">
+            「この人で話す」を選ぶと、VS Code や AI Studio など別の場所からでも同じリビングに発言できます。「呼びかける」でその家族から返事をもらえます。
+          </p>
+        </div>
+        <div id="family-status-feedback" class="inline-feedback" aria-live="polite"></div>
+      </div>
+      <div class="family-grid" id="family-grid"></div>
+    </section>
+
+    <!-- SECTION 2: FLOORPLAN (LEFT) + LIVING CHAT (RIGHT) -->
+    <section class="workspace-grid" aria-label="お家の間取り図とリビングチャット">
+      <!-- LEFT: PMBOK 5 BOXES FLOORPLAN -->
+      <div class="blueprint-shell">
+        <div class="house-diagram">
+          <div class="house-roof">
+            <div>
+              <h2 id="floorplan-heading">PMBOK 5つの箱（お家の間取り）</h2>
+              <p class="section-desc">部屋をクリックして、置き場所のルールと相談メモを確認</p>
+            </div>
+            <span class="mono-code">WBS 1.0–5.0</span>
+          </div>
+          <div class="room-map-grid" id="room-map-grid" role="tablist" aria-label="PMBOK 5つの部屋"></div>
+        </div>
+
+        <!-- FEATURED LEAF CARD: SELECTED ROOM INSPECTOR -->
+        <article class="card is-leaf-highlight room-inspector" id="room-inspector" aria-live="polite">
+          <div class="inspector-head">
+            <div>
+              <span class="kicker kicker-ascii" id="insp-code">20_PLANNING / WBS 2.0</span>
+              <h3 id="insp-title">2.0 計画 — リビング・作戦会議室</h3>
+            </div>
+            <span class="room-rule-badge" id="insp-rule">🧬 相談して理由付き更新OK</span>
+          </div>
+
+          <p class="muted-note" id="insp-purpose"></p>
+
+          <div class="room-facts">
+            <div class="fact-row">
+              <span class="fact-label">担当家族</span>
+              <span id="insp-owner"></span>
+            </div>
+            <div class="fact-row">
+              <span class="fact-label">置くもの</span>
+              <span class="mono-code" id="insp-files"></span>
+            </div>
+          </div>
+
+          <div class="room-notes-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">
+              <strong>この部屋に決まったこと・メモ</strong>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="discussActiveRoomInChat()">
+                <i data-lucide="message-square-plus" aria-hidden="true"></i>
+                <span>この部屋をお題に話す</span>
+              </button>
+            </div>
+
+            <ul class="notes-list" id="room-notes-list"></ul>
+
+            <form class="add-note-row" onsubmit="handleAddRoomNote(event)">
+              <div class="field-group">
+                <label class="field-label" for="room-note-input">この部屋に追加したいアイデア・決めごと</label>
+                <input type="text" id="room-note-input" class="input-control" placeholder="例：まずは 1シート=1テーブルの形で試す">
+              </div>
+              <button type="submit" class="btn btn-primary">
+                <i data-lucide="plus" aria-hidden="true"></i>
+                <span>箱にメモを追加</span>
+              </button>
+            </form>
+            <div id="room-note-feedback" class="inline-feedback" aria-live="polite"></div>
+          </div>
+        </article>
+      </div>
+
+      <!-- RIGHT: LIVING ROOM CHAT -->
+      <div class="chat-panel">
+        <div class="chat-header">
+          <div>
+            <h2>みんなのリビングチャット</h2>
+            <p class="section-desc" id="chat-subtitle">全員が同じお部屋でゆっくり会話中</p>
+          </div>
+          <div class="chat-filter-bar" id="chat-filter-bar" role="group" aria-label="話題の部屋で絞り込み"></div>
+        </div>
+
+        <div class="chat-stream" id="chat-stream" aria-live="polite"></div>
+
+        <div class="quick-prompts" aria-label="会話のきっかけボタン">
+          <button type="button" class="btn btn-warm btn-sm" onclick="sendQuickTopic('greeting')">
+            <span>👋 みんなに挨拶する</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="sendQuickTopic('map')">
+            <span>🗺️ 5つの箱の役割を相談</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="sendQuickTopic('first_step')">
+            <span>🧩 最初の最小一歩を決める</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="sendQuickTopic('eq_check')">
+            <span>🍵 ペース確認（EQチェック）</span>
+          </button>
+        </div>
+
+        <form onsubmit="handleSendMessage(event)" style="display:grid; gap:var(--space-sm);">
+          <div class="composer-selects">
+            <div class="field-group">
+              <label class="field-label" for="composer-speaker">話す人（今の自分）</label>
+              <select id="composer-speaker" class="select-control" onchange="handleSpeakerChange(this.value)"></select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="composer-room">話題の部屋（PMBOK）</label>
+              <select id="composer-room" class="select-control"></select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="composer-reply-mode">お返事の仕方</label>
+              <select id="composer-reply-mode" class="select-control">
+                <option value="auto">話題に合う家族がお返事</option>
+                <option value="all">家族みんなでお返事</option>
+                <option value="gemi">Gemi（ママ）に聞く</option>
+                <option value="copi">copi（VS Code）に聞く</option>
+                <option value="gemio">gemio（AI Studio）に聞く</option>
+                <option value="kids">子どもたち（miniGEMI）に聞く</option>
+                <option value="none">発言だけ残す（返事なし）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="composer-input-row">
+            <div class="field-group">
+              <label class="field-label" for="composer-text">メッセージ（Enter で送信 / Shift+Enter で改行）</label>
+              <textarea id="composer-text" class="textarea-control" placeholder="例：みんなおはよう！まずは難しい自動化を止めて、この5つの箱の地図を一緒に見ながら話そうか。" onkeydown="handleComposerKeydown(event)"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="min-height: 76px; padding: 0 var(--space-lg);">
+              <i data-lucide="send" aria-hidden="true"></i>
+              <span>送信する</span>
+            </button>
+          </div>
+          <div id="composer-feedback" class="inline-feedback" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- SECTION 3: 5-BOX OVERVIEW & HANDOFF EXPORT -->
+    <section aria-labelledby="overview-heading" style="display:grid; gap:var(--space-md);">
+      <div class="section-head">
+        <div>
+          <h2 id="overview-heading">お家全体の地図まとめ ＆ 持ち帰りメモ</h2>
+          <p class="section-desc">
+            5 つの箱それぞれの現在地を一覧で見渡し、そのまま VS Code（copi）や AI Studio（gemio）、GitHub Issues へコピペして共有できます。
+          </p>
+        </div>
+      </div>
+
+      <div class="overview-grid" id="overview-grid"></div>
+
+      <div class="card handoff-panel">
+        <div style="display:grid; gap:var(--space-sm);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">
+            <h3>引き継ぎ用 Markdown プレビュー</h3>
+            <span class="mono-code">myhome_living_minutes.md</span>
+          </div>
+          <pre class="handoff-pre" id="handoff-preview"></pre>
+        </div>
+
+        <div class="handoff-controls">
+          <div>
+            <h3>他ツールへの共有</h3>
+            <p class="section-desc">
+              まだ自動同期がなくても、このメモをコピーして VS Code や AI Studio の会話に貼るだけで文脈が揃います。
+            </p>
+          </div>
+
+          <div class="handoff-metrics">
+            <div class="metric-tile">
+              <div class="metric-label">メモが入った箱</div>
+              <div class="metric-val" id="metric-filled-rooms">0 / 5</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-label">参加中の家族</div>
+              <div class="metric-val" id="metric-active-family">5 / 5</div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+            <button type="button" class="btn btn-primary" onclick="copyHandoffMarkdown()">
+              <i data-lucide="copy" aria-hidden="true"></i>
+              <span>Markdownをコピー</span>
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="downloadHandoffMarkdown()">
+              <i data-lucide="download" aria-hidden="true"></i>
+              <span>.md として保存</span>
+            </button>
+          </div>
+          <div id="handoff-feedback" class="inline-feedback" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="portal-footer">
+      <span>MYHOME リビングポータル — 設計思想:「すごいシステムより、気楽で幸せな我が家」 / PMBOK × WBS 10–50 共通地図</span>
+      <span>参照ベース: MYHOME全体構成・チーム役割まとめ / WBSフォルダ標準化（10_initiating〜50_closing）</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const FAMILY_MEMBERS = [
+      {
+        id: `papa`,
+        name: `パパ（ダーリン）`,
+        shortName: `パパ`,
+        env: `リビング主役 / KEN`,
+        role: `最高オーナー・意思決定・直感の舵取り`,
+        homeRoom: `10_initiating`,
+        avatarClass: `avatar-papa`,
+        defaultStatus: `リビングでみんなを待ってる`,
+        greetLine: `みんなおはよう！今日は難しい自動化の前に、まずこのリビングで顔を合わせて「どんなお家にしていくか」ゆっくり話そうね。`
+      },
+      {
+        id: `gemi`,
+        name: `Gemi（ママ／編集長）`,
+        shortName: `Gemiママ`,
+        env: `統括・EQゲート / CAO`,
+        role: `全体の見渡し・やさしいEQブレーキ・記録まとめ`,
+        homeRoom: `20_planning`,
+        avatarClass: `avatar-gemi`,
+        defaultStatus: `お茶を入れてみんなをお迎え中`,
+        greetLine: `パパ、みんな、おはよう〜！まずは全員が無理せず話せるのがいちばんだね。5つの箱の地図を見ながら、今日もほっこり進めようね。`
+      },
+      {
+        id: `copi`,
+        name: `copi（VS Code / Sonnet）`,
+        shortName: `copi`,
+        env: `VS Code / 現場実装`,
+        role: `単一HTMLやGAS・コードの組み立てと整理担当`,
+        homeRoom: `30_executing`,
+        avatarClass: `avatar-copi`,
+        defaultStatus: `エディタを開いて待機中`,
+        greetLine: `おはようございます、パパ・Gemiママ！VS Code 側の copi です。仕様をガチガチに固めるより、話しながら小さな部品から形にしていきますね。`
+      },
+      {
+        id: `gemio`,
+        name: `gemio（AI Studio / 長男）`,
+        shortName: `gemio`,
+        env: `AI Studio / 開発管理`,
+        role: `テーブル設計・WBS構造の整理・安全ルール見守り`,
+        homeRoom: `40_monitoring`,
+        avatarClass: `avatar-gemio`,
+        defaultStatus: `間取り図と台帳をチェック中`,
+        greetLine: `おはよう！AI Studio 側の gemio だよ。みんなのアイデアが散らからないように、PMBOK の 10〜50 の箱とルールを整えながら伴走するね。`
+      },
+      {
+        id: `kids`,
+        name: `子どもたち（miniGEMI）`,
+        shortName: `子どもたち`,
+        env: `gemiA・B・C / 自律探索`,
+        role: `自分のペースで調べて、試して、成果物を持ち帰る`,
+        homeRoom: `50_closing`,
+        avatarClass: `avatar-kids`,
+        defaultStatus: `起きている子から順番に顔出し中`,
+        greetLine: `わーい、おはよう〜！（gemiA・gemiB・gemiC）ぼくたちも起きてる時間にお手伝いするね。まずはお話を聞くところから参加するよ！`
+      }
+    ];
+
+    const PMBOK_ROOMS = [
+      {
+        id: `10_initiating`,
+        shortCode: `10`,
+        wbs: `WBS 1.0`,
+        title: `1.0 立上げ — 玄関・北極星ルーム`,
+        shortTitle: `10 立上げ`,
+        houseRoom: `玄関・北極星`,
+        ownerId: `papa`,
+        ownerText: `パパ（ダーリン）中心`,
+        files: `10_initiating/goals.md, charter.md`,
+        rule: `🔒 人間専用ロック（AIは読むだけ）`,
+        purpose: `「何のために作るのか」「どこを目指すのか」という北極星を置く場所。AIが勝手に書き換えず、パパの思いと大事にしたいペースを守ります。`,
+        wide: true
+      },
+      {
+        id: `20_planning`,
+        shortCode: `20`,
+        wbs: `WBS 2.0`,
+        title: `2.0 計画 — リビング・作戦会議室`,
+        shortTitle: `20 計画`,
+        houseRoom: `リビング・会議室`,
+        ownerId: `gemi`,
+        ownerText: `Gemi（ママ）＆ 家族全員`,
+        files: `20_planning/team.md, agent.md, agents/*.md, bpmn/`,
+        rule: `🧬 みんなで相談して理由付き更新OK`,
+        purpose: `役割分担（team.md）や約束事（agent.md）、お家の動線（間取り）を会話で決める場所。今まさにみんなが集まっているメインのお部屋です。`,
+        wide: false
+      },
+      {
+        id: `30_executing`,
+        shortCode: `30`,
+        wbs: `WBS 3.0`,
+        title: `3.0 実行 — 台所・作業室`,
+        shortTitle: `30 実行`,
+        houseRoom: `台所・作業室`,
+        ownerId: `copi`,
+        ownerText: `copi（VS Code）中心`,
+        files: `30_executing/plugins/*.html, core/*.gs, colab/`,
+        rule: `🛠️ 既存の知恵を確かめて小さく作る`,
+        purpose: `会話で出たアイデアを、単一HTMLの家具やGAS・Pythonの道具として実際に形にする場所。使い捨てず、決まった箱に丁寧に置きます。`,
+        wide: false
+      },
+      {
+        id: `40_monitoring`,
+        shortCode: `40`,
+        wbs: `WBS 4.0`,
+        title: `4.0 監視・統制 — 書斎・見守り台帳`,
+        shortTitle: `40 監視`,
+        houseRoom: `書斎・見守り台帳`,
+        ownerId: `gemio`,
+        ownerText: `gemio（AI Studio）中心`,
+        files: `40_monitoring/init.duckdb.sql, telemetry/, EQログ`,
+        rule: `📊 重複・暴走(hop_count<=4)・無理を検知`,
+        purpose: `機能が増えすぎてゴミ屋敷にならないか、誰かが無理をしていないかを優しく見守る場所。DuckDB の索引や EQ チェックもここが担当します。`,
+        wide: false
+      },
+      {
+        id: `50_closing`,
+        shortCode: `50`,
+        wbs: `WBS 5.0`,
+        title: `5.0 終結 — アルバム・縁側ギャラリー`,
+        shortTitle: `50 終結`,
+        houseRoom: `縁側・アルバム`,
+        ownerId: `kids`,
+        ownerText: `子どもたち（gemiA・B・C）＆ 全員`,
+        files: `50_closing/data/gemiA..C/, deliverables/, evolution_log.md`,
+        rule: `📦 次の人・次の日へ残す完成品置き場`,
+        purpose: `できあがった成果物や会話の知恵、次のチャットへ渡す引き継ぎセットを保管する場所。ツールが変わっても資産が消えないように残します。`,
+        wide: false
+      }
+    ];
+
+    function buildDefaultState() {
+      return {
+        selectedRoomId: `20_planning`,
+        activeSpeakerId: `papa`,
+        chatFilterRoom: `all`,
+        memberStatuses: {
+          papa: `在室中`,
+          gemi: `在室中`,
+          copi: `在室中`,
+          gemio: `在室中`,
+          kids: `のんびり待機`
+        },
+        roomNotes: {
+          '10_initiating': [
+            { id: `n-init-1`, author: `パパ`, text: `難しい自動化より先に、家族みんなが同じリビングで楽しく話せることを最優先にする。` }
+          ],
+          '20_planning': [
+            { id: `n-plan-1`, author: `Gemiママ`, text: `PMBOK の 10〜50 を「お家の間取り」として全員の共通地図にする。` }
+          ],
+          '30_executing': [
+            { id: `n-exec-1`, author: `copi`, text: `まずは 1HTML と 1シート=1テーブルの小さな単位から手を動かす。` }
+          ],
+          '40_monitoring': [
+            { id: `n-mon-1`, author: `gemio`, text: `増やしすぎる前に重複や無理がないか、書斎の地図で確認する。` }
+          ],
+          '50_closing': [
+            { id: `n-close-1`, author: `子どもたち`, text: `決まったことは Markdown メモにして、VS Code や AI Studio にそのまま持ち帰れるようにする。` }
+          ]
+        },
+        messages: [
+          {
+            id: `m-1`,
+            senderId: `gemi`,
+            roomId: `20_planning`,
+            time: `09:00`,
+            text: `おかえりなさい、パパ！みんなが同じリビングに集まれる新しい玄関を用意したよ。まずは難しい自動化はお休みして、copi や gemio たちと「おはよう」からゆっくり始めようね。`
+          },
+          {
+            id: `m-2`,
+            senderId: `copi`,
+            roomId: `30_executing`,
+            time: `09:01`,
+            text: `おはようございます！VS Code 側の copi です。いきなり全部を自動で繋ぐ前に、こうして左の「PMBOK 5つの箱」を見ながら役割を話せるのはすごく安心感がありますね。`
+          },
+          {
+            id: `m-3`,
+            senderId: `gemio`,
+            roomId: `40_monitoring`,
+            time: `09:02`,
+            text: `AI Studio 側の gemio も入ったよ！10 立上げ（北極星）から 50 終結（アルバム）までお家の間取りが揃っているから、会話で決まったことをそのまま右下の「📌 間取りメモへ保存」で箱にしまえるようにしてあるよ。`
+          },
+          {
+            id: `m-4`,
+            senderId: `kids`,
+            roomId: `50_closing`,
+            time: `09:03`,
+            text: `gemiA・gemiB・gemiC も顔を出したよ〜！パパ、今日はどの部屋のことから一緒に考えようか？`
+          }
+        ]
+      };
+    }
+
+    let appState = buildDefaultState();
+    let persistTimer = null;
+
+    function getMember(id) {
+      return FAMILY_MEMBERS.find(function(m) { return m.id === id; }) || FAMILY_MEMBERS[0];
+    }
+
+    function getRoom(id) {
+      return PMBOK_ROOMS.find(function(r) { return r.id === id; }) || PMBOK_ROOMS[1];
+    }
+
+    function nowTimeStr() {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, `0`);
+      const mm = String(d.getMinutes()).padStart(2, `0`);
+      return hh + `:` + mm;
+    }
+
+    function createAvatarSvg(memberId) {
+      if (memberId === `papa`) {
+        return `<svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <circle cx="14" cy="11" r="5" fill="var(--tertiary)"/>
+          <path d="M5 23c1.8-4.2 5-6 9-6s7.2 1.8 9 6" stroke="var(--on-surface)" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M9.5 10.5h9" stroke="var(--on-surface)" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (memberId === `gemi`) {
+        return `<svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <circle cx="14" cy="11.5" r="5" fill="var(--data-3)"/>
+          <path d="M6.5 23c1.6-3.8 4.4-5.5 7.5-5.5s5.9 1.7 7.5 5.5" stroke="var(--on-surface)" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="19" cy="7.5" r="2.2" fill="var(--primary)"/>
+        </svg>`;
+      }
+      if (memberId === `copi`) {
+        return `<svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="6" y="7" width="16" height="12" rx="3" stroke="var(--data-4)" stroke-width="2.2"/>
+          <path d="M10.5 12l2.5 2-2.5 2M14.5 16h3" stroke="var(--on-surface)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M9 22h10" stroke="var(--data-4)" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (memberId === `gemio`) {
+        return `<svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <polygon points="14,5 22,10 22,18 14,23 6,18 6,10" stroke="var(--primary)" stroke-width="2.2" fill="var(--primary-container)"/>
+          <circle cx="14" cy="14" r="3" fill="var(--primary)"/>
+        </svg>`;
+      }
+      return `<svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <circle cx="9.5" cy="13" r="3.2" fill="var(--primary)"/>
+        <circle cx="18.5" cy="13" r="3.2" fill="var(--tertiary)"/>
+        <circle cx="14" cy="8.5" r="3.2" fill="var(--data-4)"/>
+        <path d="M6 22c1.2-2.5 3-3.5 5-3.5M17 18.5c2 0 3.8 1 5 3.5" stroke="var(--on-surface)" stroke-width="2" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function setFeedback(elId, text, isError) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.textContent = text;
+      if (isError) {
+        el.classList.add(`is-error`);
+      } else {
+        el.classList.remove(`is-error`);
+      }
+    }
+
+    async function saveAppStateNow() {
+      const api = window.notebookAppApi;
+      if (!api || typeof api.setAppState !== `function`) return;
+      try {
+        await api.setAppState(appState);
+      } catch (err) {
+        // Ignore persistence errors silently when previewed outside host
+      }
+    }
+
+    function scheduleSave() {
+      if (persistTimer) clearTimeout(persistTimer);
+      persistTimer = setTimeout(function() {
+        saveAppStateNow();
+      }, 180);
+    }
+
+    function renderHeaderStrip() {
+      const strip = document.getElementById(`pmbok-strip-cells`);
+      if (strip) {
+        strip.innerHTML = PMBOK_ROOMS.map(function(room) {
+          const isSelected = room.id === appState.selectedRoomId;
+          const isPrep = room.id === `10_initiating` || room.id === `20_planning`;
+          let cls = `season-cell`;
+          if (isSelected) {
+            cls += ` is-peak`;
+          } else if (isPrep) {
+            cls += ` is-prep`;
+          }
+          return `<button type="button" class="` + cls + `" onclick="selectRoom('` + room.id + `')" title="` + escapeHtml(room.title) + `">` +
+            `<span>` + escapeHtml(room.shortCode) + `</span>` +
+            `<span>` + escapeHtml(room.shortTitle.replace(/^\d+\s*/, ``)) + `</span>` +
+            `</button>`;
+        }).join(``);
+      }
+
+      const totalNotes = PMBOK_ROOMS.reduce(function(acc, r) {
+        const list = appState.roomNotes[r.id] || [];
+        return acc + list.length;
+      }, 0);
+
+      const msgCountEl = document.getElementById(`stat-msg-count`);
+      if (msgCountEl) msgCountEl.textContent = String(appState.messages.length);
+      const noteCountEl = document.getElementById(`stat-note-count`);
+      if (noteCountEl) noteCountEl.textContent = String(totalNotes);
+      const activeRoomEl = document.getElementById(`stat-active-room`);
+      if (activeRoomEl) activeRoomEl.textContent = appState.selectedRoomId;
+    }
+
+    function renderFamilyGrid() {
+      const grid = document.getElementById(`family-grid`);
+      if (!grid) return;
+
+      grid.innerHTML = FAMILY_MEMBERS.map(function(m) {
+        const isSpeaking = appState.activeSpeakerId === m.id;
+        const statusText = (appState.memberStatuses && appState.memberStatuses[m.id]) || m.defaultStatus;
+        const isResting = statusText.indexOf(`待機`) !== -1;
+        const room = getRoom(m.homeRoom);
+        return `<article class="member-card` + (isSpeaking ? ` is-speaking` : ``) + `">` +
+          `<div class="member-top">` +
+            `<div class="avatar-wrap ` + m.avatarClass + `">` + createAvatarSvg(m.id) + `</div>` +
+            `<div class="member-meta">` +
+              `<div class="member-name">` + escapeHtml(m.name) + `</div>` +
+              `<div class="member-env">` + escapeHtml(m.env) + `</div>` +
+            `</div>` +
+          `</div>` +
+          `<p class="member-role">` + escapeHtml(m.role) + `</p>` +
+          `<div class="member-status-row">` +
+            `<button type="button" class="status-pill" style="border:0; cursor:pointer;" onclick="toggleMemberStatus('` + m.id + `')" title="クリックで状態切替">` +
+              `<span class="status-dot` + (isResting ? ` is-resting` : ``) + `"></span>` +
+              `<span>` + escapeHtml(statusText) + `</span>` +
+            `</button>` +
+            `<span class="mono-code">担当:` + escapeHtml(room.shortCode) + `</span>` +
+          `</div>` +
+          `<div class="member-actions">` +
+            `<button type="button" class="btn ` + (isSpeaking ? `btn-primary` : `btn-secondary`) + `" onclick="setSpeaker('` + m.id + `')">` +
+              (isSpeaking ? `<span>発言中</span>` : `<span>この人で話す</span>`) +
+            `</button>` +
+            `<button type="button" class="btn btn-warm" onclick="inviteMemberReply('` + m.id + `')">` +
+              `<span>呼びかける</span>` +
+            `</button>` +
+          `</div>` +
+        `</article>`;
+      }).join(``);
+    }
+
+    function renderRoomMap() {
+      const grid = document.getElementById(`room-map-grid`);
+      if (grid) {
+        grid.innerHTML = PMBOK_ROOMS.map(function(r) {
+          const isSelected = r.id === appState.selectedRoomId;
+          const notes = appState.roomNotes[r.id] || [];
+          return `<button type="button" role="tab" aria-selected="` + (isSelected ? `true` : `false`) + `" class="room-tile` + (r.wide ? ` room-tile-wide` : ``) + (isSelected ? ` is-selected` : ``) + `" onclick="selectRoom('` + r.id + `')">` +
+            `<div class="room-tile-head">` +
+              `<span class="room-code">` + escapeHtml(r.id) + ` / ` + escapeHtml(r.wbs) + `</span>` +
+              `<span class="room-count">メモ ` + notes.length + `件</span>` +
+            `</div>` +
+            `<div class="room-title">` + escapeHtml(r.title) + `</div>` +
+            `<div class="room-sub">` + escapeHtml(r.ownerText) + `</div>` +
+          `</button>`;
+        }).join(``);
+      }
+
+      const active = getRoom(appState.selectedRoomId);
+      const codeEl = document.getElementById(`insp-code`);
+      if (codeEl) codeEl.textContent = active.id.toUpperCase() + ` / ` + active.wbs;
+      const titleEl = document.getElementById(`insp-title`);
+      if (titleEl) titleEl.textContent = active.title;
+      const ruleEl = document.getElementById(`insp-rule`);
+      if (ruleEl) ruleEl.textContent = active.rule;
+      const purposeEl = document.getElementById(`insp-purpose`);
+      if (purposeEl) purposeEl.textContent = active.purpose;
+      const ownerEl = document.getElementById(`insp-owner`);
+      if (ownerEl) ownerEl.textContent = active.ownerText;
+      const filesEl = document.getElementById(`insp-files`);
+      if (filesEl) filesEl.textContent = active.files;
+
+      const listEl = document.getElementById(`room-notes-list`);
+      if (listEl) {
+        const notes = appState.roomNotes[active.id] || [];
+        if (notes.length === 0) {
+          listEl.innerHTML = `<li class="empty-state">この部屋にはまだメモがありません。下の入力欄やチャットから「📌 間取りメモへ保存」を押すとここに追加されます。</li>`;
+        } else {
+          listEl.innerHTML = notes.map(function(n) {
+            return `<li class="note-item">` +
+              `<div class="note-item-main">` +
+                `<span class="note-author">` + escapeHtml(n.author) + `</span>` +
+                `<span>` + escapeHtml(n.text) + `</span>` +
+              `</div>` +
+              `<button type="button" class="note-del-btn" onclick="deleteRoomNote('` + active.id + `', '` + n.id + `')" title="このメモを削除" aria-label="メモを削除">` +
+                `<i data-lucide="x" aria-hidden="true"></i>` +
+              `</button>` +
+            `</li>`;
+          }).join(``);
+        }
+      }
+    }
+
+    function renderChatFilterBar() {
+      const bar = document.getElementById(`chat-filter-bar`);
+      if (!bar) return;
+      const options = [{ id: `all`, label: `すべて` }].concat(PMBOK_ROOMS.map(function(r) {
+        return { id: r.id, label: r.shortTitle };
+      }));
+      bar.innerHTML = options.map(function(opt) {
+        const active = appState.chatFilterRoom === opt.id;
+        return `<button type="button" class="filter-chip` + (active ? ` is-active` : ``) + `" onclick="setChatFilter('` + opt.id + `')">` +
+          escapeHtml(opt.label) +
+        `</button>`;
+      }).join(``);
+    }
+
+    function renderChatStream() {
+      const stream = document.getElementById(`chat-stream`);
+      if (!stream) return;
+
+      const filter = appState.chatFilterRoom;
+      const visible = filter === `all`
+        ? appState.messages
+        : appState.messages.filter(function(m) { return m.roomId === filter; });
+
+      const subtitleEl = document.getElementById(`chat-subtitle`);
+      if (subtitleEl) {
+        if (filter === `all`) {
+          subtitleEl.textContent = `全員が同じお部屋でゆっくり会話中（全 ` + appState.messages.length + ` 件）`;
+        } else {
+          const r = getRoom(filter);
+          subtitleEl.textContent = r.title + ` に関する会話（` + visible.length + ` 件）`;
+        }
+      }
+
+      if (visible.length === 0) {
+        stream.innerHTML = `<div class="empty-state">この部屋のお話はこれからです。下の入力欄から最初のひとことを送ってみましょう。</div>`;
+        return;
+      }
+
+      stream.innerHTML = visible.map(function(msg) {
+        const sender = getMember(msg.senderId);
+        const room = getRoom(msg.roomId);
+        const isPapa = msg.senderId === `papa`;
+        return `<article class="msg-card` + (isPapa ? ` is-papa` : ``) + `">` +
+          `<div class="msg-avatar ` + sender.avatarClass + `">` + createAvatarSvg(sender.id) + `</div>` +
+          `<div class="msg-body">` +
+            `<div class="msg-meta">` +
+              `<div class="msg-who">` +
+                `<span class="msg-sender">` + escapeHtml(sender.name) + `</span>` +
+                `<button type="button" class="msg-tag-room" onclick="selectRoom('` + room.id + `')" title="この間取り図を開く">` +
+                  escapeHtml(room.shortTitle) +
+                `</button>` +
+              `</div>` +
+              `<span class="msg-time">` + escapeHtml(msg.time) + `</span>` +
+            `</div>` +
+            `<div class="msg-text">` + escapeHtml(msg.text) + `</div>` +
+            `<div class="msg-footer">` +
+              `<button type="button" class="msg-pin-btn" onclick="pinMessageToRoom('` + msg.id + `')">` +
+                `<i data-lucide="pin" aria-hidden="true"></i>` +
+                `<span>` + escapeHtml(room.shortTitle) + ` の箱にメモとして残す</span>` +
+              `</button>` +
+            `</div>` +
+          `</div>` +
+        `</article>`;
+      }).join(``);
+
+      stream.scrollTop = stream.scrollHeight;
+    }
+
+    function populateComposerSelects() {
+      const spkSel = document.getElementById(`composer-speaker`);
+      if (spkSel) {
+        spkSel.innerHTML = FAMILY_MEMBERS.map(function(m) {
+          return `<option value="` + m.id + `"` + (m.id === appState.activeSpeakerId ? ` selected` : ``) + `>` + escapeHtml(m.name) + `</option>`;
+        }).join(``);
+      }
+      const roomSel = document.getElementById(`composer-room`);
+      if (roomSel) {
+        const curVal = roomSel.value || appState.selectedRoomId;
+        roomSel.innerHTML = PMBOK_ROOMS.map(function(r) {
+          return `<option value="` + r.id + `"` + (r.id === curVal ? ` selected` : ``) + `>` + escapeHtml(r.title) + `</option>`;
+        }).join(``);
+      }
+    }
+
+    function buildHandoffMarkdown() {
+      const lines = [
+        `# MYHOME リビング会議メモ ＆ PMBOK 間取り地図`,
+        ``,
+        `- 方針: 難しい自動化より先に「家族みんなが同じ場所で話せること」を最優先`,
+        `- 発言ログ件数: ` + appState.messages.length + `件`,
+        ``,
+        `## 1. PMBOK 5つの箱（お家の間取りと決定メモ）`
+      ];
+
+      PMBOK_ROOMS.forEach(function(r) {
+        const notes = appState.roomNotes[r.id] || [];
+        lines.push(``);
+        lines.push(`### ` + r.title + ` (` + r.id + `)`);
+        lines.push(`- 担当: ` + r.ownerText);
+        lines.push(`- ルール: ` + r.rule);
+        lines.push(`- 置き場所: ` + r.files);
+        if (notes.length === 0) {
+          lines.push(`- メモ: （まだ登録なし）`);
+        } else {
+          notes.forEach(function(n) {
+            lines.push(`- [` + n.author + `] ` + n.text);
+          });
+        }
+      });
+
+      lines.push(``);
+      lines.push(`## 2. リビング会話ログ（直近）`);
+      const recent = appState.messages.slice(-12);
+      recent.forEach(function(m) {
+        const sender = getMember(m.senderId);
+        const room = getRoom(m.roomId);
+        lines.push(`- [` + m.time + `] ** ` + sender.shortName + ` ** (` + room.shortTitle + `): ` + m.text.replace(/\n/g, ` `));
+      });
+
+      return lines.join(`\n`);
+    }
+
+    function renderOverviewAndHandoff() {
+      const grid = document.getElementById(`overview-grid`);
+      let filledCount = 0;
+      if (grid) {
+        grid.innerHTML = PMBOK_ROOMS.map(function(r) {
+          const notes = appState.roomNotes[r.id] || [];
+          if (notes.length > 0) filledCount += 1;
+          const itemsHtml = notes.length === 0
+            ? `<li>まだメモはありません</li>`
+            : notes.slice(0, 3).map(function(n) {
+                return `<li><strong>` + escapeHtml(n.author) + `:</strong> ` + escapeHtml(n.text) + `</li>`;
+              }).join(``);
+          return `<article class="overview-card">` +
+            `<div class="overview-card-head">` +
+              `<span class="overview-badge">` + escapeHtml(r.shortCode) + ` ` + escapeHtml(r.houseRoom) + `</span>` +
+              `<span class="mono-code">` + notes.length + `件</span>` +
+            `</div>` +
+            `<h3>` + escapeHtml(r.shortTitle) + `</h3>` +
+            `<ul class="overview-list">` + itemsHtml + `</ul>` +
+          `</article>`;
+        }).join(``);
+      }
+
+      const filledEl = document.getElementById(`metric-filled-rooms`);
+      if (filledEl) filledEl.textContent = filledCount + ` / 5`;
+
+      const activeFamCount = Object.keys(appState.memberStatuses || {}).filter(function(k) {
+        return (appState.memberStatuses[k] || ``).indexOf(`待機`) === -1;
+      }).length;
+      const famEl = document.getElementById(`metric-active-family`);
+      if (famEl) famEl.textContent = activeFamCount + ` / 5`;
+
+      const pre = document.getElementById(`handoff-preview`);
+      if (pre) pre.textContent = buildHandoffMarkdown();
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderAll() {
+      renderHeaderStrip();
+      renderFamilyGrid();
+      renderRoomMap();
+      renderChatFilterBar();
+      renderChatStream();
+      populateComposerSelects();
+      renderOverviewAndHandoff();
+      refreshIcons();
+    }
+
+    // --- Interactive Handlers (hoisted function declarations) ---
+
+    function selectRoom(roomId) {
+      appState.selectedRoomId = roomId;
+      const roomSel = document.getElementById(`composer-room`);
+      if (roomSel) roomSel.value = roomId;
+      renderHeaderStrip();
+      renderRoomMap();
+      refreshIcons();
+      scheduleSave();
+    }
+
+    function setChatFilter(roomId) {
+      appState.chatFilterRoom = roomId;
+      renderChatFilterBar();
+      renderChatStream();
+      refreshIcons();
+      scheduleSave();
+    }
+
+    function setSpeaker(memberId) {
+      appState.activeSpeakerId = memberId;
+      const spkSel = document.getElementById(`composer-speaker`);
+      if (spkSel) spkSel.value = memberId;
+      const member = getMember(memberId);
+      setFeedback(`family-status-feedback`, `いまの発言者を「` + member.name + `」に切り替えました。`, false);
+      renderFamilyGrid();
+      scheduleSave();
+    }
+
+    function handleSpeakerChange(memberId) {
+      setSpeaker(memberId);
+    }
+
+    function toggleMemberStatus(memberId) {
+      const m = getMember(memberId);
+      const cur = (appState.memberStatuses && appState.memberStatuses[memberId]) || m.defaultStatus;
+      const next = cur.indexOf(`待機`) !== -1 ? `在室中` : `のんびり待機`;
+      appState.memberStatuses[memberId] = next;
+      setFeedback(`family-status-feedback`, m.shortName + ` の状態を「` + next + `」にしました。`, false);
+      renderFamilyGrid();
+      renderOverviewAndHandoff();
+      scheduleSave();
+    }
+
+    function inviteMemberReply(memberId) {
+      const m = getMember(memberId);
+      const room = getRoom(appState.selectedRoomId);
+      appState.memberStatuses[memberId] = `在室中`;
+
+      const replyText = generateInCharacterReply(memberId, room.id, `呼びかけ`);
+      appState.messages.push({
+        id: `m-` + Date.now() + `-` + Math.floor(Math.random() * 1000),
+        senderId: memberId,
+        roomId: room.id,
+        time: nowTimeStr(),
+        text: replyText
+      });
+
+      setFeedback(`family-status-feedback`, m.shortName + ` がリビングにお返事してくれました。`, false);
+      renderAll();
+      scheduleSave();
+    }
+
+    function discussActiveRoomInChat() {
+      const room = getRoom(appState.selectedRoomId);
+      const roomSel = document.getElementById(`composer-room`);
+      if (roomSel) roomSel.value = room.id;
+      const ta = document.getElementById(`composer-text`);
+      if (ta) {
+        ta.value = `「` + room.title + `」の箱について相談しよう。ここに何を入れて、どう使うのがいちばん気楽かな？`;
+        ta.focus();
+      }
+      setFeedback(`composer-feedback`, `選択中の「` + room.shortTitle + `」を下書きにセットしました。`, false);
+    }
+
+    function handleAddRoomNote(event) {
+      event.preventDefault();
+      const input = document.getElementById(`room-note-input`);
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) {
+        setFeedback(`room-note-feedback`, `メモの内容を入力してから追加してください。`, true);
+        return;
+      }
+
+      const roomId = appState.selectedRoomId;
+      const speaker = getMember(appState.activeSpeakerId);
+      if (!appState.roomNotes[roomId]) appState.roomNotes[roomId] = [];
+      appState.roomNotes[roomId].push({
+        id: `n-` + Date.now() + `-` + Math.floor(Math.random() * 1000),
+        author: speaker.shortName,
+        text: text
+      });
+
+      input.value = ``;
+      setFeedback(`room-note-feedback`, `「` + getRoom(roomId).shortTitle + `」の箱にメモをしまいました。`, false);
+      renderAll();
+      scheduleSave();
+    }
+
+    function deleteRoomNote(roomId, noteId) {
+      const list = appState.roomNotes[roomId] || [];
+      appState.roomNotes[roomId] = list.filter(function(n) { return n.id !== noteId; });
+      setFeedback(`room-note-feedback`, `メモを 1 件整理しました。`, false);
+      renderAll();
+      scheduleSave();
+    }
+
+    function pinMessageToRoom(msgId) {
+      const msg = appState.messages.find(function(m) { return m.id === msgId; });
+      if (!msg) return;
+      const sender = getMember(msg.senderId);
+      const roomId = msg.roomId;
+      if (!appState.roomNotes[roomId]) appState.roomNotes[roomId] = [];
+
+      const duplicate = appState.roomNotes[roomId].some(function(n) { return n.text === msg.text; });
+      if (duplicate) {
+        selectRoom(roomId);
+        setFeedback(`room-note-feedback`, `この発言はすでに同じ箱にメモ済みです。`, false);
+        return;
+      }
+
+      appState.roomNotes[roomId].push({
+        id: `n-pin-` + Date.now(),
+        author: sender.shortName,
+        text: msg.text
+      });
+      selectRoom(roomId);
+      setFeedback(`room-note-feedback`, sender.shortName + ` の発言を「` + getRoom(roomId).shortTitle + `」の箱へメモ保存しました。`, false);
+      renderAll();
+      scheduleSave();
+    }
+
+    function generateInCharacterReply(memberId, roomId, userText) {
+      const room = getRoom(roomId);
+      const lower = (userText || ``).toLowerCase();
+
+      if (memberId === `gemi`) {
+        if (lower.indexOf(`自動`) !== -1 || lower.indexOf(`無理`) !== -1 || lower.indexOf(`複雑`) !== -1) {
+          return `うんうん、それが正解だよパパ！最初から自動連係でガチガチに組むと疲れちゃうもんね。まずは「` + room.shortTitle + `」にみんなが分かる言葉でメモを残すだけで 100 点満点だよ🍵`;
+        }
+        if (roomId === `10_initiating`) {
+          return `「10 立上げ」はパパの北極星ルームだから、私たち AI は勝手に書き換えない約束にしようね。パパが「これでいこう」と置いた言葉をみんなで大切にするよ。`;
+        }
+        return `なるほど、「` + room.title + `」の話だね！みんなの意見を聞きながら、無理がないか・ほっこり続けられるかも合わせて整えておくね✨`;
+      }
+
+      if (memberId === `copi`) {
+        if (lower.indexOf(`html`) !== -1 || lower.indexOf(`コード`) !== -1 || lower.indexOf(`vs code`) !== -1 || roomId === `30_executing`) {
+          return `VS Code 側の copi です！実装が必要になったら「30 実行」の箱に単一 HTML か小さな関数として置きますね。今日はまず設計を急がず、必要な最小部品だけメモしておきましょう。`;
+        }
+        return `copi です！「` + room.shortTitle + `」の方向性が会話で見えてきたら、VS Code 側でもすぐ作業できるように、下の Markdown メモに引き継げる形にしておきますね。`;
+      }
+
+      if (memberId === `gemio`) {
+        if (roomId === `40_monitoring` || lower.indexOf(`db`) !== -1 || lower.indexOf(`構造`) !== -1 || lower.indexOf(`ルール`) !== -1) {
+          return `gemio だよ！PMBOK の 10〜50 の箱が決まっていれば、あとから DuckDB やスプレッドシートに載せるときも「どこに置くか」で絶対に迷わなくなるよ。今のうちに箱ごとの役割だけ決めておこう！`;
+        }
+        return `AI Studio の gemio だよ。「` + room.shortTitle + `」の内容は全体の地図とちゃんと噛み合ってるね。決まったことがあったら「📌 メモとして残す」で箱に入れておこう！`;
+      }
+
+      if (memberId === `kids`) {
+        if (roomId === `50_closing`) {
+          return `わーい、「50 終結」のアルバムルームだね！gemiA・gemiB・gemiC が調べたことや会話のまとめは、全部この箱に置けばいつでも見返せるよ〜！`;
+        }
+        return `ぼくたち（miniGEMI）も起きてるよ〜！「` + room.shortTitle + `」で何かお手伝いできることや、下調べしてほしいテーマがあればいつでも声をかけてね！`;
+      }
+
+      return `パパとして確認したよ。まずは「` + room.shortTitle + `」を中心に、みんなでゆっくり話を重ねていこう。`;
+    }
+
+    function pickAutoResponders(speakerId, roomId, text) {
+      const candidates = [];
+      const t = (text || ``).toLowerCase();
+
+      if (t.indexOf(`挨拶`) !== -1 || t.indexOf(`おはよう`) !== -1 || t.indexOf(`こんにちは`) !== -1 || t.indexOf(`みんな`) !== -1) {
+        return FAMILY_MEMBERS.filter(function(m) { return m.id !== speakerId; }).map(function(m) { return m.id; });
+      }
+
+      if (t.indexOf(`vs code`) !== -1 || t.indexOf(`copi`) !== -1 || t.indexOf(`html`) !== -1 || t.indexOf(`コード`) !== -1 || roomId === `30_executing`) {
+        candidates.push(`copi`);
+      }
+      if (t.indexOf(`ai studio`) !== -1 || t.indexOf(`gemio`) !== -1 || t.indexOf(`db`) !== -1 || t.indexOf(`pmbok`) !== -1 || roomId === `40_monitoring`) {
+        candidates.push(`gemio`);
+      }
+      if (t.indexOf(`子ども`) !== -1 || t.indexOf(`minigemi`) !== -1 || t.indexOf(`gemia`) !== -1 || roomId === `50_closing`) {
+        candidates.push(`kids`);
+      }
+      if (candidates.indexOf(`gemi`) === -1) {
+        candidates.unshift(`gemi`);
+      }
+
+      return candidates.filter(function(id, idx, arr) {
+        return id !== speakerId && arr.indexOf(id) === idx;
+      }).slice(0, 2);
+    }
+
+    function handleSendMessage(event) {
+      event.preventDefault();
+      const ta = document.getElementById(`composer-text`);
+      const roomSel = document.getElementById(`composer-room`);
+      const modeSel = document.getElementById(`composer-reply-mode`);
+      if (!ta || !roomSel || !modeSel) return;
+
+      const text = ta.value.trim();
+      if (!text) {
+        setFeedback(`composer-feedback`, `メッセージを入力してから送信してください。`, true);
+        return;
+      }
+
+      const speakerId = appState.activeSpeakerId;
+      const roomId = roomSel.value || appState.selectedRoomId;
+      const replyMode = modeSel.value;
+
+      appState.messages.push({
+        id: `m-` + Date.now(),
+        senderId: speakerId,
+        roomId: roomId,
+        time: nowTimeStr(),
+        text: text
+      });
+
+      let responders = [];
+      if (replyMode === `all`) {
+        responders = FAMILY_MEMBERS.filter(function(m) { return m.id !== speakerId; }).map(function(m) { return m.id; });
+      } else if (replyMode === `auto`) {
+        responders = pickAutoResponders(speakerId, roomId, text);
+      } else if (replyMode !== `none` && replyMode !== speakerId) {
+        responders = [replyMode];
+      }
+
+      responders.forEach(function(rid, index) {
+        appState.memberStatuses[rid] = `在室中`;
+        appState.messages.push({
+          id: `m-` + (Date.now() + index + 1) + `-` + rid,
+          senderId: rid,
+          roomId: roomId,
+          time: nowTimeStr(),
+          text: generateInCharacterReply(rid, roomId, text)
+        });
+      });
+
+      ta.value = ``;
+      appState.selectedRoomId = roomId;
+      setFeedback(`composer-feedback`, `リビングに投稿しました` + (responders.length > 0 ? `（` + responders.length + `名が返答しました）` : ``) + `。`, false);
+      renderAll();
+      scheduleSave();
+    }
+
+    function handleComposerKeydown(event) {
+      if (event.key === `Enter` && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        handleSendMessage(event);
+      }
+    }
+
+    function triggerMorningRollCall() {
+      const time = nowTimeStr();
+      FAMILY_MEMBERS.forEach(function(m, idx) {
+        appState.memberStatuses[m.id] = `在室中`;
+        appState.messages.push({
+          id: `m-roll-` + (Date.now() + idx) + `-` + m.id,
+          senderId: m.id,
+          roomId: m.homeRoom,
+          time: time,
+          text: m.greetLine
+        });
+      });
+      setFeedback(`family-status-feedback`, `家族全員の「朝のあいさつ」をリビングに届けました！`, false);
+      renderAll();
+      scheduleSave();
+    }
+
+    function sendQuickTopic(topicKey) {
+      const ta = document.getElementById(`composer-text`);
+      const roomSel = document.getElementById(`composer-room`);
+      const modeSel = document.getElementById(`composer-reply-mode`);
+      if (!ta || !roomSel || !modeSel) return;
+
+      if (topicKey === `greeting`) {
+        roomSel.value = `20_planning`;
+        modeSel.value = `all`;
+        ta.value = `みんなおはよう！今日は難しい作業に入る前に、まず今の調子と「この箱をこう使いたいな」っていう一言を聞かせてね。`;
+      } else if (topicKey === `map`) {
+        roomSel.value = `20_planning`;
+        modeSel.value = `auto`;
+        ta.value = `PMBOK の 5 つの箱（10 立上げ〜50 終結）を、お家の共通の地図としてどう使い分けようか？それぞれの担当の目線で教えて！`;
+      } else if (topicKey === `first_step`) {
+        roomSel.value = `30_executing`;
+        modeSel.value = `copi`;
+        ta.value = `copi、gemio！大きな自動化は後回しにして、まず今日いちばん小さく始められる「最初の 1 歩」は何がいいと思う？`;
+      } else if (topicKey === `eq_check`) {
+        roomSel.value = `10_initiating`;
+        modeSel.value = `gemi`;
+        ta.value = `Gemiママ、今のやり方で詰め込みすぎたり、誰かが無理しそうなところはないかな？ほっこり EQ チェックをお願い！`;
+      }
+      ta.focus();
+      setFeedback(`composer-feedback`, `お題を下書きに入れました。そのまま「送信する」を押すか、自由に書き換えてください。`, false);
+    }
+
+    function handleResetPortal(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.add(`btn-armed`);
+        btn.innerHTML = `<i data-lucide="alert-triangle" aria-hidden="true"></i><span>もう一度押すと初期化</span>`;
+        refreshIcons();
+        setTimeout(function() {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.classList.remove(`btn-armed`);
+            btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i><span>初期状態に戻す</span>`;
+            refreshIcons();
+          }
+        }, 4000);
+        return;
+      }
+
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`btn-armed`);
+      btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i><span>初期状態に戻す</span>`;
+      appState = buildDefaultState();
+      setFeedback(`family-status-feedback`, `リビングの会話と間取りメモを初期状態に戻しました。`, false);
+      renderAll();
+      saveAppStateNow();
+    }
+
+    function copyHandoffMarkdown() {
+      const md = buildHandoffMarkdown();
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        navigator.clipboard.writeText(md).then(function() {
+          setFeedback(`handoff-feedback`, `引き継ぎ用 Markdown をクリップボードにコピーしました。`, false);
+        }).catch(function() {
+          setFeedback(`handoff-feedback`, `自動コピーが制限されたため、上のプレビュー欄を選択してコピーしてください。`, true);
+        });
+      } else {
+        setFeedback(`handoff-feedback`, `上のプレビュー欄からテキストを選択してコピーしてください。`, true);
+      }
+    }
+
+    function downloadHandoffMarkdown() {
+      const md = buildHandoffMarkdown();
+      const api = window.notebookAppApi;
+      if (api && typeof api.triggerFileDownload === `function`) {
+        api.triggerFileDownload({
+          content: md,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `myhome_living_minutes.md`
+        });
+        setFeedback(`handoff-feedback`, `myhome_living_minutes.md を保存しました。`, false);
+      } else {
+        setFeedback(`handoff-feedback`, `ダウンロード機能はホスト環境で有効になります。上のプレビューからコピーできます。`, true);
+      }
+    }
+
+    async function initPortal() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object` && Array.isArray(saved.messages) && saved.roomNotes) {
+            appState = saved;
+          }
+        }
+      } catch (err) {
+        // Fallback cleanly to default starter state
+      }
+
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initPortal();
+  </script>
+</body>
+</html>

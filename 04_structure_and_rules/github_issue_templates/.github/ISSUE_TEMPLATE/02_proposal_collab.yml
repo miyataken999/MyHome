@@ -1,0 +1,47 @@
+name: "✨ 改善提案・使ってみた・コラボ（アイデア大歓迎！）"
+description: "機能改善のアイデア、使ってみた報告、別ツールとの連携提案・PR相談はこちらから🚀"
+title: "[提案] "
+labels: ["enhancement", "collaboration"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### ✨ 改善提案・コラボ窓口
+        「ここをこうしたらもっと良さそう！」「こんな案件でも使えたよ！」という前向きな提案は大歓迎です🙌
+        オープンな場でアイデアを出し合って、みんなで面白い仕組みを育てましょう！
+
+  - type: dropdown
+    id: prop_type
+    attributes:
+      label: "📌 提案のタイプ"
+      options:
+        - "新機能・新しい案件パターンの提案"
+        - "既存機能の改善（UI / 速度 / 連携）"
+        - "使ってみた・事例報告"
+        - "PR・共同開発の相談"
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: "① 提案・アイデアの概要"
+      placeholder: "例：Google Vidsの入力欄に、DuckDBの集計結果をそのまま台本化して流し込むボタンがあると便利そう！"
+    validations:
+      required: true
+
+  - type: input
+    id: target_area
+    attributes:
+      label: "② 関連する機能・ファイル（わかれば）"
+      placeholder: "例：rpa_mermaid.js / gws_workspace_creator_plugin.js / DuckDB SQLタブ など"
+    validations:
+      required: false
+
+  - type: textarea
+    id: benefit
+    attributes:
+      label: "③ どんな人・案件に役立ちそうか"
+      placeholder: "例：毎月のレポート作成と動画解説を同時に出したいフリーランスや情シス担当"
+    validations:
+      required: false

@@ -1,0 +1,79 @@
+name: "🏠 MyHome 相談・お申し込み（まずは1つだけ相談）"
+description: "手作業の自動化・GAS/GSS整理・1HTML試作のご相談やお申し込みはこちらからどうぞ☕"
+title: "[相談] "
+labels: ["consultation", "myhome"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### 🏠 MyHome オープン相談窓口へようこそ！
+        ここは「ひとりで抱え込まず、AIや仲間と一緒に小さな仕組みから試す」オープンな相談窓口です。
+        営業電話や堅苦しい会議はありません。**「いま一番ラクにしたいこと」を1つだけ**気軽に書いてみてください☕
+        （※ 個人チャットではなくオープンな Issue を使うことで、お互いに誠実で安心できる共創の場を守っています🛡️）
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: "📌 ご相談の種類"
+      options:
+        - "手作業の自動化・画面転記をラクにしたい（RPA / キー操作 / 入力支援）"
+        - "古いGASやスプレッドシート（GSS）の整理・集計を高速化したい"
+        - "今の画面を壊さず、横のAIチャットや1HTMLデモを試したい"
+        - "手順書・スライド・Google Vids動画づくりを自動化したい"
+        - "こんな機能・アイデアどう？（雑談・共創）"
+    validations:
+      required: true
+
+  - type: textarea
+    id: trouble
+    attributes:
+      label: "① いま困っていること・やってみたいこと（1つだけ）"
+      description: "1つに絞っていただくほど、ぴったりの解決方法（使うExtension機能）を提案しやすいです！"
+      placeholder: "例：毎朝メールやWeb画面の内容をスプレッドシートに手入力しているのを自動化したい"
+    validations:
+      required: true
+
+  - type: input
+    id: tools
+    attributes:
+      label: "② いま使っているツール・出力先の好み"
+      description: "普段お使いのツールに合わせて出口（GSS / Docs / Slides / GASサイト等）を選べます。"
+      placeholder: "例：Googleスプレッドシート、Googleドキュメント、Gmail、Chrome、社内Web管理画面 など"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: candidate_features
+    attributes:
+      label: "③ 使えそうな Extension 機能（わからなければ空欄でOK！）"
+      description: "リポジトリ内の docs/case_feature_matrix.md も参考に、使えそうなものがあればチェックしてください。"
+      options:
+        - label: "✍️ 入力欄スキャン ＆ 安全画面入力（フォーム自動セット）"
+        - label: "⌨️ RPA キー連続操作（Tab / Shift+Enter / Enter で要素取得不要の操作）"
+        - label: "🦆 ローカル SQL（DuckDB-Wasm で CSV/GSS を0円集計＆クレンジング）"
+        - label: "⚡ GAS API 連携 ＆ 新規サイト作成（doGet + index.html 即公開）"
+        - label: "📊 GSS登録 / 📄 Docs登録 / 📽️ Slides追加（媒体に合わせた出力）"
+        - label: "🖥️ WebRTC 画面共有 ＋ 自動スライド追加 ＋ 🎬 Google Vids 連携"
+        - label: "📸 自動Drive保存 ＋ 🔄 OKまで自律検証ループ"
+        - label: "🛡️ 業務フロー（前・今・後・最後EQ）＆ 家族顔チャット"
+
+  - type: dropdown
+    id: style
+    attributes:
+      label: "④ ご希望の進め方"
+      options:
+        - "まずは相談・やり方のアイデアだけ聞きたい"
+        - "小さい試作（1HTMLやサンプルGSS）を見てみたい"
+        - "セルフ導入・継続運用も含めて相談したい"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: notice
+    attributes:
+      label: "🛡️ 大切なお約束（確認チェック）"
+      options:
+        - label: "認証情報や社外秘データはここへ書き込まないことに同意します"
+          required: true
+        - label: "お互いを尊重し、オープンで穏やかな対話で進めることに同意します"
+          required: true

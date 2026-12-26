@@ -1,0 +1,2 @@
+﻿id,title,description,status,priority,project_id,assigned_role_id,space_name,due_date,created_at,updated_at
+2f8e333e-0e0b-46a9-8a3a-7d4f77c1cae7,PHPRunner 11 SQLite連携テスト,wa_remote_test.sqlite のテーブル・ビューを取り込んでCRUD確認,in_progress,1,proj-myhome-hub,gemi_mama,study,,2026-12-08 09:55:01,2026-12-08 09:55:01

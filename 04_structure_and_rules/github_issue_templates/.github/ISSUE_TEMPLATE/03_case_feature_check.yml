@@ -1,0 +1,52 @@
+name: "🧩 案件 × Extension 機能チェック（ナレッジ登録用）"
+description: "案件ごとに「どのExtension機能を使うか」をチェックして、SQL検索できるナレッジ資産にするテンプレート"
+title: "[案件チェック] "
+labels: ["case-matrix", "knowledge"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### 🧩 案件 × Extension 機能マッピング
+        「機能名」ではなく「案件ベース」で使える機能を記録するテンプレートです。
+        ここでのチェック結果が `docs/case_feature_matrix.csv` に溜まることで、チャットから **「この案件どう解く？」** と聞いたときに SQL で即座に引き当てられます🦆✨
+
+  - type: input
+    id: case_name
+    attributes:
+      label: "案件名・業務シーン"
+      placeholder: "例：毎日の受発注メールをスプレッドシートへ転記する業務"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: features
+    attributes:
+      label: "使用する Extension 機能（該当するものにチェック）"
+      options:
+        - label: "feat_form_scan: 入力欄スキャン ＆ 安全自動入力"
+        - label: "feat_rpa_mermaid: Mermaid RPA（クリック / 記録 / 練習モード）"
+        - label: "feat_rpa_keys: キー連続操作（Tab / Shift+Enter / Enter）"
+        - label: "feat_duckdb_sql: ローカル SQL（DuckDB-Wasm / CSV集計・クレンジング）"
+        - label: "feat_gas_api: GAS API 連携 ＆ 関数カタログ化 (/mcp書出)"
+        - label: "feat_gws_export: GSS / Docs / Slides 登録（媒体別出力）"
+        - label: "feat_gas_site: サイト作成（新規GAS doGet + index.html 即公開）"
+        - label: "feat_webrtc_slide_vids: WebRTC画面共有 ＋ 自動スライド追加 ＋ Google Vids連携"
+        - label: "feat_auto_drive_loop: 自動Drive保存 ＋ OKまで自律検証ループ (/自律)"
+        - label: "feat_eq_bpms: 業務フロー（前・今・後・最後EQ）＆ 家族チャット"
+
+  - type: dropdown
+    id: gap_status
+    attributes:
+      label: "既存機能の組み合わせで解決できるか？"
+      options:
+        - "✅ 既存機能の組み合わせで解決できる"
+        - "🔧 少しの設定・プロンプト調整で解決できる"
+        - "🆕 既存機能にないので、新しい機能・プラグインを考える"
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: "設計メモ・コマンド例・補足"
+      placeholder: "例：Web画面の要素が取れないため、Tab, Tab, Enter のキーシーケンスと /キャプチャ保存 を組み合わせる。"
