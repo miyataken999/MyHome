@@ -1,0 +1,20 @@
+name: issue-to-appsheet
+on:
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created]
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post to AppSheet
+        env:
+          APPSHEET_API_KEY: ${{ secrets.APPSHEET_API_KEY }}
+          APPSHEET_APP_ID: ${{ secrets.APPSHEET_APP_ID }}
+          APPSHEET_TABLE: ${{ secrets.APPSHEET_TABLE }}
+        run: |
+          curl -s -X POST "https://api.appsheet.com/api/v2/apps/${APPSHEET_APP_ID}/tables/${APPSHEET_TABLE}/Action" \
+            -H "ApplicationAccessKey: ${APPSHEET_API_KEY}" \
+            -H "Content-Type: application/json" \
+            -d "{\"Action\":\"Add\",\"Properties\":{\"Locale\":\"ja-JP\"},\"Rows\":[{\"issue_number\":\"${{ github.event.issue.number }}\",\"title\":\"${{ github.event.issue.title }}\",\"url\":\"${{ github.event.issue.html_url }}\"}]}"
