@@ -1,6 +1,8 @@
 name: Sync GitHub Issue & Comment to Supabase
 
 on:
+  issues:
+    types: [opened]
   issue_comment:
     types: [created]
 
